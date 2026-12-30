@@ -13,6 +13,24 @@ import { runLeselang } from '../leselang.mjs';
 const sections = { includeSections: true };
 const text = (source, descriptor) => createDocumentFieldDraft(source, 'note.md', descriptor, sections);
 
+test('a Rust fill on a neighbor retains a manually cleared section through preview and adoption', native, async t => {
+  const f = await propertyFixture(t, { ports: { canFill: () => true } });
+  const source = '\uFEFF# Journey\n\n## First\rLight\n\n## Last\nNight\n';
+  const expected = source.replace('Light\n', '\r\n').replace('Night', 'Dawn');
+  let result;
+  const draft = bindWorkloadFields({ source, model: text(source), values: ['', 'Night'], readFields: text,
+    current: () => true, adopt(plan) { result = plan.candidate; return true; } });
+  const workload = draft.select([1]);
+  const task = createWorkloadHarness({ goal: 'Change only the ending', workload, control: f.service.run,
+    allowDraft: true, request: () => complete('fn main() = studio.workload.fill(f1: "Dawn")') });
+  const review = await task.run();
+  assert.deepEqual(review.values, ['Dawn']);
+  assert.equal(result, undefined);
+  assert.ok(workload.adopt(await task.take()));
+  assert.equal(result, expected);
+  assert.deepEqual(text(result).fields.map(field => field.value), ['', 'Dawn']);
+});
+
 test('leaf headings preserve the title, mixed endings, duplicate labels and opaque blocks', () => {
   const source = '\uFEFF# Project\r\n\r\n## Parent\r\n### Beat\r\n### Beat\n\n  Night  \r\n\n'
     + '## Code\n```md\n## Not a heading\n```\n\n## Media\n![poster](assets/one.png)\n'

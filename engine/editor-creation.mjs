@@ -64,36 +64,38 @@ export function createDocumentCreation(host) {
     form.reset(state.activeCreateType);
   }
 
-  function assign(value) {
+  function assign(value, options) {
     const result = paths.validateCreatePath(value, state.activeCreateType);
     state.activeCreatePath = result.value;
     state.isCreatePathValid = result.isValid;
-    form.path(state.activeCreateType, result);
+    form.path(state.activeCreateType, result, options);
     return result;
   }
 
-  function validate(showStatus = false, saving = false) {
+  function validate(showStatus = false, saving = false, options) {
     if (!state.isCreating) return { isValid: true, value: path(), message: '' };
     const before = state.activeCreatePath;
     const value = path();
-    const result = assign(saving && paths.validateCreatePath(value, state.activeCreateType).isValid ? complete(value) : value);
-    if (showStatus) host.status(result.message);
+    const result = assign(saving && paths.validateCreatePath(value, state.activeCreateType).isValid ? complete(value) : value, options);
+    if (showStatus) host.pathStatus(result, before !== result.value);
     form.saveEnabled(host.saveEnabled());
     host.changed();
     if (before !== result.value) host.media();
     return result;
   }
 
-  function pathChanged() {
+  function pathChanged(typing = false) {
     if (!state.isCreating) return;
     inputs.pathChanged();
-    validate(true);
+    // Validate the eventual target on each keystroke without trimming the
+    // space between two words before the author can type the second one.
+    validate(true, false, { preserveInput: typing });
   }
 
   function choose(type, value) {
     state.activeCreateType = type;
     form.showType(type);
-    assign(value);
+    assign(value, { newDraft: true });
   }
 
   function initialize(type, value) {

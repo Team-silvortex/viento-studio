@@ -2,6 +2,7 @@ import { capturePlayerTask } from './standalone-player.mjs';
 import { capturePreviewProgressTask } from './project-progress-task.mjs';
 import { capturePlaytestTask } from './project-playtest-task.mjs';
 import { captureDiagnosticBaseline, compareDiagnosticBaselines, diagnosticSourceSummary } from './build-diagnostic-changes.mjs';
+import { reviewedSceneChanges } from './build-scene-changes.mjs';
 import { captureBuildDiagnostic } from './build-diagnostic.mjs';
 import { captureDiagnosticIndices } from './build-diagnostic-navigation.mjs';
 import { captureProjectJobTask, captureProjectJobOutput, captureProjectJobOutputRequest } from './project-job-output.mjs';
@@ -50,6 +51,16 @@ export function createProjectBuildReads(observe) {
     const { current, changes, previousPlan } = comparison(owned(jobId), previousJobId);
     return diagnosticSourceSummary(changes, previousPlan.rows, current.rows);
   }
+  function readSceneChanges(jobId, previousJobId) {
+    const { job, previousPlan } = owned(jobId);
+    const changes = previousPlan && previousPlan.jobId === previousJobId && job.previousPlanJobId === previousJobId
+      && previousPlan.targetId === job.sceneId && previousPlan.backendId === job.backendId && previousPlan.targetKind === 'project'
+      && reviewedSceneChanges(job);
+    if (!changes) {
+      throw fail('build_scene_changes_unavailable', 'Choose consecutive successful reviews of the same assembly.', 422);
+    }
+    return changes;
+  }
   function readDiagnosticIndices(jobId, filters) {
     const state = owned(jobId);
     // Choose the comparison without invoking accessors before the engine
@@ -68,6 +79,7 @@ export function createProjectBuildReads(observe) {
     readDiagnostic: (jobId, index) => captureBuildDiagnostic(owned(jobId).job, index),
     readDiagnosticChanges: (jobId, previousJobId) => comparison(owned(jobId), previousJobId).changes,
     readDiagnosticSources,
+    readSceneChanges,
     readDiagnosticIndices,
   });
 }

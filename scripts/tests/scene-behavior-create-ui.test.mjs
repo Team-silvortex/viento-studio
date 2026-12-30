@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { createHash, webcrypto } from 'node:crypto';
-import { dialogHarness, flushDialogs } from './dialog-harness.mjs';
+import { dialogHarness, dialogDigests } from './dialog-harness.mjs';
 import { deferred } from './editor-harness.mjs';
 import { createSceneBehaviorCreationDraft } from '../../engine/scene-behavior-create-plan.mjs';
 import { SCENE_BEHAVIOR_LIMITS } from '../../engine/scene-behaviors.mjs';
@@ -24,11 +24,11 @@ function receipt(request, source = catalog()) {
  changes:[{kind:'behavior.create',objectId:request.objectId,sourcePath:request.sourcePath,beforeSourceRevision:null,afterSourceRevision:hash(request.content),beforeText:null,afterText:request.content,recordPath:`metadata/documents/${request.objectId}.json`,record:{id:request.objectId,sourcePath:request.sourcePath,documentType:request.documentType,relations:[...new Set([request.sceneObjectId,...sourceIds])].sort().map(targetId=>({kind:'references',targetId,slot:''}))}},
  {kind:'relation.add',objectId:request.sceneObjectId,sourcePath:source.scene.sourcePath,targetObjectId:request.objectId,targetSourcePath:request.sourcePath,relation:{kind:'behavior',targetId:request.objectId,slot:''}}]};
 }
-async function settle() { for(let i=0;i<3;i++) { await flushDialogs(); await new Promise(resolve=>setTimeout(resolve,2)); } }
+const { subtle, settle } = dialogDigests(webcrypto.subtle);
 async function harness(options={}) {
  let locale='zh-CN', currentCatalog=options.catalog||catalog(), uuidCount=0; const language=[],requests=[],reads=[],applied=[],opened=[],busy=[];
  const context={editable:true,dirty:false,creating:false,busy:false,visible:true,session:'1',sceneId:ids[0],sourceToken:'draft-1',...options.context};
- const h=await dialogHarness('app-scene-behavior-create',{SCENE_BEHAVIOR_LIMITS,createSceneBehaviorCreationDraft:input=>createSceneBehaviorCreationDraft(copy(input)),crypto:{subtle:webcrypto.subtle,randomUUID:()=>{uuidCount++;return uuidCount===1?'11111111-1111-4111-8111-111111111111':`22222222-2222-4222-8222-${String(uuidCount).padStart(12,'0')}`;}},
+ const h=await dialogHarness('app-scene-behavior-create',{SCENE_BEHAVIOR_LIMITS,createSceneBehaviorCreationDraft:input=>createSceneBehaviorCreationDraft(copy(input)),crypto:{subtle,randomUUID:()=>{uuidCount++;return uuidCount===1?'11111111-1111-4111-8111-111111111111':`22222222-2222-4222-8222-${String(uuidCount).padStart(12,'0')}`;}},
  t:(key,...args)=>(locale==='en'?en[key]||key:locale==='ja'?ja[key]||key:key).replace(/\{(\d+)\}/g,(_,i)=>String(args[i])),onLanguageChange:fn=>language.push(fn)});
  const controller=h.runtime.setupSceneBehaviorCreate({getContext:()=>context,setBusy:value=>busy.push(value),inspect:payload=>{reads.push(copy(payload));return options.inspect?options.inspect(payload):Promise.resolve(copy(currentCatalog));},
  command:request=>{const pending=deferred();requests.push({request:copy(request),...pending});return pending.promise;},
@@ -37,7 +37,16 @@ async function harness(options={}) {
  const set=(suffix,value,event='input')=>{h.element('sceneBehaviorCreate'+suffix).value=value;h.element('sceneBehaviorCreate'+suffix).dispatch(event);};
  const click=suffix=>h.element('sceneBehaviorCreate'+suffix).click();
  const open=async()=>{const result=controller.open(context.sceneId);await settle();return result;};
- const review=async()=>{click('Check');await settle();const pending=requests.at(-1);assert.ok(pending);pending.resolve(receipt(pending.request,currentCatalog));await settle();};
+ const review = async () => {
+   const index = requests.length;
+   click('Check');
+   await settle();
+   assert.equal(requests.length, index + 1);
+   const pending = requests[index];
+   assert.equal(pending.request.mode, 'preview');
+   pending.resolve(receipt(pending.request, currentCatalog));
+   await settle();
+ };
  return {...h,controller,context,requests,reads,applied,opened,busy,set,click,open,review,uuidCount:()=>uuidCount,setCatalog:value=>{currentCatalog=value;},setLanguage:value=>{locale=value;language.forEach(fn=>fn());}};
 }
 

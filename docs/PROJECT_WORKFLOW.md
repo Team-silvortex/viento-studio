@@ -23,22 +23,46 @@ Enter **Edit**, choose an existing type and location, then create a document. It
 | --- | --- |
 | Source | Prose, added/deleted fields, JSON/YAML hierarchy |
 | Fields | Existing text, numbers, and booleans; search and collapsed groups |
-| Sections | Parsed blocks in an already saved document |
+| Blocks | Paragraphs and fenced passages in an already saved document |
 
-These views share one draft; changing UI language preserves it. Unsaved new documents support source/fields, while sections require an initial save. See [Field editing](FIELD_EDITING.md).
+These views share one draft. Changing the interface language preserves it. New documents support **Source** and **Fields**. **Blocks** becomes available after the first save. See [Field editing](FIELD_EDITING.md).
 
 Supported source extensions are `.md`, `.txt`, `.json`, `.yaml`, and `.yml`; omitted extensions follow the selected template. Hidden/reserved paths, `node_modules`, excessive names, unsupported extensions, and equivalent case/Unicode conflicts are rejected before writing. Choose another location instead of overwriting a registration to gain a new identity. Restore a missing registered source to retain its UUID, ownership, and asset bindings.
 
 A failed template read explicitly offers an empty template. It does not overwrite authored text with a different built-in package.
+
+**Source 0.4.7.** Filenames keep interior spaces while you type. An explicitly declared version 2 template without a file extension suggests `.txt`. A type with no template still suggests `.md` in projects with declared types.
+
+Check the heading next to **New document** for the full type name when the dropdown cuts off a long label. Declining a type change keeps the previous name and draft.
+
+A missing template (404) opens an editable blank draft, with the original request in diagnostics. An invalid or occupied filename takes precedence over the template warning. A valid new name reveals the reason for the blank draft again. Switching between Fields and Source keeps the warning for the current name, including a reminder to check an unconfirmed save. Undo can restore an earlier filename before changing the body. Check both before saving.
+
+Tab moves from an empty directory search to the categories. With a search term, Tab reaches **Clear search** first. Enter clears the term and returns focus to the search box.
+
+With focus on a category tab, press Left or Right to change categories. Home and End go to the first and last category. Changing languages can reorder groups. Each group keeps its expanded state within its category. **Ungrouped** follows the interface language. A group you named yourself keeps its name. On short screens, scroll the sidebar to move between recent errors and the document list.
+
+In **Blocks**, replacing the first paragraph preserves a UTF-8 file signature. A fenced passage stays together across blank lines. Adding or removing a heading marker updates the block label as you type or undo. You can inspect the same draft in **Source** or **Fields** and return to the same block with its selection, blank lines and undo history intact. A change in another mode can alter where paragraphs begin and end. Reopening the file also rebuilds the blocks.
+
+When a picture preview opens or you resize the window, the paragraph wraps to its new width and keeps the active end of your selection in view. On a short screen, scroll the document pane to reach the controls above and below the text. If you use an input method, finish choosing the word before pressing the save shortcut. Studio ignores that shortcut while you are choosing.
 
 <a id="3-按需调整类型和模板"></a>
 ### 3. Adjust types and templates
 
 Save or finish the source draft, then open **Project types & templates** from the toolbar or Settings. Select a type or **Add type**, edit its starting Markdown/text/JSON/YAML, optionally adjust exact-key parsing/groups, then **Preview parsing → Save and apply**.
 
+In Studio 0.4.7, long names wrap in the type list. Use the arrow keys to move through it or **End** to select the last type. The list scrolls separately from the form. Check the selected name and fixed type ID before changing a template with a similar name.
+
 The display name may change; a created type ID is fixed. Default directory is a creation suggestion, not a move operation. Template edits affect future documents, while parsing/group edits affect presentation of the type. Preview writes nothing; browse-only mode cannot save configuration.
 
 **Cancel new type** returns to the previous type; **Discard changes** restores the last saved definition; **Return to editor** closes the window. Unsaved changes prompt before leaving or switching types. Esc cancels a new type, otherwise returns to the editor. Already applied changes remain. See [Templates](PROJECT_TEMPLATES.md).
+
+A successful preview confirms that the template parses. **Save and apply** checks the type ID and directory for conflicts. In Studio 0.4.7, editing the template retires the previous preview. Undo after saving edits the open draft. New documents continue to use the last saved template. Switching types starts a new undo history even if both templates are empty or look identical.
+
+If Studio cannot read the existing template, the empty editor is a replacement draft. Even a successful preview of that draft leaves the warning visible. Review the proposed replacement before confirming **Save and apply**, including when you only changed the type name. Cancel keeps your edits.
+
+If Studio still cannot read the template after saving, it keeps the proposed text for review. Clearing the body at this point is also an unsaved change. Leaving or switching types asks before discarding it. In a short window, scroll the entire dialog to reach the warning, first line and actions.
+
+Adding a field group moves focus to its name. Removing one moves to the next name or back to the add button. A keyboard save keeps the selection and undo history in the group when the saved names, field lists and order match. If saving trims spaces or removes blank lines, check the normalized list before continuing.
 
 <a id="4-用世界与对象整理属性归属和资源"></a>
 ### 4. Organize properties, ownership, and resources
@@ -71,9 +95,31 @@ Use **Save changes**, `Ctrl/Cmd+S`, or `Ctrl/Cmd+Enter` in field editing. When a
 
 **Source 0.4.6.** Choose **Overwrite** only after checking the version shown. **Confirm overwrite** covers that version alone. If another editor saves again before Studio checks the write, the file and your draft stay separate. Choose **Save changes** again to see the new conflict. Press `Esc` to cancel. Shortcuts such as `Ctrl/Cmd+1` no longer select a conflict action.
 
-If a save succeeds and the index refresh fails, retry the refresh. Studio already has the saved file. A newly created document appears in the directory with its own title and content. Other entries and derived information can still reflect the preceding index. Template saves also wait for index refresh.
+**Source 0.4.7.** Undo may return to the last text Studio saw while the file on disk has changed. **File changed externally**, **Original file not found** and **Save not confirmed** stay visible for that revision. Keep your draft and check the file before retrying an uncertain save. The editor does not retry automatically. A verified read or save establishes a new baseline. In the conflict dialog, keyboard focus starts on **Keep draft** and moves to **Cancel** for the overwrite confirmation.
+
+If you saved with the keyboard, **Keep draft** and cancelling the overwrite return you to your selection in the original text box. A failed reread leaves that draft open. The status line explains the failure and shows a request ID when available. Look in the diagnostic history for the full request details. Changing the interface language updates the explanation without sending another request.
+
+After loading an external edit, the heading can temporarily show the source filename. This tells you which file you are editing while the directory still has an earlier title. **Refresh preview** updates the directory and its derived cards.
+
+In **Source**, undoing a saved change updates the open draft. Save again to write the restored text. An existing undo history can preserve the previous line endings through a save. In a file with mixed line endings, a one-character edit before an LF-only blank line preserves that blank line. New lines can use the file’s first line ending or CRLF where two breaks would otherwise merge. Reopening a file starts a new history. Redo cannot carry a discarded paragraph or its blank lines into the next draft.
+
+Use `Ctrl/Cmd+Z` in the view where you made the edit. If you switched to **Fields** or **Blocks** just to inspect the draft, return to the original view first. Close **Find** or **Go to line** with Escape to return to the text. On a new document, the filename has its own edits. After the first save, Undo leaves the saved path alone.
+
+With the cursor in a search box, Undo applies to the search text. Return to the draft to undo a document edit. For example, after replacing *blue sky* with *path*, Undo followed by fresh typing starts a new edit. Redo should leave your new words in place.
+
+The footer and **Go to line** count editable lines. An empty draft has one caret line and zero characters. A final newline adds another line. The count itself adds nothing to the file.
+
+While writing in **Source**, **Blocks** or **Fields**, you can resize the window or insert a picture. Studio keeps the selected text in view when it fits. For a longer selection it follows the end you are moving. If you scroll away with the wheel or a touch gesture to reread a passage, resizing leaves you there. Move the caret or type to resume following it.
+
+If a later read finds different text for the same file, **Return to reading** and **Browse** show the text just read and hide outdated cards. In Edit mode, choose **Refresh preview** to rebuild the cards. The directory may still show the previous title until the refresh completes.
+
+If the old search term no longer matches, the updated document stays open beside the filtered list. Clear the term to reveal its row. If the new directory no longer contains the source file, Studio keeps the previous view and reports the mismatch. Check the document list before trying again.
+
+If a save succeeds and the index refresh fails, retry the refresh. Studio already has the saved file. A newly created document appears in the directory with its own title and content. Within the same identified project, a later refresh of another document keeps the verified reading text for unchanged entries. Other entries and derived information can still reflect the preceding index. Template saves also wait for index refresh.
 
 Build and export read saved content. Returning to the desktop library retains the window draft but does not save it. Android interruption-recovery copies are not complete backups.
+
+When a new document reopens with **Save not confirmed**, check the file before trying again. A matching name alone cannot establish that your text was created. For new recovery copies the editor checks a pending creation against the registered type, exact content and a readable revision. A later edit or rename can keep the reminder without allowing the earlier save to claim your newer draft. A name collision leaves a new draft, so choose another name to keep both versions. Older copies do not record whether creation was attempted.
 
 <a id="7-分享跨工程复用或迁移"></a>
 ### 7. Share, reuse, or migrate
@@ -175,10 +221,14 @@ Use `check-project` and preview `apply-definition`; `--write` is explicit. Adopt
 
 Find literal text in the current document, select a match before replacing, or replace all in one undoable text edit. Results remain a draft until Save. Editing or undoing does not automatically resolve diagnostics or build/run code. See [Find and replace](SCENE_BEHAVIORS.md#find-and-replace).
 
+If you change the query and the selected match no longer fits, Escape returns to the end of the old match. Your next character goes after the word. A selection you made yourself stays selected. A short visit to Fields or Blocks without changing the text keeps the search and replacement phrases.
+
 <a id="从问题列表回到原文"></a>
 ### Return from a problem to its source
 
 After plan/build/run, filter the [current task's problems](PROJECT_BUILD.md#current-task-problems), inspect details, then open guarded source locations. Task provenance does not follow a later scene-picker selection. For a plan or build, save the edit and choose **Review target again** to [check the original scene or assembly](PROJECT_BUILD.md#fix-a-diagnostic-and-review-again). Compare the [resolved, remaining and new issues](PROJECT_BUILD.md#compare-consecutive-plan-reports) and use [F8 or Shift+F8](PROJECT_BUILD.md#navigate-filtered-problems) to step through the filtered sources. Runtime issues still require an explicit run.
+
+Even a clean plan can carry an unintended edit. For example, changing a shared character can affect two scenes. [Compare consecutive checks of the same saved assembly](PROJECT_BUILD.md#compare-saved-scenes) to see which scenes changed, then run the game to verify the result.
 
 <a id="俯视收集参考游戏"></a>
 ## Top-down reference game

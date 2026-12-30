@@ -35,7 +35,9 @@ test('literal replacements remain a normal draft and save only the current sourc
   h.runtime.rebuildIndexForDoc = async () => {};
   const original = '\ufeffextends Node\r\n# 雪😀 one\r\nvar value = "one"\r\n';
   h.begin(original, '1'); const token = h.runtime.sourceEditorContext().sourceToken;
+  assert.equal(h.runtime.sourceEditorContext().atSavedRevision, true);
   applyNativeResult(h, 'one', '$&\\literal');
+  assert.equal(h.runtime.sourceEditorContext().atSavedRevision, false);
   const expected = original.replaceAll('one', () => '$&\\literal');
   assert.equal(h.runtime.getCurrentEditContent(), expected);
   assert.equal(h.runtime.sourceEditorContext().sourceToken, token);
@@ -43,6 +45,7 @@ test('literal replacements remain a normal draft and save only the current sourc
   await h.runtime.saveCurrentDoc();
   assert.equal(writes.length, 1); assert.equal(writes[0].content, expected);
   assert.equal(h.state.editHasUnsavedChanges, false);
+  assert.equal(h.runtime.sourceEditorContext().atSavedRevision, true);
 });
 
 test('native undo input restoring source clears dirty state without implicit persistence', async () => {
@@ -63,4 +66,5 @@ test('a save conflict preserves replaced text and draft state for the ordinary c
   const before = h.runtime.getCurrentEditContent(); await h.runtime.saveCurrentDoc();
   assert.equal(writes.length, 1); assert.equal(h.runtime.getCurrentEditContent(), before);
   assert.equal(h.state.editHasUnsavedChanges, true);
+  assert.equal(h.runtime.sourceEditorContext().atSavedRevision, false);
 });

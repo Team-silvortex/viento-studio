@@ -105,7 +105,7 @@ test('a versionless source read cannot borrow a numeric catalog timestamp to sav
   assert.deepEqual(writes, []);
 });
 
-test('first conflict reload displays the accepted source on exit and uses its revision on the next save', async () => {
+test('first conflict reload retires the old heading in Edit and uses the accepted revision on the next save', async () => {
   const latest = '\uFEFF# Latest\r\n', writes = [];
   const h = await editorHarness({
     readDocSource: async () => ({ content: latest, version: '3' }),
@@ -116,6 +116,9 @@ test('first conflict reload displays the accepted source on exit and uses its re
   });
   delete h.doc.blocks;
   h.doc.content = 'old catalog body';
+  h.doc.title = '旧标题';
+  h.runtime.selectDoc(h.doc.path);
+  assert.equal(h.element('docTitle').textContent, '旧标题');
   h.runtime.openSaveConflictDialog = async () => '1';
   h.runtime.rebuildIndexForDoc = async () => true;
   h.begin();
@@ -125,12 +128,68 @@ test('first conflict reload displays the accepted source on exit and uses its re
   assert.equal(h.state.activeEditSourceVersion, '3');
   assert.equal(h.state.editHasUnsavedChanges, false);
   assert.equal(h.runtime.getCurrentEditContent(), latest);
+  assert.equal(h.element('docTitle').textContent, '编辑检查.md');
+  assert.equal(h.element('docContent').textContent, latest);
   h.runtime.exitEditMode();
   assert.equal(h.element('docContent').textContent, latest);
   await h.runtime.enterEditMode();
   h.source.value += 'updated';
   await h.runtime.saveCurrentDoc();
   assert.deepEqual(writes, ['1', '3']);
+});
+
+test('a confirmed reread after an unconfirmed save supersedes the old reading text and cards', async () => {
+  let disk = '旧正文', revision = '1';
+  const h = await editorHarness({
+    readDocSource: async () => ({ content: disk, version: revision }),
+    writeDoc: async ({ content }) => { disk = content; revision = '2'; return {}; },
+    renderStructuredBlocks: () => Object.assign(new Element('p'), { textContent: '旧正文' }),
+  });
+  forgetEditorSource(h.doc);
+  await h.runtime.enterEditMode();
+  h.source.value = '新正文'; h.runtime.handleSourceInput();
+  await h.runtime.saveCurrentDoc();
+  assert.equal(h.element('docEditDirtyIndicator').textContent, '保存结果待核对');
+  h.source.value = '旧正文'; h.runtime.handleSourceInput();
+  h.runtime.exitEditMode();
+  assert.equal(h.element('docContent').querySelector('p').textContent, '旧正文');
+  await h.runtime.enterEditMode();
+  assert.equal(h.source.value, '新正文');
+  h.runtime.exitEditMode();
+  assert.equal(h.element('docContent').textContent, '新正文');
+  assert.equal(h.element('docContent').querySelector('p'), null);
+  disk = '';
+  await h.runtime.enterEditMode();
+  h.runtime.exitEditMode();
+  assert.equal(h.element('docContent').textContent, '');
+  assert.equal(h.element('docContent').style.display, 'none');
+});
+
+test('top-level Browse and Return to reading both show the revision just read in Edit', async () => {
+  for (const exit of ['browse', 'return']) for (const external of ['外部新稿', '']) {
+    let disk = '旧正文', version = '1';
+    const h = await editorHarness({
+      readDocSource: async () => ({ content: disk, version }),
+      renderStructuredBlocks: () => Object.assign(new Element('p'), { textContent: '旧正文' }),
+    });
+    forgetEditorSource(h.doc);
+    h.doc.title = '旧标题';
+    h.runtime.selectDoc(h.doc.path);
+    await h.runtime.editorSource.preview(h.doc);
+    assert.equal(h.element('docTitle').textContent, '旧标题');
+    disk = external; version = '2';
+    await h.runtime.enterEditMode();
+    assert.equal(h.source.value, external);
+    assert.equal(h.element('docTitle').textContent, '编辑检查.md');
+    if (exit === 'browse') h.runtime.setMode('browse');
+    else h.runtime.exitEditMode();
+    const body = h.element('docContent');
+    assert.equal(body.hidden, false);
+    assert.equal(body.textContent, external, exit);
+    assert.equal(body.querySelector('p'), null);
+    assert.equal(h.doc._sourceVersion, '2');
+    if (!external) assert.equal(body.style.display, 'none');
+  }
 });
 
 test('ordinary preview, Edit and a cancelled conflict keep the structured display', async () => {
@@ -172,6 +231,7 @@ test('a conflict reload replaces a prior saved display after the catalog rebuild
   await h.runtime.saveCurrentDoc();
   assert.deepEqual(writes, ['1', '2']);
   assert.equal(h.state.activeEditSourceVersion, '3');
+  assert.equal(h.element('docContent').textContent, 'latest on disk');
   h.runtime.exitEditMode();
   assert.equal(h.state.isEditing, false);
   assert.equal(h.source.value, 'latest on disk');
@@ -192,6 +252,8 @@ test('a pending conflict reload cannot replace the draft after a same-path catal
   const draft = h.runtime.captureEditorDraft();
   const saving = h.runtime.saveCurrentDoc();
   const signal = await started.promise;
+  const status = h.element('docEditStatus');
+  assert.match(status.textContent, /正在保存/);
   const row = await replaceRow(h);
   assert.equal(signal.aborted, true);
   // Waiting on the abandoned read must not keep the save coordinator locked.
@@ -203,6 +265,10 @@ test('a pending conflict reload cannot replace the draft after a same-path catal
   assert.deepEqual(h.runtime.captureEditorDraft(), draft);
   assert.equal(row._sourceCachedText, draft.baselineContent);
   assert.equal(row._sourceVersion, draft.expectedVersion);
+  assert.equal(status.textContent, '');
+  assert.match(h.element('docEditDirtyIndicator').textContent, /文件已在外部更改/);
+  h.source.value += '继续写'; h.runtime.handleSourceInput();
+  assert.equal(status.textContent, '');
 });
 
 test('conflict reload cannot rebase a newer draft on the same row', async () => {
@@ -218,6 +284,7 @@ test('conflict reload cannot rebase a newer draft on the same row', async () => 
   await started.promise;
   h.source.value = 'newer draft';
   h.runtime.refreshEditSessionDirtyState();
+  h.runtime.setEditorStatus('请核对当前草稿');
   reply.resolve({ content: 'newer file', version: '3' });
   await saving;
   assert.equal(h.source.value, 'newer draft');
@@ -225,6 +292,7 @@ test('conflict reload cannot rebase a newer draft on the same row', async () => 
   assert.equal(h.state.activeEditSourceVersion, '1');
   assert.equal(h.doc._sourceVersion, '1');
   assert.equal(h.doc._sourceCachedText, '原文\n');
+  assert.equal(h.element('docEditStatus').textContent, '请核对当前草稿');
 });
 
 test('an unexpected source path is rejected without caching or opening the wrong bytes', async () => {

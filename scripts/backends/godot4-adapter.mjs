@@ -14,6 +14,7 @@ import { validateSceneControlProgram, validateSceneControlPlan } from '../../eng
 import { buildHash, buildError, readBuildFile } from '../adapters/node-build-snapshot.mjs';
 import { resolveContainedPath } from '../lib/contained-path.mjs';
 import { runBuildProcess } from '../lib/build-process.mjs';
+import { checkGodotScripts } from './godot4-script-check.mjs';
 import { identifyGodot, generateGodotProject, godotDiagnostics, createRuntimeEventReader } from './godot4-dispatch.mjs';
 import { generateGodotBehaviorProject, godotBehaviorDiagnostics, createBehaviorRuntimeEventReader } from './godot4-behaviors.mjs';
 import { generateGodotAudioProject, godotAudioDiagnostics } from './godot4-audio.mjs';
@@ -272,6 +273,7 @@ async function fingerprint() {
     ['engine/scene-behavior-events.mjs', new URL('../../engine/scene-behavior-events.mjs', import.meta.url)],
     ['engine/scene-runtime-events.mjs', new URL('../../engine/scene-runtime-events.mjs', import.meta.url)],
     ['scripts/backends/godot4-adapter.mjs', new URL('./godot4-adapter.mjs', import.meta.url)],
+    ['scripts/backends/godot4-script-check.mjs', new URL('./godot4-script-check.mjs', import.meta.url)],
     ['scripts/lib/build-process.mjs', new URL('../lib/build-process.mjs', import.meta.url)],
     ['scripts/lib/process-output-window.mjs', new URL('../lib/process-output-window.mjs', import.meta.url)],
     ['engine/backend-capabilities.mjs', new URL('../../engine/backend-capabilities.mjs', import.meta.url)],
@@ -413,16 +415,7 @@ async function executePhase({ phase, targetKind, tool, directory, signal, timeou
     if (cameras) scripts.push(...cameras.scripts);
     if (huds) scripts.push(...huds.scripts);
     if (retry) for (const name of retry.scripts) if (!scripts.includes(name)) scripts.push(name);
-    const started = Date.now(); let stdout = '', stderr = '', result;
-    for (const script of scripts) {
-      const remaining = timeoutMs - (Date.now() - started), budget = 1024 * 1024 - Buffer.byteLength(stdout + stderr);
-      if (remaining <= 0 || budget <= 0) return { status: remaining <= 0 ? 'timeout' : 'output-limit', exitCode: null, stdout, stderr, durationMs: Date.now() - started };
-      result = await runBuildProcess(tool.executable, ['--path', directory, '--headless', '--script', `res://${script}`, '--check-only'],
-        { ...options, timeoutMs: remaining, maxOutputBytes: budget });
-      stdout += result.stdout; stderr += result.stderr;
-      if (result.status !== 'succeeded' || /(?:^|\n)\s*(?:SCRIPT ERROR:|ERROR:)/.test(result.stdout + '\n' + result.stderr)) break;
-    }
-    return { ...result, stdout, stderr, durationMs: Date.now() - started };
+    return checkGodotScripts(tool.executable, directory, scripts, options);
   }
   if (physicsControlProgram !== undefined) return executeGodotPhysicsInputReplay({ directory, tool, signal, options, physicsControlProgram });
   if (controlProgram === undefined) return runBuildProcess(tool.executable, ['--path', directory, ...args], options);

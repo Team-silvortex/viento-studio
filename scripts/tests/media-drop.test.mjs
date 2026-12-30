@@ -9,6 +9,8 @@ import { fixture, write, serve, request } from './helpers.mjs';
 import { registerWorkspace, readRegistry, verifyWorkspace } from '../lib/workspace.mjs';
 import { PROJECT_DEFAULTS } from '../lib/project-layout.mjs';
 import { MEDIA_MAX_BYTES, mediaKindForName, mediaMarkup } from '../lib/media-format.mjs';
+import { createDocumentFieldDraft } from '../lib/document-field-draft.mjs';
+import { insertStructuredMedia } from '../../engine/media-insertion.mjs';
 import { dialogHarness, flushDialogs } from './dialog-harness.mjs';
 import { deferred, editorHarness } from './editor-harness.mjs';
 
@@ -18,7 +20,7 @@ const file = { name: asset.name, size: asset.size };
 
 // The real media and editor controllers share the event-capable DOM. Browser
 // focus deliberately remains on another block when a drop reaches its target.
-async function mediaEditor({ media = {}, editor = {}, blocks = true } = {}) {
+async function mediaEditor({ media = {}, editor = {}, blocks = true, sourcePath = 'documents/角色.md' } = {}) {
   const uploads = [], writes = [];
   const ui = await dialogHarness('app-media-editor', {
     MEDIA_MAX_BYTES, mediaKindForName, mediaMarkup,
@@ -36,12 +38,12 @@ async function mediaEditor({ media = {}, editor = {}, blocks = true } = {}) {
   });
   const { runtime, state, doc } = h;
   state.workspace = { paths: PROJECT_DEFAULTS.paths, documentTypes: PROJECT_DEFAULTS.documentTypes };
-  doc.sourcePath = 'documents/角色.md'; doc.category = 'document';
+  doc.sourcePath = sourcePath; doc.category = 'document';
   const controller = ui.runtime.setupMediaEditor({
     isEditable: () => runtime.isInEditSession() && runtime.isEditModeActive(),
     isBusy: runtime.isEditorBusy, getContext: runtime.mediaDraftContext,
     setBusy: busy => { state.isImportingMedia = busy; runtime.refreshEditButtons(); },
-    insertText: runtime.insertMediaText, replaceSource: runtime.replaceMediaDraftSource,
+    insertText: runtime.insertMediaText, sourceEdit: runtime.mediaSourceEdit, replaceSource: runtime.replaceMediaDraftSource,
     changed: runtime.refreshEditSessionDirtyState, status: runtime.setEditorStatus,
   });
   runtime.testMediaController = controller;
@@ -124,6 +126,209 @@ test('dropping outside an input uses the active editor and source mode preserves
   h.drop(h.document.querySelector('.doc-editor-surface')); await flushDialogs();
   assert.equal(input.value, before.slice(0, 3) + added() + before.slice(5));
   assert.equal(h.runtime.getCurrentEditContent(), input.value.replace(/\n/g, '\r\n'));
+});
+
+test('media picker stays browseable without targeting a number, switch, hidden or folded field', async () => {
+  const content = '姓名：晴\n备注：一朵云\n顺序：2\n显示：true\n';
+  const h = await mediaEditor({ blocks: false, editor: {
+    readDocSource: async () => ({ content, version: '1' }),
+    loadDocumentFields: async (bytes, path) => createDocumentFieldDraft(bytes, path),
+  } });
+  await h.runtime.enterFieldEditMode();
+  const pane = h.element('docFieldEditor');
+  const [title, note, number, flag] = pane.querySelectorAll('.doc-field-input');
+  assert.equal(note.value, '一朵云');
+  const check = async () => {
+    h.element('docMediaInsertBtn').click(); await flushDialogs();
+    const choice = h.element('docMediaList').querySelector('.doc-media-choice');
+    assert.ok(choice); assert.equal(choice.disabled, true);
+    assert.match(h.element('docMediaMessage').textContent, /文本字段/);
+    assert.equal(h.element('docMediaImportBtn').disabled, true);
+    choice.click(); h.element('docMediaCloseBtn').click(); await flushDialogs();
+    assert.equal(h.runtime.getCurrentEditContent(), content);
+    assert.equal(h.state.editHasUnsavedChanges, false);
+  };
+  for (const row of [number, flag]) {
+    select(title, 0, 1, true); row.focus(); row.dispatch('focusin', { bubbles: true }); await check();
+  }
+  select(note, 0, 3, true);
+  const search = pane.querySelector('.doc-field-search');
+  search.value = '姓名'; search.dispatch('input'); await check();
+  search.value = ''; search.dispatch('input');
+  select(note, 0, 3, true); pane.querySelector('details').open = false; await check();
+  pane.querySelector('details').open = true;
+  select(note, 0, 3, true);
+  h.element('docMediaInsertBtn').click(); await flushDialogs();
+  assert.equal(h.element('docMediaImportBtn').disabled, false);
+  h.element('docMediaList').querySelector('.doc-media-choice').click(); await flushDialogs();
+  assert.equal(note.value, mediaMarkup(asset)); assert.equal(title.value, '晴');
+  assert.deepEqual(h.writes, []); assert.deepEqual(h.uploads, []);
+});
+
+test('media insertion does not overwrite a different selection, even in identical text', async () => {
+  const h = await mediaEditor({ blocks: false }), [input] = h.inputs();
+  const before = input.value;
+  select(input, 1, 4, true);
+  h.element('docMediaInsertBtn').click(); await flushDialogs();
+  select(input, 7, 11);
+  h.element('docMediaList').querySelector('.doc-media-choice').click(); await flushDialogs();
+  assert.equal(input.value, before);
+  assert.match(h.element('docMediaMessage').textContent, /重新选择/);
+  assert.equal(h.state.editHasUnsavedChanges, false);
+  assert.equal(h.runtime.isEditorBusy(), false);
+});
+
+test('media insertion stops if setting the range moves focus to another paragraph or changes the selection', async () => {
+  for (const change of ['focus', 'selection']) {
+    const h = await mediaEditor();
+    const [, input, other] = h.inputs();
+    const before = h.inputs().map(box => box.value);
+    select(input, 0, 3, true);
+    h.element('docMediaInsertBtn').click();
+    await flushDialogs();
+    let attempts = 0;
+    h.document.execCommand = () => { attempts++; return true; };
+    const range = input.setSelectionRange.bind(input);
+    input.setSelectionRange = (...args) => {
+      range(...args);
+      if (change === 'focus') other.focus();
+      else range(1, 1);
+    };
+    h.element('docMediaList').querySelector('.doc-media-choice').click();
+    await flushDialogs();
+    assert.equal(attempts, 0, change);
+    assert.deepEqual(h.inputs().map(box => box.value), before);
+    assert.match(h.element('docMediaMessage').textContent, /重新选择/);
+    assert.equal(h.element('docMediaDialog').open, true);
+    assert.equal(h.state.editHasUnsavedChanges, false);
+    assert.equal(h.runtime.isEditorBusy(), false);
+    assert.deepEqual(h.writes, []);
+  }
+});
+
+test('media insertion stops on native refusal and keeps the original text ready for retry', async () => {
+  const h = await mediaEditor({ blocks: false }), [input] = h.inputs();
+  const before = input.value, nativeEdit = h.document.execCommand;
+  let attempts = 0;
+  h.document.execCommand = () => { attempts++; return false; };
+  select(input, 2, 4, true); h.element('docMediaInsertBtn').click(); await flushDialogs();
+  const choose = () => h.element('docMediaList').querySelector('.doc-media-choice').click();
+  choose(); await flushDialogs();
+  assert.equal(attempts, 1); assert.equal(input.value, before);
+  assert.equal(h.state.editHasUnsavedChanges, false); assert.equal(input.readOnly, false);
+  assert.equal(h.element('docMediaDialog').open, true);
+  assert.match(h.element('docMediaMessage').textContent, /撤销/);
+  h.document.execCommand = nativeEdit;
+  choose(); await flushDialogs();
+  assert.equal(input.value, before.slice(0, 2) + added() + before.slice(4));
+  assert.deepEqual(h.writes, []);
+});
+
+test('media insertion in raw JSON uses one undoable replacement even with a comma and a separate list edit', async () => {
+  const content = '\uFEFF{\r\n  "title": "晨光 😀"\r\n}\r\n';
+  const changed = content.replace('"\r\n}', '",\r\n\r\n  "媒体": ["asset:' + asset.id + '"]\r\n}');
+  const h = await mediaEditor({ sourcePath: 'documents/角色.json', blocks: false,
+    editor: { readDocSource: async () => ({ content, version: '1' }) },
+    media: { prepareDraftMedia: async () => ({ content: changed, media: [] }) } });
+  const input = h.element('docSourceEditor');
+  select(input, 5, 7, true);
+  const nativeEdit = h.document.execCommand;
+  const edits = [];
+  h.document.execCommand = (...args) => {
+    edits.push([input.selectionStart, input.selectionEnd, args[2]]);
+    return nativeEdit(...args);
+  };
+  h.element('docMediaInsertBtn').click(); await flushDialogs();
+  h.element('docMediaList').querySelector('.doc-media-choice').click(); await flushDialogs();
+  const at = '\uFEFF{\n  "title": "晨光 😀"'.length;
+  assert.deepEqual(edits, [[at, at, ',\n\n  "媒体": ["asset:' + asset.id + '"]']]);
+  assert.ok(h.document.activeElement === input);
+  assert.equal(h.runtime.getCurrentEditContent(), changed);
+  assert.equal(h.state.editHasUnsavedChanges, true);
+  assert.deepEqual(h.writes, []);
+});
+
+test('media insertion in raw mixed files preserves native history and the exact comma line through save', async () => {
+  const endings = ['\n', '\r\n'];
+  for (const ext of ['json', 'yaml']) for (const a of endings) for (const b of endings) for (const c of endings) {
+    const content = ext === 'json' ? '{' + a + '  "title": "晨"' + b + '}' + c : '# 原注' + a + 'title: 晨' + b + 'count: 1' + c;
+    const changed = insertStructuredMedia(content, '.' + ext, [{ type: 'image', src: 'asset:' + asset.id, caption: '日出' }]);
+    const h = await mediaEditor({ sourcePath: 'documents/角色.' + ext, blocks: false,
+      editor: { readDocSource: async () => ({ content, version: '1' }) },
+      media: { prepareDraftMedia: async () => ({ content: changed, media: [] }) } });
+    const input = h.element('docSourceEditor'), original = input.value, edit = h.document.execCommand;
+    let count = 0;
+    h.document.execCommand = (...args) => { count++; return edit(...args); };
+    h.element('docMediaInsertBtn').click(); await flushDialogs();
+    h.element('docMediaList').querySelector('.doc-media-choice').click(); await flushDialogs();
+    assert.equal(count, 1, JSON.stringify(content));
+    const inserted = input.value;
+    assert.equal(h.runtime.getCurrentEditContent(), changed);
+    input.value = inserted.replace('日出', '夜晚');
+    assert.equal(h.runtime.getCurrentEditContent(), changed.replace('日出', '夜晚'));
+    input.value = original; h.runtime.handleSourceInput();
+    assert.equal(h.runtime.getCurrentEditContent(), content);
+    assert.equal(h.state.editHasUnsavedChanges, false);
+    input.value = inserted; h.runtime.handleSourceInput();
+    await h.runtime.saveCurrentDoc();
+    assert.deepEqual(h.writes.map(w => w.content), [changed]);
+  }
+});
+
+for (const [extension, content] of [
+  ['json', '{"gallery":[{"src":"asset:first","type":"image"},{"type":"video","src":"asset:second"}]}\n'],
+  ['yaml', 'gallery:\n  - src: asset:first\n    type: image\n  - type: video\n    src: asset:second\n'],
+]) test('media picker stays with the edited sibling type through save and reset in ' + extension, async () => {
+  const h = await mediaEditor({ sourcePath: 'documents/册子.' + extension, blocks: false, editor: {
+    readDocSource: async () => ({ content, version: '1' }),
+    loadDocumentFields: async (bytes, path) => createDocumentFieldDraft(bytes, path),
+  } });
+  await h.runtime.enterFieldEditMode();
+  const pane = h.element('docFieldEditor');
+  const [first, type, otherType, second] = pane.querySelectorAll('.doc-field-input');
+  const verify = async (input, expected) => {
+    select(input, 0, 0, true);
+    h.element('docMediaInsertBtn').click(); await flushDialogs();
+    assert.equal(h.element('docMediaKind').value, expected);
+    assert.equal(h.element('docMediaKind').disabled, Boolean(expected));
+    h.element('docMediaCloseBtn').click(); await flushDialogs();
+  };
+  type.value = 'audio'; type.dispatch('input');
+  await verify(first, 'audio');
+  await verify(second, 'video');
+  await h.runtime.saveCurrentDoc();
+  assert.equal(h.writes[0].content, content.replace('image', extension === 'yaml' ? '"audio"' : 'audio'));
+  await verify(first, 'audio');
+  type.value = 'text'; type.dispatch('input');
+  await verify(first, '');
+  pane.querySelectorAll('.doc-field-reset')[1].click();
+  await verify(first, 'audio');
+  assert.equal(h.state.editHasUnsavedChanges, false);
+  assert.equal(otherType.value, 'video');
+  assert.equal(h.writes.length, 1);
+});
+
+test('media insertion restores a reference field caret when the native edit is rejected', async () => {
+  const content = '{"cover":{"type":"image","src":"asset:portrait"}}\n';
+  const h = await mediaEditor({ sourcePath: 'documents/角色.json', blocks: false, editor: {
+    readDocSource: async () => ({ content, version: '1' }),
+    loadDocumentFields: async (bytes, path) => createDocumentFieldDraft(bytes, path),
+  } });
+  await h.runtime.enterFieldEditMode();
+  const [, input] = h.element('docFieldEditor').querySelectorAll('.doc-field-input');
+  assert.equal(input.value, 'asset:portrait');
+  select(input, 3, 3, true);
+  h.element('docMediaInsertBtn').click(); await flushDialogs();
+  const nativeEdit = h.document.execCommand;
+  h.document.execCommand = () => false;
+  const choose = () => h.element('docMediaList').querySelector('.doc-media-choice').click();
+  choose(); await flushDialogs();
+  assert.equal(h.runtime.getCurrentEditContent(), content);
+  assert.deepEqual([input.selectionStart, input.selectionEnd], [3, 3]);
+  h.document.execCommand = nativeEdit;
+  choose(); await flushDialogs();
+  assert.equal(h.runtime.getCurrentEditContent(), content.replace('portrait', asset.id));
+  assert.deepEqual(h.writes, []); assert.deepEqual(h.uploads, []);
 });
 
 for (const blocks of [false, true]) test(`auxiliary text inputs cannot import pasted or dropped files into the ${blocks ? 'block' : 'source'} draft`, async () => {

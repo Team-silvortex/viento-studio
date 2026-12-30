@@ -38,6 +38,8 @@ A [player projection](docs/OBJECT_PROJECTIONS.md) gives a character game-specifi
 | [![The player faces three gold crystals and a red hazard. The HUD shows zero points and three health.](docs/test-results/topdown-collect/native-final/keyboard/frames/visit-02-state-0003-frame-000001.png)](docs/test-results/topdown-collect/native-final/keyboard/frames/visit-02-state-0003-frame-000001.png) | [![A runner approaching platforms, spikes and a checkpoint](docs/test-results/full-blank-platformer/early.png)](docs/test-results/full-blank-platformer/early.png) |
 | Copy the [example folder](examples/topdown-collect/) before editing. Collect three crystals to open the gate. | Import [Second Chance](docs/test-results/menu-recovery-order/Sky%20Crossing%20-%20Second%20Chance.viento.zip?raw=true) and try returning to a checkpoint with full health. |
 
+Changed a scene? [Compare two saved build plans](docs/PROJECT_BUILD.md#compare-saved-scenes), open the affected scene and return to the assembly after saving. [See the edited retry screen](docs/test-results/assembly-review-inputs/edited-scene.png) in *Sky Crossing*.
+
 [Start with a blank project](docs/FIRST_2D_GAME.md) or [add Save and Continue](docs/GAME_PROGRESS.md). You can hand off an editable **Godot 4** project or [export a standalone Linux x86_64 game](docs/LINUX_PLAYER.md). Both reference games [started without development tools](docs/test-results/linux-player/README.md). In the source editor you can [resume a playtest and send a save to another tester](docs/EDITOR_PROGRESS.md#move-a-playtest-save-between-editors) or [recover an interrupted save](docs/EDITOR_PROGRESS.md#recover-an-interrupted-playtest-save).
 
 [Follow a desktop export](docs/test-results/prepared-editor/README.md) from the World search field to a downloaded ZIP. The test used an isolated Linux editor build. The last [installed Linux check](docs/test-results/release-0.4.2/README.md#installed-checks) used 0.4.2.
@@ -98,4 +100,4 @@ For a local edit, [find the owning module](docs/ARCHITECTURE.md#reading-and-exte
 
 [Contributing](.github/CONTRIBUTING.md) · [0.5.0 goals](docs/MILESTONE_0.5.0.md) · [Issues](https://github.com/Team-silvortex/viento-studio/issues) · [Security](.github/SECURITY.md) · [GPLv3](LICENSE)
 
-[0.4.6 release notes](docs/RELEASE_0.4.6.md) · [Source checks](docs/test-results/release-0.4.6/README.md) · [History](docs/history/README.md) · [Documentation policy](docs/DOCUMENTATION.md) · [Archived Chinese README](README.zh-CN.md)
+[0.4.7 release notes](docs/RELEASE_0.4.7.md) · [Source checks](docs/test-results/release-0.4.7/README.md) · [History](docs/history/README.md) · [Documentation policy](docs/DOCUMENTATION.md) · [Archived Chinese README](README.zh-CN.md)

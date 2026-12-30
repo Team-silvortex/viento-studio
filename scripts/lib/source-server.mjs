@@ -10,7 +10,9 @@ import { LESELANG_API_PATHS } from '../../engine/leselang-control.mjs';
 // Only packaged views and explicitly registered host commands can be
 // requested. The indexed directory is never mounted as web content.
 const shared = [
-  ...['source-limits', 'source-text', 'source-position', 'source-language', 'source-workspace', 'source-contract'].map(name => 'engine/' + name + '.mjs'),
+  'modules/app-native-text.js', 'modules/app-keyboard.js', 'modules/app-editor-history.js',
+  ...['source-limits', 'source-text', 'source-position', 'source-indentation', 'source-language',
+    'source-workspace', 'source-contract'].map(name => 'engine/' + name + '.mjs'),
   ...['view.js', 'language.js', 'edit.js', 'input.js', 'search.js', 'review.js', 'source-control.js', 'syntax.js', 'shell.js',
     'preview.css', 'edit.css', 'workspace.css'].map(name => 'source-workspace/' + name),
   ...['index.js', 'settings.js', 'settings.css', 'languages.js', 'messages.js', 'en.js', 'ja.js'].map(name => 'i18n/' + name),

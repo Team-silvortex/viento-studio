@@ -32,6 +32,18 @@
 .project-build button:disabled, .project-build select:disabled { opacity: .55; cursor: default; }
 .project-build [hidden] { display: none !important; }
 .build-summary h3 { margin-top: 0; }
+.build-scene-changes { padding-block: 10px; border-block: 1px solid #c1d6c9; overflow-wrap: anywhere; }
+.build-scene-changes :is(h4, p, ul) { margin: 0; }
+.build-scene-changes .build-scene-scope { font-weight: 600; color: #284e42; }
+.build-scene-changes .build-hint { margin-block: 3px 6px; font-size: 14px; }
+.build-scene-changes summary { padding-block: 5px; font-weight: 600; cursor: pointer; }
+.build-scene-changes ul { padding: 0; list-style: none; display: grid; gap: 6px; }
+.build-scene-changes li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: 8px; background: #fff; }
+.build-scene-change-info { display: grid; gap: 2px; flex: 1 1 200px; min-width: 0; line-height: 1.45; }
+.build-scene-change-info span { font-size: 14px; color: #226247; }
+.build-scene-changes [data-change=removed] span { color: #8c4721; }
+.build-scene-changes [data-change=unchanged] span { color: #536d64; }
+.build-scene-changes .doc-btn { max-width: 100%; white-space: normal; }
 .build-monospace { font: 12px monospace; overflow-wrap: anywhere; }
 .build-playtest { margin-block: 10px; padding: 12px; border: 1px solid #94b4a2; border-radius: 10px; line-height: 1.6; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .build-hint { font-size: 13px; line-height: 1.7; color: #536d64; }

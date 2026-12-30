@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { createHash, webcrypto } from 'node:crypto';
 import '../adapters/node-studio-core.mjs';
-import { dialogHarness, flushDialogs } from './dialog-harness.mjs';
+import { dialogHarness, dialogDigests } from './dialog-harness.mjs';
 import { setupSceneBehaviorCreateMenu } from '../../web/modules/app-scene-behavior-create-menu.js';
 import { discoverGodotProjectMenuParameterContract } from '../../engine/godot-project-menu-parameters.mjs';
 import { GODOT_PROJECT_MENU_SCRIPT } from '../../engine/godot-project-menu-script.mjs';
@@ -33,7 +33,7 @@ function directory(assemblyObjectId = null) {
     selectedAssembly: assemblyObjectId ? { ...assemblies.find(row => row.objectId === assemblyObjectId), members: [{ ...scene(), name: 'Current' }, named(2, 'Game <b>', 'documents/scenes/game.json'), named(3, 'Retry <b>', 'documents/scenes/retry.json')], inputMap: null, actions: [] } : null };
 }
 const deferred = () => { let resolve, reject; const promise = new Promise((yes, no) => { resolve = yes; reject = no; }); return { promise, resolve, reject }; };
-const settle = async () => { for (let index = 0; index < 3; index++) { await flushDialogs(); await new Promise(resolve => setTimeout(resolve, 2)); } };
+const { subtle, settle } = dialogDigests(webcrypto.subtle);
 async function helperFixture(t, options = {}) {
   const h = await dialogHarness('app-scene-behavior-create'), container = h.document.createElement('section'), control = h.document.createElement('textarea'); h.document.body.append(control, container); control.value = 'parameters';
   const state = { available: true, current: true, pending: false, session: {}, catalog: {}, source: { objectId: id(9), sourcePath: 'documents/scripts/menu.txt', sourceRevision: revision('script'), parameterContract: contract() }, bindingId: id(40), instanceId: id(8),
@@ -176,7 +176,7 @@ function receipt(request, data) {
 async function parentFixture(t, options = {}) {
   let serial = 50; const data = creationCatalog(), reads = [], commands = [], intents = [], context = { editable: true, dirty: false, creating: false, busy: false, visible: true, session: 'build:1', sceneId: id(1), sourceToken: 'scene:1', referencesAvailable: options.available ?? true };
   if (options.actionContract) data.sources[0].parameterContract = copy(options.actionContract);
-  const h = await dialogHarness('app-scene-behavior-create', { SCENE_BEHAVIOR_LIMITS, createSceneBehaviorCreationDraft: input => createSceneBehaviorCreationDraft(transport(input)), applySceneBehaviorCreateParameterSources: input => applySceneBehaviorCreateParameterSources(transport(input)), crypto: { subtle: webcrypto.subtle, randomUUID: () => id(++serial) }, t: (key, ...args) => key.replace(/\{(\d+)\}/g, (_, n) => String(args[n] ?? '')) });
+  const h = await dialogHarness('app-scene-behavior-create', { SCENE_BEHAVIOR_LIMITS, createSceneBehaviorCreationDraft: input => createSceneBehaviorCreationDraft(transport(input)), applySceneBehaviorCreateParameterSources: input => applySceneBehaviorCreateParameterSources(transport(input)), crypto: { subtle, randomUUID: () => id(++serial) }, t: (key, ...args) => key.replace(/\{(\d+)\}/g, (_, n) => String(args[n] ?? '')) });
   const controller = h.runtime.setupSceneBehaviorCreate({ getContext: () => context, inspect: async () => copy(data), command: async request => { commands.push(copy(request)); return options.command ? options.command(request, data) : receipt(request, data); }, requestScriptCreation: async intent => { intents.push(intent); return false; }, ...(options.noPort ? {} : { getReferences: async request => { reads.push(copy(request)); return options.read ? options.read(request, reads.length) : directory(request.assemblyObjectId); } }) });
   controller.setAvailable(true, ['behavior.create']); t.after(() => controller.dispose());
   const el = suffix => h.element('sceneBehaviorCreate' + suffix), menu = suffix => h.element('sceneBehaviorCreateMenu' + suffix), set = (suffix, value, event = 'input') => { el(suffix).value = value; el(suffix).dispatch(event); }, select = (suffix, value) => { menu(suffix).value = value; menu(suffix).dispatch(['NewId', 'NewLabel'].includes(suffix) ? 'input' : 'change'); };

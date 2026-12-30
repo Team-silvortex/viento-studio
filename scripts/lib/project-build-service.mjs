@@ -9,6 +9,7 @@ import { createPreviewProgressState, observePreviewProgress } from '../../engine
 import { PLAYTEST } from '../../engine/project-playtest.mjs';
 import { createJobRetention, retainJobOutput, retainJobEvent } from './project-task-output.mjs';
 import { captureDiagnosticBaseline } from '../../engine/build-diagnostic-changes.mjs';
+import { captureSceneBaseline, compareSceneBaselines } from '../../engine/build-scene-changes.mjs';
 import { captureBuildStatusJob, createProjectBuildReads } from '../../engine/project-build-reads.mjs';
 import { checkBuildRequest } from '../../engine/project-build-request.mjs';
 import { captureBuildTask, bindBuildRun } from '../../engine/project-build-run.mjs';
@@ -72,8 +73,8 @@ export function createProjectBuildService(root, {
   };
   let closed = false, closePromise, job = null, active = null;
   // Only the immediately preceding plan may be compared. Keep the detached
-  // diagnostic keys private, never the old job, source or execution logs.
-  let previousPlan = null, planWorkspaceId = null;
+  // diagnostic keys and member digests private, never the old job or logs.
+  let previousPlan = null, planWorkspaceId = null, sceneBaseline = null;
   let probe = null, candidateKey, deliveryOperation = null;
   let toolStatus = createExecutionToolStatus({ backendId, status: 'unchecked' });
   let scenes = [], previewDocuments = [], catalogAt = 0, catalogRead, workspaceId = null, catalogDiagnostic = null;
@@ -230,11 +231,11 @@ export function createProjectBuildService(root, {
     if (event.phase) job.phase = event.phase;
   }
 
-  async function runJob(payload, controller, previewGrant) {
+  async function runJob(payload, controller, previewGrant, previousScenes) {
     const owner = job;
     const ownedProgress = event => { if (job === owner && active?.controller === controller) progress(event); };
     try {
-      let result;
+      let result, assembly;
       const sceneId = job.sceneId;
       if (payload.action === 'suite-run') {
         const entry=artifacts.runnable(payload.buildId);
@@ -247,10 +248,14 @@ export function createProjectBuildService(root, {
         if(result.lastRecord?.verification)job.verification=clone(result.lastRecord.verification);
       } else if (payload.action === 'plan') {
         const captured = await captureBuildSnapshot(root, sceneId, { signal: controller.signal, selection: payload.selection });
+        controller.signal.throwIfAborted();
         const diagnostics = captured.ok ? [...captured.diagnostics, ...checkExecutionBackendSupport(adapter.descriptor, { operation: 'build', platform: process.platform, plan: captured.plan })] : captured.diagnostics;
         const errors = diagnostics.some(item => item.severity !== 'warning');
         result = { ok: !errors, status: errors ? 'failed' : 'succeeded', diagnostics };
-        if (result.ok) job.plan = { snapshotId: captured.snapshotId, ...summarizeBuildTargetPlan(captured.plan) };
+        if (result.ok) {
+          job.plan = { snapshotId: captured.snapshotId, ...summarizeBuildTargetPlan(captured.plan) };
+          if (captured.plan.kind === 'project') assembly = captured.plan;
+        }
       } else if (payload.action === 'build') {
         const output = artifacts.outputDirectory(job.id);
         result = await buildProject({ root, targetId: sceneId, tool, backendId, backendRegistry, output, signal: controller.signal,
@@ -335,6 +340,11 @@ export function createProjectBuildService(root, {
           severity: 'warning', code: limitCode,
           message: 'Further input action suggestions were omitted. Check the reported behavior bindings.', omittedCount: total - retained };
       }
+      if (assembly && job === owner && !closed && !controller.signal.aborted && !job.diagnosticsIncomplete) {
+        sceneBaseline = captureSceneBaseline(job, assembly, buildHash);
+        const changes = compareSceneBaselines(previousScenes, sceneBaseline);
+        if (changes) job.plan.sceneChanges = changes;
+      }
     } catch (error) {
       job.status = controller.signal.aborted ? 'cancelled' : 'failed';
       if (job.kind === 'plan') job.diagnosticsIncomplete = true;
@@ -396,7 +406,7 @@ export function createProjectBuildService(root, {
       sourceVersion:item.sourceVersion,state:'queued',executionStatus:null,sessionId:null,checkCount:item.document.case.checks.length,
       reportAvailable:false,passedChecks:0,failedChecks:0,unavailableChecks:0}));
     memberReports.clear();
-    previousPlan = null; planWorkspaceId = null;
+    previousPlan = null; planWorkspaceId = null; sceneBaseline = null;
     job={id:randomUUID(),kind:'suite',sceneId:entry.sceneId,backendId,buildId:entry.id,snapshotId:entry.snapshotId,
       status:'running',phase:'tool',createdAt:new Date().toISOString(),diagnostics:[],events:[],logs:'',retention:createJobRetention(),plan:null,runtime:null,
       suite:{documentId:capture.documentId,sourceVersion:capture.sourceVersion,sceneObjectId:capture.sceneObjectId,
@@ -520,6 +530,8 @@ export function createProjectBuildService(root, {
       && planWorkspaceId === workspaceId && job.sceneId === payload.sceneId && job.targetKind === payload.targetKind
       && (!job.selection || !payload.selection || job.selection.worldId === payload.selection.worldId)
       ? captureDiagnosticBaseline(job) : null;
+    const previousScenes = previousPlan && previousPlan.jobId === sceneBaseline?.jobId ? sceneBaseline : null;
+    sceneBaseline = null;
     planWorkspaceId = payload.action === 'plan' ? workspaceId : null;
     job = { id: randomUUID(), kind: payload.action, sceneId: payload.sceneId || controlBuild.sceneId,
       ...(previousPlan ? { previousPlanJobId: previousPlan.jobId } : {}),
@@ -542,7 +554,7 @@ export function createProjectBuildService(root, {
     // Start on a microtask after registering the owner; normal HTTP completion
     // does not cancel this task. Reopening the panel resumes observing it.
     active = { controller, promise: null };
-    active.promise = Promise.resolve().then(() => runJob(payload, controller, previewGrant));
+    active.promise = Promise.resolve().then(() => runJob(payload, controller, previewGrant, previousScenes));
     return status();
   }
 
@@ -586,7 +598,7 @@ export function createProjectBuildService(root, {
       controller.signal.throwIfAborted();
       owner.task = createPlayerTask(options.inspection, controller.signal);
       job = owner.task.job;
-      previousPlan = null; planWorkspaceId = null;
+      previousPlan = null; planWorkspaceId = null; sceneBaseline = null;
       return planPlayerDelivery({ ...options, scratchRoot: cacheRoot, onPhase: owner.task.onPhase });
     };
     try {
@@ -608,7 +620,7 @@ export function createProjectBuildService(root, {
     ...(progressPreview.available ? { observePreviewTransfer: progressPreview.observeTransfer, observePreviewRecovery: progressPreview.observeRecovery } : {}),
     command, deliveryPlan, close() {
     if (closePromise) return closePromise;
-    closed = true; previousPlan = null;
+    closed = true; previousPlan = null; sceneBaseline = null;
     progressPreview.invalidate();
     if (active) { job.phase = 'cancelling'; active.controller.abort(); }
     if (probe) probe.controller.abort();

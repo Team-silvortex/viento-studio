@@ -1,5 +1,6 @@
 import { documentBody } from '../../engine/document-presentation.mjs';
 import { displayCategory, usesVientoDisplay } from '../../engine/document-catalog.mjs';
+import { sourceFileName } from '../../engine/source-path.mjs';
 
 // The view receives a lookup and a selection request. It never opens a
 // source, writes a document or decides whether an editor can be closed.
@@ -7,6 +8,10 @@ export function createDocumentView({ document, elements, workspace, getDocByPath
   labels: CATEGORY_LABELS, tags: CATEGORY_TAG, text: APP_RUNTIME_TEXTS, draw, report }) {
   const { titleEl, subtitleEl, metaEl, sectionEl, galleryEl, contentEl, typeChipEl, groupChipEl, pathChipEl } = elements;
   const LIST_UI_TEXT = APP_RUNTIME_TEXTS.list;
+  // A newly created row is made from the confirmed text itself. Its
+  // fallback cards still describe the file even before the first rebuild.
+  const staleCatalog = doc => typeof doc._sourceRenderedText === 'string'
+    && (doc.content !== doc._sourceRenderedText || Boolean(doc.layout || doc.blocks?.length));
   let displayed = null, revision, source;
 
   function documentLinkButton(reference, className = 'document-link') {
@@ -97,7 +102,7 @@ export function createDocumentView({ document, elements, workspace, getDocByPath
   function renderMeta(doc) {
     metaEl.innerHTML = '';
     const category = displayCategory(doc, workspace());
-    titleEl.textContent = doc.meta?.title || doc.title || doc.name;
+    titleEl.textContent = staleCatalog(doc) ? sourceFileName(doc.sourcePath || doc.path || '') : doc.meta?.title || doc.title || doc.name;
 
     if (typeChipEl) {
       typeChipEl.textContent = `${APP_RUNTIME_TEXTS.listMeta.typeLabelPrefix}${CATEGORY_LABELS[category] || category || APP_RUNTIME_TEXTS.list.otherFallback}`;
@@ -135,6 +140,14 @@ export function createDocumentView({ document, elements, workspace, getDocByPath
     tags.appendChild(tag);
     metaEl.appendChild(tags);
 
+    if (staleCatalog(doc)) {
+      const notice = document.createElement('span');
+      notice.textContent = doc._sourceRenderedText.trim()
+        ? t('正在显示最近读取的原文。在编辑模式下选择“刷新预览”可更新卡片。')
+        : t('最近读取的原文为空。在编辑模式下选择“刷新预览”可更新卡片。');
+      tags.appendChild(notice);
+      return;
+    }
     const baseCards = draw.metadata(doc);
     let metadataTarget = metaEl;
     if (doc.layout?.schemaVersion === 'viento-layout-v1') {
@@ -185,14 +198,20 @@ export function createDocumentView({ document, elements, workspace, getDocByPath
 
   function show(doc) {
     const legacy = usesVientoDisplay(doc, workspace());
-    draw.banner(doc, legacy);
+    // An older index cannot describe a newer file. Keep navigation available
+    // but never present its cards or images alongside the new source.
+    const raw = staleCatalog(doc);
+    if (raw) elements.bannerEl?.replaceChildren();
+    else draw.banner(doc, legacy);
     renderMeta(doc);
     sectionEl.replaceChildren();
     sectionEl.classList.toggle('document-layout', doc.layout?.schemaVersion === 'viento-layout-v1');
     const navigation = renderDocumentNavigation(doc);
     if (navigation) sectionEl.appendChild(navigation);
-    for (const card of draw.cards(doc, legacy)) if (card) sectionEl.appendChild(card);
-    renderGallery(draw.images(doc, legacy), doc.meta?.title || doc.title || doc.name || doc.path);
+    if (!raw) {
+      for (const card of draw.cards(doc, legacy)) if (card) sectionEl.appendChild(card);
+    }
+    renderGallery(raw ? [] : draw.images(doc, legacy), doc.meta?.title || doc.title || doc.name || doc.path);
     if (content(doc) === false) return;
     displayed = doc;
     revision = doc._sourceVersion;
@@ -200,7 +219,7 @@ export function createDocumentView({ document, elements, workspace, getDocByPath
   }
 
   function relabel(doc) {
-    draw.labels(doc, usesVientoDisplay(doc, workspace()));
+    if (!staleCatalog(doc)) draw.labels(doc, usesVientoDisplay(doc, workspace()));
     const open = metaEl?.querySelector('.document-file-details')?.open;
     renderMeta(doc);
     const details = metaEl?.querySelector('.document-file-details');
@@ -223,6 +242,9 @@ export function createDocumentView({ document, elements, workspace, getDocByPath
 
   return {
     show, reset, relabel, content, failure, owned, metadata: renderMeta, gallery: renderGallery,
-    current: doc => doc === displayed && revision === doc._sourceVersion && source === doc._sourceRenderedText,
+    // A first background read supplies a write revision. It does not
+    // change the rendered catalog or justify closing the reader's details.
+    current: doc => doc === displayed && source === doc._sourceRenderedText
+      && (source === undefined || revision === doc._sourceVersion),
   };
 }

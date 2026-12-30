@@ -6,7 +6,7 @@ import { GODOT_CHARACTER_HEALTH_DEFAULTS as healthDefaults } from '../../../engi
 import { GODOT_PLATFORMER_COURSE_DEFAULTS as courseDefaults } from '../../../engine/godot-platformer-course-script.mjs';
 
 export async function createBehaviors(ports, { scene, loss, assembly, player, spikes, track, clip }) {
-  const { click, fill, ready, wait, evaluate, authors, read, saved, savedIdle, leaveEditor,
+  const { click, fill, ready, wait, evaluate, authors, read, saved, saveOrdinary, leaveEditor,
     selectScene, closeBuild, capture, commandFor, lese, report } = ports;
   const scripts = {}, starters = listScriptStarters();
   const el = selector => 'document.querySelector(' + JSON.stringify(selector) + ')';
@@ -29,9 +29,7 @@ export async function createBehaviors(ports, { scene, loss, assembly, player, sp
     await wait(() => evaluate(editor + '.isCreating && !' + el('#scriptCreateDialog') + '.open'), 'script draft ' + name);
     assert.equal(await value('#docSourceEditor'), expected);
     assert.deepEqual(await authors(), before);
-    await click('#docSaveBtn');
-    const script = await saved(file);
-    await savedIdle();
+    const script = await saveOrdinary(file);
     assert.equal(await read(file), expected);
     assert.deepEqual(changes(before, await authors()), [file, meta(script.id)].sort());
     scripts[name] = script.id;

@@ -5,9 +5,9 @@ import { setupSourcePosition } from './app-source-position.js';
 import { setupSourceIndentation } from './app-source-indentation.js';
 
 // Text tools share a live surface, never a save or scene-command port.
-export function mountSourceTools({ textarea, container, getContext, visible }) {
+export function mountSourceTools({ textarea, container, getContext, visible, historyPanel }) {
   const source = { textarea, container, getContext };
-  setupSourceHistory(source);
+  setupSourceHistory({ ...source, historyPanel });
   const indentation = setupSourceIndentation(source);
   const position = setupSourcePosition(source);
   const search = setupSourceSearch(source);

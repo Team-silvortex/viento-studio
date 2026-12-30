@@ -5,6 +5,7 @@ import { parseTextContent } from './parser.mjs';
 import { parserOptionsForSource } from './legacy-profile.mjs';
 import { splitValueFields } from './document-values.mjs';
 import { sectionFields } from './section-fields.mjs';
+import { MEDIA_KINDS } from './media-format.mjs';
 
 const invalid = message => userError(message, 400, 'field_draft_invalid');
 const number = /^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/;
@@ -85,12 +86,18 @@ export function createDocumentFieldDraft(content, sourcePath, descriptor = {}, {
           if (isScalar(key) && names.has(key.value)) repeated.add(key.value);
           else if (isScalar(key)) names.add(key.value);
         }
+        let typeField, srcField;
         for (const pair of node.items) {
           if (!isScalar(pair.key) || pair.key.value === null || pair.key.anchor || pair.key.tag) { omitted++; continue; }
-          visit(pair.value, [...keys, String(pair.key.value)], depth + 1,
-            pair.key.value === 'src' && ['image', 'video', 'audio'].includes(node.get('type')) ? node.get('type') : false,
+          const field = visit(pair.value, [...keys, String(pair.key.value)], depth + 1,
+            pair.key.value === 'src' && MEDIA_KINDS.includes(node.get('type')) ? node.get('type') : false,
             named && typeof pair.key.value === 'string' && !repeated.has(pair.key.value));
+          if (pair.key.value === 'type') typeField = typeField === undefined && field?.kind === 'string' ? field : null;
+          if (pair.key.value === 'src') srcField = srcField === undefined && field?.kind === 'string' ? field : null;
         }
+        // Bind only direct, unique siblings within this map. Display labels
+        // may repeat across array entries and are not field identities.
+        if (typeField && srcField) srcField.mediaTypeFieldId = typeField.id;
       } else if (isSeq(node)) {
         if (!node.items.length) omitted++;
         node.items.forEach((value, index) => visit(value, [...keys, `[${index + 1}]`], depth + 1, false, false));
@@ -99,10 +106,17 @@ export function createDocumentFieldDraft(content, sourcePath, descriptor = {}, {
         const start = node.range[0] + bom, end = node.range[1] + bom;
         const raw = content.slice(start, end);
         const value = kind === 'number' && number.test(raw) ? raw : String(node.value);
+        // A YAML block's header (unlike an ordinary scalar's comment)
+        // is inside the replacement span. Retain its spacing and notes
+        // beside the quoted replacement, including an empty final block.
+        const header = node.srcToken?.type === 'block-scalar'
+          ? node.srcToken.props.filter(token => token.type === 'space' || token.type === 'comment')
+            .map(token => token.source).join('') : '';
         add({ key: keys[0] || '', group: groupFor(keys[0]) ?? (keys.length > 1 ? keys[0] : ''),
           label: keys.length > 1 ? keys.slice(1).join(' / ') : keys[0] || '$', kind, value, start, end, mediaReference,
           // A block scalar consumes its final line break. Keep the following key on a new line.
-          suffix: raw.match(/(?:\r\n|\r|\n)$/)?.[0] || '' }, named && keys.length ? keys : undefined);
+          suffix: header + (raw.match(/(?:\r\n|\r|\n)$/)?.[0] || '') }, named && keys.length ? keys : undefined);
+        return fields.at(-1);
       } else omitted++;
     };
     visit(parsed.contents);

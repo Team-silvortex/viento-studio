@@ -44,7 +44,7 @@
   flex-direction: column;
 }
 
-.is-editor-mode .topbar { flex-shrink: 0; }
+.is-editor-mode .topbar { flex-shrink: 0; max-height: 40vh; max-height: 40dvh; overflow: auto; }
 .is-editor-mode .topbar-inner { max-width: none; padding: 10px 20px; flex-wrap: wrap; }
 .is-editor-mode .brand, .is-editor-mode .brand-copy { min-width: 0; }
 .is-editor-mode .brand-badge { width: 32px; height: 32px; border-radius: 9px; flex-shrink: 0; }
@@ -81,19 +81,32 @@
   scrollbar-gutter: auto;
 }
 
-.is-editor-mode .left-shell { flex-shrink: 0; padding: 0 4px; margin-bottom: 12px; }
+/* Many categories or a failed read must leave room for the document list.
+   Use one scroll area for all sidebar tools, including the diagnostic rows. */
+.is-editor-mode .left-shell { flex-shrink: 0; max-height: 60%; overflow: auto; padding: 0 4px; margin-bottom: 12px; }
+.is-editor-mode .left-shell, .is-editor-mode .toolbar { grid-template-columns: minmax(0, 1fr); }
+.is-editor-mode .status-row { flex-wrap: wrap; overflow-wrap: anywhere; }
+.is-editor-mode .tab-btn { max-width: 100%; overflow-wrap: anywhere; }
 .is-editor-mode .left-stats, .is-editor-mode .left-legend { display: none; }
 .is-editor-mode .doc-list { flex: 1; min-height: 0; overflow: auto; grid-auto-rows: max-content; align-content: start; scrollbar-gutter: stable; }
 .is-editor-mode .status { font-size: 11px; line-height: 1.6; }
 .is-editor-mode .doc-item { padding: 10px; border-radius: 7px; }
 .is-editor-mode .doc-item-main { font-size: 13px; }
 .is-editor-mode .doc-item-sub { font-size: 11px; line-height: 1.6; }
-.is-editor-mode .runtime-error-panel { max-height: 180px; overflow: auto; }
+.is-editor-mode .runtime-error-list { max-height: none; overflow: visible; }
 .is-editor-mode .right { padding: 0; overflow: hidden; scrollbar-gutter: auto; }
 /* Reading rows keep their content height inside the scrollable workspace. */
 .is-editor-mode .content-frame { height: 100%; overflow: auto; padding: 16px; grid-auto-rows: max-content; align-content: start; }
 .is-editor-mode.is-sidebar-collapsed .layout { grid-template-columns: minmax(0, 1fr); }
 .is-editor-mode.is-sidebar-collapsed .left { display: none; }
+
+/* When even a single row would be clipped, use the full available
+   sidebar height for whichever control the author scrolls into view. */
+@media (max-height: 380px) {
+  .is-editor-mode .left { display: block; overflow: auto; }
+  .is-editor-mode .left-shell { max-height: none; overflow: visible; }
+  .is-editor-mode .doc-list { overflow: visible; scrollbar-gutter: auto; }
+}
 
 .is-writing .content-frame { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
 .is-writing .content-frame > :not(.doc-meta) { display: none; }
@@ -121,7 +134,20 @@
   text-overflow: ellipsis;
 }
 .is-creating .doc-title { display: none; }
-.is-creating .doc-create-title { display: block; }
+.is-creating .doc-create-title {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  white-space: normal;
+}
+.doc-create-type-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  font-weight: 500;
+  color: #afc8ec;
+}
 
 .doc-edit-panel { min-width: 0; }
 .is-writing .doc-edit-panel {
@@ -220,19 +246,62 @@
 .doc-field-cell { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 6px 8px; }
 .doc-field-input { display: block; box-sizing: border-box; width: 100%; min-width: 0; min-height: 36px; padding: 8px 10px; border: 1px solid #364b65; border-radius: 5px; background: #0b1524; color: #e2e8f1; font: inherit; font-size: 13px; line-height: 1.65; }
 textarea.doc-field-input { resize: vertical; }
+/* Count wrapped rows as well as explicit newlines. A short media reference
+   can span several rows, especially beside Reset on a narrow display. */
+@supports (field-sizing: content) {
+  textarea.doc-field-input {
+    field-sizing: content;
+    min-height: calc(1lh + 18px);
+    max-height: calc(6lh + 18px);
+    overflow-wrap: anywhere;
+  }
+}
 .doc-field-input:focus-visible { outline: 2px solid #85d6bd; outline-offset: 1px; }
 .doc-field-input[aria-invalid="true"] { border-color: #ee9999; }
 .doc-field-error { grid-column: 1 / -1; color: #eeaaaa; font-size: 12px; }
 .doc-field-reset { opacity: .8; }
 .doc-field-reset:disabled { opacity: .3; }
-/* A wrapped toolbar can be taller than the entire field viewport. Keep
-   Save reachable above it and let the document header scroll away. */
+/* Wrapped controls can consume a short window. Let the outer pane scroll
+   before the editor loses its writing area, including with Find open.
+   Bound the block list's initial height so long documents scroll inside it. */
+.is-writing .content-frame:has(.doc-editor-wrap:not([hidden]), .doc-block-editor:not(.is-hidden)) {
+  overflow: auto;
+  scroll-padding-block: 8px;
+}
+.is-writing :is(.doc-meta, .doc-edit-panel, .doc-editor-surface):has(.doc-editor-wrap:not([hidden]), .doc-block-editor:not(.is-hidden), .doc-field-editor:not(.is-hidden)) {
+  flex: 1 0 auto;
+}
+.is-writing .doc-editor-surface:has(.doc-block-editor:not(.is-hidden)) { height: 12rem; }
+.is-writing .content-frame:has(.doc-field-editor:not(.is-hidden)) { overflow: auto; scroll-padding-block: 8px 76px; }
+.is-writing .doc-edit-panel:has(.doc-field-editor:not(.is-hidden)) .doc-edit-footer { position: sticky; bottom: 0; }
+/* In a short desktop pane the sticky filters can occupy the entire list.
+   Keep a few writable rows below them, even beside a stacked preview. */
+@media (min-width: 761px) and (min-height: 551px) {
+  .is-writing .doc-editor-surface:has(.doc-field-editor:not(.is-hidden)) {
+    height: calc(var(--field-toolbar-height, 6rem) + 6rem);
+  }
+  .doc-field-editor { scroll-padding-block: calc(var(--field-toolbar-height, 0px) + 6px) 6px; }
+}
+@media (min-width: 761px) and (max-width: 1100px) and (min-height: 551px) {
+  .is-writing .doc-editor-surface:has(.doc-field-editor:not(.is-hidden)):has(.doc-media-preview:not([hidden])) {
+    height: calc(var(--field-toolbar-height, 6rem) + 13rem);
+  }
+}
+.is-writing .doc-editor-wrap > textarea.doc-editor {
+  flex: 1 0 auto;
+  height: calc(4lh + 48px);
+  min-height: calc(4lh + 48px);
+}
+
 @media (max-width: 760px), (max-height: 550px) {
-  .is-writing .content-frame:has(.doc-field-editor:not(.is-hidden)) { overflow: auto; scroll-padding-block: 8px 76px; }
   .is-writing :is(.doc-meta, .doc-edit-panel, .doc-editor-surface):has(.doc-field-editor:not(.is-hidden)),
   .is-writing .doc-field-editor { flex: 1 0 auto; overflow: visible; }
-  .is-writing .doc-edit-panel:has(.doc-field-editor:not(.is-hidden)) .doc-edit-footer { position: sticky; bottom: 0; }
   .doc-field-toolbar { position: static; gap: 8px 10px; }
+}
+/* Before the preview stacks below the fields, its column and the field
+   list must share the available width even in a short window. */
+@media (min-width: 1101px) and (max-height: 550px) {
+  .is-writing .doc-field-editor { flex: 1 1 0; }
 }
 @media (max-width: 760px) {
   .doc-field-editor { padding-inline: 12px; }
@@ -256,6 +325,17 @@ textarea.doc-field-input { resize: vertical; }
 .doc-edit-shortcut kbd { font: inherit; color: #b4c3d8; }
 
 @media (max-width: 1100px) {
+  /* Let the diagnostic use the available width below the draft state and
+     counters. Long translations must not be squeezed between the two. */
+  .is-writing .doc-edit-footer { row-gap: 4px; }
+  .doc-edit-feedback { display: contents; }
+  .doc-edit-dirty-indicator { max-width: 100%; overflow-wrap: anywhere; }
+  .doc-edit-status { flex: 1 0 100%; order: 1; }
+  .is-writing .doc-editor-wrap:not([hidden]) { flex: 1 0 auto; }
+  .is-writing .doc-editor-surface:has(.doc-block-editor:not(.is-hidden), .doc-editor-wrap:not([hidden])):has(.doc-media-preview:not([hidden])) .doc-media-preview {
+    min-height: 7rem;
+  }
+  .is-writing .doc-editor-surface:has(.doc-block-editor:not(.is-hidden)):has(.doc-media-preview:not([hidden])) { height: 19rem; }
   .is-editor-mode .layout { grid-template-columns: 248px minmax(0, 1fr); }
   .is-writing .doc-heading { padding: 16px 20px 12px; }
   .is-writing .doc-edit-toolbar { padding-inline: 20px; gap: 8px; }
@@ -287,9 +367,7 @@ textarea.doc-field-input { resize: vertical; }
   .is-writing .doc-editor { padding: 18px 16px; font-size: 16px; }
   .is-writing .doc-block-editor { padding: 8px 12px 20px; }
   .is-writing .doc-block-editor-text { font-size: 16px; }
-  .is-writing .doc-edit-footer { padding: 10px 14px; gap: 6px; }
-  .doc-edit-feedback { flex-basis: 100%; align-items: start; }
-  .doc-edit-support { margin-left: 0; }
+  .is-writing .doc-edit-footer { padding: 8px 14px; column-gap: 6px; }
   .is-creating .doc-create-fields { grid-template-columns: minmax(0, 1fr); padding: 12px 16px; gap: 12px; }
   .doc-create-type-select, .doc-create-path-input { font-size: 16px; }
 }
@@ -348,9 +426,13 @@ ul.doc-package-entries { padding: 12px 12px 12px 30px; overflow-wrap: anywhere; 
 .project-settings header, .project-settings-actions { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .project-settings h2 { margin: 0; }
 .project-settings p { color: #a6bad0; font-size: 13px; line-height: 1.6; }
-.project-settings #projectSettingsMessage { white-space: pre-wrap; color: #8bdabc; }
-.project-settings-grid { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 24px; }
-.project-settings aside { display: flex; flex-direction: column; gap: 10px; }
+.project-settings #projectSettingsMessage { white-space: pre-wrap; overflow-wrap: anywhere; color: #8bdabc; }
+.project-settings #projectSettingsMessage.is-warning { color: var(--warning, #ffd28a); }
+.project-settings-grid { display: grid; grid-template-columns: minmax(12.5rem, 22%) minmax(0, 1fr); gap: 24px; }
+.project-settings aside { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+/* A native list can repeat the tallest wrapped option for every row in
+   size="9". Leave room for New type and let the list scroll on its own. */
+.project-settings aside select { max-height: clamp(8rem, 100vh - 26rem, 18rem); }
 .project-settings fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .project-settings label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; margin: 10px 0; }
 .project-settings input, .project-settings select, .project-settings textarea { box-sizing: border-box; width: 100%; min-width: 0; background: #0a1423; color: #e4f0fb; border: 1px solid #395069; padding: 9px; border-radius: 7px; font: inherit; }
@@ -448,11 +530,23 @@ ul.doc-package-entries { padding: 12px 12px 12px 30px; overflow-wrap: anywhere; 
 .project-settings > footer { padding-top: 14px; border-top: 1px solid #2b4158; margin-top: 14px; }
 .project-settings-grid > aside { align-self: start; position: sticky; top: 0; padding-top: 4px; background: #101b2b; }
 .project-settings button:focus-visible, .project-settings summary:focus-visible { outline: 2px solid #85d8ba; outline-offset: 3px; }
-@media (max-width: 720px) { .project-settings-grid > aside { position: static; } }
+@media (max-width: 720px), (max-height: 680px) { .project-settings-grid > aside { position: static; } }
 .project-settings { color-scheme: dark; }
 .project-settings #projectSettingsMessage { flex-shrink: 0; max-height: 80px; overflow: auto; margin: 8px 0; }
-.project-settings #projectTypeList option { color: #e4f0fb; background: #0a1423; padding: 3px 4px; }
+.project-settings #projectTypeList option {
+  color: #e4f0fb; background: #0a1423; padding: 3px 4px;
+  white-space: normal; overflow-wrap: anywhere;
+}
 .project-settings #projectTypeList option:checked { color: #eafff6; background: #254a45; }
+.project-settings > header > div { min-width: 0; overflow-wrap: anywhere; }
+
+/* With a wrapped title, warning and two rows of actions the fixed chrome
+   can consume the entire dialog. Let the whole form scroll together. */
+@media (max-height: 500px), (max-width: 540px) and (max-height: 680px) {
+  .project-settings { padding: 14px; overflow: auto; overscroll-behavior: contain; }
+  .project-settings-body { flex: none; overflow: visible; padding-right: 0; }
+  .project-settings #projectSettingsMessage { max-height: none; }
+}
 
 /* The saved capability report remains independent of the template form. */
 .project-capabilities { border: 1px solid #2b4158; border-radius: 8px; padding: 0 12px; margin: 0 0 16px; min-width: 0; }

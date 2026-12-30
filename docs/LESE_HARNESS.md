@@ -8,7 +8,7 @@ Use the [AI assistant](#chat-with-the-built-in-assistant) to discuss an idea, su
 
 ## Fill a template with Lese
 
-In Studio 0.4.6, the assistant uses the same [field editor](FIELD_EDITING.md) for game characters, literary outlines, film shots and custom documents. A project supplies the document parser, labels and groups. The host supplies the model choices. A Lese program describes what to put in the selected slots. The [browser walkthrough](test-results/lese-harness/workload.md) shows the complete workflow.
+In Studio 0.4.7, the assistant uses the same [field editor](FIELD_EDITING.md) for game characters, literary outlines, film shots and custom documents. A project supplies the document parser, labels and groups. The host supplies the model choices. A Lese program describes what to put in the selected slots. The [browser walkthrough](test-results/lese-harness/workload.md) shows the complete workflow.
 
 For a document with headings and no scalar fields, Fields offers the empty or single-line text under [eligible headings](FIELD_EDITING.md#edit-section-text). A blank page with one title offers a body row. Use the original editor for multi-line dialogue and media. The [0.4.5 starter survey](test-results/lese-harness/template-rules.md#starter-coverage) covers 36 layouts with the native worker.
 
@@ -97,7 +97,7 @@ revision="$(node -p 'require(process.argv[1]).revision' "$work/card.json")"
 
 The first command lists zero-based field indexes without values. The card contains the selected descriptors. Keep the envelope’s `revision` locally. Replay returns `status: verified`, `result.phase: review` and the two computed strings. Inspect `shot.json` to confirm it still contains `Quay`. After a source or layout change, request a new card and review the indexes again. To use registered groups, supply `--root /path/to/project --draft documents/shots/opening.md`. Without a project, the file extension selects the standard parser. Omit `--local-inputs` for a program with no parameters.
 
-For local replay in 0.4.6, add `--preserve f1` to the card and reply commands to keep the current shot number. The CLI reports the effective values in `result.values` and the protected slots in `result.preserved` for a fill. Use slot names from the ordered field list. A [named rule](TEMPLATE_RULES.md) uses its declared order, which can differ from the file. These commands only preview the result.
+For local replay in 0.4.7, add `--preserve f1` to the card and reply commands to keep the current shot number. The CLI reports the effective values in `result.values` and the protected slots in `result.preserved` for a fill. Use slot names from the ordered field list. A [named rule](TEMPLATE_RULES.md) uses its declared order, which can differ from the file. These commands only preview the result.
 
 ## Choose a model
 

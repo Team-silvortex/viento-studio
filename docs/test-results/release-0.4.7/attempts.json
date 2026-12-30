@@ -1,0 +1,54 @@
+{
+  "status": "earlier attempts excluded from successful totals",
+  "partialRuns": [
+    {
+      "name": "focused052",
+      "status": "interrupted",
+      "note": "A prompt boundary test rejected the version import.",
+      "consoleSha256": "270fa8b07f108a3d2dfe275c7d784d0984c8f6ef8e755b7c124fb9958c5d856a",
+      "failuresSeen": [
+        "not ok 98 - discussion has one pure operation and a strictly bounded plain quote, independent of field and publisher ports"
+      ]
+    },
+    {
+      "name": "app052",
+      "status": "interrupted",
+      "note": "Replaced after the boundary change.",
+      "consoleSha256": "3c8fd11dd0ceb8eb10c566c25c486e309839203c7bd09defee9261a9d169d2c3",
+      "failuresSeen": []
+    },
+    {
+      "name": "candidate",
+      "status": "interrupted",
+      "note": "Replaced after the browser test changes.",
+      "consoleSha256": "606c55a2a2238c7571668c6837948397a86a909d86691d4da93d49704fb213d7",
+      "failuresSeen": []
+    }
+  ],
+  "packaging": {
+    "earlierManifest": {
+      "format": "viento-prepared-editor-check",
+      "schemaVersion": 1,
+      "files": 1492,
+      "bytes": 14198415,
+      "manifestSha256": "9dbe6595d60420deaeb1584943ffff0120a12fbfd686272b818059345311663a",
+      "nodeVersion": "v24.20.0",
+      "nodeSha256": "89af8424dd53e560b1933f87ba650d8bf57c83ca5a04600eefb31f416aabbae7",
+      "wasmSha256": "76b8fb46a5d047b4323acab2a6ad13321f66940394b6f78968ef49356ba3e424"
+    },
+    "cause": "The first copy omitted the root favicon. The complete copy contains the icon and the new version module.",
+    "finalManifest": {
+      "format": "viento-prepared-editor-check",
+      "schemaVersion": 1,
+      "files": 1494,
+      "bytes": 15579948,
+      "manifestSha256": "ad3fcff52b37e4335b8907299e942fde63cf8d2922c36d8e256c5f296d109361",
+      "nodeVersion": "v24.20.0",
+      "nodeSha256": "89af8424dd53e560b1933f87ba650d8bf57c83ca5a04600eefb31f416aabbae7",
+      "wasmSha256": "76b8fb46a5d047b4323acab2a6ad13321f66940394b6f78968ef49356ba3e424"
+    }
+  },
+  "languageNotes": "../leselang-0.5.2/verification.json",
+  "desktopRead": "native-lese.json",
+  "previousGameWindow": "../assembly-review-inputs/README.md#an-intermittent-window-check"
+}

@@ -1,4 +1,4 @@
-// Opt into the actual 0.5.1 worker. Every run has its own disposable project.
+// Opt into the actual registered worker. Every run has its own disposable project.
 import '../adapters/node-studio-core.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';

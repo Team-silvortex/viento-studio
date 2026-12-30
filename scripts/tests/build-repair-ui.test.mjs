@@ -99,6 +99,32 @@ test('the return waits for a clean source, keeps the original target and makes o
   assert.equal(review.leave(), true); assert.equal(review.isCurrent(), false); assert.equal(h.panel.hidden, true);
 });
 
+test('a comparison member rechecks its own assembly but has no problem cursor or repair hint', async () => {
+  const h = await fixture();
+  const member = { ...diagnostic, memberId: 'member' };
+  h.host.begin({ member, title: 'Two rooms', targetPath, navigation: { indices: [0, 1] }, back: assert.fail });
+  assert.equal(h.panel.hidden, false); assert.equal(h.element('sourceReviewSteps').hidden, true);
+  h.save();
+  h.launch.click(); await h.answer(directory()); await h.answer(actions());
+  assert.equal(h.reviews.length, 1);
+  assert.equal(h.reviews[0].receipt.objectId, 'assembly');
+  assert.equal(h.reviews[0].repaired, undefined);
+  h.host.begin({ member, title: 'Old receipt', targetPath });
+  assert.equal(h.panel.hidden, true);
+});
+
+test('an object replacing the member at the same path cannot inherit its review', async () => {
+  const h = await fixture(), changed = directory();
+  h.host.begin({ member: { ...diagnostic, memberId: 'member' }, title: 'Two rooms', targetPath });
+  h.save();
+  changed.objects[0].id = 'different';
+  h.launch.click(); await h.answer(changed);
+  assert.equal(h.calls.length, 1); assert.equal(h.reviews.length, 0);
+  assert.match(h.panel.textContent, /组装或场景已变化/);
+  h.launch.click(); await h.answer(changed);
+  assert.equal(h.calls.length, 2); assert.equal(h.reviews.length, 0);
+});
+
 test('a failed save or replayed save receipt cannot replace the version of the current source', async () => {
   const h = await fixture();
   h.update({ dirty: true, saving: true, busy: true });

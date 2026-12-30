@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { editorHarness } from './editor-harness.mjs';
 import { dialogHarness, flushDialogs } from './dialog-harness.mjs';
+import { bindEditorEvents } from '../../web/modules/app-editor-events.js';
 
 const key = (target, options = {}) => ({
   target, key: 's', ctrlKey: true, defaultPrevented: false,
@@ -15,6 +16,88 @@ async function keyboardHarness(overrides = {}) {
   h.begin(); h.source.value += '入力中'; h.runtime.refreshEditSessionDirtyState();
   return { ...h, writes };
 }
+
+test('held Enter cannot type into a different editor after focus moves, but repeats inside one control still work', async () => {
+  const ui = await dialogHarness('app-services');
+  ui.document.addEventListener = (...args) => ui.document.body.addEventListener(...args);
+  const h = await editorHarness({ document: ui.document, window: ui.runtime.window });
+  h.bindPage({ bindEditorEvents });
+  const query = ui.element('docCreatePathInput');
+  const enter = (input, options = {}) => input.dispatch('keydown', { key: 'Enter', defaultPrevented: false, bubbles: true, ...options }).defaultPrevented;
+  const release = input => input.dispatch('keyup', { key: 'Enter', bubbles: true });
+  const controls = [ui.element('docSourceEditor')];
+  for (const id of ['docBlockEditor', 'docFieldEditor']) {
+    const input = ui.document.createElement('textarea');
+    ui.element(id).appendChild(input);
+    controls.push(input);
+  }
+  for (const input of controls) {
+    enter(query);
+    assert.equal(enter(input, { repeat: true }), true);
+    assert.equal(enter(input, { repeat: true, isComposing: true }), false);
+    assert.equal(enter(input, { repeat: true, keyCode: 229 }), false);
+    assert.equal(enter(input, { repeat: true, key: 'ArrowDown' }), false);
+    release(input);
+    assert.equal(enter(input), false);
+    assert.equal(enter(input, { repeat: true }), false);
+    assert.equal(enter(query, { repeat: true }), false);
+    release(query);
+  }
+});
+
+test('IME: a key without either composition flag cannot save a provisional draft or confirm a filename', async () => {
+  const ui = await dialogHarness('app-services');
+  ui.document.addEventListener = (...args) => ui.document.body.addEventListener(...args);
+  const writes = [];
+  const h = await editorHarness({ document: ui.document, window: ui.runtime.window,
+    writeDoc: async payload => { writes.push(payload); return { version: '2' }; } });
+  h.bindPage({ bindEditorEvents });
+  h.runtime.rebuildIndexForDoc = async () => {};
+  await h.runtime.enterEditMode();
+  const source = ui.element('docSourceEditor');
+  const press = (target, options) => {
+    const event = key(target, { isComposing: false, keyCode: 0, ...options });
+    h.runtime.handleWindowKeydown(event);
+    return event.defaultPrevented;
+  };
+  const block = ui.document.createElement('textarea'), field = ui.document.createElement('input');
+  block.className = 'doc-block-editor-text'; field.className = 'doc-field-input';
+  ui.element('docBlockEditor').appendChild(block);
+  ui.element('docFieldEditor').appendChild(field);
+  for (const input of [source, block, field]) {
+    input.focus();
+    input.dispatch('compositionstart', { bubbles: true });
+    input.value = '春tian';
+    if (input === source) input.dispatch('input', { bubbles: true, isComposing: true });
+    for (const options of [{}, { key: 'Enter' }, { ctrlKey: false, metaKey: true }]) assert.equal(press(input, options), false);
+    assert.equal(input.value, '春tian');
+    assert.equal(ui.document.activeElement, input);
+    input.dispatch('compositionend', { bubbles: true });
+  }
+  await flushDialogs();
+  assert.equal(writes.length, 0);
+  assert.equal(h.state.editHasUnsavedChanges, true);
+  source.focus();
+  source.value = '春天'; source.dispatch('input', { bubbles: true });
+  // A stale composition on a different node cannot silence this shortcut.
+  field.dispatch('compositionstart', { bubbles: true });
+  assert.equal(press(source), true);
+  await flushDialogs();
+  assert.deepEqual(writes.map(w => w.content), ['春天']);
+  await h.runtime.enterCreateMode();
+  const path = ui.element('docCreatePathInput');
+  path.value = 'design-data/夏tian.md';
+  path.dispatch('compositionstart', { bubbles: true });
+  const enter = () => path.dispatch('keydown', { key: 'Enter', defaultPrevented: false, bubbles: true });
+  assert.equal(enter().defaultPrevented, false);
+  assert.equal(press(path), false);
+  assert.equal(writes.length, 1);
+  path.dispatch('focusout', { bubbles: true });
+  path.value = 'design-data/夏天.md';
+  assert.equal(enter().defaultPrevented, true);
+  await flushDialogs();
+  assert.deepEqual(writes.map(w => w.pathValue), [h.doc.sourcePath, 'design-data/夏天.md']);
+});
 
 for (const modifier of ['ctrlKey', 'metaKey']) test(`${modifier}+S saves from the filename field without leaving the new draft`, async () => {
   const h = await keyboardHarness();
@@ -93,6 +176,40 @@ test('IME: candidate numbers and held keys cannot choose a destructive conflict 
   assert.deepEqual(choices, []); assert.equal(h.writes.length, 0);
   h.runtime.handleWindowKeydown(key(h.source, { key: '2', ctrlKey: false }));
   assert.deepEqual(choices, ['2']);
+});
+
+test('closing a conflict repairs a lost range only in the same unchanged control, without retaking focus', async () => {
+  const ui = await dialogHarness('app-services');
+  const h = await editorHarness({ document: ui.document, window: ui.runtime.window });
+  const dialog = ui.element('docSaveConflictDialog'), input = ui.element('docSourceEditor');
+  const other = ui.element('searchInput');
+  for (const result of ['collapsed', 'preserved', 'moved', 'changed', 'other']) {
+    input.value = '今天的日记'; input.focus();
+    input.setSelectionRange(1, 4, 'backward');
+    input.scrollTop = 150; input.scrollLeft = 12;
+    let restored = 0;
+    const select = input.setSelectionRange.bind(input);
+    dialog.close = () => {
+      dialog.open = false;
+      if (result === 'changed') input.value = '明天的日记';
+      if (result !== 'preserved') select(0, 0);
+      if (result === 'moved') select(2, 3, 'forward');
+      if (result === 'collapsed') { input.scrollTop = 0; input.scrollLeft = 0; }
+      (result === 'other' ? other : input).focus();
+    };
+    const decision = h.runtime.openSaveConflictDialog({ currentVersion: '2' });
+    input.setSelectionRange = (...range) => { restored++; select(...range); };
+    h.runtime.resolveSaveConflictAction('2');
+    assert.equal(await decision, '2');
+    assert.equal(restored, result === 'collapsed' ? 1 : 0, result);
+    if (result === 'preserved' || result === 'collapsed') {
+      assert.deepEqual([input.selectionStart, input.selectionEnd, input.selectionDirection], [1, 4, 'backward']);
+      assert.deepEqual([input.scrollTop, input.scrollLeft], [150, 12]);
+    }
+    if (result === 'changed') assert.equal(input.value, '明天的日记');
+    assert.equal(ui.document.activeElement, result === 'other' ? other : input);
+    input.setSelectionRange = select;
+  }
 });
 
 test('tab shortcuts and keys in a foreground dialog cannot discard or overwrite a conflicted draft', async () => {

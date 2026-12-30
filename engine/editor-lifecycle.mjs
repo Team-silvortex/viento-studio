@@ -1,5 +1,6 @@
 import { createReadSlot } from './editor-reads.mjs';
-import { prepareWorkspaceRefresh, sameEditorWorkspace } from './editor-workspace.mjs';
+import { getSourcePathKey, prepareWorkspaceRefresh, sameEditorWorkspace } from './editor-workspace.mjs';
+import { retainSourceDisplay } from './editor-source-cache.mjs';
 
 // The service may include metadata as well as optional capabilities. Only
 // explicit boolean grants on an available backend enable an editor tool.
@@ -76,6 +77,23 @@ export function createProjectLifecycle(host) {
       const docs = rows.map(row => host.normalize(row)).filter(Boolean);
       const next = prepareWorkspaceRefresh(docs, current);
       if (!next) throw host.error('missing-source');
+      // A manual preview can change the title, the catalog ID and whether
+      // the row matches the filter. Rebind the reader by its actual file,
+      // without installing a draft or a save baseline for it.
+      let readingPath;
+      if (!switched && !current.editingSource && options.allowDuringWrite && current.rebuildingSource) {
+        const { index } = next, source = current.rebuildingSource;
+        const row = index.byPath(current.activePath);
+        const match = getSourcePathKey(row) === source ? row : index.bySourcePath(source);
+        if (!match || index.byPath(match.path) !== match) throw host.error('missing-preview');
+        readingPath = match.path;
+      }
+      if (workspace?.id && workspace.id === current.workspace?.id && !mismatch && current.index) {
+        for (const doc of docs) {
+          const source = getSourcePathKey(doc);
+          if (source && source !== current.rebuildingSource) retainSourceDisplay(doc, current.index.bySourcePath(source));
+        }
+      }
       if (next.editingDoc) {
         // Never use the display index or a live draft as the saved bytes.
         host.restoreBaseline(next.editingDoc, current.baseline);
@@ -88,7 +106,7 @@ export function createProjectLifecycle(host) {
       mismatch = false;
       generation++;
       const changedProject = switched && !current.protected;
-      host.commit({ workspace, docs, index: next.index, selection: next.selection,
+      host.commit({ workspace, docs, index: next.index, selection: next.selection, readingPath,
         generatedAt: payload.generatedAt, switched: changedProject });
       if (request.current()) host.present(options, request.current, changedProject);
       return request.current();

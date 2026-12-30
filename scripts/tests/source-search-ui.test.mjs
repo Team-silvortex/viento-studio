@@ -70,6 +70,89 @@ test('navigation selects exact occurrences and wraps both directions without inp
   assert.equal(h.reveals.length, 5); assert.equal(h.inputs.length, 0); assert.equal(h.commands.length, 0); assert.equal(h.textarea.value, text);
 });
 
+test('a changed query releases only an obsolete selection made by Find, without scrolling or editing', async t => {
+  for (const needle of ['missing', '', 'DOG']) {
+    const h = await fixture(t); h.search(); h.el('Next').click();
+    h.textarea.scrollTop = 192; h.textarea.scrollLeft = 11;
+    h.key({ key: 'f', ctrlKey: true }); h.fill('Query', needle);
+    assert.equal(h.document.activeElement, h.el('Query'));
+    assert.equal(h.el('Replace').disabled, true);
+    h.el('Query').dispatch('keydown', { key: 'Escape', bubbles: true });
+    assert.ok(h.document.activeElement === h.textarea);
+    assert.deepEqual(sourceState(h).slice(1), [4, 4, 'none', 192, 11]);
+    assert.deepEqual([h.inputs.length, h.commands.length], [0, 0]);
+  }
+});
+
+test('changing case keeps a still-valid hit and releases a newly mismatched one', async t => {
+  const h = await fixture(t); h.search(); const toggle = value => {
+    h.el('MatchCase').checked = value; h.el('MatchCase').dispatch('change');
+  };
+  h.el('Next').click(); toggle(false); h.fill('Query', 'CAT');
+  assert.equal(h.el('Status').dataset.current, '1');
+  h.fill('Replacement', '字'); assert.deepEqual(sourceState(h).slice(1, 3), [1, 4]);
+  toggle(true); assert.deepEqual(sourceState(h).slice(1, 3), [4, 4]);
+  assert.equal(h.commands.length, 0);
+});
+
+test('the author owns a preselection and can take a Find selection back, including the very same range', async t => {
+  for (const take of ['existing', 'backward', 'pointer', 'moved', 'input']) {
+    const h = await fixture(t, take === 'existing' ? { start: 1, end: 4 } : {});
+    h.search();
+    if (take !== 'existing') h.el('Next').click();
+    if (take === 'backward') h.textarea.setSelectionRange(1, 4, 'backward');
+    if (take === 'pointer') h.textarea.dispatch('pointerdown');
+    if (take === 'moved') {
+      h.textarea.setSelectionRange(5, 8); h.textarea.dispatch('select');
+      h.textarea.setSelectionRange(1, 4, 'forward'); h.textarea.dispatch('select');
+    }
+    if (take === 'input') h.textarea.dispatch('input');
+    const before = sourceState(h);
+    h.el('Query').focus(); h.fill('Query', 'missing');
+    assert.deepEqual(sourceState(h), before, take);
+  }
+});
+
+test('a second Find can release its own old hit after closing and reopening the bar', async t => {
+  const h = await fixture(t); h.search(); h.el('Next').click();
+  h.key({ key: 'Escape' }); assert.deepEqual(sourceState(h).slice(1, 3), [1, 4]);
+  h.key({ key: 'f', ctrlKey: true }); h.fill('Query', 'missing');
+  h.el('Query').dispatch('keydown', { key: 'Escape', bubbles: true });
+  assert.deepEqual(sourceState(h).slice(1, 3), [4, 4]);
+  assert.deepEqual(h.inputs, []);
+});
+
+test('Select All claims even a whole-document Find hit without moving either boundary', async t => {
+  for (const modifier of ['ctrlKey', 'metaKey']) {
+    const h = await fixture(t, { text: 'cat' });
+    h.search(); h.el('Next').click(); h.key({ key: 'Escape' });
+    h.key({ key: 'a', [modifier]: true });
+    h.key({ key: 'f', [modifier]: true }); h.fill('Query', 'missing');
+    assert.deepEqual(sourceState(h).slice(1, 3), [0, 3]);
+  }
+});
+
+test('only a read-only detour in the same document can retain the Find phrases across action tokens', async t => {
+  const h = await fixture(t, { context: { documentKey: 'session-1:path' } });
+  h.search(); h.fill('Replacement', 'new');
+  h.context.sourceToken = 'source:2'; h.controller.refresh();
+  assert.equal(h.el('Panel').hidden, true); assert.equal(h.el('Query').value, 'cat');
+  h.open(); assert.equal(h.el('Replacement').value, 'new');
+  h.context.sourceToken = 'source:3'; h.context.documentKey = 'session-2:path'; h.controller.refresh();
+  assert.equal(h.el('Query').value, ''); assert.equal(h.el('Replacement').value, '');
+});
+
+test('an IME preedit cannot clear a match before the query is committed', async t => {
+  const h = await fixture(t); h.search(); h.el('Next').click();
+  const query = h.el('Query'); query.focus(); query.dispatch('compositionstart');
+  h.fill('Query', '字'); assert.deepEqual(sourceState(h).slice(1, 3), [1, 4]);
+  h.fill('Query', 'cat'); query.dispatch('compositionend');
+  assert.deepEqual(sourceState(h).slice(1, 3), [1, 4]);
+  query.dispatch('compositionstart'); h.fill('Query', '字'); query.dispatch('compositionend');
+  assert.deepEqual(sourceState(h).slice(1, 3), [4, 4]);
+  assert.ok(h.document.activeElement === query);
+});
+
 test('case option and literal metacharacters use core matches, not regular expression syntax', async t => {
   const h = await fixture(t, { text: 'CAT cat Cat .* $& $1 .*' }); h.search('cat');
   assert.equal(h.el('Status').dataset.count, '1'); h.el('MatchCase').checked = false; h.el('MatchCase').dispatch('change');
@@ -143,6 +226,37 @@ test('language refresh localizes post-replacement counts without changing fields
     assert.equal(h.el('Query').value, 'cat'); assert.equal(h.el('Replacement').value, 'fox'); assert.deepEqual(sourceState(h), before);
   }
   assert.equal(h.commands.length, 1); assert.equal(h.inputs.length, 1);
+});
+
+test('a confirmed save retires the replacement reminder while a failed or pending save keeps it', async t => {
+  const h = await fixture(t, { context: { atSavedRevision: false } });
+  h.search(); h.fill('Replacement', 'fox'); h.el('ReplaceAll').click();
+  assert.match(h.el('Status').textContent, /请按普通流程保存/);
+  h.context.editable = false; h.controller.refresh();
+  h.context.editable = true; h.controller.refresh();
+  assert.match(h.el('Status').textContent, /请按普通流程保存/);
+  h.context.atSavedRevision = true; h.controller.refresh();
+  assert.equal(h.el('Status').textContent, '未找到匹配文本。');
+  assert.equal(h.el('Query').value, 'cat'); assert.equal(h.el('Replacement').value, 'fox');
+  assert.equal(h.el('Panel').hidden, false); assert.equal(h.commands.length, 1);
+  h.context.atSavedRevision = false; h.language('en');
+  assert.equal(h.el('Status').textContent, en['未找到匹配文本。']);
+});
+
+test('Escape at a navigated match closes only open search and keeps the current source selection', async t => {
+  const h = await fixture(t); h.search();
+  h.el('Query').dispatch('keydown', { key: 'Enter', bubbles: true });
+  assert.ok(h.document.activeElement === h.textarea);
+  const before = sourceState(h);
+  for (const extra of [{ isComposing: true }, { keyCode: 229 }, { ctrlKey: true }, { repeat: true }]) {
+    assert.notEqual(h.key({ key: 'Escape', ...extra }).defaultPrevented, true);
+    assert.equal(h.el('Panel').hidden, false);
+  }
+  assert.equal(h.key({ key: 'Escape' }).defaultPrevented, true);
+  assert.equal(h.el('Panel').hidden, true);
+  assert.deepEqual(sourceState(h), before); assert.ok(h.document.activeElement === h.textarea);
+  assert.notEqual(h.key({ key: 'Escape' }).defaultPrevented, true);
+  assert.equal(h.inputs.length, 0); assert.equal(h.commands.length, 0);
 });
 
 test('search shortcuts are source-local and preserve Tab, browser alternatives, repeats and already-handled events', async t => {

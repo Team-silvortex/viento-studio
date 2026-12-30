@@ -36,16 +36,45 @@ async function workspace() {
 }
 
 async function launch() {
-  const { call, evaluate, paused } = await launchEditorBrowser({
+  const { call, evaluate, paused, key } = await launchEditorBrowser({
     profile: path.join(temporary, 'profile'), fixture, report, height: 1080,
     request({ request }) {
       if (!['GET', 'HEAD', 'OPTIONS'].includes(request.method)) report.writes.push(new URL(request.url).pathname);
     },
   });
-  return { call, evaluate, requests: paused };
+  return { call, evaluate, key, requests: paused };
 }
 
-async function exercise({ call, evaluate, requests }, base) {
+async function checkDirectory({ call, evaluate, click, visible }) {
+  report.directory = [];
+  for (const [width, height] of [[1280, 720], [1024, 380], [768, 500], [667, 350], [320, 480], [340, 220]]) {
+    await call('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+    if (!await visible('#docSidebar')) await click('#docSidebarToggleBtn');
+    const layout = await evaluate(`(() => {
+      const targets = ['#searchInput', '#runtimeErrorClearBtn', '.runtime-error-filter-tag', '#docList button[data-path]'];
+      const bounds = ['#runtimeErrorList', '#runtimeErrorPanel', '#docSidebar', '#docList'].map(selector => {
+        const node = document.querySelector(selector);
+        return { selector, width:node.clientWidth, height:node.clientHeight, overflow:node.scrollWidth - node.clientWidth };
+      });
+      const blocked = targets.filter(selector => {
+        const node = document.querySelector(selector);
+        node.scrollIntoView({ block:'center', inline:'nearest' });
+        const rect = node.getBoundingClientRect();
+        return !node.contains(document.elementFromPoint(rect.x+rect.width/2, rect.y+rect.height/2));
+      });
+      return { bounds, blocked };
+    })()`);
+    report.directory.push({ width, height, ...layout });
+    if (width === 320 || width === 1024 || width === 340) {
+      const image = await call('Page.captureScreenshot', { format: 'png' });
+      await fs.writeFile(path.join(output, 'directory-' + width + '.png'), Buffer.from(image.data, 'base64'));
+    }
+  }
+  await call('Emulation.clearDeviceMetricsOverride');
+  if (!await visible('#docSidebar')) await click('#docSidebarToggleBtn');
+}
+
+async function exercise({ call, evaluate, key, requests }, base) {
   const el = selector => 'document.querySelector(' + JSON.stringify(selector) + ')';
   const click = async selector => {
     await wait(() => evaluate(el(selector) + '?.checkVisibility() && !' + el(selector) + '.disabled'), selector);
@@ -80,7 +109,7 @@ async function exercise({ call, evaluate, requests }, base) {
     for (const path of paths) {
       const { requestId, url } = await read(path);
       assert.equal(url.searchParams.has('_cacheBust'), false);
-      const body = { errorCode: code, requestId: 'read-' + next, message: 'Controlled index failure' };
+      const body = { errorCode: code, requestId: 'read-' + next + '-' + '0123456789abcdef'.repeat(4), message: 'Controlled index failure' };
       await call('Fetch.fulfillRequest', { requestId, responseCode: status,
         responseHeaders: [{ name: 'Content-Type', value: 'application/json' }, { name: 'Retry-After', value: '9' }],
         body: Buffer.from(JSON.stringify(body)).toString('base64') });
@@ -106,7 +135,10 @@ async function exercise({ call, evaluate, requests }, base) {
   assert.equal(await count(), 2);
   assert.equal(await content(retry), 'Clear cache and retry');
   assert.match(await content('#status'), /9 seconds/);
-  await evaluate('Array.from(document.querySelectorAll(".runtime-error-code-summary-item")).find(b=>b.textContent.includes("catalog_offline")).click()');
+  const codeButton = 'Array.from(document.querySelectorAll(".runtime-error-code-summary-item")).find(b=>b.textContent.includes("catalog_offline"))';
+  await evaluate(codeButton + '.focus()');
+  await key(' ', 'Space', 32);
+  report.focus = { filter: await evaluate('document.activeElement === ' + codeButton) };
   assert.equal(await count(), 1);
   const item = errors + ' .runtime-error-item';
   assert.match(await content(item), /read-2/);
@@ -119,7 +151,9 @@ async function exercise({ call, evaluate, requests }, base) {
   assert.match(await content('#status'), /9 秒後/);
   assert.equal(await count(), 1);
   assert.match(await content(item), /read-2/);
-  await click('.runtime-error-code-summary-clear');
+  await evaluate(el('.runtime-error-code-summary-clear') + '.focus()');
+  await key(' ', 'Space', 32);
+  report.focus.unfilter = await evaluate('document.activeElement === ' + codeButton);
   assert.equal(await count(), 2);
   assert.match(await content(errors), /read-4/);
   assert.equal(requests.length, 4);
@@ -140,12 +174,26 @@ async function exercise({ call, evaluate, requests }, base) {
   assert.equal(await visible(retry), false);
   assert.doesNotMatch(await content('#status'), /Loading|failed|catalog_offline|catalog_busy/);
   assert.equal(await count(), 2);
-  await click('#runtimeErrorClearBtn');
+  assert.match(await content('#docList'), /Ungrouped/);
+  await checkDirectory({ call, evaluate, click, visible });
+  report.sourcesShown = await evaluate('Array.from(document.querySelectorAll(".runtime-error-item-context"), el=>el.textContent)');
+  await evaluate(el('#runtimeErrorClearBtn') + '.focus()');
+  await key(' ', 'Space', 32);
+  report.focus.clear = await evaluate('document.activeElement.id');
   assert.equal(await visible('#runtimeErrorPanel'), false);
   assert.equal(await count(), 0);
   assert.equal(await content('#docTitle'), doc.name);
   assert.equal(requests.length, 5);
   steps.push('The real server restored the document. Clearing the error history hid the panel and kept the selected document.');
+  assert.deepEqual(report.focus, { filter: true, unfilter: true, clear: 'searchInput' });
+  assert.deepEqual(report.sourcesShown, ['Source: Document index loading', 'Source: Document index loading']);
+  steps.push('Keyboard filtering kept focus on the selected error code. Clearing the history returned focus to document search.');
+  for (const { width, blocked, bounds } of report.directory) {
+    assert.deepEqual(blocked, [], 'covered at ' + width);
+    for (const item of bounds) assert.ok(item.height > 0 && item.overflow <= 1, width + ' ' + JSON.stringify(item));
+    assert.ok(bounds.find(item => item.selector === '#docList').height >= 44, 'document title clipped at ' + width);
+  }
+  steps.push('With long error details still open, search, filters and the selected document stayed reachable across six window sizes.');
 
   assert.equal(await fs.readFile(path.join(root, doc.sourcePath), 'utf8'), doc.content);
   assert.deepEqual(report.writes, []);
@@ -155,7 +203,8 @@ async function exercise({ call, evaluate, requests }, base) {
 
 async function inputs() {
   const sources = ['scripts/tests/editor-diagnostics-smoke.mjs', 'scripts/tests/helpers.mjs', 'scripts/tests/helpers/editor-browser.mjs',
-    'scripts/tests/helpers/world-build-browser.mjs', 'web/index.html', 'web/app.js', 'web/i18n/index.js', 'web/i18n/settings.js', 'web/i18n/en.js', 'web/i18n/ja.js'];
+    'scripts/tests/helpers/world-build-browser.mjs', 'web/index.html', 'web/editor-layout.css', 'web/styles.css',
+    'web/app.js', 'web/i18n/index.js', 'web/i18n/settings.js', 'web/i18n/en.js', 'web/i18n/ja.js'];
   for (const dir of ['web/modules', 'engine']) {
     for (const file of (await fs.readdir(path.join(app, dir))).sort()) {
       if (/^(?:app-)?(?:doc-service\.|services\.|diagnostic|request-|index-|document-|editor-|runtime|state\.|helpers\.|catalog-)/.test(file)) sources.push(dir + '/' + file);

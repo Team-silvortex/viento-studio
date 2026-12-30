@@ -6,6 +6,8 @@ import { randomUUID } from 'node:crypto';
 import { createDesktopSession } from '../lib/desktop-session.mjs';
 import { createDesktopAssistant } from '../lib/desktop-assistant.mjs';
 import { assistantInput, assistantCard } from '../../engine/leselang-assistant-input.mjs';
+import { LESELANG_VERSION } from '../lib/leselang-tool.mjs';
+import { workloadInstructions, localWorkloadInstructions } from '../../engine/leselang-workload.mjs';
 import { discussionInstructions } from '../../engine/leselang-assistant.mjs';
 import { propertyInstructions } from '../../engine/leselang-property-harness.mjs';
 import { captureStudioAssistantCard } from '../../engine/leselang-assistant-card.mjs';
@@ -13,6 +15,13 @@ import { complete, deferred } from './helpers/leselang-property-fixture.mjs';
 
 const modelLabel = 'Synthetic local driver';
 const text = 'fn main() = studio.assistant.reply(text: "Mist")';
+test('discussion, property and template prompts target the bundled language without naming the external VM version', () => {
+  for (const prompt of [discussionInstructions, propertyInstructions('string', false, true), workloadInstructions, localWorkloadInstructions]) {
+    assert.ok(prompt.includes(`Lese ${LESELANG_VERSION} program`));
+    assert.doesNotMatch(prompt, /Lese [0-9.]+ VM/);
+  }
+});
+
 const card = assistantCard(discussionInstructions, assistantInput('Write one line.'));
 const endpoint = '/__desktop/assistant/reply';
 const options = { modelLabel, maxRequests: 5, requestModel: () => complete(text) };

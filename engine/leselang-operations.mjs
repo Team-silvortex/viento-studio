@@ -239,6 +239,7 @@ export const LESELANG_TASK_OPERATIONS = Object.freeze([
   operation('studio.task.playtest', { job_id: 'string' }, 'string', LESELANG_TASK_READ_CAPABILITY),
   operation('studio.task.standalone', { job_id: 'string' }, 'string', LESELANG_TASK_READ_CAPABILITY),
   operation('studio.task.progress', { job_id: 'string' }, 'string', LESELANG_TASK_READ_CAPABILITY),
+  operation('studio.task.scene_changes', { job_id: 'string', previous_job_id: 'string', offset: 'integer' }, 'string', LESELANG_TASK_READ_CAPABILITY),
 ]);
 // This surface belongs to a local preview session. It has no World target
 // or completed build plan, and cannot acquire the host's execution port.

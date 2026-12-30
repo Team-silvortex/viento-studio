@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash, webcrypto } from 'node:crypto';
-import { dialogHarness, flushDialogs } from './dialog-harness.mjs';
+import { dialogHarness, dialogDigests } from './dialog-harness.mjs';
 import { createSceneBehaviorCreationDraft } from '../../engine/scene-behavior-create-plan.mjs';
 import { SCENE_BEHAVIOR_LIMITS } from '../../engine/scene-behaviors.mjs';
 import { captureScriptParameterContract } from '../../engine/script-parameter-interface.mjs';
@@ -33,7 +33,7 @@ const catalog = () => ({ format: 'viento-behavior-creation-context', schemaVersi
   documentTypes: [{ id: 'document', label: 'Notes' }], scene: { objectId: id(1), objectRevision: revision('scene-record'), sourcePath: 'documents/scenes/game.json', sourceRevision: revision('scene-source'),
     instances: [2, 3].map(n => ({ instanceId: id(n), objectId: id(4), name: 'Actor ' + n })) }, sources: [source(9), source(10)] });
 const deferred = () => { let resolve, reject; const promise = new Promise((yes, no) => { resolve = yes; reject = no; }); return { promise, resolve, reject }; };
-const settle = async () => { for (let i = 0; i < 3; i++) { await flushDialogs(); await new Promise(resolve => setTimeout(resolve, 2)); } };
+const { subtle, settle } = dialogDigests(webcrypto.subtle);
 function receipt(request, c) {
   const afterSourceRevision = revision(request.content), input = copy(request); delete input.mode;
   const relations = [...new Set([request.sceneObjectId, ...JSON.parse(request.content).bindings.map(row => row.implementation.sourceObjectId)])].sort().map(targetId => ({ kind: 'references', targetId, slot: '' }));
@@ -57,7 +57,7 @@ async function fixture(t, options = {}) {
       if (source) { if (!bridgedSources.has(source)) bridgedSources.set(source, transport(source)); source = bridgedSources.get(source); }
       return { ...context, source };
     } }),
-    crypto: { subtle: webcrypto.subtle, randomUUID: () => id(++serial) }, t: translate,
+    crypto: { subtle, randomUUID: () => id(++serial) }, t: translate,
     translatePage: root => { for (const node of root.querySelectorAll('[data-i18n]')) node.textContent = translate(node.dataset.i18n); },
     onLanguageChange: callback => { languageChanged = callback; return () => { languageChanged = () => {}; }; } });
   const controller = h.runtime.setupSceneBehaviorCreate({ getContext: () => context, inspect: async request => { reads.push(copy(request)); return options.inspect ? options.inspect(request, reads.length, data) : data; },

@@ -12,6 +12,26 @@ import { registerWorkspace, readRegistry } from '../lib/workspace.mjs';
 const modelFor = (source, extension = 'md', definition = {}) => createDocumentFieldDraft(source, `design-data/字段.${extension}`, definition);
 const update = (source, model, changes) => serializeFieldDraft(source, model, model.fields.map((field, index) => changes[index] ?? field.value));
 
+test('empty section bodies and multiline field edits keep each independent line break', () => {
+  const text = source => createDocumentFieldDraft(source, 'note.md', {}, { includeSections: true });
+  const display = value => value.replace(/\r\n?/g, '\n');
+  for (const left of ['\n', '\r', '\r\n']) for (const right of ['\n', '\r', '\r\n']) {
+    const source = '\uFEFF# Project\n\n## Start' + left + 'Light' + right + '\n## End\rNight\n';
+    const model = text(source);
+    assert.deepEqual(model.fields.map(field => field.value), ['Light', 'Night']);
+    for (const value of ['', '\n', '\nNew', 'New\n', 'Change\n\nagain']) {
+      const saved = serializeFieldDraft(source, model, [value, '']);
+      assert.equal(display(saved), display(source).replace('Light', value).replace('Night', ''));
+      assert.ok(saved.startsWith('\uFEFF# Project\n\n## Start' + left));
+      assert.ok(saved.endsWith('## End\r\r\n'));
+    }
+  }
+  const heading = '# Text\n\n## Day\r';
+  assert.equal(display(serializeFieldDraft(heading, text(heading), ['\nRain'])), '# Text\n\n## Day\n\n\nRain\n');
+  const notes = 'Name: Day\nDescription: Light\n';
+  assert.equal(serializeFieldDraft(notes, text(notes), ['Day', '']), 'Name: Day\nDescription: \n');
+});
+
 test('field spans follow the real text parser, preserving duplicates, empty values, prose, code and tables', () => {
   const source = '\uFEFF# 属性\r\n\r\n## 基础\r\n生命： 100  \r\n名称 : 小春\n名称：旅人\r\n空值：   \r\n\r\n```text\r\n不应出现：1\r\n```\r\n\r\n| 键 | 值 |\r\n| --- | --- |\r\n| 不应出现：2 | x |\r\n\r\n这是故事原文。  \r\n';
   const model = modelFor(source, 'txt', { fieldGroups: [{ title: '标识', fields: ['名称'] }] });
@@ -56,6 +76,15 @@ test('media source fields carry their declared kind without treating unrelated s
   assert.deepEqual(model.fields.filter(field => field.label.endsWith('src')).map(field => field.mediaReference), ['audio', 'image', false]);
 });
 
+test('media source fields only track an editable sibling in the same unambiguous object', () => {
+  const content = '[{"src":"one","type":"audio"},{"src":"two","type":"text"},'
+    + '{"type":"video","inside":{"src":"nested"}},{"type":"image","type":"audio","src":"duplicate"},'
+    + '{"type":{"name":"image"},"src":"indirect"},{"type":"video","src":"a","src":"b"}]';
+  const { fields } = modelFor(content, 'json');
+  const links = fields.filter(field => field.label.endsWith('src')).map(field => field.mediaTypeFieldId);
+  assert.deepEqual(links, ['1', '3', undefined, undefined, undefined, undefined, undefined]);
+});
+
 for (const extension of ['yaml', 'yml']) test(`${extension} edits retain comments and untouched scalar syntax; multiline strings cannot swallow following keys`, () => {
   const source = '\uFEFF# 注释\r\nname: 小春 # 原名\r\ncount: 0xFF # 数值\r\ntext: |\r\n  首行\r\n  次行\r\nnext: false\r\nbase: &base { speed: 4 }\r\ncopy: *base\r\nempty: null\r\n';
   const model = modelFor(source, extension);
@@ -67,6 +96,20 @@ for (const extension of ['yaml', 'yml']) test(`${extension} edits retain comment
   assert.ok(result.endsWith('base: &base { speed: 4 }\r\ncopy: *base\r\nempty: null\r\n'));
   const parsed = yaml(result);
   assert.equal(parsed.name, 'false: # 仍是文字'); assert.equal(parsed.text, '新段落\n\n另一行\n'); assert.equal(parsed.next, true);
+});
+
+test('yaml edits retain literal and folded scalar header comments, including spaces and an unterminated header', () => {
+  for (const marker of ['|', '>-', '|+2', '>2-']) {
+    for (const eol of ['\n', '\r\n']) {
+      const source = '\uFEFFbody: ' + marker + '  # 作者批注 #1  ' + eol + '  留白' + eol + '# 场记' + eol + 'end: 2' + eol;
+      const model = modelFor(source, 'yaml');
+      const content = update(source, model, { 0: '海边 # 不是注释\n下一场', 1: '3' });
+      assert.equal(content, '\uFEFFbody: "海边 # 不是注释\\n下一场"  # 作者批注 #1  ' + eol + '# 场记' + eol + 'end: 3' + eol);
+      assert.deepEqual(yaml(content), { body: '海边 # 不是注释\n下一场', end: 3 });
+    }
+  }
+  const empty = 'body: | # 标题';
+  assert.equal(update(empty, modelFor(empty, 'yml'), { 0: '文字' }), 'body: "文字" # 标题');
 });
 
 test('multiline text edits use document line endings even when the original value was a single line', () => {

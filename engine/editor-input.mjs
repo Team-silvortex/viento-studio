@@ -2,7 +2,7 @@ import { bindWorkloadFields } from './workload-fields.mjs';
 import { createFieldRule } from './leselang-field-rule.mjs';
 import { bindTemplateRules } from './template-rule-binding.mjs';
 import { isRequestLimited } from './service-error.mjs';
-import { createBlockDraft, serializeBlockDraft, serializeSourceDraft } from './source-draft.mjs';
+import { createBlockDraft, serializeBlockDraft, serializeSourceDraft, insertedLineEndings } from './source-draft.mjs';
 import { canonicalizeSourcePath, getSourcePath } from './editor-workspace.mjs';
 
 // The active surface owns the live values. Keep the original line endings
@@ -10,14 +10,19 @@ import { canonicalizeSourcePath, getSourcePath } from './editor-workspace.mjs';
 export function createEditorInput(host) {
   const { state, view, slot } = host;
   let original = '', epoch = 0, blocks = null, blockPath = '', fieldPath = '';
+  let fieldReturn = null, blockReturn = null;
   const active = () => state.isEditing || state.isCreating;
   const canUseBlocks = doc => Boolean(doc && !state.isCreating && host.editable());
-  const source = () => serializeSourceDraft(original, view.source());
+  let insertedLines = null;
+  const encode = (value, hints = insertedLines) => serializeSourceDraft(original, value, undefined, hints);
+  const source = () => encode(view.source());
   const target = () => canonicalizeSourcePath(state.isCreating ? host.createPath() : getSourcePath(host.doc()));
   const type = () => state.isCreating ? state.activeCreateType : host.doc()?.category;
 
   function replace(content) {
     original = content;
+    insertedLines = null;
+    blockReturn = null;
     epoch++;
     view.replace(content);
   }
@@ -30,8 +35,36 @@ export function createEditorInput(host) {
   }
 
   function commit(content) {
-    original = content;
+    // Save advances the session's revision, not the native undo history.
+    // As long as this control produced the saved bytes, use the same
+    // line-ending map for every undo/redo until the control is replaced.
+    if (!active() || source() !== content) {
+      original = content;
+      insertedLines = null;
+    }
     if (state.editInputMode === 'fields') view.fields()?.commit();
+  }
+
+  // A structured insertion may add a comma far from the new entries.
+  // Express both changes as one native edit, leaving the undo baseline
+  // intact. Only use it if the source control can reproduce the exact bytes.
+  function mediaSourceEdit(content) {
+    if (state.editInputMode !== 'source') return null;
+    const before = view.source(), after = content.replace(/\r\n?/g, '\n');
+    let start = 0, end = before.length, nextEnd = after.length;
+    while (start < end && start < nextEnd && before[start] === after[start]) start++;
+    while (end > start && nextEnd > start && before[end - 1] === after[nextEnd - 1]) { end--; nextEnd--; }
+    const projected = encode(after);
+    const hints = insertedLineEndings(projected, content, insertedLines, { before, after, start });
+    let accept;
+    if (projected !== content || hints !== insertedLines) {
+      if (encode(after, hints) !== content || encode(before, hints) !== encode(before)) return null;
+      const owner = epoch;
+      accept = () => {
+        if (epoch === owner && state.editInputMode === 'source' && view.source() === after) insertedLines = hints;
+      };
+    }
+    return { start, end, text: after.slice(start, nextEnd), accept };
   }
 
   function renderBlocks(doc) {
@@ -40,9 +73,20 @@ export function createEditorInput(host) {
     view.renderBlocks(blocks.blocks);
   }
 
+  // A blank line typed inside a block is indistinguishable from a separator
+  // after parsing. Keep the original inputs only while both views still agree.
+  function canResumeBlocks(doc) {
+    if (!blockReturn || !blocks || blockPath !== doc.path || blockReturn.session !== host.session()
+      || blockReturn.path !== target() || blockReturn.bytes !== source()) return false;
+    const values = view.values();
+    return values.length === blocks.blocks.length && serializeBlockDraft(blocks, values) === blockReturn.bytes;
+  }
+
   function reset() {
     state.editInputMode = 'source';
     blocks = null;
+    blockReturn = null;
+    fieldReturn = null;
     blockPath = fieldPath = '';
     view.clear();
   }
@@ -59,16 +103,35 @@ export function createEditorInput(host) {
     const showFields = mode === 'fields' && view.fields() && (options.fieldReady || previous === 'fields');
     const next = showFields ? 'fields' : mode === 'blocks' && canUseBlocks(doc) ? 'blocks' : 'source';
     if (previous === 'fields' && next !== previous) view.fields()?.stopRule?.();
-    if (previous !== next && previous !== 'source') replace(content());
+    if (previous !== next && previous !== 'source') {
+      // A visit without edits must not turn the pending source draft into
+      // the newline baseline for native undo. Still retire old view tokens.
+      const edited = content();
+      if (previous === 'fields') {
+        fieldReturn = { session: host.session(), path: fieldPath, documentType: type(), baseline: host.baseline(), bytes: edited };
+      }
+      if (edited === source()) epoch++;
+      else replace(edited);
+      // Source and Fields are both valid detours. An actual replacement
+      // retires this snapshot, even if a later edit spells the same text.
+      if (previous === 'blocks') {
+        blockReturn = { session: host.session(), path: target(), bytes: edited };
+      }
+    }
+    const resuming = next === 'blocks' && previous !== next && canResumeBlocks(doc);
+    if (next === 'blocks') blockReturn = null;
     state.editInputMode = next;
-    if (next === 'blocks' && (previous !== next || blockPath !== doc.path || !blocks)) renderBlocks(doc);
+    if (next === 'blocks' && !resuming && (previous !== next || blockPath !== doc.path || !blocks)) renderBlocks(doc);
     if (next === 'source') {
       host.status(mode === 'blocks' ? host.labels.granularEditUnavailable : '');
     }
     host.changed();
     host.controls();
     if (next === 'source' && options.focus !== false) view.focusSource();
-    if (next === 'blocks') view.resizeAll();
+    if (next === 'blocks') {
+      view.resizeAll();
+      if (resuming && options.focus !== false) view.focusBlock();
+    }
   }
 
   function cancelFields() {
@@ -97,7 +160,12 @@ export function createEditorInput(host) {
       if (!current()) return;
       const model = await host.readFields(bytes, path, documentType, request.signal);
       if (!current()) return;
-      view.loadFields(bytes, model);
+      // A save in another mode replaces the baseline even for identical bytes.
+      const revisit = Boolean(fieldReturn && fieldReturn.session === session && fieldReturn.path === path
+        && fieldReturn.documentType === documentType && fieldReturn.baseline === host.baseline());
+      const reuse = revisit && fieldReturn.bytes === bytes;
+      fieldReturn = null;
+      view.loadFields(bytes, model, { revisit, reuse });
       fieldPath = path;
       select('fields', { fieldReady: true });
       opened = true;
@@ -109,7 +177,7 @@ export function createEditorInput(host) {
         state.isLoadingFields = false;
         if (!opened) host.fieldStatus('finished');
         host.refresh();
-        if (opened && state.editInputMode === 'fields') view.fields()?.focus();
+        if (opened && state.editInputMode === 'fields') view.focusFields();
       }
     }
   }
@@ -171,10 +239,11 @@ export function createEditorInput(host) {
 
   return {
     content, source, commit, replace, select, change, fields, workload, reset, cancelFields, pathChanged, canUseBlocks,
-    validate: () => state.editInputMode !== 'fields' || Boolean(view.fields()?.validate()),
+    validate: (focus = true) => state.editInputMode !== 'fields' || Boolean(view.fields()?.validate(focus)),
     get epoch() { return epoch; },
     get blockPath() { return blockPath; },
     remap(path) { blockPath = path; },
+    mediaSourceEdit,
     replaceMedia(value) {
       replace(value);
       if (state.editInputMode === 'blocks') { renderBlocks(host.doc()); view.resizeAll(); }

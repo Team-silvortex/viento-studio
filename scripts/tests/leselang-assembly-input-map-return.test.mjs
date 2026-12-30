@@ -81,7 +81,7 @@ const locate = 'fn main(object: string) = studio.object.source_location(object_i
 const summary = 'fn main(object: string) = studio.object.summary(object_id: object)';
 
 test('assembly/input-map GUI continuation retains the preceding 27 saved-World and three task signatures, grants and two publishers', () => {
-  assert.equal(LESELANG_OPERATIONS.length, 32); assert.equal(LESELANG_TASK_OPERATIONS.length, 11);
+  assert.equal(LESELANG_OPERATIONS.length, 32); assert.equal(LESELANG_TASK_OPERATIONS.length, 12);
   assert.equal(LESELANG_TASK_OPERATIONS.find(op => op.name === 'studio.task.progress')?.capability, 'studio.task.read');
   assert.ok(LESELANG_TASK_OPERATIONS.every(op => op.name.startsWith('studio.task.') && op.capability === 'studio.task.read'));
   assert.equal(hash(JSON.stringify(LESELANG_OPERATIONS.slice(0, 27))), '6e4435e1ad509406fa301b88b2e5ab473ddb03eb75971582c535df8c72fd3ffc');

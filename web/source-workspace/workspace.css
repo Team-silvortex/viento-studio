@@ -41,8 +41,9 @@
 #languageProposal { display: flex; gap: 6px; padding: 10px; flex-wrap: wrap; border-top: 1px solid var(--rule); }
 .explorer-head { padding-top: 8px; }
 #projectSearch { font-size: 13px; overflow: auto; scrollbar-color: #38506d transparent; }
-#searchForm { display: grid; gap: 7px; padding: 12px; }
-#searchForm input { padding: 6px 8px; }
+.search-controls { display: grid; gap: 7px; padding: 12px; }
+#searchForm { display: grid; gap: inherit; }
+.search-controls input { padding: 6px 8px; }
 #projectSearch button { padding: 5px 8px; }
 .search-line { display: flex; align-items: center; gap: 5px; }
 #matchCase, #wholeWord { width: 34px; font: 13px/21px var(--mono); flex: none; color: var(--dim); }
@@ -60,11 +61,12 @@
 .hit-file { padding-block: 7px; font-size: 12px; font-weight: 600; background: #182a41; color: #d2e4ff; }
 .hit-file code { overflow-wrap: anywhere; flex: 1; }
 .hit-file small { margin-inline: 3px; }
-.hit-row > button { flex: 1; display: flex; align-items: baseline; gap: 8px; min-width: 0; text-align: left; }
+.hit-row > button { flex: 1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-width: 0; text-align: left; }
 .hit-row .quiet { padding-inline: 1px; border-radius: 3px; }
 .hit-row:has([aria-current]) { background: #20384d; box-shadow: inset 2px 0 #96c0ff; }
-.hit-row small { white-space: nowrap; font: 11px/1.5 var(--mono); color: #8fa7c4; }
-.hit-row code { flex: 1; position: relative; overflow: hidden; white-space: pre; font-size: 12px; tab-size: 4; }
+.hit-row small { white-space: normal; overflow-wrap: anywhere; font: 11px/1.5 var(--mono); color: #8fa7c4; }
+.hit-row code { flex: 1 1 7em; min-width: 0; position: relative; overflow: hidden; white-space: pre; font-size: 12px; tab-size: 4; }
+::highlight(viento-source-match) { background-color: #ffd486; color: #0b1523; }
 .hit-row mark { background: #664e25; color: #ffe6a1; border-radius: 2px; }
 #searchActions { background: var(--surface); border-top: 1px solid var(--rule); }
 #searchActions .search-line { flex-wrap: wrap; margin-block: 7px 3px; }
@@ -73,6 +75,7 @@
 .draft-strip, #draftTabs, .draft-tab { display: flex; min-width: 0; align-items: center; }
 .draft-strip { border-bottom: 1px solid var(--rule); background: #0b1523; flex: none; }
 #draftTabs { flex: 1; overflow-x: auto; scrollbar-width: thin; scrollbar-color: #39506b transparent; }
+#draftTabs.overlay-scrollbar { padding-block-end: 22px; }
 .draft-tab { flex: none; max-width: min(31vw, 280px); border-right: 1px solid var(--rule); padding: 0 5px 0 8px; }
 .draft-tab.current { background: var(--surface); box-shadow: inset 0 2px var(--accent); }
 .draft-tab button { background: transparent; border: 0; font-size: 12px; color: var(--dim); padding: 4px 6px; }
@@ -97,7 +100,7 @@
   white-space: pre; visibility: hidden; pointer-events: none; }
 #editReview .dialog-actions { position: sticky; bottom: -2px; isolation: isolate; background: #132339; padding-block: 6px; }
 @media (max-width: 960px), (max-height: 620px) {
-  #searchForm { gap: 5px; padding: 8px; }
+  .search-controls { gap: 5px; padding: 8px; }
   .explorer-switch { min-height: 37px; padding-inline: 4px; gap: 2px; }
   .explorer-switch button { padding: 3px; font-size: 12px; gap: 4px; }
   .hit-file, .hit-row, #searchSummary { padding-inline: 8px; }
@@ -109,10 +112,10 @@
 @media (max-width: 680px) {
   #fileCount, .explorer-switch svg { display: none; }
   .explorer-switch button { white-space: normal; }
-  .draft-tab { max-width: 37vw; }
+  .draft-tab { max-width: min(37vw, 100%); }
   #reviewAll { padding-inline: 5px; margin-inline: 3px; font-size: 11px; }
   #projectSearch button { padding: 4px; }
-  #searchForm input { padding-inline: 4px; }
+  .search-controls input { padding-inline: 4px; }
   #matchCase, #wholeWord { width: 26px; }
   #projectSearch, #searchSummary, #searchActions { font-size: 11px; }
 }

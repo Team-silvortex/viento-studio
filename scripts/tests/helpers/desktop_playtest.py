@@ -61,24 +61,51 @@ def window(ui):
             return wid
 
 
+def wait_panel(ui, check, label, timeout):
+    # Dispatch accessibility changes throughout startup as well as on
+    # panel reads. The game can join the desktop before the editor updates.
+    def observe():
+        ui.refresh_desktop()
+        return check()
+
+    return ui.wait_for(observe, label, timeout)
+
+
 class PlaytestPanel:
     """Read the current build panel, without walking the large file list below it."""
 
     def __init__(self, ui):
         self.ui = ui
-        self.root = ui.seek('Build task', roles=('scroll pane',), enabled=False)
+        self.root = None
 
     def match(self, pattern):
+        ui = self.ui
+        seen = {}
+
         def check():
-            for node, _ in self.ui.walk(self.root):
-                role, text = self.ui.texts(node)
+            if self.root is None:
+                self.root = ui.find('Build task', roles=('scroll pane',), enabled=False)
+                if not self.root:
+                    return None
+            # A new task or a WebKit accessibility refresh can replace the
+            # panel. Only re-read the controls, never send the command again.
+            root, self.root = self.root, None
+            for node, _ in ui.walk(root):
+                role, text = ui.texts(node)
                 if text == 'Playtest with saves':
                     break
                 if role in ('section', 'paragraph', 'static', 'text'):
+                    if 'Elapsed' in text or 'Visit' in text:
+                        seen[role] = text[:180]
                     found = pattern.search(text)
                     if found:
+                        self.root = root
                         return found.groups()
-        return self.ui.wait_for(check, 'playtest panel ' + pattern.pattern, 36)
+        try:
+            return wait_panel(ui, check, 'playtest panel ' + pattern.pattern, 36)
+        except AssertionError:
+            ui.log('Last playtest readings', seen)
+            raise
 
     def clock(self, phase):
         pattern = re.compile(phase + r' · Elapsed (\d+):(\d+) · Game time (\d+):(\d+)')
@@ -100,6 +127,16 @@ def drive(ui):
     # artifact a separate ID that is carried by each run receipt.
     assert build['status'] == 'succeeded', build['status']
     assert re.fullmatch(r'[0-9a-f-]{36}', build['buildId'])
+    phases = build['phases']
+    assert [(item['phase'], item['status']) for item in phases] == [
+        ('import', 'succeeded'), ('script-check', 'succeeded')]
+    ui.report['build'] = {
+        'snapshotId': build['snapshotId'], 'buildId': build['buildId'],
+        'adapter': build['executionAdapter'], 'tool': build['tool'],
+        'scripts': sum(item['path'].endswith('.gd') for item in build['artifact']['files']),
+        'phases': [{key: item[key] for key in ('phase', 'status', 'durationMs')} for item in phases],
+    }
+    ui.save_json('build-phases.json', ui.report['build'])
     paths = ['build.json', 'snapshot.json', 'backend-project.json', 'source-map.json']
     for entry in build['artifact']['files']:
         path = 'project/' + entry['path']
@@ -110,13 +147,13 @@ def drive(ui):
     assert not list(root.glob('sessions/*'))
     saves = ui.case / 'data/io.viento.studio/preview-data'
     assert not list(saves.rglob('*.json'))
-    panel = PlaytestPanel(ui)
+    ui.seek('Build task', roles=('scroll pane',), enabled=False)
     start = time.monotonic()
     ui.click('Extended playtest')
     ui.report['actions'].append('playtest')
-    session = ui.wait_for(lambda: one(root.glob('sessions/*/session.json')), 'new playtest', 50)
+    session = wait_panel(ui, lambda: one(root.glob('sessions/*/session.json')), 'new playtest', 50)
     try:
-        run_session(ui, seconds, start, session, panel)
+        run_session(ui, seconds, start, session, PlaytestPanel(ui))
     finally:
         if session.exists():
             (ui.case / 'receipt.json').write_bytes(session.read_bytes())
@@ -128,7 +165,7 @@ def drive(ui):
 
 
 def run_session(ui, seconds, start, session, panel):
-    game = ui.wait_for(lambda: window(ui), 'Godot window', 50)
+    game = wait_panel(ui, lambda: window(ui), 'Godot window', 50)
     ui.focus_x(game)
     project = session.parent / 'project'
     host, pid = ui.wait_for(lambda: find_game(ui.proc.pid, project), 'running test project')
@@ -161,6 +198,9 @@ def run_session(ui, seconds, start, session, panel):
 
     next_read = last_visit = unchanged = 0
     while True:
+        # A long run reads the counters once per minute. Service the private
+        # desktop between key sequences as well, even with no reading due.
+        ui.refresh_desktop()
         elapsed = time.monotonic() - start
         assert elapsed < seconds + 300, 'playtest did not advance'
         if elapsed >= next_read:

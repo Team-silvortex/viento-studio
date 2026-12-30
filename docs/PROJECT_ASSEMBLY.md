@@ -24,6 +24,8 @@ Source/session/selection changes invalidate old selections. A scene disappearing
 4. Check and build the saved assembly. One generated project includes every member and begins at the chosen entry.
 5. Review assembly provenance, member revisions, resources, and generated inventory in backend project details before [delivering it](BACKEND_PROJECTS.md#交付生成工程).
 
+**Check the impact of an edit.** In **World & objects**, review the saved assembly before editing a scene or a shared actor. Save the edit, refresh and review the same assembly again before starting another task. [Compare saved scenes](PROJECT_BUILD.md#compare-saved-scenes) shows which members picked up the change. You can open a member's source and return to the assembly without changing which scene starts the game.
+
 The first scene added to an empty assembly becomes its entry. Removing that entry while other members remain clears the selection. Choose a new entry explicitly, even if you add another scene. The available scene list advances after each addition.
 
 Multiple assemblies can reference the same scene. Removing a member leaves its source intact. Choosing **New assembly** clears the previous document selection.

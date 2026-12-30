@@ -12,16 +12,14 @@ const editor = "(await import('/web/modules/app-state.js')).appState";
 const element = selector => 'document.querySelector(' + JSON.stringify(selector) + ')';
 
 export async function createMedia(ports) {
-  const { call, author, click, fill, evaluate, wait, saved, read, savedIdle, openDocument, leaveEditor, report } = ports;
+  const { call, author, click, fill, evaluate, wait, saveOrdinary, read, openDocument, leaveEditor, report } = ports;
   const sourcePath = 'documents/definitions/media.md';
   await click('#docCreateBtn');
   await wait(() => evaluate(editor + '.isCreating && !' + editor + '.isLoadingTemplate'), 'media draft');
   await fill('#docCreateTypeSelect', 'document');
   await fill('#docCreatePathInput', sourcePath);
   await fill('#docSourceEditor', '# Sky Crossing media\n\nRunner, spikes and hurt sound from Crystal Courtyard (CC0-1.0).\n\n');
-  await click('#docSaveBtn');
-  const record = await saved(sourcePath);
-  await savedIdle();
+  const record = await saveOrdinary(sourcePath);
   await leaveEditor();
   await openDocument(record);
   await click('#docMediaInsertBtn');
@@ -32,8 +30,7 @@ export async function createMedia(ports) {
   await call('DOM.setFileInputFiles', { nodeId: input.nodeId, files: names.map(name => path.join(assetsRoot, name)) });
   await wait(() => evaluate('!' + element('#docMediaDialog') + '.open && ' + editor + '.editHasUnsavedChanges'), 'insert imported assets');
   const content = await evaluate(element('#docSourceEditor') + '.value');
-  await click('#docSaveBtn');
-  await savedIdle();
+  await saveOrdinary(sourcePath);
   assert.equal(await read(sourcePath), content);
   await leaveEditor();
   const { assets } = await readRegistry(author);
@@ -52,7 +49,7 @@ export async function createMedia(ports) {
 
 export async function createFeedback(ports, { scene, player, assets }) {
   const { click, capture, evaluate, fill, wait, ready, saved, read, authors, report,
-    selectScene, closeBuild, openDocument, savedIdle, leaveEditor } = ports;
+    selectScene, closeBuild, openDocument, saveOrdinary, leaveEditor } = ports;
   const text = selector => evaluate(element(selector) + '.textContent');
   const fields = async (prefix, values) => {
     for (const [key, value] of Object.entries(values)) await fill(prefix + key, value);
@@ -150,8 +147,7 @@ export async function createFeedback(ports, { scene, player, assets }) {
   await wait(() => evaluate('!' + element('#sceneAnimationDialog') + '.open'), 'applied the hurt clip to the draft');
   assert.deepEqual(await authors(), before);
   assert.equal(await evaluate(element('#docSourceEditor') + '.value'), content);
-  await click('#docSaveBtn');
-  await savedIdle();
+  await saveOrdinary(animation.record.sourcePath);
   assert.equal(await read(animation.record.sourcePath), content);
   const after = await authors();
   assert.deepEqual(after, { ...before, [animation.record.sourcePath]: after[animation.record.sourcePath] });

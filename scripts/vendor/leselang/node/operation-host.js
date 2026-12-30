@@ -154,7 +154,9 @@ function operationHost(profile, options) {
                     : AbortSignal.any([signal, effects.signal, AbortSignal.timeout(request.budget_ms)]);
                 const allows = (cap) => admitted.has(cap) && liveGrants(grants, caps).has(cap)
                     && !actionSignal.aborted && !signal.aborted && performance.now() < deadline;
-                const identity = { transport_version: 1, ...scope, request_id: request.request_id };
+                // Capture the attempt before dispatch. Only build the reply we send.
+                const { window, epoch, session } = scope;
+                const request_id = request.request_id;
                 let value;
                 try {
                     value = await registry.dispatch(request.operation, request.arguments, { signal: actionSignal, allows });
@@ -174,11 +176,13 @@ function operationHost(profile, options) {
                         interruption = { operation: request.operation, requestId: request.request_id, code };
                     }
                     retireEffects(effects);
-                    await carrier.reply({ ...identity, status: "uncertain", value: null, error: "operation_failed" });
+                    await carrier.reply({ transport_version: 1, window, epoch, session, request_id,
+                        status: "uncertain", value: null, error: "operation_failed" });
                     return;
                 }
                 delivered++;
-                await carrier.reply({ ...identity, status: "ok", value, error: null });
+                await carrier.reply({ transport_version: 1, window, epoch, session, request_id,
+                    status: "ok", value, error: null });
             }
             const raw = await carrier.execute({ scope, log, source: plan.source, arguments: plan.arguments,
                 inputMode: plan.inputMode, onRequest(request) {

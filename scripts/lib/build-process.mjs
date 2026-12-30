@@ -2,17 +2,35 @@ import { spawn } from 'node:child_process';
 import { StringDecoder } from 'node:string_decoder';
 import { createProcessOutputWindow } from './process-output-window.mjs';
 
+// One fixed byte allowance can cover several children. Count the actual bytes
+// before UTF-8 decoding, including a partial code point at a pipe boundary.
+export class ProcessOutputBudget {
+  #remaining;
+  constructor(limit) {
+    if (!Number.isSafeInteger(limit) || limit < 1 || limit > 16 * 1024 * 1024) throw new Error('Invalid process output limit');
+    this.#remaining = limit;
+  }
+  get remaining() { return this.#remaining; }
+  take(bytes) {
+    if (!Number.isSafeInteger(bytes) || bytes < 0) throw new Error('Invalid process output length');
+    const accepted = Math.min(bytes, this.#remaining);
+    this.#remaining -= accepted;
+    return accepted;
+  }
+}
+
 // One owner for process lifetime. POSIX children run in their own process group;
 // cancellation and timeouts also reap descendants that inherited the pipes.
-export function runBuildProcess(executable, args, { cwd, env, signal, timeoutMs = 30000, maxOutputBytes = 1024 * 1024, outputWindow, onOutput, onStart, onStop } = {}) {
+export function runBuildProcess(executable, args, { cwd, env, signal, timeoutMs = 30000, maxOutputBytes = 1024 * 1024, outputWindow, sharedBudget, onOutput, onStart, onStop } = {}) {
   if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 3600000) throw new Error('Invalid process timeout');
-  if (!Number.isSafeInteger(maxOutputBytes) || maxOutputBytes < 1 || maxOutputBytes > 16 * 1024 * 1024) throw new Error('Invalid process output limit');
+  const local = new ProcessOutputBudget(maxOutputBytes);
   const rolling = outputWindow === undefined ? null : createProcessOutputWindow(maxOutputBytes, outputWindow);
+  if (sharedBudget !== undefined && (rolling || !(sharedBudget instanceof ProcessOutputBudget))) throw new Error('Invalid shared process output budget');
   return new Promise(resolve => {
     const started = Date.now();
     if (signal?.aborted) { resolve({ status: 'cancelled', exitCode: null, stdout: '', stderr: '', durationMs: 0 }); return; }
     const child = spawn(executable, args, { cwd, env, shell: false, detached: process.platform !== 'win32', stdio: ['ignore', 'pipe', 'pipe'] });
-    let status, stdout = '', stderr = '', size = 0, killTimer;
+    let status, stdout = '', stderr = '', killTimer;
     let observerFailed = false;
     const decoders = { stdout: new StringDecoder('utf8'), stderr: new StringDecoder('utf8') };
     const truncated = new Set();
@@ -51,8 +69,8 @@ export function runBuildProcess(executable, args, { cwd, env, signal, timeoutMs 
       observe(onOutput, { stream, text });
     };
     const capture = stream => data => {
-      const accepted = rolling ? rolling.take(data.length) : Math.min(data.length, maxOutputBytes - size);
-      if (!rolling) size += accepted;
+      const allowed = (rolling || local).take(data.length);
+      const accepted = sharedBudget ? sharedBudget.take(allowed) : allowed;
       if (accepted < data.length) truncated.add(stream);
       append(stream, decoders[stream].write(data.subarray(0, accepted)));
       if (accepted < data.length) stop('output-limit');

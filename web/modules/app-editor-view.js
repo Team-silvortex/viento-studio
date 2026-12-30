@@ -5,9 +5,9 @@ export function createEditorView(elements, labels, t) {
     workspaceShellEl, sidebarToggleBtnEl, sidebarToggleLabelEl, sidebarBackdropEl,
     modeBrowseBtnEl, modeEditBtnEl, modeStateEl, editPanelEl, editPathEl,
     editCreateBtnEl, editBtnEl, editSaveBtnEl, editCancelBtnEl, editRebuildBtnEl,
-    createPathWrapEl, createTypeWrapEl, createPathInputEl, createTypeSelectEl,
+    createPathWrapEl, createTypeWrapEl, createTypeSelectEl,
     editModeBarEl, editSourceModeBtnEl, editBlockModeBtnEl, editFieldModeBtnEl,
-    docEditorWrapEl, editEditorEl, editBlockEditorEl, editFieldEditorEl,
+    docEditorWrapEl, editBlockEditorEl, editFieldEditorEl,
   } = elements;
 
   function layout({ editMode, session, creating, collapsed }) {
@@ -54,6 +54,7 @@ export function createEditorView(elements, labels, t) {
     toggle(editBlockModeBtnEl, view.input === 'blocks', view.blocksEnabled, 'doc-btn-active');
     toggle(editFieldModeBtnEl, view.input === 'fields', view.fieldsEnabled, 'doc-btn-active');
     if (docEditorWrapEl) docEditorWrapEl.hidden = view.input !== 'source';
+    const { editEditorEl } = elements;
     if (editEditorEl) {
       editEditorEl.disabled = view.input !== 'source';
       editEditorEl.readOnly = view.busy;
@@ -101,7 +102,7 @@ export function createEditorView(elements, labels, t) {
     }
     createPathWrapEl?.classList.toggle('is-hidden', !view.creating);
     createTypeWrapEl?.classList.toggle('is-hidden', !view.creating);
-    if (createPathInputEl) createPathInputEl.disabled = !view.pathEnabled;
+    if (elements.createPathInputEl) elements.createPathInputEl.disabled = !view.pathEnabled;
     if (createTypeSelectEl) createTypeSelectEl.disabled = !view.typeEnabled;
     if (!view.editMode && editPathEl) editPathEl.textContent = labels.editPath.noBackend;
   }

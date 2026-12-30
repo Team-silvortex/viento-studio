@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { createHash, webcrypto } from 'node:crypto';
-import { dialogHarness, flushDialogs } from './dialog-harness.mjs';
+import { dialogHarness, dialogDigests } from './dialog-harness.mjs';
 import { setupSceneBehaviorCreateReferences } from '../../web/modules/app-scene-behavior-create-references.js';
 import { createSceneBehaviorCreationDraft } from '../../engine/scene-behavior-create-plan.mjs';
 import { applySceneBehaviorCreateParameterSources } from '../../engine/scene-behavior-create-parameters.mjs';
@@ -27,7 +27,7 @@ function directory(assemblyObjectId = null) {
       actions: [{ name: assemblyObjectId === id(20) ? 'start_retry' : 'interact', keys: ['Enter'] }] } : null };
 }
 const deferred = () => { let resolve, reject; const promise = new Promise((yes, no) => { resolve = yes; reject = no; }); return { promise, resolve, reject }; };
-const settle = async () => { for (let index = 0; index < 3; index++) { await flushDialogs(); await new Promise(resolve => setTimeout(resolve, 2)); } };
+const { subtle, settle } = dialogDigests(webcrypto.subtle);
 async function helperFixture(t, options = {}) {
   const h = await dialogHarness('app-scene-behavior-create-references'), container = h.document.createElement('section'); h.document.body.append(container);
   const state = { available: true, current: true, pending: false, session: {}, catalog: {}, source: {}, bindingId: id(40), instanceId: id(8),
@@ -183,7 +183,7 @@ async function parentFixture(t, options = {}) {
   const h = await dialogHarness('app-scene-behavior-create', { SCENE_BEHAVIOR_LIMITS,
     createSceneBehaviorCreationDraft: input => createSceneBehaviorCreationDraft(transport(input)), applySceneBehaviorCreateParameterSources: input => applySceneBehaviorCreateParameterSources(transport(input)),
     setupSceneBehaviorCreateReferences: ports => setupSceneBehaviorCreateReferences({ ...ports, getContext: () => { const context = ports.getContext(); return { ...context, origin: transport(context.origin) }; } }),
-    crypto: { subtle: webcrypto.subtle, randomUUID: () => id(++serial) }, t: (key, ...args) => key.replace(/\{(\d+)\}/g, (_, n) => String(args[n] ?? '')) });
+    crypto: { subtle, randomUUID: () => id(++serial) }, t: (key, ...args) => key.replace(/\{(\d+)\}/g, (_, n) => String(args[n] ?? '')) });
   const controller = h.runtime.setupSceneBehaviorCreate({ getContext: () => context, inspect: async () => copy(data), command: async request => { commands.push(copy(request)); return receipt(request, data); },
     requestScriptCreation: async intent => { intents.push(intent); return false; }, ...(options.noPort ? {} : { getReferences: async request => { reads.push(copy(request)); return options.read ? options.read(request, reads.length) : directory(request.assemblyObjectId); } }) });
   controller.setAvailable(true, ['behavior.create']); t.after(() => controller.dispose());

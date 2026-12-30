@@ -2,11 +2,97 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { editorViewState } from '../../engine/editor-view.mjs';
 import { createEditorView } from '../../web/modules/app-editor-view.js';
+import { bindEditorEvents } from '../../web/modules/app-editor-events.js';
 import { editorHarness, Element } from './editor-harness.mjs';
 import { exclude } from './helpers/module-boundaries.mjs';
 
 const editable = { mode: 'edit', editBackendAvailable: true, isCreatePathValid: true };
 const selected = { hasDocument: true, canEdit: true, canUseBlocks: true };
+
+for (const observed of [true, false]) test(`${observed ? 'pane' : 'window'} resize respects reading, IME and focus changes`, () => {
+  const window = new EventTarget(), document = new EventTarget(), frames = [], revealed = [];
+  window.requestAnimationFrame = callback => frames.push(callback);
+  const panel = new EventTarget(), source = new Element('textarea'), field = new Element('textarea');
+  const fields = new Element(), blocks = new Element(), block = new Element('textarea'), wrap = new Element();
+  fields.appendChild(field); blocks.appendChild(block);
+  const panes = [], frame = new Element();
+  panel.closest = () => frame;
+  let notify, layouts = 0;
+  if (observed) window.ResizeObserver = class {
+    constructor(callback) { notify = callback; }
+    observe(pane) { panes.push(pane); }
+  };
+  bindEditorEvents({ window, document, elements: {
+    searchInput: new Element('input'), editPanelEl: panel, editEditorEl: source, editFieldEditorEl: fields,
+    docEditorWrapEl: wrap, editBlockEditorEl: blocks,
+  } }, { sidebar() {}, resize() { layouts++; }, keydown() {}, interaction() {}, revealInput: () => revealed.push(document.activeElement) });
+  if (observed) assert.deepEqual(panes, [wrap, blocks, fields, frame]);
+  const resize = (target = frame) => observed ? notify([{ target }]) : window.dispatchEvent(new Event('resize'));
+  const flush = () => frames.splice(0).forEach(frame => frame());
+  document.activeElement = source;
+  resize(wrap); resize();
+  assert.equal(frames.length, 1);
+  flush();
+  assert.deepEqual(revealed, [source]);
+  resize();
+  document.activeElement = field;
+  flush();
+  for (const type of ['wheel', 'touchmove']) {
+    resize();
+    panel.dispatchEvent(new Event(type));
+    flush(); resize(); flush();
+    panel.dispatchEvent(new Event('input'));
+  }
+  const compose = type => {
+    const event = new Event(type);
+    Object.defineProperty(event, 'target', { value: document.activeElement });
+    document.dispatchEvent(event);
+  };
+  compose('compositionstart');
+  resize(fields); flush();
+  compose('compositionend');
+  document.activeElement = new Element('textarea');
+  resize(); flush();
+  assert.deepEqual(revealed, [source]);
+  document.activeElement = field;
+  resize(); flush();
+  assert.deepEqual(revealed, [source, field]);
+  document.activeElement = block;
+  layouts = 0;
+  panel.dispatchEvent(new Event('wheel'));
+  resize(blocks); flush();
+  panel.dispatchEvent(new Event('input'));
+  compose('compositionstart');
+  resize(blocks); flush();
+  assert.equal(layouts, 2, 'blocks still need their new heights');
+  assert.deepEqual(revealed, [source, field]);
+  compose('compositionend');
+  resize(blocks); flush();
+  assert.deepEqual(revealed, [source, field, block]);
+});
+
+test('a narrow drawer never overwrites the wide editor directory choice', () => {
+  for (const startNarrow of [false, true]) for (const collapsed of [false, true]) {
+    let resize;
+    const media = { matches: startNarrow, addEventListener(type, fn) { if (type === 'change') resize = fn; } };
+    const window = { matchMedia: () => media, addEventListener() {} };
+    const button = new Element('button'), el = new Element('input');
+    const view = createEditorView({ sidebarToggleBtnEl: button }, {}, text => text);
+    const sidebar = value => view.layout(editorViewState({ ...editable, isSidebarCollapsed: value }));
+    bindEditorEvents({ document: { addEventListener() {} }, window,
+      elements: { sidebarToggleBtnEl: button, searchInput: el } }, { inSession: () => true, sidebar });
+    const wide = () => resize({ matches: false });
+    const expanded = () => button.getAttribute('aria-expanded') === 'true';
+    if (startNarrow) { assert.equal(expanded(), false); wide(); }
+    assert.equal(expanded(), true);
+    sidebar(collapsed);
+    resize({ matches: true });
+    assert.equal(expanded(), false);
+    sidebar(!collapsed); // The temporary drawer has its own state.
+    wide();
+    assert.equal(expanded(), !collapsed);
+  }
+});
 
 test('editor snapshots do not depend on the browser or hand author content to controls', async () => {
   await exclude('engine/editor-view.mjs', /^(?!engine\/)/);

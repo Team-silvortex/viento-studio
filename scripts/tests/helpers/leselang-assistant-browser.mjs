@@ -56,7 +56,14 @@ export async function startAssistantBrowser(fixture, report, output, start = ser
   const text = selector => evaluate(el(selector) + '.textContent');
   const focused = () => evaluate('document.activeElement.id');
   const locale = language => evaluate("(await import('/web/i18n/index.js')).applyLanguage(" + JSON.stringify(language) + ')');
-  const resize = (width, height) => call('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+  const resize = async (width, height) => {
+    await call('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+    // Chrome can acknowledge a resize before media query listeners have moved
+    // the sidebar. Measure the next click only after the new layout has painted.
+    const viewport = await evaluate('new Promise(resolve => requestAnimationFrame(() => '
+      + 'requestAnimationFrame(() => resolve([innerWidth, innerHeight]))))');
+    assert.deepEqual(viewport, [width, height]);
+  };
   async function shot(name) {
     const { data } = await call('Page.captureScreenshot', { format: 'png' });
     await fs.writeFile(path.join(output, name + '.png'), Buffer.from(data, 'base64'));

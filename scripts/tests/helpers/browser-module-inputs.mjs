@@ -8,6 +8,7 @@ import { buildSnapshotFiles } from './build-snapshot-sources.mjs';
 // extracted adapters whose names no longer match the original file prefix.
 // Callers still name additional assets, fixtures and deeper domain inputs.
 const editor = [
+  'web/modules/app-native-text.js', 'web/modules/app-editor-history.js',
   'web/modules/app-runtime.js', 'web/modules/app-scene-source-tools.js', 'web/modules/app-editor-source-tools.js',
   'web/modules/app-scene-inspection.js', 'web/modules/app-doc-service.js',
 ];

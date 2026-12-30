@@ -1,0 +1,37 @@
+{
+  "ok": false,
+  "status": "cancelled",
+  "phases": [
+    "snapshot",
+    "tool",
+    "generate",
+    "import",
+    "script-check"
+  ],
+  "aborted": true,
+  "later": 0,
+  "banners": 1,
+  "snapshot": "sha256:316db887e28d8d72191c3b5a7b6092b72aa8ba6b80635d925bf1892352c67559",
+  "build": "53f9d87e-1a11-4a46-8e88-f0fe98a2133c",
+  "adapter": "44cb8cd9bacb66057effba697c5820cb17748e01d54f8259d4198e9b1f67b7fb",
+  "diagnostics": [
+    "build_process_cancelled"
+  ],
+  "checks": [
+    {
+      "phase": "import",
+      "status": "succeeded",
+      "durationMs": 11491,
+      "exitCode": 0
+    },
+    {
+      "phase": "script-check",
+      "status": "cancelled",
+      "durationMs": 63,
+      "exitCode": null
+    }
+  ],
+  "noImportCache": true,
+  "noHost": true,
+  "noManifest": true
+}

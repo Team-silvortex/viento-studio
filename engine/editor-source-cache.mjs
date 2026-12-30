@@ -14,21 +14,37 @@ export function readSourceReply(payload, path) {
 }
 
 export function cacheEditorSource(doc, info, { render = false } = {}) {
-  doc._editorSource = getSourcePath(doc);
+  const path = getSourcePath(doc);
+  // Only compare actual reads of this file. Index summaries can legitimately
+  // differ from the original, even when no author has touched it.
+  const changed = doc._editorSource === path && typeof doc._sourceCachedText === 'string'
+    && doc._sourceCachedText !== info.content;
+  doc._editorSource = path;
   doc._sourceCachedText = info.content;
   doc._sourceVersion = info.version;
   doc._sourceLastModified = info.lastModified || '';
   // A successful Save can temporarily override the displayed catalog body.
   // A later read must refresh that override without flattening normal cards.
-  if (render || typeof doc._sourceRenderedText === 'string') doc._sourceRenderedText = info.content;
+  if (render || changed || typeof doc._sourceRenderedText === 'string') doc._sourceRenderedText = info.content;
 }
 
 export function forgetEditorSource(doc) {
   for (const key of ['_editorSource', '_sourceCachedText', '_sourceVersion', '_sourceLastModified', '_sourceRenderedText']) delete doc[key];
 }
 
+// Rebuilding B can return A's unchanged, older index entry. Keep only
+// the confirmed reading view for that row. Its next selection must still
+// fetch the source and a fresh write revision from the current workspace.
+export function retainSourceDisplay(doc, previous) {
+  if (typeof previous?._sourceRenderedText !== 'string' || previous._sourceRenderedText === doc.content
+    || previous.id !== doc.id || previous.category !== doc.category
+    || previous.content !== doc.content || previous.lastModified !== doc.lastModified) return;
+  doc._sourceRenderedText = previous._sourceRenderedText;
+}
+
 export function editorSourcePreview(doc) {
-  return typeof doc._sourceCachedText === 'string' ? doc._sourceCachedText : getEditableFallbackContent(doc);
+  if (typeof doc._sourceCachedText === 'string') return doc._sourceCachedText;
+  return typeof doc._sourceRenderedText === 'string' ? doc._sourceRenderedText : getEditableFallbackContent(doc);
 }
 
 export function getEditableFallbackContent(doc) {

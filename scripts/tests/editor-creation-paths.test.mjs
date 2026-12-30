@@ -83,6 +83,17 @@ test('typed v2 uses design-data with local templates and historical untyped dire
   assert.equal(paths.getCreateTypeBasePath('item', 'design-data/design-item/item.txt'), 'design-data/design-item/基础/通用/');
 });
 
+test('typed v2 uses plain text for extensionless templates and Markdown for a type with no template', () => {
+  const { paths } = fixture({ version: 2, projectTypes: true, documentTypes: [
+    { id: 'notes', label: 'Notes', directory: 'notes', template: '旧稿.1/开篇', templateSource: 'data-template/旧稿.1/开篇' },
+    { id: 'draft', label: 'Draft', directory: 'draft' },
+  ] });
+  assert.match(paths.getSuggestedCreatePath('', 'notes'), /\.txt$/);
+  assert.equal(paths.ensureMarkdownLikeExtension('design-data/notes/春天', 'notes'), 'design-data/notes/春天.txt');
+  assert.equal(paths.ensureMarkdownLikeExtension('design-data/notes/春天.md', 'notes'), 'design-data/notes/春天.md');
+  assert.match(paths.getSuggestedCreatePath('', 'draft'), /\.md$/);
+});
+
 test('project root checks precede portable-source checks and preserve the normalized author path', () => {
   const { paths } = fixture(modern);
   for (const [path, issue] of [['', 'required'], ['C:\\documents\\a.md', 'absolute'], ['/documents/a', 'absolute'],

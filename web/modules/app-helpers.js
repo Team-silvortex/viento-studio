@@ -13,7 +13,7 @@ import {
 } from '../../engine/document-display-values.mjs';
 import { createCatalogReader, renderDirectoryTabs } from './app-document-directory.js';
 
-const { listEl, searchInput, categoryTabsEl } = domElements;
+const { listEl, categoryTabsEl } = domElements;
 const docButtonCacheByPath = new Map();
 const docButtonMetaByPath = new Map();
 let docButtonCacheVersion = 0;
@@ -38,7 +38,7 @@ function getHeroDisplayDocs(docs = [], tab = state.activeTab) {
   });
 }
 
-function getVisibleDocs(docs = state.docs, keyword = searchInput?.value, tab = state.activeTab) {
+function getVisibleDocs(docs = state.docs, keyword = domElements.searchInput?.value, tab = state.activeTab) {
   return readCatalog(docs, state.workspace).filter(keyword, tab);
 }
 

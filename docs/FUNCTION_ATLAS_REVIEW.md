@@ -1,12 +1,12 @@
 # Function atlas: scoped recalibration
 
-Reviewed **2026-12-29**, source **0\.4\.5**, baseline commit `375bff3fad36e9671a5e9cff06b6e8b3aa5ee942`.
+Reviewed **2026-12-30**, source **0\.4\.5**, baseline commit `375bff3fad36e9671a5e9cff06b6e8b3aa5ee942`.
 
-The pinned 0\.4\.5 Git inventory covers 256 source features\. The initial comparison tracked 20 changed implementation files\. The catalog now describes source 0\.4\.6, with a separate staged handback observation\. Three source runs met the 390 px position gate after two failures\. Installed Studio remains open\. Earlier evidence retains its tested scope\.
+The pinned 0\.4\.5 Git inventory covers 256 source features\. The initial comparison tracked 20 changed implementation files\. The catalog covers 0\.4\.7\. Staged handback evidence from 0\.4\.6 keeps its original scope\. Three source runs met the 390 px position gate after two failures\. Installed Studio remains open\. Earlier evidence retains its tested scope\. The post-0\.4\.6 scene comparison and Godot checks describe an uncommitted working tree\. The observations identify the browser, three temporary Linux runtime manifests across two host binaries and the disposable project copies\. Source membership, release evidence and installed acceptance keep their original scope\. Numbered 0\.4\.7 checks identify a staged Linux editor and local LeseLang 0\.5\.2 builds\. The 0\.4\.5 release inventory, joint acceptance, installation evidence and historical scores keep their earlier scope\.
 
 This review is a local evidence and gate overlay. The original [atlas](FUNCTION_ATLAS.md) and [COO records](function-atlas.json) retain their identities, historical scores and reasons. No observation or source-membership row promotes an old delivery score. Unregistered contexts, observations and transitions remain **unreviewed**. There is no overall completion percentage, score average or implied coverage. Cross-project edges describe bounded contracts, not copied global cells.
 
-Baseline atlas SHA-256: `39404cf4faff1dc6dcc15e41b92f5f11a6ec56340b785cf0564a043929489174`.
+Baseline atlas SHA-256: `69402754eefade690f1974d942813ac96a8f432f172d8b536fb39d30093b50d5`.
 
 ## Current inventory
 
@@ -17,14 +17,14 @@ Baseline atlas SHA-256: `39404cf4faff1dc6dcc15e41b92f5f11a6ec56340b785cf0564a043
 | implementations | 854 |
 | bindings | 1073 |
 | cells | 4292 |
-| evidence | 5089 |
+| evidence | 5135 |
 | dependencies | 799 |
-| workflows | 251 |
+| workflows | 252 |
 
 | Review item | Count |
 | --- | ---: |
-| contexts | 81 |
-| observations | 136 |
+| contexts | 101 |
+| observations | 161 |
 | gates | 30 |
 | sourceMembership | 2 |
 | crossProjectEdges | 2 |
@@ -34,7 +34,7 @@ Evidence categories **D / I / R / A / X / F are distinct classes, not a linear l
 
 ## Workflow review
 
-Of 251 workflow entries, 31 name gaps, 146 record an empty gap list and 74 lack a gap assessment. An empty list leaves completeness open. 5 functions occur outside all steps and gaps. Browse these groups in the [offline review](function-atlas-review.html#survey).
+Of 252 workflow entries, 31 name gaps, 147 record an empty gap list and 74 lack a gap assessment. An empty list leaves completeness open. 5 functions occur outside all steps and gaps. Browse these groups in the [offline review](function-atlas-review.html#survey).
 
 The 35 gap references point to 5 functions. Each path needs its own evidence.
 
@@ -46,7 +46,7 @@ The 35 gap references point to 5 functions. Each path needs its own evidence.
 | [delivery\.packaging](function-atlas.html#feature=delivery.packaging) | 1 |
 | [authoring\.project\_menu](function-atlas.html#feature=authoring.project_menu) | 1 |
 
-The [evidence index](function-atlas-review.html#evidence-panel) includes all 136 observations. 62 have no gate or source membership link. They remain available at their original scope.
+The [evidence index](function-atlas-review.html#evidence-panel) includes all 161 observations. 87 have no gate or source membership link. They remain available at their original scope.
 
 ## Verification by workflow
 
@@ -554,6 +554,126 @@ Version scope: Working tree after 0\.4\.5 · 2489d493bb1e
 `release-046-harbor` · workload: Keep the outline and a new line while handing prose back to a local template rule · backend: LeseLang 0\.5\.1 Rust worker, protocol 4 · host: Tauri development window, WebKitGTK, embedded Node 24\.20\.0, private Xvfb display · platform: Linux x86\_64 · control: Library, Fields and staged CLI · artifact: Temporary runtime manifest 3205198a3e81de2b40bfefb3b1b81572c3235f6f53c6db66382bd1bfe3bee0b7.
 
 Version scope: 0\.4\.6 source candidate · 014f87eb012e
+
+### Compare saved inputs in the browser and native VM
+
+`assembly-comparison-browser` · workload: Edit one of two linked scenes, then change their shared character · backend: LeseLang 0\.5\.1 Rust worker, protocol 4 · host: Prepared editor in Chrome 159 and Node 24\.20\.0 · platform: Linux x86\_64 · control: World, source editor and read-only task grant · artifact: Temporary runtime manifest 92f7b82142c318cf616704adcc7ad5fed4328c0b454b8c3e7208e594dee6f28b.
+
+Version scope: Working tree after 0\.4\.6 · 92f7b82142c3
+
+### Reproduce saved assembly snapshots at the command line
+
+`assembly-cli-snapshots` · workload: Compare three saved versions of a scene by target ID and path · backend: Godot 4 build planning only · host: Prepared Node 24\.20\.0 CLI · platform: Linux x86\_64 · control: Independent plan calls on disposable copies · artifact: Temporary runtime manifest 92f7b82142c318cf616704adcc7ad5fed4328c0b454b8c3e7208e594dee6f28b.
+
+Version scope: Working tree after 0\.4\.6 · 92f7b82142c3
+
+### First attempt to launch a longer session
+
+`assembly-first-script-check` · workload: Build the untouched Sky Crossing snapshot before playing · backend: Godot 4\.7\.2 with Viento audio fix 1 · host: Tauri debug application, WebKitGTK, embedded Node 24\.20\.0 and Xvfb · platform: Linux x86\_64 · control: Library, World, build review and build · artifact: Temporary runtime manifest f1ade8502062c94334c7ace5c21a3422baf4d53753e7df0a460b0bf9cf5920c5.
+
+Version scope: Working tree after 0\.4\.6 · f1ade8502062
+
+### Verify the revised Godot checker
+
+`assembly-direct-check` · workload: Check a 75-script assembly after import and cancel a separate build of the same snapshot · backend: Godot 4\.7\.2 with Viento audio fix 1 · host: Direct source build service · platform: Linux x86\_64 · control: Build phases and explicit cancellation · artifact: Godot adapter SHA-256 44cb8cd9bacb66057effba697c5820cb17748e01d54f8259d4198e9b1f67b7fb.
+
+Version scope: Working tree after 0\.4\.6 · build service
+
+### Attempt to reach a saved retry scene with timed movement
+
+`assembly-fixed-input` · workload: Move Runner, then try to reach the retry scene with fixed key holds · backend: Godot 4\.7\.2 with Viento audio fix 1 · host: Tauri debug application, WebKitGTK, embedded Node 24\.20\.0 and Xvfb · platform: Linux x86\_64 · control: Library, World review and keyboard preview · artifact: Temporary runtime manifest 68c81fa2a0046c3ffa91f45ef5d7ced8e90cd6886d4fa8b0845d96f7e5a892ca.
+
+Version scope: Working tree after 0\.4\.6 · 68c81fa2a004
+
+### See a saved edit in the retry scene
+
+`assembly-saved-preview` · workload: Move Runner without changing the entry scene, then play the saved assembly · backend: Godot 4\.7\.2 with Viento audio fix 1 · host: Tauri debug application, WebKitGTK, embedded Node 24\.20\.0 and Xvfb · platform: Linux x86\_64 · control: Library, World review, source edit, save, return, build and keyboard preview · artifact: Temporary runtime manifest 92f7b82142c318cf616704adcc7ad5fed4328c0b454b8c3e7208e594dee6f28b.
+
+Version scope: Working tree after 0\.4\.6 · 92f7b82142c3
+
+### Observe the playtest clocks during scene changes
+
+`assembly-desktop-observer` · workload: Open the restored collection game, enter play and read the current panel · backend: Godot 4\.7\.2 with Viento audio fix 1 · host: Tauri debug application, WebKitGTK, embedded Node 24\.20\.0 and Xvfb · platform: Linux x86\_64 · control: Private accessibility reader and keyboard input · artifact: Temporary runtime manifest 68c81fa2a0046c3ffa91f45ef5d7ced8e90cd6886d4fa8b0845d96f7e5a892ca.
+
+Version scope: Working tree after 0\.4\.6 · 68c81fa2a004
+
+### Attempt to continue from a saved location
+
+`assembly-early-recovery` · workload: Use a timed Continue press on the hosted checkpoint fixture · backend: Godot 4\.7\.2 with Viento audio fix 1 · host: Tauri debug application, WebKitGTK, embedded Node 24\.20\.0 and Xvfb · platform: Linux x86\_64 · control: Recovery decision and keyboard play · artifact: Temporary runtime manifest 68c81fa2a0046c3ffa91f45ef5d7ced8e90cd6886d4fa8b0845d96f7e5a892ca.
+
+Version scope: Working tree after 0\.4\.6 · 68c81fa2a004
+
+### Try to locate the player on screen
+
+`assembly-camera-sample` · workload: Load the saved collection fixture · backend: Godot 4\.7\.2 with Viento audio fix 1 · host: Tauri debug application, WebKitGTK, embedded Node 24\.20\.0 and Xvfb · platform: Linux x86\_64 · control: Recovery decision and visual observation · artifact: Temporary runtime manifest 68c81fa2a0046c3ffa91f45ef5d7ced8e90cd6886d4fa8b0845d96f7e5a892ca.
+
+Version scope: Working tree after 0\.4\.6 · 68c81fa2a004
+
+### Two extended desktop sessions
+
+`assembly-repeat-play` · workload: Exercise two unmodified multi-scene projects through repeated scene entry · backend: Godot 4\.7\.2 with Viento audio fix 1 · host: Tauri debug application, WebKitGTK, embedded Node 24\.20\.0 and Xvfb · platform: Linux x86\_64 · control: Library import, build and extended playtest using keyboard input · artifact: Temporary runtime manifest 92f7b82142c318cf616704adcc7ad5fed4328c0b454b8c3e7208e594dee6f28b.
+
+Version scope: Working tree after 0\.4\.6 · 92f7b82142c3
+
+### Export and launch Linux reference players
+
+`assembly-local-player` · workload: Export the two restored, unedited game projects · backend: Godot 4\.7\.2 Linux player kit · host: Tauri debug application, WebKitGTK, embedded Node 24\.20\.0 and Xvfb · platform: Linux x86\_64 · control: Review, build, export, local verification and clean player starts · artifact: Temporary runtime manifest 92f7b82142c318cf616704adcc7ad5fed4328c0b454b8c3e7208e594dee6f28b.
+
+Version scope: Working tree after 0\.4\.6 · 92f7b82142c3
+
+### Recover progress and try an ordinary preview
+
+`assembly-interruption-recovery` · workload: Check interrupted saves before and after publication in two hosted game fixtures · backend: Godot 4\.7\.2 with Viento audio fix 1 · host: Tauri debug application, WebKitGTK, embedded Node 24\.20\.0 and Xvfb · platform: Linux x86\_64 · control: Save-slot decision, game-progress CLI read and keyboard preview · artifact: Temporary runtime manifest 92f7b82142c318cf616704adcc7ad5fed4328c0b454b8c3e7208e594dee6f28b.
+
+Version scope: Working tree after 0\.4\.6 · 92f7b82142c3
+
+### Inspect and export hosted test progress
+
+`assembly-transfer` · workload: Use both in-memory and file inputs for the two hosted fixtures · backend: Godot 4\.7\.2 and LeseLang 0\.5\.1 · host: Tauri debug application, WebKitGTK, embedded Node 24\.20\.0 and Xvfb · platform: Linux x86\_64 · control: Private file chooser, transfer review and game-progress CLI read · artifact: Temporary runtime manifest 92f7b82142c318cf616704adcc7ad5fed4328c0b454b8c3e7208e594dee6f28b.
+
+Version scope: Working tree after 0\.4\.6 · 92f7b82142c3
+
+### Observe an ordinary script Save
+
+`assembly-source-blank-early` · workload: Create the platformer from Blank · backend: Godot 4\.7\.2 with Viento audio fix 1 and LeseLang 0\.5\.1 · host: Source editor and Chrome, Xvfb for play · platform: Linux x86\_64 · control: Editor controls, saved reads in the Rust worker and separate keyboard or mouse input · artifact: Early browser report SHA-256 1ebf8f2e37a42f071a1123763871fb0d16d9c874157eb3331c0be24a4469d4cb.
+
+Version scope: Working tree after 0\.4\.6 · source exercise
+
+### Create and replay a two-scene game
+
+`assembly-source-blank-platformer` · workload: Author from Blank, export the author archive and restore in a separate location · backend: Godot 4\.7\.2 with Viento audio fix 1 and LeseLang 0\.5\.1 · host: Source editor and Chrome, Xvfb for play · platform: Linux x86\_64 · control: Editor controls, saved reads in the Rust worker and separate keyboard or mouse input · artifact: Browser driver SHA-256 e63928c555dcc634fb616f155fb96b0da953e39c88b54899b0ad3524fe32c578.
+
+Version scope: Working tree after 0\.4\.6 · source exercise
+
+### Create and relocate a four-scene game
+
+`assembly-source-blank-topdown` · workload: Build from the author workspace and open the generated source in a separate location · backend: Godot 4\.7\.2 with Viento audio fix 1 and LeseLang 0\.5\.1 · host: Source editor and Chrome, Xvfb for play · platform: Linux x86\_64 · control: Editor controls, saved reads in the Rust worker and separate keyboard or mouse input · artifact: Browser driver SHA-256 2279614706f3b0a787d66d4db02621128791f7177f78f2fe8e586ebcc6a866a5.
+
+Version scope: Working tree after 0\.4\.6 · source exercise
+
+### Compare a saved scene and replay an assembly
+
+`release-047-scenes` · workload: Return from the changed member to the same assembly, save, reopen and play a temporary copy of Sky Crossing · backend: Godot 4\.7\.2 with Viento audio fix 1 and LeseLang 0\.5\.2 for the browser task reads · host: Chrome and a staged Tauri window on a private virtual display · platform: Linux x86\_64 · control: Compare two successful plans, review a single source, build and run explicitly · artifact: Staged editor manifest ad3fcff52b37e4335b8907299e942fde63cf8d2922c36d8e256c5f296d109361.
+
+Version scope: 0\.4\.7 source candidate
+
+### Use the registered LeseLang 0\.5\.2 compiler and keep the current draft
+
+`release-047-lese` · workload: Locate compiler errors and return from a reviewed suggestion to human editing · backend: Official SDK and local Rust worker on protocol 4 · host: Local CLI, Chrome 159 and staged source service · platform: Linux x86\_64 · control: Read current state, propose, check for intervening edits and apply only on request · artifact: LeseLang implementation 18e6d83c0eacebb96969839f1cd5e781ce6d22a5, local worker SHA-256 28f54856d76851e6ed4a9d04c60f79446b1f58b2e8af8a767fd76521637779cd.
+
+Version scope: 0\.4\.7 source candidate
+
+### Pause and resume field suggestions across viewport changes
+
+`release-047-fields` · workload: Preserve selected author edits and use a saved template on another document · backend: Local LeseLang 0\.5\.2 and fixture drivers · host: Chrome 159 with temporary projects · platform: Linux x86\_64 · control: Pointer, keyboard, local checks and explicit saves · artifact: Final browser test source digest 7e5574d13d7c6c800e15bb2e1e6ce9dd4bb05d7695b124e6feecbfce5b6d70b5.
+
+Version scope: 0\.4\.7 source candidate
+
+### Wait for the reviewed draft before asserting dialog results
+
+`release-047-dialog-timing` · workload: Run seven behavior dialog suites with asynchronous digest completion · backend: Node\.js 24\.21\.0 with a local delay on returned digest results · host: Temporary source copies with simulated controls · platform: Linux x86\_64 · control: Observe dispatch before providing a simulated host reply · artifact: Dialog-only test correction from 7e5574d13d7c6c800e15bb2e1e6ce9dd4bb05d7695b124e6feecbfce5b6d70b5 to 550a7a170f21436260e8cdb61eb914d754983dc628bc869ad0c1f0089b025773.
+
+Version scope: 0\.4\.7 source candidate
 
 ## Scoped observations
 
@@ -2189,6 +2309,306 @@ Evidence: [docs/test-results/release-0\.4\.6/native-window\.json](../docs/test-r
 
 Limitations: A native helper imported the synthetic work\. The recent entry was seeded in a temporary Library\.; No system file picker, replacement installation, external model or multi-document continuity claim\.
 
+### assembly-changes-browser
+
+Context: **Compare saved inputs in the browser and native VM** (`assembly-comparison-browser`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+Seven plan requests and one explicit save\. Six successive VM reads agreed with the panel, including a move and a byte-only edit\. A stale lookup and a newer writer both left the current editor intact\. The changed scene heading and open button fit at 390 px in three languages\.
+
+Tested source revision: Unknown / not recorded; source version: Working tree after 0\.4\.6; observation date: 2026-12-30. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/assembly-review-inputs/browser\.json](../docs/test-results/assembly-review-inputs/browser.json) (SHA-256 `14c06d3e75be0d60090578db59cd64f5bea4a3c0481d465116835d7f3e39c956`); [docs/test-results/assembly-review-inputs/member-zh-CN-390\.png](../docs/test-results/assembly-review-inputs/member-zh-CN-390.png) (SHA-256 `15ae4887f0564ca77ce338eaa04d36b5bacb29611e4410acccfb96227f15dff1`).
+
+Limitations: One synthetic browser project\. No gameplay, CLI job history, persistent comparison or permission to save through the task read\.
+
+### assembly-cli-identity
+
+Context: **Reproduce saved assembly snapshots at the command line** (`assembly-cli-snapshots`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+Both registered references reproduced each of the three reviewed desktop snapshots\. An unavailable path returned no plan\.
+
+Tested source revision: Unknown / not recorded; source version: Working tree after 0\.4\.6; observation date: 2026-12-30. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/assembly-review-inputs/cli\.json](../docs/test-results/assembly-review-inputs/cli.json) (SHA-256 `2227bff01d031359030851fc965e8eea8e7f572e1b154b68a5ad5948ff14ddb9`); [docs/test-results/assembly-review-inputs/native\.json](../docs/test-results/assembly-review-inputs/native.json) (SHA-256 `6f970ff75ab309116bf21c1fc9fb52c88dd78540a4d95178f4560ae6412d78cf`); [docs/test-results/assembly-review-inputs/results\.json](../docs/test-results/assembly-review-inputs/results.json) (SHA-256 `44128324edc66182181235e55d19c4740b8748edecc76ec19c121f872af2825a`).
+
+Limitations: Stateless plan commands\. No cross-process access to private task history, generated game or play session\.
+
+### assembly-script-timeout
+
+Context: **First attempt to launch a longer session** (`assembly-first-script-check`). Categories: **R**. Outcome: **failed**. Provenance: **executed**.
+
+The earlier Linux adapter timed out checking the scripts of a 75-script assembly at 30,033 ms\. Two attempts stopped before play\.
+
+Tested source revision: Unknown / not recorded; source version: Working tree after 0\.4\.6; observation date: 2026-12-29. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/assembly-review-inputs/timeout\.json\.gz](../docs/test-results/assembly-review-inputs/timeout.json.gz) (SHA-256 `34b1108dfedeafb62c190819b1cf55f568474abe827c8d9db8bcd52ae7291860`); [docs/test-results/assembly-review-inputs/results\.json](../docs/test-results/assembly-review-inputs/results.json) (SHA-256 `44128324edc66182181235e55d19c4740b8748edecc76ec19c121f872af2825a`).
+
+Limitations: The complete failed build record is from the second attempt\. The earlier runtime has a different checker and manifest\.
+
+### assembly-script-check-passed
+
+Context: **Verify the revised Godot checker** (`assembly-direct-check`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+The revised checker completed the 75-script phase in 13,223 ms on the same snapshot as the earlier timeout\.
+
+Tested source revision: Unknown / not recorded; source version: Working tree after 0\.4\.6; observation date: 2026-12-29. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/assembly-review-inputs/build\.json\.gz](../docs/test-results/assembly-review-inputs/build.json.gz) (SHA-256 `643a29db93113eceb131b0304b0b0213ba503a65a56f847a328ee86e134f855a`); [docs/test-results/assembly-review-inputs/results\.json](../docs/test-results/assembly-review-inputs/results.json) (SHA-256 `44128324edc66182181235e55d19c4740b8748edecc76ec19c121f872af2825a`).
+
+Limitations: The command used a local source host\. Timing depends on load and cache state\.
+
+### assembly-script-check-cancelled
+
+Context: **Verify the revised Godot checker** (`assembly-direct-check`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+The service returned cancelled during script checks\. No backend manifest, import cache or host folder remained\.
+
+Tested source revision: Unknown / not recorded; source version: Working tree after 0\.4\.6; observation date: 2026-12-29. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/assembly-review-inputs/cancelled\.json](../docs/test-results/assembly-review-inputs/cancelled.json) (SHA-256 `d160e8f7c2ee47a5c07a986089ef2166b45063876deef3eb55b8d7921e5af00a`); [docs/test-results/assembly-review-inputs/results\.json](../docs/test-results/assembly-review-inputs/results.json) (SHA-256 `44128324edc66182181235e55d19c4740b8748edecc76ec19c121f872af2825a`).
+
+Limitations: The expected outcome is a clean cancellation\. No subsequent build success is inferred\.
+
+### assembly-fixed-input-miss
+
+Context: **Attempt to reach a saved retry scene with timed movement** (`assembly-fixed-input`). Categories: **R**. Outcome: **failed**. Provenance: **executed**.
+
+A fixed-duration input sequence never reached the retry scene\. The test caught the wrong active scene despite a successful engine exit\.
+
+Tested source revision: Unknown / not recorded; source version: Working tree after 0\.4\.6; observation date: 2026-12-29. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/assembly-review-inputs/missed-preview\.json\.gz](../docs/test-results/assembly-review-inputs/missed-preview.json.gz) (SHA-256 `5b98a49baebe8fb8aff6c4be59bebad239b15f1bb949acaa9b6e0c796ae76e7c`); [docs/test-results/assembly-review-inputs/results\.json](../docs/test-results/assembly-review-inputs/results.json) (SHA-256 `44128324edc66182181235e55d19c4740b8748edecc76ec19c121f872af2825a`).
+
+Limitations: This driver failure does not establish a defect in the saved actor data\.
+
+### assembly-saved-preview-later
+
+Context: **See a saved edit in the retry scene** (`assembly-saved-preview`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+The editor reopened the edited scene\. A no-edit review matched the saved snapshot\. Visible health went from full to half to the retry screen\. The generated actor and runtime agreed at \(840, 115\)\.
+
+Tested source revision: Unknown / not recorded; source version: Working tree after 0\.4\.6; observation date: 2026-12-30. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/assembly-review-inputs/native\.json](../docs/test-results/assembly-review-inputs/native.json) (SHA-256 `6f970ff75ab309116bf21c1fc9fb52c88dd78540a4d95178f4560ae6412d78cf`); [docs/test-results/assembly-review-inputs/member\.png](../docs/test-results/assembly-review-inputs/member.png) (SHA-256 `3b30073e1299b9137759e7d75875e9d98d2fa70f399682c0ddb05c347e386a78`); [docs/test-results/assembly-review-inputs/edited-scene\.png](../docs/test-results/assembly-review-inputs/edited-scene.png) (SHA-256 `8af14b509a3eeb1be39b4017c16b5261cd3651c8ed653978a6447e9220b30ada`); [docs/test-results/assembly-review-inputs/preview\.json\.gz](../docs/test-results/assembly-review-inputs/preview.json.gz) (SHA-256 `9ec99b8f35eb61c5f9f59d2455df40dda20b9bb269022d67bcddd47636d32d33`).
+
+Limitations: One restored copy and a private software display\. The later driver follows visible changes\. The route still starts at the actual entry\. No automatic approval, human play judgment or resumed timeline\.
+
+### assembly-missing-panel
+
+Context: **Observe the playtest clocks during scene changes** (`assembly-desktop-observer`). Categories: **R**. Outcome: **failed**. Provenance: **executed**.
+
+A first courtyard attempt on 29 December lost access to the clocks before entering the game\. Later trials also lost the list of desktop applications\.
+
+Tested source revision: Unknown / not recorded; source version: Working tree after 0\.4\.6; observation date: 2026-12-29. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/assembly-review-inputs/results\.json](../docs/test-results/assembly-review-inputs/results.json) (SHA-256 `44128324edc66182181235e55d19c4740b8748edecc76ec19c121f872af2825a`).
+
+Limitations: A running receipt and a visible window did not verify clock values\. The observation cannot establish an engine crash\.
+
+### assembly-too-early-key
+
+Context: **Attempt to continue from a saved location** (`assembly-early-recovery`). Categories: **R**. Outcome: **failed**. Provenance: **executed**.
+
+The first checkpoint attempt ended at x=120 with no confirmation that the game handled Continue\.
+
+Tested source revision: Unknown / not recorded; source version: Working tree after 0\.4\.6; observation date: 2026-12-29. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/assembly-review-inputs/results\.json](../docs/test-results/assembly-review-inputs/results.json) (SHA-256 `44128324edc66182181235e55d19c4740b8748edecc76ec19c121f872af2825a`).
+
+Limitations: A successful engine exit was insufficient\. The loaded position should have been x=296\.
+
+### assembly-camera-probe-miss
+
+Context: **Try to locate the player on screen** (`assembly-camera-sample`). Categories: **R**. Outcome: **failed**. Provenance: **executed**.
+
+The first window check of the restored collection game looked at world y=380\. The camera put the player at screen y=270\.
+
+Tested source revision: Unknown / not recorded; source version: Working tree after 0\.4\.6; observation date: 2026-12-30. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/assembly-review-inputs/results\.json](../docs/test-results/assembly-review-inputs/results.json) (SHA-256 `44128324edc66182181235e55d19c4740b8748edecc76ec19c121f872af2825a`).
+
+Limitations: The observation ended during play\. It did not verify the final session or a separate ordinary preview\.
+
+### assembly-two-extended-runs
+
+Context: **Two extended desktop sessions** (`assembly-repeat-play`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+Both reference snapshots completed at least 1,800 seconds of game time with one task each\. Engine shutdown reported no pending work\.
+
+Tested source revision: Unknown / not recorded; source version: Working tree after 0\.4\.6; observation date: 2026-12-30. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/assembly-review-inputs/play-crossing\.json\.gz](../docs/test-results/assembly-review-inputs/play-crossing.json.gz) (SHA-256 `58da3f32e2e0c30faaef811b2138440f58ad089af30f29aed391da8c71e5da72`); [docs/test-results/assembly-review-inputs/play-courtyard\.json\.gz](../docs/test-results/assembly-review-inputs/play-courtyard.json.gz) (SHA-256 `c472b7faf63b2775a7970664fc3cfb36cf7fc120fa9ef50fd2a7bcc62479f6a7`); [docs/test-results/assembly-review-inputs/results\.json](../docs/test-results/assembly-review-inputs/results.json) (SHA-256 `44128324edc66182181235e55d19c4740b8748edecc76ec19c121f872af2825a`).
+
+Limitations: The two unmodified games were observed independently of the edited-scene preview\. No installed upgrade, physical audio or hardware rendering verification\.
+
+### assembly-player-launches
+
+Context: **Export and launch Linux reference players** (`assembly-local-player`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+Two local exports were verified and started in English, Simplified Chinese and Japanese\. Both altered-font test copies failed to start\.
+
+Tested source revision: Unknown / not recorded; source version: Working tree after 0\.4\.6; observation date: 2026-12-30. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/assembly-review-inputs/player-crossing\.json](../docs/test-results/assembly-review-inputs/player-crossing.json) (SHA-256 `6ea884a57ac91ddba459f1a93e4f1e152ded01f72bf3f129dcc90fc1b4d9af0a`); [docs/test-results/assembly-review-inputs/player-courtyard\.json](../docs/test-results/assembly-review-inputs/player-courtyard.json) (SHA-256 `62d6e74db54a75d728a4ad51a2b05db83e225ad008a3788fa05e8b4859717872`).
+
+Limitations: Private Linux software displays\. The checks do not cover distribution to another user, authoring from scratch or a replacement installation\.
+
+### assembly-four-recovery-runs
+
+Context: **Recover progress and try an ordinary preview** (`assembly-interruption-recovery`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+Four decisions, each followed by a loaded run and a separate ordinary preview\. The on-screen game and the terminal records distinguished both starts\.
+
+Tested source revision: Unknown / not recorded; source version: Working tree after 0\.4\.6; observation date: 2026-12-30. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/assembly-review-inputs/results\.json](../docs/test-results/assembly-review-inputs/results.json) (SHA-256 `44128324edc66182181235e55d19c4740b8748edecc76ec19c121f872af2825a`); [docs/test-results/assembly-review-inputs/recovery\.json\.gz](../docs/test-results/assembly-review-inputs/recovery.json.gz) (SHA-256 `f64d59415fdb7869baa3c774c1c7e5dc6e119f0c8657d0cb5c258e1b79289c90`).
+
+Limitations: Controlled interruption of a disposable test writer\. The checkpoint and top-down fixtures differ from the two untouched reference archives\.
+
+### assembly-four-transfer-checks
+
+Context: **Inspect and export hosted test progress** (`assembly-transfer`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+Four imports with a cancellation and a final verified re-export each\. The same entries came back at a different transfer revision\.
+
+Tested source revision: Unknown / not recorded; source version: Working tree after 0\.4\.6; observation date: 2026-12-30. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/assembly-review-inputs/results\.json](../docs/test-results/assembly-review-inputs/results.json) (SHA-256 `44128324edc66182181235e55d19c4740b8748edecc76ec19c121f872af2825a`); [docs/test-results/assembly-review-inputs/transfer\.json\.gz](../docs/test-results/assembly-review-inputs/transfer.json.gz) (SHA-256 `642f9f20effa2b4bb74e2ba442ce5615a303ab64487c115c19fc88578f5044d6`).
+
+Limitations: Limited to the two fixtures, local file dialogs and the development host\.
+
+### assembly-source-busy-read
+
+Context: **Observe an ordinary script Save** (`assembly-source-blank-early`). Categories: **R**. Outcome: **failed**. Provenance: **executed**.
+
+The observer opened the directory before the editor confirmed Save and encountered a temporary registry file\. The run could not confirm the new script\.
+
+Tested source revision: Unknown / not recorded; source version: Working tree after 0\.4\.6; observation date: 2026-12-30. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/assembly-review-inputs/results\.json](../docs/test-results/assembly-review-inputs/results.json) (SHA-256 `44128324edc66182181235e55d19c4740b8748edecc76ec19c121f872af2825a`).
+
+Limitations: An early strict read alone gives no evidence of lasting registration damage\. The rerun uses a different observer\.
+
+### assembly-source-blank-restored
+
+Context: **Create and replay a two-scene game** (`assembly-source-blank-platformer`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+After a clean save and strict registry check, all 48 author files matched at the new root\. Both window sessions used the original reviewed snapshot\.
+
+Tested source revision: Unknown / not recorded; source version: Working tree after 0\.4\.6; observation date: 2026-12-30. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/assembly-review-inputs/results\.json](../docs/test-results/assembly-review-inputs/results.json) (SHA-256 `44128324edc66182181235e55d19c4740b8748edecc76ec19c121f872af2825a`).
+
+Limitations: The template was initialized by the test\. This checks source-editor creation and archive restore, without claiming installation or prolonged play on this new project\.
+
+### assembly-source-blank-relocated
+
+Context: **Create and relocate a four-scene game** (`assembly-source-blank-topdown`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+The game completed seven scene visits at each location\. The 84 author files were unchanged\. The native Lese worker ran 101 reads and pure edits on the project\.
+
+Tested source revision: Unknown / not recorded; source version: Working tree after 0\.4\.6; observation date: 2026-12-30. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/assembly-review-inputs/results\.json](../docs/test-results/assembly-review-inputs/results.json) (SHA-256 `44128324edc66182181235e55d19c4740b8748edecc76ec19c121f872af2825a`).
+
+Limitations: This game has its own object IDs\. The relocated archive contains Godot sources and requires the engine\.
+
+### release-047-native-scene
+
+Context: **Compare a saved scene and replay an assembly** (`release-047-scenes`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+A draft blocked the next review\. The saved file reopened, the unchanged plan could be compared again and Runner appeared beside the retry menu\. The window recorded health 2, 1 and 0\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.7 source candidate; observation date: 2026-12-30. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/release-0\.4\.7/runtime\.json](../docs/test-results/release-0.4.7/runtime.json) (SHA-256 `caa6e1d9f67fcbd694b10078465495e3673d15d03abf9f8d95ec004355a0e804`); [docs/test-results/release-0\.4\.7/native-window\.json](../docs/test-results/release-0.4.7/native-window.json) (SHA-256 `6dd5537b51fd7cb35d294c9ecd0dc6032f53e099d5b4863e2b175151e571bdb8`); [docs/test-results/release-0\.4\.7/edited-scene\.png](../docs/test-results/release-0.4.7/edited-scene.png) (SHA-256 `4e0b27d2c1c52eaa1572cfdb949374178e3a5c1359cc761c79e6da299b3b87ba`); [docs/test-results/release-0\.4\.7/source-membership\.json](../docs/test-results/release-0.4.7/source-membership.json) (SHA-256 `a3e80c6d09c36457ec98040e8de40ff30d92a4c1007ca6a75590d69093662408`).
+
+Limitations: Synthetic archive in a temporary Library\. No installed application, physical display, audio output or sustained play claim\.
+
+### release-047-browser-scene
+
+Context: **Compare a saved scene and replay an assembly** (`release-047-scenes`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+The interface, task results and real worker agreed in seven comparison checks\. A later source edit stopped an old jump\. The browser exercise recorded one explicit document save\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.7 source candidate; observation date: 2026-12-30. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/release-0\.4\.7/browser\.json](../docs/test-results/release-0.4.7/browser.json) (SHA-256 `1c744362974e3f1e7829d2581293955a464ec14e5f71dd32860357cf03095312`).
+
+Limitations: These checks cover saved inputs and routing\. A comparison grants no game approval, build or source write\.
+
+### release-047-lese-052
+
+Context: **Use the registered LeseLang 0\.5\.2 compiler and keep the current draft** (`release-047-lese`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+Two independent worker builds matched\. The control panel and CLI located the same Unicode-prefixed call\. A later external edit invalidated a reviewed format save without clearing the draft\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.7 source candidate; observation date: 2026-12-30. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/leselang-0\.5\.2/verification\.json](../docs/test-results/leselang-0.5.2/verification.json) (SHA-256 `a0591328757c57b7577d73869cd4603a269bd9717c5f0692d72ba16221be250f`); [docs/test-results/leselang-0\.5\.2/registration\.json](../docs/test-results/leselang-0.5.2/registration.json) (SHA-256 `097b12f7810449973bae072bb929f3d0d6e4cca82819637725fd44362d92f3fc`); [docs/test-results/leselang-0\.5\.2/cli\.json](../docs/test-results/leselang-0.5.2/cli.json) (SHA-256 `cdf708795013a237b6c6809ab1d800329291887dfd672bc433a3c434cd2894ca`); [docs/test-results/leselang-0\.5\.2/control\.json](../docs/test-results/leselang-0.5.2/control.json) (SHA-256 `6a3c5e5a487fe77a437103efb9ea6c1b5e5c820db9400fa131aec89a60af797f`); [docs/test-results/leselang-0\.5\.2/source\.json](../docs/test-results/leselang-0.5.2/source.json) (SHA-256 `0192278939e21062d7b97ec189cb3ca75d0f7b39f774074d27884e0b9caae351`); [docs/test-results/leselang-0\.5\.2/language-conflict\.png](../docs/test-results/leselang-0.5.2/language-conflict.png) (SHA-256 `cb9ceebea6308f01231f33fde787db103324dbb44c9a731b9c7363874886608f`).
+
+Limitations: The source revision is selected only for the registered cache\. No installed menu, browser VM or joint release sign-off\.
+
+### release-047-viewport-timing
+
+Context: **Pause and resume field suggestions across viewport changes** (`release-047-fields`). Categories: **R**. Outcome: **failed**. Provenance: **executed**.
+
+In separate attempts a narrow sidebar covered the jump and the Source button moved when the previous wide sidebar returned\. Neither failure was counted as a save\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.7 candidate before the shared browser resize check; observation date: 2026-12-30. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/leselang-0\.5\.2/walk-field-rule\.log\.gz](../docs/test-results/leselang-0.5.2/walk-field-rule.log.gz) (SHA-256 `172b11c35038f0bcd8584035b9a05210ea64c668355edd7c7cdc9a85d8d5719d`); [docs/test-results/leselang-0\.5\.2/final-template-rules\.log\.gz](../docs/test-results/leselang-0.5.2/final-template-rules.log.gz) (SHA-256 `44316bac5469b4c81f3440bbb12065245d97fa3e269b6cde20c65ed4bb2331ca`); [docs/test-results/leselang-0\.5\.2/viewport\.json](../docs/test-results/leselang-0.5.2/viewport.json) (SHA-256 `f499c9b9c156fa13248e7c0033975b65f1863e5c7677c15db92d0eb0c5e042b0`).
+
+Limitations: Timing samples come from diagnostic copies\. They do not estimate a failure rate in general use\.
+
+### release-047-field-return
+
+Context: **Pause and resume field suggestions across viewport changes** (`release-047-fields`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+Seven local browser runs passed after checking the settled viewport\. Pausing kept the chosen fields\. Reuse checked three document saves and two template saves\. The unversioned worker path required a new request for correction\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.7 source candidate; observation date: 2026-12-30. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/leselang-0\.5\.2/assistant\.json](../docs/test-results/leselang-0.5.2/assistant.json) (SHA-256 `241b373860dfe94f121994b55c6a86a04e73be8cc68052b4242e31f4e71955e6`); [docs/test-results/leselang-0\.5\.2/paused-ja\.png](../docs/test-results/leselang-0.5.2/paused-ja.png) (SHA-256 `2116630abf84fdc0585dcfe22e7f9698643cbc5e8e2f3f4abf4ea7d505fbf492`).
+
+Limitations: Synthetic model replies and a real native worker\. No provider or unattended publication was exercised\.
+
+### release-047-dialog-before
+
+Context: **Wait for the reviewed draft before asserting dialog results** (`release-047-dialog-timing`). Categories: **R**. Outcome: **failed**. Provenance: **executed**.
+
+Four assertions failed in the application run\. A 50 ms delay reproduced all four failures and exposed early assertions in seven suites\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.7 candidate before dialog timing changes; observation date: 2026-12-30. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/release-0\.4\.7/dialog-timing\.json](../docs/test-results/release-0.4.7/dialog-timing.json) (SHA-256 `e1cf1d3bf8600e5ea09fdb514afb5b0410cf11e101fefca69c138f01fc4753c0`); [docs/test-results/release-0\.4\.7/application-before-dialog\.tap\.gz](../docs/test-results/release-0.4.7/application-before-dialog.tap.gz) (SHA-256 `b178616105c40bb4d2d6204df491e7eadc799c492590a5fa15f40651ca0e53e6`); [docs/test-results/release-0\.4\.7/dialog-delayed-before\.tap\.gz](../docs/test-results/release-0.4.7/dialog-delayed-before.tap.gz) (SHA-256 `a792a4119727ba7d5977a044ea324ab8d1df5eb242ce4894a9f750d8be458870`).
+
+Limitations: The delayed sample does not establish how long the original tasks took\. No application success receipt was issued\.
+
+### release-047-dialog-after
+
+Context: **Wait for the reviewed draft before asserting dialog results** (`release-047-dialog-timing`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+All 188 cases passed with the same delay after waiting for the real digest and checking that review submitted one new preview\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.7 source candidate; observation date: 2026-12-30. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/release-0\.4\.7/dialog-timing\.json](../docs/test-results/release-0.4.7/dialog-timing.json) (SHA-256 `e1cf1d3bf8600e5ea09fdb514afb5b0410cf11e101fefca69c138f01fc4753c0`); [docs/test-results/release-0\.4\.7/dialog-delayed-after\.tap\.gz](../docs/test-results/release-0.4.7/dialog-delayed-after.tap.gz) (SHA-256 `370709c6d22535947a35d4dfbd8e881d4fa69592a77fd0fa87056e34684ebb21`).
+
+Limitations: Isolated Node control tests only\. The eight changed files are test inputs\. No packaged editor code changed\.
+
+### release-047-native-read
+
+Context: **Compare a saved scene and replay an assembly** (`release-047-scenes`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+A separate staged desktop visit imported the same archive, read the summary through the registered worker and matched the World ID and revision\. All 49 author files matched after exit\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.7 source candidate; observation date: 2026-12-30. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/release-0\.4\.7/native-lese\.json](../docs/test-results/release-0.4.7/native-lese.json) (SHA-256 `502121d91a7dcb118d2f14e220dcbd11326f839b8c0466f04a0bb12835f88fd5`); [docs/test-results/release-0\.4\.7/native-lese\.png](../docs/test-results/release-0.4.7/native-lese.png) (SHA-256 `b87d6cfd3c33113d4772464762e387b632917c47a14451bc6d33fcfdc4f0a07a`).
+
+Limitations: This visit used a private desktop and a read-only command\. Status text was read visually\. The first observer did not expose that text\.
+
 ## Local gates
 
 | State | Count |
@@ -2641,7 +3061,7 @@ Producer revision: 8452f423459db66140f47a055ff5073d23055693. Consumer revision: 
 
 Contract: The 0\.5\.1 JavaScript bridge and Rust VM execute lese\.operations under worker protocol 4\. The host retains grants, compiler ranges, snapshot checks and explicit publication\.
 
-Scope: The pinned 0\.4\.5 consumer ran the local 0\.5\.1 VM suite\. The working-tree comparison has its own input digests\. The earlier pinned pair was 1122a926b1aa80973dc526dc17180d39ff1fa577 and 66600f4496d755213e25ccc03ca13d3d68dd05d6\. Joint acceptance remains unreviewed\.
+Scope: The pinned 0\.4\.5 consumer ran the local 0\.5\.1 VM suite\. The working-tree comparison has its own input digests\. The earlier pinned pair was 1122a926b1aa80973dc526dc17180d39ff1fa577 and 66600f4496d755213e25ccc03ca13d3d68dd05d6\. The 0\.4\.7 candidate used LeseLang 0\.5\.2 at 18e6d83c0eacebb96969839f1cd5e781ce6d22a5 locally, recorded under release-047-lese\. Joint acceptance remains unreviewed\.
 
 ### Nuis/ns-nova to future Viento native host
 

@@ -1,7 +1,8 @@
 // Project tasks expose a bounded view to automation. Capture only the
 // read methods so this adapter cannot dispatch commands or reopen a project.
 export function createProjectTaskReader({
-  currentTask, readPlayer, readPlaytest, readProgress, readDiagnostic, readDiagnosticChanges, readDiagnosticSources, readDiagnosticIndices, readOutput,
+  currentTask, readPlayer, readPlaytest, readProgress, readDiagnostic, readDiagnosticChanges, readDiagnosticSources, readDiagnosticIndices,
+  readSceneChanges, readOutput,
 }) {
   return request => {
     if (request.type === 'current') return currentTask();
@@ -11,6 +12,7 @@ export function createProjectTaskReader({
     if (request.type === 'diagnostic') return readDiagnostic(request.jobId, request.index);
     if (request.type === 'diagnosticChanges') return readDiagnosticChanges(request.jobId, request.previousJobId);
     if (request.type === 'diagnosticSources') return readDiagnosticSources(request.jobId, request.previousJobId);
+    if (request.type === 'sceneChanges') return readSceneChanges(request.jobId, request.previousJobId);
     if (request.type === 'diagnosticIndices') {
       const { jobId, previousJobId, change, severity, sourcePath } = request;
       return readDiagnosticIndices(jobId, { previousJobId, change, severity,

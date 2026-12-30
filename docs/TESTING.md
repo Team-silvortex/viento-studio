@@ -2,6 +2,8 @@
 
 [Retained Chinese reference](TESTING.zh-CN.md) · [Documentation policy](DOCUMENTATION.md)
 
+The [0.4.7 verification record](test-results/release-0.4.7/README.md) distinguishes checks on the numbered source from the [earlier play sessions](test-results/assembly-review-inputs/README.md#extended-play-on-the-current-temporary-desktop).
+
 Select checks by the changed contract. Tests, browser interaction, engine execution, native host windows, standalone output and devices establish separate scopes. Record failures, skips and missing tools honestly; do not infer installed-app support from source tests.
 
 ## Choose the scope
@@ -216,7 +218,7 @@ If the temporary filesystem reports a quota error, retry with a new short privat
 
 When reviewing a Studio release or changing its Lese integration, compare `project_version` and `source_revision` in the upstream [release index](https://github.com/Team-silvortex/leselang/blob/HEAD/project/version.json) with `projectVersion` and `sourceRevision` in the [bundled manifest](../scripts/vendor/leselang/provenance.json). A protocol number alone cannot identify the release. This is a maintainer check. Studio does not poll upstream or update tools on launch.
 
-For an upgrade, keep the release registration and implementation revisions distinct. [Build the SDK](../scripts/vendor/leselang/README.md#reproduce-the-package) and [prepare the worker](LESELANG_CONTROL.md#prepare-the-local-execution-tool) from the same implementation. Run the [native, source and browser checks](test-results/leselang-0.5.1/README.md#checks). Verify the installed menu entry with no worker override, then test a custom executable separately. Preserve the exact earlier manifest if a historical observation references it.
+For an upgrade, keep the release registration and implementation revisions distinct. [Build the SDK](../scripts/vendor/leselang/README.md#reproduce-the-package) and [prepare the worker](LESELANG_CONTROL.md#prepare-the-local-execution-tool) from the same implementation. Run the [native, source and browser checks](test-results/leselang-0.5.2/README.md#checks). For installed acceptance, verify the installed menu entry with no worker override, then test a custom executable separately. A staged Linux prefix covers the candidate files only. Preserve the exact earlier manifest if a historical observation references it.
 
 ### Assembly and input map
 
@@ -282,6 +284,14 @@ node --test --test-concurrency=2 scripts/tests/editor-creation*.test.mjs \
   scripts/tests/editor-fields.test.mjs scripts/tests/editor-runtime.test.mjs
 node scripts/tests/editor-creation-smoke.mjs
 ```
+
+For the [working-tree draft continuity checks](test-results/editor-draft-continuity/README.md), also run `editor-workflow-smoke.mjs` and `document-catalog-smoke.mjs` in `scripts/tests/`. Keep the browser reports from each run. Compare the displayed text, the editor's unsaved marker, the file bytes, the version used for the next save and the view after reopening. A matching screen alone cannot establish that a line ending or a comment survived.
+
+Run `node --test scripts/tests/editor-text-history.test.mjs scripts/tests/source-history.test.mjs` for refused, interrupted and delayed edits. The [history helper](../scripts/tests/helpers/editor-creation-history.mjs) exercises browser editing in the creation smoke. Use the keyboard to return to an earlier sentence and then redo each step. Compare the file before Save, after one Save and after reopening. The browser check uses simulated composition.
+
+Check history on each target webview. In a disposable empty document, type a paragraph and two line breaks, undo, open a second empty file and redo. Both files and the new draft should still be empty. Repeat with identical template bodies. On one open document save two separate edits, undo twice and redo twice. Check the text and unsaved marker at every step. The file should still contain the second save. Reopen it and verify that Undo cannot replay the earlier session.
+
+When changing the editor layout, test both sides of the media preview breakpoint after the image loads. With a long diagnostic open, use the keyboard to filter, clear the filter and clear the history. Verify the selected document remains reachable by pointer. For creation recovery, distinguish an identical pending draft, a renamed or edited draft and a name already in use. In-memory startup cases do not establish device acceptance.
 
 The browser driver opens a temporary copy of the scene behavior example. Start **New** from a script, switch to the character template and try an invalid path with the keyboard shortcut and the toolbar. Edit a field, decline the next type change and check the path and source. Save, reload, edit paragraphs and fields and save again. Verify a single registration, the expected revision on the second write and exact preservation of untouched bytes. The controlled tests also delay template and field reads through a catalog refresh or a change of target.
 
@@ -485,6 +495,43 @@ The default per-game target is 1,800 seconds on both clocks. Set `VIENTO_PLAYTES
 
 The limits probe runs on a disposable copy with a modified menu script. It tests host cancellation, work spaced over time, a same-tick callback loop, finite preview limits and a lost heartbeat. The separate animation probe exercises completion and entry identity. Keep both probes distinct from the unmodified reference games.
 
+### Review one scene in a saved assembly
+
+For a first check of a saved assembly, use these seven suites on Linux. Set `VIENTO_LESELANG_TEST_WORKER` to the absolute path of the pinned native worker. This selection covers scene membership, input changes, editor handoff, the save observer, task reads and the Godot script checker. Look for zero skips. The fake child processes in the checker tests exercise process handling. Real engine and desktop checks follow separately.
+
+```sh
+node --test --test-concurrency=1 \
+  scripts/tests/build-scene-changes.test.mjs \
+  scripts/tests/project-scene-changes.test.mjs \
+  scripts/tests/project-scene-review-ui.test.mjs \
+  scripts/tests/ordinary-editor-save.test.mjs \
+  scripts/tests/leselang-task-service.test.mjs \
+  scripts/tests/leselang-task-host.test.mjs \
+  scripts/tests/godot4-script-check.test.mjs
+```
+
+[The measured selection](test-results/assembly-review-inputs/README.md#regression-counts) used the same case reporter as the application check. When a change spans multiple areas, the browser, read-only evidence review and independent fixtures can proceed in parallel. Give each run its own output directory. [Reconcile supplemental reports](#track-skipped-application-cases) only for the same source digest. A short run cannot close the release gate.
+
+Use the [host-task setup](LESELANG_CONTROL.md#host-task-read-scope) with the pinned native Lese worker. The following [browser check](test-results/assembly-review-inputs/README.md) creates its own disposable project. It needs Chrome and loopback access. The test disables generation and checks both the UI and real VM responses.
+
+```sh
+export VIENTO_LESELANG_WORKER="$VIENTO_LESELANG_TEST_WORKER"
+node scripts/tests/world-scene-changes-smoke.mjs /path/to/chrome
+```
+
+Expect seven plan requests and a single deliberate save. Moving the assembly file with its registration and then adding a newline must produce different notices without flagging either scene. Check that the browser and Rust VM agree on all six pairs. Check the comparison heading and the changed member’s button in three languages at 390 px. Return to the wider layout to open an unchanged member by keyboard and review the original assembly again. The test also changes a shared input, then changes a member during a pending source lookup. In both cases the old shortcut must leave the selected editor intact.
+
+To reproduce the archived browser check, use the [staged Linux setup](#staged-linux-build-and-run). Set `VIENTO_TEST_DESKTOP_RUNTIME` to the prepared runtime and `VIENTO_LESELANG_WORKER` to the absolute path of the pinned Rust worker. Then run `"$sidecar" scripts/tests/world-scene-changes-smoke.mjs /path/to/chrome` from the source checkout. The host verifies the prepared files before use.
+
+For the native check, use the private [Linux setup](#staged-linux-build-and-run) with the staged sidecar, Godot host and `VIENTO_TEST_DESKTOP_RUNTIME` set. The script imports a new copy of *Sky Crossing* through the Library. It verifies the first snapshot against the reference, changes the second scene in that copy, opens its source from the comparison, checks the dirty state and saves it. Compare all files with the original archive, allowing just the exact edit to that scene. Reopening here means selecting the source again from the new review in the same session.
+
+```sh
+"$sidecar" scripts/tests/desktop-scene-review-smoke.mjs
+"$sidecar" scripts/tests/desktop-scene-review-smoke.mjs --play
+```
+
+Each invocation starts from a fresh copy. The second one checks the same saved plan once more, builds it and starts a window preview. It observes the health bar and Runner in the game window before each movement. The arrow keys take Runner through the spikes twice. The driver records full health, half health and the edited retry screen, then exits with Escape. It checks these three observations against the runtime health events. Inspect `edited-scene.png` for the Runner to the right of the menu. The test also matches the actor at (840, 115) in the saved scene, snapshot, generated data and final runtime receipt. The screenshot matters here. A smaller move to (512, 115) left the actor hidden behind the menu even with the expected coordinates in the receipt.
+
 ### Staged Linux Build and run
 
 Use the [Linux staging command](../desktop/README.md#stage-a-linux-editor-without-installing-it) with a matching executable, runtime and Node sidecar. Linux needs Xvfb, GTK accessibility, XTest, a private D-Bus session, Python 3 with PyGObject and Pillow, xwininfo and xclip. Each driver verifies staged files, opens a new library on an isolated display, imports one reference copy and checks that the project lock was released. Do not point the test at a personal project. Use a writable private temporary directory with space for builds.
@@ -514,6 +561,10 @@ done
 
 The file path and **Set up here** must agree on the target and reviewed transfer. The latter also rejects duplicate keys and compares the complete selected JSON on the private clipboard. [Recovery](test-results/desktop-recovery/README.md) interrupts only a disposable writer, defers the decision, rechecks and compares a saved launch with ordinary preview. The [timed desktop check](test-results/desktop-playtest/README.md) defaults to 1,800 seconds on each clock. Replace 30 with 1800 for both games to verify a sustained run. A successful short check cannot substitute for a long run or an installed build.
 
+For recovery, the [fixture window reader](../scripts/tests/helpers/desktop_reference_window.py) checks the supplied 960 × 540 games on the isolated display. Wait for the opening level or focused menu before the single Continue key. Check the on-screen actor and health bar against both the loaded and ordinary session records. A mapped window alone is too early. These cues depend on the supplied artwork, camera and HUD.
+
+For extended play, the Python test observer reads uncached accessibility controls and services the private desktop between key sequences. Studio and the game receive their original environment. If the observer loses the panel, keep the failed result. A screenshot or a running receipt cannot replace the elapsed and game clocks, visit counters or pause check.
+
 Keep failed runs and their receipts separate from retries. An unfinished host, a terminal failure or a missing game window invalidates a run. The evidence directories may contain local paths, slot data and screenshots. Review and minimize them before sharing.
 
 ### Compare source editors with a staged build
@@ -533,6 +584,8 @@ Only the drivers and disposable projects come from the checkout on the second pa
 ## Source folders
 
 Use Linux, Node.js 24, `/proc` and `flock`. The [fixture](../scripts/tests/helpers/source-folder.mjs) creates a temporary directory. The VM and [browser test](../scripts/tests/source-folder-smoke.mjs) use a local Lese protocol 4 worker. A graphical Godot session is only needed for the separate preview check below.
+
+For a renderer-only check run `node scripts/tests/source-text-input-smoke.mjs /usr/bin/google-chrome`. It opens the text pane and reader with synthetic files, including two versions with identical visible text. Check that the format difference survives editing and switching tabs, that the close controls remain reachable and that review issues no write. Type a query one key at a time. Close Find and check the second occurrence in the copy event. Drag over the text, change to Edit and verify the selection and the visible end before the next key. In the [two-hit Find in files fixture](../scripts/tests/helpers/source-text-ownership.mjs) press Enter in the replacement field after excluding the first result. Confirm that only the second stays checked. See [draft continuity](test-results/editor-draft-continuity/README.md) for the separate folder and desktop coverage limits.
 
 The [source draft checks](test-results/source-draft-roundtrip/README.md) cover manual edits, CLI replacements and real Lese proposals. The language browser test below also drops a save response and one receipt response in the temporary page. It verifies the original edit ID and counts writes.
 

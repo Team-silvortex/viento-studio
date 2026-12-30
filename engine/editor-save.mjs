@@ -1,6 +1,7 @@
 // One command owns the exact draft reviewed for a write. The host supplies
 // transport, confirmation and a live ownership check, never the next payload.
 import { API_ERRORS, normalizeDocumentVersion } from './document-contract.mjs';
+import { parseStatusCodeAsNumber } from './editor-request-errors.mjs';
 import { canonicalizeSourcePath } from './editor-workspace.mjs';
 
 export function prepareEditorSave(draft, sourcePath) {
@@ -16,8 +17,12 @@ function writeError(payload) {
   const message = payload?.error || payload?.message;
   const normalized = typeof message === 'string' ? message.trim().toLowerCase() : '';
   const code = typeof payload?.errorCode === 'string' ? payload.errorCode.trim().toLowerCase() : '';
-  return Object.values(API_ERRORS).find(candidate =>
-    candidate.toLowerCase() === code || normalized.includes(candidate.toLowerCase()));
+  return Object.values(API_ERRORS).find(candidate => candidate.toLowerCase() === (code || normalized));
+}
+
+function matchesTarget(reply, command) {
+  return reply?.path === undefined || (typeof reply.path === 'string'
+    && canonicalizeSourcePath(reply.path) === canonicalizeSourcePath(command.pathValue));
 }
 
 // Only a recognized conflict may lead to a second write. A cancelled dialog,
@@ -32,12 +37,20 @@ export async function dispatchEditorSave(command, { write, isCurrent, resolveCon
     } catch (error) {
       if (!isCurrent()) return { kind: 'stale' };
       const code = writeError(error?.payload);
-      const rawStatus = error?.status ?? error?.statusCode;
-      const status = Number(rawStatus) || Number(String(rawStatus).match(/\b\d{3}\b/)?.[0]) || 0;
+      const status = parseStatusCodeAsNumber(error?.status ?? error?.statusCode);
       const reviewed = request !== command;
+      if (!matchesTarget(error?.payload, command)) {
+        return { kind: 'failed', error, status, reviewed, review: 'unconfirmed' };
+      }
       const currentVersion = normalizeDocumentVersion(error?.payload?.currentVersion);
       if (reviewed || request.isCreate || request.force || status !== 409 || code !== API_ERRORS.conflict || !currentVersion) {
-        return { kind: 'failed', error, status, code, reviewed };
+        // A missing or unreadable response can follow a completed write.
+        // Keep the original diagnostic and distinguish a definite rejection.
+        const review = request.isCreate && status === 409 && code === API_ERRORS.alreadyExists ? 'exists'
+          : !request.isCreate && status === 404 && code === API_ERRORS.docNotFound ? 'missing'
+          : status === 409 && code === API_ERRORS.conflict ? 'conflict'
+          : status < 400 || status === 408 || status >= 500 ? 'unconfirmed' : null;
+        return { kind: 'failed', error, status, code, reviewed, review };
       }
       const action = await resolveConflict(Object.freeze({ ...error.payload, currentVersion }), isCurrent);
       if (action !== 'force') return { kind: 'resolved', action };
@@ -48,8 +61,7 @@ export async function dispatchEditorSave(command, { write, isCurrent, resolveCon
       continue;
     }
     const version = normalizeDocumentVersion(reply?.version);
-    if (!version || reply?.ok === false || (reply?.path !== undefined
-      && (typeof reply.path !== 'string' || canonicalizeSourcePath(reply.path) !== canonicalizeSourcePath(command.pathValue)))) {
+    if (!version || reply?.ok === false || !matchesTarget(reply, command)) {
       return { kind: 'unconfirmed' };
     }
     // A verified storage receipt can still be observed by the owner of
@@ -115,6 +127,7 @@ export function createEditorSaveCoordinator(session, host) {
       if (!isCurrent()) return;
       const ticket = host.capture(draft.creating);
       host.notice('saving');
+      if (draft.creating) session.markCreation(draft, true);
       const result = await dispatchEditorSave(command, {
         isCurrent, write: host.write, resolveConflict: host.conflict,
       });
@@ -124,8 +137,19 @@ export function createEditorSaveCoordinator(session, host) {
         if (result.action === 'cancel' && isCurrent()) host.notice('cancelled');
         return;
       }
-      if (result.kind === 'failed' && isCurrent()) return host.failure(result, draft.creating);
-      if (result.kind !== 'saved' || !isCurrent()) return host.notice('unconfirmed');
+      if (result.kind === 'failed' && isCurrent()) {
+        if (draft.creating && result.review !== 'unconfirmed') session.markCreation(draft, false);
+        if (isCurrent()) return host.failure(result, draft.creating);
+        return;
+      }
+      if (result.kind !== 'saved' || !isCurrent()) {
+        // A newer edit of this file still needs the warning. A fresh read
+        // has its own revision and must keep its own feedback.
+        const live = session.current();
+        if (live.baseline === draft.baseline && live.path === draft.path
+          && live.creating === draft.creating && live.editing === draft.editing) host.notice('unconfirmed');
+        return;
+      }
 
       const doc = host.commit(command, result.version, ticket);
       try {

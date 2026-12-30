@@ -140,7 +140,7 @@ for (const mode of ['source', 'blocks']) {
     await h.runtime.enterEditMode();
     if (mode === 'blocks') {
       h.runtime.setEditInputMode('blocks');
-      h.element('docBlockEditor').querySelectorAll('textarea')[0].value = '\uFEFF# updated role';
+      h.element('docBlockEditor').querySelectorAll('textarea')[0].value = '# updated role';
     } else h.source.value = edited;
     const updated = h.refreshedIndex();
     await h.runtime.saveCurrentDoc();
@@ -180,6 +180,48 @@ test('filtering: an empty result list still refreshes the current editor from it
   assert.deepEqual(h.confirmations, []);
   assert.deepEqual(h.errors, []);
 });
+
+for (const query of ['needle role', 'needle']) {
+  test(`filtering: refreshing a saved preview keeps the same article when "${query}" stops matching`, async () => {
+    const h = await filteringHarness();
+    h.state.workspace.id = 'chapters';
+    let attempts = 0;
+    h.runtime.rebuildDocIndex = async () => {
+      if (++attempts === 1) throw new Error('Preview unavailable');
+    };
+    await h.runtime.enterEditMode();
+    h.source.value = edited; h.runtime.handleSourceInput();
+    await h.runtime.saveCurrentDoc();
+    h.runtime.exitEditMode();
+    h.runtime.selectDoc(h.other.path); h.runtime.selectDoc(h.doc.path);
+    await new Promise(setImmediate);
+    h.search(query);
+    assert.equal(h.state.activePath, h.doc.path);
+    assert.equal(h.writes.length, 1);
+    const updated = h.refreshedIndex();
+    updated.content = edited;
+    assert.equal(await h.runtime.rebuildIndexForDoc(h.runtime.getActiveDoc()), true);
+    await new Promise(setImmediate);
+    assert.equal(attempts, 2);
+    assert.deepEqual(h.visiblePaths(), query === 'needle' ? [h.other.path] : []);
+    assert.equal(h.element('searchInput').value, query);
+    assert.equal(h.state.activePath, updated.path);
+    assert.equal(h.renderedMetadata.at(-1), h.runtime.getActiveDoc());
+    assert.equal(h.element('docTitle').textContent, updated.name);
+    assert.doesNotMatch(h.element('metaCards').textContent, /刷新预览/);
+    assert.match(h.element('docEditStatus').textContent, /重建完成/);
+    assert.equal(h.runtime.getActiveDoc()._sourceVersion, '2');
+    assert.equal(h.runtime.documentView.current(h.runtime.getActiveDoc()), true);
+    assert.equal(h.state.isEditing, false);
+    const beforeClear = h.renderedMetadata.length;
+    h.search('');
+    assert.equal(h.renderedMetadata.length, beforeClear, 'showing the row should not remount the open article');
+    h.search('needle item');
+    assert.equal(h.state.activePath, h.other.path);
+    assert.equal(h.writes.length, 1);
+    assert.deepEqual(h.confirmations, []);
+  });
+}
 
 test('filtering: browse still selects a matching result and explicit preserveSelection does not switch documents', async () => {
   const h = await filteringHarness();

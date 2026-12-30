@@ -120,6 +120,7 @@ try {
   }
   async function save(expected, category = type.id) {
     await click('#docEditSourceModeBtn');
+    await ready('#docSourceEditor');
     assert.equal(await value('#docSourceEditor'), expected);
     await click('#docSaveBtn');
     await wait(async () => !await state('isCreating') && !await state('editHasUnsavedChanges') && !await state('isSaving'), 'save');
@@ -407,6 +408,8 @@ try {
   const before = checks();
   const other = '# Another layout\n对象: "旅程"\n备注: "保留"  # exact\n名称: "自定"\n';
   await create(other);
+  const sidebarExpanded = () => evaluate(el('#docSidebarToggleBtn') + ".getAttribute('aria-expanded')");
+  const wideSidebar = await sidebarExpanded();
   await locale('ja');
   await resize(390, 736);
   await fits('#docFieldEditor', 'toolbar');
@@ -432,6 +435,7 @@ try {
   assert.match(await text('#docFieldRuleStatus'), /Checked here/);
   await click(stop);
   await resize(1280, 920);
+  assert.equal(await sidebarExpanded(), wideSidebar);
   const final = other.replace('自定', 'Review · 旅程');
   const saved2 = await save(final);
   assert.notEqual(saved2.id, saved.id);

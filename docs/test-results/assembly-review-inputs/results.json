@@ -1,0 +1,2117 @@
+{
+  "scriptChecker": {
+    "timedOut": {
+      "snapshotId": "sha256:316db887e28d8d72191c3b5a7b6092b72aa8ba6b80635d925bf1892352c67559",
+      "buildId": "bc199199-0d45-401a-bd98-c8652148e9f1",
+      "adapter": {
+        "id": "org.viento.godot4",
+        "contractVersion": 1,
+        "sha256": "d3c0b3a2c70bc16dbcc2608db0ca217feb1531038c66d13a1142e3d0ccdb69d0"
+      },
+      "tool": {
+        "version": "4.7.2.stable.viento_audiofix1_ed1daf0bf",
+        "sha256": "d0214fafa4af018589761b772f38be02b421cd021ed69c45c1d7a4bcd2acbb04",
+        "platform": "linux",
+        "arch": "x64"
+      },
+      "status": "timeout",
+      "scripts": 75,
+      "phases": [
+        {
+          "phase": "import",
+          "status": "succeeded",
+          "durationMs": 5520
+        },
+        {
+          "phase": "script-check",
+          "status": "timeout",
+          "durationMs": 30033
+        }
+      ],
+      "diagnostics": [
+        "build_process_timeout"
+      ],
+      "recordSha256": "c461fcba1a3c4adc2d6f120602b2c270020a425026d79e8402f8d4d5d187ad33"
+    },
+    "serial": {
+      "snapshotId": "sha256:316db887e28d8d72191c3b5a7b6092b72aa8ba6b80635d925bf1892352c67559",
+      "buildId": "0aaca185-6407-4b80-af61-6f80f581ef8e",
+      "adapter": {
+        "id": "org.viento.godot4",
+        "contractVersion": 1,
+        "sha256": "d3c0b3a2c70bc16dbcc2608db0ca217feb1531038c66d13a1142e3d0ccdb69d0"
+      },
+      "tool": {
+        "version": "4.7.2.stable.viento_audiofix1_ed1daf0bf",
+        "sha256": "d0214fafa4af018589761b772f38be02b421cd021ed69c45c1d7a4bcd2acbb04",
+        "platform": "linux",
+        "arch": "x64"
+      },
+      "status": "succeeded",
+      "scripts": 75,
+      "phases": [
+        {
+          "phase": "import",
+          "status": "succeeded",
+          "durationMs": 7035
+        },
+        {
+          "phase": "script-check",
+          "status": "succeeded",
+          "durationMs": 24369
+        }
+      ],
+      "diagnostics": [],
+      "recordSha256": "4011b8a17f2f0a4d8810695578339ec29da5b2cc88e894100a60f18962a3f0f5"
+    },
+    "current": {
+      "snapshotId": "sha256:316db887e28d8d72191c3b5a7b6092b72aa8ba6b80635d925bf1892352c67559",
+      "buildId": "534bcb49-54f8-4463-b812-d0ea0ea4e550",
+      "adapter": {
+        "id": "org.viento.godot4",
+        "contractVersion": 1,
+        "sha256": "44cb8cd9bacb66057effba697c5820cb17748e01d54f8259d4198e9b1f67b7fb"
+      },
+      "tool": {
+        "version": "4.7.2.stable.viento_audiofix1_ed1daf0bf",
+        "sha256": "d0214fafa4af018589761b772f38be02b421cd021ed69c45c1d7a4bcd2acbb04",
+        "platform": "linux",
+        "arch": "x64"
+      },
+      "status": "succeeded",
+      "scripts": 75,
+      "phases": [
+        {
+          "phase": "import",
+          "status": "succeeded",
+          "durationMs": 8053
+        },
+        {
+          "phase": "script-check",
+          "status": "succeeded",
+          "durationMs": 13223
+        }
+      ],
+      "diagnostics": [],
+      "recordSha256": "67a3a1e91f3d39a178be2aa3fc1a3859055dc6e9db809fd5ec255792ccf22a38"
+    }
+  },
+  "cancelled": {
+    "ok": false,
+    "status": "cancelled",
+    "phases": [
+      "snapshot",
+      "tool",
+      "generate",
+      "import",
+      "script-check"
+    ],
+    "aborted": true,
+    "later": 0,
+    "banners": 1,
+    "snapshot": "sha256:316db887e28d8d72191c3b5a7b6092b72aa8ba6b80635d925bf1892352c67559",
+    "build": "53f9d87e-1a11-4a46-8e88-f0fe98a2133c",
+    "adapter": "44cb8cd9bacb66057effba697c5820cb17748e01d54f8259d4198e9b1f67b7fb",
+    "diagnostics": [
+      "build_process_cancelled"
+    ],
+    "checks": [
+      {
+        "phase": "import",
+        "status": "succeeded",
+        "durationMs": 11491,
+        "exitCode": 0
+      },
+      {
+        "phase": "script-check",
+        "status": "cancelled",
+        "durationMs": 63,
+        "exitCode": null
+      }
+    ],
+    "noImportCache": true,
+    "noHost": true,
+    "noManifest": true
+  },
+  "earlyPilots": {
+    "crossing": {
+      "requestedSeconds": 30,
+      "wallMs": 40214,
+      "gameMs": 39983,
+      "sceneVisits": 5,
+      "events": 12,
+      "stateRevision": 11,
+      "physicalKeyPresses": 9,
+      "samples": {
+        "limit": 16,
+        "total": 42,
+        "retained": 16,
+        "dropped": 26
+      },
+      "pending": {
+        "deliveries": 0,
+        "completions": 0,
+        "audio": 0,
+        "animation": 0
+      },
+      "pause": null,
+      "unmodifiedAuthorFiles": 49,
+      "receiptSha256": "6238d40b51a2f064c9e188fa96d4015987e300d30dc67be8e617f04faf8cc465"
+    },
+    "courtyard": {
+      "requestedSeconds": 30,
+      "wallMs": 34665,
+      "gameMs": 30933,
+      "sceneVisits": 14,
+      "events": 12,
+      "stateRevision": 27,
+      "physicalKeyPresses": 41,
+      "samples": {
+        "limit": 16,
+        "total": 36,
+        "retained": 16,
+        "dropped": 20
+      },
+      "pending": {
+        "deliveries": 0,
+        "completions": 0,
+        "audio": 0,
+        "animation": 0
+      },
+      "pause": {
+        "start": [
+          5,
+          3
+        ],
+        "end": [
+          7,
+          3
+        ],
+        "resumed": true
+      },
+      "unmodifiedAuthorFiles": 85,
+      "receiptSha256": "05ee4de5f80ec678f2f8ec532dac5261a4d3f71ad30a3b8902bf92ba5b71e936"
+    }
+  },
+  "negativeObservations": {
+    "observerTimeouts": [
+      {
+        "day": "2026-12-29",
+        "case": "v2-play",
+        "appCountAtFailure": 0,
+        "failure": "Playing clock read timed out",
+        "observedReadings": [],
+        "statusAtStop": "running",
+        "receiptSha256": "9dec464183d83dd5417e9f9c690da53c1248e1cbdce525cf94a747fc5a9f86cb",
+        "screenshotSha256": "6beb7aa759733ff1cedc77768e679d4f92c6322f53b93e0419a9c039f17daa34"
+      },
+      {
+        "day": "2026-12-30",
+        "case": "v3-play",
+        "appCountAtFailure": 0,
+        "failure": "Playing clock read timed out",
+        "observedReadings": [],
+        "statusAtStop": "running",
+        "receiptSha256": "ce260e8f54a6ca9b42512e9a34f2afc48ce811e870e2a727f28e4ef0a775ac0e",
+        "screenshotSha256": "e372bcafa042e1d028f924279427cec28de69e2ae455dbe6727ecb99d843279b"
+      },
+      {
+        "day": "2026-12-30",
+        "case": "panel-play",
+        "appCountAtFailure": 0,
+        "failure": "Playing clock read timed out",
+        "observedReadings": [],
+        "statusAtStop": "running",
+        "receiptSha256": "4f568e3bf402d6f56d84d6780b2c1cc712762cf9da85f09ec9d77cca313db521",
+        "screenshotSha256": "2d6c5baf3788158ba7eb2297b6ef0bb81985578963ccc766503f123616d5bd96"
+      },
+      {
+        "day": "2026-12-30",
+        "case": "probe-play",
+        "appCountAtFailure": 0,
+        "failure": "Playing clock read timed out",
+        "observedReadings": [],
+        "statusAtStop": "running",
+        "receiptSha256": "5160569c573f5d0b40c9c1aaa01bd1eba869555debe7f25c816fd9a6bf06d31a",
+        "screenshotSha256": "f0eea727eeed04a94f12fbb6b77f47ca129dcc95da43be405b4e7b6e9927a3a3",
+        "registryCountAtFailure": 3
+      },
+      {
+        "day": "2026-12-30",
+        "case": "flush-play",
+        "appCountAtFailure": 0,
+        "failure": "Playing clock read timed out",
+        "observedReadings": [
+          {
+            "wall": 14,
+            "played": 7,
+            "visits": 2,
+            "events": 0,
+            "states": 3,
+            "pending": 0
+          }
+        ],
+        "statusAtStop": "running",
+        "receiptSha256": "edbb9d5f603c004620cbbee894659e8361e49eafe28e9f5456c968ec986a01ef",
+        "screenshotSha256": "af5e9f62b7d23560c2d275689419f993d573ed7067fe49536c61a39aee0c2f2f",
+        "registryCountAtFailure": 3
+      },
+      {
+        "day": "2026-12-30",
+        "case": "loop-play",
+        "appCountAtFailure": 0,
+        "failure": "Playing clock read timed out",
+        "observedReadings": [
+          {
+            "wall": 12,
+            "played": 6,
+            "visits": 2,
+            "events": 0,
+            "states": 3,
+            "pending": 0
+          }
+        ],
+        "statusAtStop": "running",
+        "receiptSha256": "7c5628dfbdb6ff1c54412213ace2baaa1476f2b1a660fe1d307cbd4d989a0886",
+        "screenshotSha256": "4be691c1c3caaa1c5e6f1dd4b0ca9be4db2317a8b7bd0076c2fe527064b8335a"
+      }
+    ],
+    "tooEarlyKey": {
+      "day": "2026-12-29",
+      "expectedX": 296,
+      "observedX": 120,
+      "engineStatus": "succeeded",
+      "receiptSha256": "08c50409a65dd9ebb6e0edc2a80fd83a75091a5963ad4a80381bec107a76065d"
+    },
+    "wrongCameraProbe": {
+      "day": "2026-12-30",
+      "expectedY": 380,
+      "visibleY": 270,
+      "engineStatus": "running",
+      "screenshotSha256": "6e67de482305b11ff0bea2aa56f8b02da5c0c0f77f328b06f6b3104717cfb0da"
+    }
+  },
+  "browserWorkflows": {
+    "generate": {
+      "status": "passed",
+      "checks": 9
+    },
+    "repair-cycle": {
+      "status": "passed",
+      "checks": 9
+    },
+    "cross-source": {
+      "status": "passed",
+      "checks": 30
+    },
+    "repair": {
+      "status": "passed",
+      "checks": 24
+    }
+  },
+  "earlierChecks": {
+    "v2-proc": {
+      "counts": {
+        "tests": 62,
+        "pass": 62,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "tapSha256": "096910b7d7e70595495de424a9c0c405ce9f371bd7500cca8ec776374e3ec3d1"
+    },
+    "all-v2": {
+      "counts": {
+        "tests": 12575,
+        "pass": 11887,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 687,
+        "todo": 0
+      },
+      "tapSha256": "3f7eb06b257e1c02316440f37cc35683a2e23842e8f5c059dff0e3d382da7786",
+      "failure": "History requires the panel used to protect undo across controls."
+    },
+    "app-final": {
+      "counts": {
+        "tests": 12575,
+        "pass": 11888,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 687,
+        "todo": 0
+      },
+      "tapSha256": "3c08f02e5fa0ea4e2f584abd16e90f9b8059f8f51e92eea7150cee6205354ac7",
+      "process": "Ignored as a gate. Previous application output ended with a green test summary but the caller had exit code 143."
+    },
+    "focus-final": {
+      "counts": {
+        "tests": 311,
+        "pass": 311,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "tapSha256": "9499f4d54caf0643d3d0513ba2131f84fc9e0309d4fd24893ebe8c3a0909214d"
+    },
+    "path-move-red": {
+      "counts": {
+        "tests": 1,
+        "pass": 0,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "tapSha256": "969ef2fb3a17ebc882dab693c36921f1e6c0058de678b7b59b236b691974ce20"
+    },
+    "observer-red": {
+      "counts": {
+        "tests": 1,
+        "pass": 0,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "tapSha256": "b548a871a8996779ffeaa3a6327b6eaee8084ea5f3636d080248bf8cfff5192f"
+    },
+    "boundary-red": {
+      "counts": {
+        "tests": 3,
+        "pass": 1,
+        "fail": 2,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "tapSha256": "361add8351fb1c311a27231bc22ca257e05dc424da5dba1b895b752a5b295bad"
+    },
+    "moved2": {
+      "counts": {
+        "tests": 12,
+        "pass": 12,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "tapSha256": "88f45c96bfe1a6d580d3cccb23b51c8ad58c6b5c6cd244fc3af4489684aab13f"
+    },
+    "app-stable": {
+      "exitCode": 143,
+      "lastTopLevelTest": 12006,
+      "caseReport": false,
+      "process": "Terminated without a final test report. Excluded.",
+      "tapSha256": "bba5cab169b76886fbead49e1c52d7316273dd0f8d08c34613a8c8e7d037416a"
+    }
+  },
+  "intermediatePreview": {
+    "status": "succeeded",
+    "sourceFile": "documents/scenes/retry.json",
+    "snapshot": "sha256:57ac677d18e19a10588f28216a30366dda7a8536094878403e2d9bfa09093209",
+    "activeScene": "ce99f00d-5992-4d17-86da-8a0ebe2ce24c",
+    "position": [
+      840,
+      115
+    ],
+    "health": [
+      2,
+      1,
+      0
+    ],
+    "receiptSha256": "8fe8755885b102efdff17e2f4fbce7a2d0295fb31b1379dbea845644b7638f6e"
+  },
+  "intermediateRecovery": {
+    "crossing-after-temp-sync": {
+      "workerSha256": "sha256:ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+      "before": {
+        "recoverable": true,
+        "action": "publish",
+        "generation": 2,
+        "revision": null
+      },
+      "after": {
+        "recoverable": false,
+        "action": null,
+        "generation": null,
+        "revision": "sha256:2c1cb50ed6cfda74d48c919e5fb63a0851d13ac1e74e09d3529eb32e2c461fac"
+      },
+      "runs": [
+        {
+          "sessionId": "9f28dc36-5e99-41d1-9f24-c98b3512ac9e",
+          "buildId": "e3bb7d9d-efe6-41c5-93ca-804ea9c38768",
+          "snapshotId": "sha256:c16a0cc5ca39b658b93545ed9ffa9013d524e4f7cf2bdf081ec36b631866e7ff",
+          "receipt": "sha256:de8afb9d9fa549f7adcf3e8a1043769eccf21e4fa54bf58745bbc916cceea355",
+          "position": [
+            296,
+            419.99969482421875
+          ]
+        },
+        {
+          "sessionId": "bd83b914-b214-4a3d-9136-2918f2f0834b",
+          "buildId": "e3bb7d9d-efe6-41c5-93ca-804ea9c38768",
+          "snapshotId": "sha256:c16a0cc5ca39b658b93545ed9ffa9013d524e4f7cf2bdf081ec36b631866e7ff",
+          "receipt": "sha256:0038dc6cb1795ef9b3c9fac35bf6660dbdcda04ebae12b3e696c6638c289d597",
+          "position": [
+            120,
+            419.99969482421875
+          ]
+        }
+      ],
+      "recordSha256": "94ad731268a838f23046cfd900c30dd638d49594a75928a73dda8ae389dea2c2",
+      "authorFiles": 53,
+      "slotUnchangedDuringPlay": true,
+      "verifiedCandidate": true,
+      "actions": [
+        "import",
+        "return-to-previous",
+        "enter",
+        "select",
+        "review",
+        "build",
+        "profile",
+        "deferred",
+        "rechecked",
+        "recovered",
+        "loaded",
+        "ordinary",
+        "release"
+      ]
+    },
+    "crossing-after-publish": {
+      "workerSha256": "sha256:ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+      "before": {
+        "recoverable": true,
+        "action": "acknowledge",
+        "generation": 2,
+        "revision": null
+      },
+      "after": {
+        "recoverable": false,
+        "action": null,
+        "generation": null,
+        "revision": "sha256:1bed26cb6e79a20bd2fdfb4694522f89b27a3a14a015c701b87e67912c40ad22"
+      },
+      "runs": [
+        {
+          "sessionId": "ac4119cd-8a2d-414c-b6ac-bdbdd741d33b",
+          "buildId": "bf70ee2f-cec8-4b64-b60e-8bb3b31a4781",
+          "snapshotId": "sha256:c16a0cc5ca39b658b93545ed9ffa9013d524e4f7cf2bdf081ec36b631866e7ff",
+          "receipt": "sha256:823ada1aa0eccc3b8df80813e403daf9a9f1c111f59fc727a2f8f01359ad5d48",
+          "position": [
+            296,
+            419.99969482421875
+          ]
+        },
+        {
+          "sessionId": "cd93fc3a-9dad-450c-8351-b8128ba74667",
+          "buildId": "bf70ee2f-cec8-4b64-b60e-8bb3b31a4781",
+          "snapshotId": "sha256:c16a0cc5ca39b658b93545ed9ffa9013d524e4f7cf2bdf081ec36b631866e7ff",
+          "receipt": "sha256:e8f9a78f35eb29d7bcf1233078fbade58a1d6051ceb753d9c4054bdc6835ed9b",
+          "position": [
+            120,
+            419.99969482421875
+          ]
+        }
+      ],
+      "recordSha256": "3230d690aa5756456d08612cdeacb21065da02dc5db951676c3ac4e3562fba90",
+      "authorFiles": 53,
+      "slotUnchangedDuringPlay": true,
+      "verifiedCandidate": true,
+      "actions": [
+        "import",
+        "return-to-previous",
+        "enter",
+        "select",
+        "review",
+        "build",
+        "profile",
+        "deferred",
+        "rechecked",
+        "recovered",
+        "loaded",
+        "ordinary",
+        "release"
+      ]
+    },
+    "courtyard-after-temp-sync": {
+      "workerSha256": "sha256:ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+      "before": {
+        "recoverable": true,
+        "action": "publish",
+        "generation": 2,
+        "revision": null
+      },
+      "after": {
+        "recoverable": false,
+        "action": null,
+        "generation": null,
+        "revision": "sha256:54f32e71b33068bb5c00d3fe1c7aaa4aebb37ae259b66995f739930084369120"
+      },
+      "runs": [
+        {
+          "sessionId": "985fd625-09a6-4f93-9175-ca586189f276",
+          "buildId": "5a133b14-25a3-4f1a-8611-9b3248cf1940",
+          "snapshotId": "sha256:007ca63823c52d0de9af8af0c3a4256bbedbb1ae6809036fe2d61db3e738fc24",
+          "receipt": "sha256:3c9e775bc03a320e1e4cc509f36ba8a2226c2e59023c6310c6d02251eaab9f9d",
+          "score": 1,
+          "health": 2
+        },
+        {
+          "sessionId": "08e3a30d-4a0f-4f32-869a-cb7c477e7267",
+          "buildId": "5a133b14-25a3-4f1a-8611-9b3248cf1940",
+          "snapshotId": "sha256:007ca63823c52d0de9af8af0c3a4256bbedbb1ae6809036fe2d61db3e738fc24",
+          "receipt": "sha256:de4cfcff6dee86f76ab4904cb89b91b8f65c4364e4109f47c6dd3f6d6090859a",
+          "score": 0,
+          "health": 3
+        }
+      ],
+      "recordSha256": "2419adc50a0f948ee1ec2456b8f6362eb254825ddc43280bc32d77db73f13832",
+      "authorFiles": 106,
+      "slotUnchangedDuringPlay": true,
+      "verifiedCandidate": true,
+      "actions": [
+        "import",
+        "return-to-previous",
+        "click",
+        "select",
+        "review",
+        "build",
+        "profile",
+        "deferred",
+        "rechecked",
+        "recovered",
+        "loaded",
+        "ordinary",
+        "release"
+      ]
+    },
+    "courtyard-after-publish": {
+      "workerSha256": "sha256:ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+      "before": {
+        "recoverable": true,
+        "action": "acknowledge",
+        "generation": 2,
+        "revision": null
+      },
+      "after": {
+        "recoverable": false,
+        "action": null,
+        "generation": null,
+        "revision": "sha256:e44d930cc9ad6c5307f06a0aef40e5038ef305d55fcef66ea8e1dbd65c317910"
+      },
+      "runs": [
+        {
+          "sessionId": "4693431b-db84-4815-ae11-ff8048270d2c",
+          "buildId": "da6af772-25a5-41c5-8436-1e14a5f3f222",
+          "snapshotId": "sha256:007ca63823c52d0de9af8af0c3a4256bbedbb1ae6809036fe2d61db3e738fc24",
+          "receipt": "sha256:96762c46ddfb35d2b733172bd96af94058d89347c30cbd58ab98c9be6e36bc81",
+          "score": 1,
+          "health": 2
+        },
+        {
+          "sessionId": "9e1add36-59f5-4613-aae2-9f68dd955a27",
+          "buildId": "da6af772-25a5-41c5-8436-1e14a5f3f222",
+          "snapshotId": "sha256:007ca63823c52d0de9af8af0c3a4256bbedbb1ae6809036fe2d61db3e738fc24",
+          "receipt": "sha256:2e51eec8583af13698ae194d26e6a450990b1e410fdf1a10a81bc6b04f12aeb6",
+          "score": 0,
+          "health": 3
+        }
+      ],
+      "recordSha256": "1e0ae4a17aec938150ddf918fd5f0c27b2d9b6a54bd78056b211860de3d24216",
+      "authorFiles": 106,
+      "slotUnchangedDuringPlay": true,
+      "verifiedCandidate": true,
+      "actions": [
+        "import",
+        "return-to-previous",
+        "click",
+        "select",
+        "review",
+        "build",
+        "profile",
+        "deferred",
+        "rechecked",
+        "recovered",
+        "loaded",
+        "ordinary",
+        "release"
+      ]
+    }
+  },
+  "intermediateTransfer": {
+    "courtyard-inline": {
+      "input": "sha256:5021b4d74d2f211411197528467ac6aa71d2d608096e0331812467fd4e63cac3",
+      "output": "sha256:2f3165f33368d5e1a4dd805fb78be9570f8c15748d7e831b4603d953af22a65a",
+      "worker": "sha256:ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+      "bytes": 604,
+      "authorFiles": 106,
+      "recordSha256": "e0948e60e4cef06d66ad14ccf93d28f5709f08aa7a228da3795a3512082b6644"
+    },
+    "courtyard-file": {
+      "input": "sha256:1d38de666576be2a4ffa77506680dd1dde63ea90dec32477e09a088b928251ce",
+      "output": "sha256:ee643c4465a0df9d4b0f819c4fa79b50942d1c0c51bb28a50ad93771a3943ed6",
+      "worker": "sha256:ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+      "bytes": 604,
+      "authorFiles": 106,
+      "recordSha256": "a64c9b0d8fe6b0ab81691efde91492c9c7a5cfcbe4cbb3c21e73b231a80bce9d"
+    },
+    "crossing-inline": {
+      "input": "sha256:7af9668823288051d0f06c85916953663bdc62323a81b54fd2e00abb9630cd43",
+      "output": "sha256:6f97251ba76d724452c6de4d2ddb63788aa859117ecd85d9d4e9ca7d76b8722b",
+      "worker": "sha256:ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+      "bytes": 700,
+      "authorFiles": 53,
+      "recordSha256": "bd2f92018b47a1a6d691b6dcb766bfdfbf89a8f7543f44ae1e4086c1ad09ae30"
+    },
+    "crossing-file": {
+      "input": "sha256:8946b6e45cba7904f6fe2a68e2f8175655b4db2a2f11fb32ae1c903da40d17fa",
+      "output": "sha256:11183f6094905e8a4a859bc9951d2b1491e7e984b312578575e5b62f712bf593",
+      "worker": "sha256:ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+      "bytes": 700,
+      "authorFiles": 53,
+      "recordSha256": "5714d811d04f4a42cf59477ca2708594f15efdc88d8431b4b56c350546142c0d"
+    }
+  },
+  "intermediateDelivery": {
+    "crossing": {
+      "packageSha256": "fa2666accc18ee9451469dda6e342b9ece24e043e62b523def056c087a9f8618",
+      "bytes": 44945180,
+      "authorArchive": "sha256:0c1c66e77029c36ce2069ce9bd9e15ff1a91f17bcab586f8111b3fdb776b029c",
+      "languages": [
+        "en",
+        "zh_CN",
+        "ja"
+      ],
+      "rejectedFont": "same-size change",
+      "recordSha256": "34b5067ddcab7beac020cf45dde2d74709d34378860613679cba3eb947866af2"
+    },
+    "courtyard": {
+      "packageSha256": "0ca6edb952904246e3f9388326aedb5be13f961a5f6d6abc92b5cb2b9b0414e2",
+      "bytes": 44925536,
+      "authorArchive": "sha256:8fc0cc4fb75e898ff74e308e7bca6c3c47be3c67e0a4dd16e9844da9282928f2",
+      "languages": [
+        "en",
+        "zh_CN",
+        "ja"
+      ],
+      "rejectedFont": "missing",
+      "recordSha256": "4b0a7d289ca8a3e8ebaf7817bc28f26ee3d91950b380a67224c6e624373c0315"
+    }
+  },
+  "scope": "Local Linux x86_64 working tree on top of 0.4.6. Disposable browser, prepared editor and isolated hosts. No installation or release.",
+  "baseCommit": "bd2de66bc923d124d30d2a4450130acdc76227b8",
+  "before": {
+    "hostSha256": "af7ec1b3691d5ee39390cc498ef29eefe94938a6ffbfff6aeb1860a5cbed4792",
+    "runtime": {
+      "format": "viento-prepared-editor-check",
+      "schemaVersion": 1,
+      "files": 1492,
+      "bytes": 15571246,
+      "manifestSha256": "f1ade8502062c94334c7ace5c21a3422baf4d53753e7df0a460b0bf9cf5920c5",
+      "nodeVersion": "v24.20.0",
+      "nodeSha256": "89af8424dd53e560b1933f87ba650d8bf57c83ca5a04600eefb31f416aabbae7",
+      "wasmSha256": "76b8fb46a5d047b4323acab2a6ad13321f66940394b6f78968ef49356ba3e424"
+    }
+  },
+  "intermediate": {
+    "hostSha256": "af7ec1b3691d5ee39390cc498ef29eefe94938a6ffbfff6aeb1860a5cbed4792",
+    "runtime": {
+      "format": "viento-prepared-editor-check",
+      "schemaVersion": 1,
+      "files": 1493,
+      "bytes": 15575400,
+      "manifestSha256": "68c81fa2a0046c3ffa91f45ef5d7ced8e90cd6886d4fa8b0845d96f7e5a892ca",
+      "nodeVersion": "v24.20.0",
+      "nodeSha256": "89af8424dd53e560b1933f87ba650d8bf57c83ca5a04600eefb31f416aabbae7",
+      "wasmSha256": "76b8fb46a5d047b4323acab2a6ad13321f66940394b6f78968ef49356ba3e424"
+    }
+  },
+  "candidate": {
+    "hostSha256": "c0784c216ef3d3df53b53b725b6ae7bbb94121f11e7480899cc54d04c3275b77",
+    "runtime": {
+      "format": "viento-prepared-editor-check",
+      "schemaVersion": 1,
+      "files": 1493,
+      "bytes": 15575955,
+      "manifestSha256": "92f7b82142c318cf616704adcc7ad5fed4328c0b454b8c3e7208e594dee6f28b",
+      "nodeVersion": "v24.20.0",
+      "nodeSha256": "89af8424dd53e560b1933f87ba650d8bf57c83ca5a04600eefb31f416aabbae7",
+      "wasmSha256": "76b8fb46a5d047b4323acab2a6ad13321f66940394b6f78968ef49356ba3e424"
+    }
+  },
+  "runtimeChanges": {
+    "AB": [
+      "scripts/backends/godot4-adapter.mjs",
+      "scripts/backends/godot4-script-check.mjs",
+      "scripts/lib/build-process.mjs"
+    ],
+    "BC": [
+      "engine/build-scene-changes.mjs",
+      "web/i18n/en.js",
+      "web/i18n/ja.js",
+      "web/modules/app-project-scene-changes.js"
+    ]
+  },
+  "browser": {
+    "status": "passed",
+    "revisionPairs": 6,
+    "plans": 7,
+    "saves": 1,
+    "workerSha256": "ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+    "layouts": {
+      "en": {
+        "heading": "Since the previous review",
+        "label": "Open scene source",
+        "width": 335,
+        "content": 335,
+        "viewport": 390,
+        "fits": true
+      },
+      "ja": {
+        "heading": "前回のレビューとの差分",
+        "label": "シーンのソースを開く",
+        "width": 335,
+        "content": 335,
+        "viewport": 390,
+        "fits": true
+      },
+      "zh-CN": {
+        "heading": "与上次审查相比",
+        "label": "打开场景原文",
+        "width": 335,
+        "content": 335,
+        "viewport": 390,
+        "fits": true
+      }
+    },
+    "recordSha256": "14c06d3e75be0d60090578db59cd64f5bea4a3c0481d465116835d7f3e39c956"
+  },
+  "cli": {
+    "target": "b7c3de5e-fffd-4946-a019-18b7871d0b69",
+    "registeredPath": "documents/projects/crossing.json",
+    "unregisteredPathRefused": "build_scene_required",
+    "member": "ce99f00d-5992-4d17-86da-8a0ebe2ce24c",
+    "targetForms": [
+      "objectId",
+      "registeredPath"
+    ],
+    "unmodifiedAuthorFilesPerCommand": 49,
+    "reviewed": [
+      {
+        "x": 480,
+        "sourceSha256": "b7f31e3dd67648642311dd320881c2ce29793309fdb63e1a5687b4ffaaf81aab",
+        "snapshot": "sha256:316db887e28d8d72191c3b5a7b6092b72aa8ba6b80635d925bf1892352c67559",
+        "entrySceneId": "dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266",
+        "planSha256": "321165aa654d8b87708b85f6609c7d97abfcfd0d25161377036cc461eb6ec61b"
+      },
+      {
+        "x": 496,
+        "sourceSha256": "fc8c5843205d60adaca04ff9e5ec1c40f39f9a88c85e61216fcad50dceb6392b",
+        "snapshot": "sha256:0b75408aa0f3d369841f1053ab31d0d249a822e849567a5b54d226c23ff1a243",
+        "entrySceneId": "dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266",
+        "planSha256": "e0160db7670815a981a1b62a0f2b460d125e304f779f42c1005527f3c6ef9856"
+      },
+      {
+        "x": 840,
+        "sourceSha256": "781aa0959ff5ab156b0a61658282efd763b151b3a74959d99a0596d79ee0c380",
+        "snapshot": "sha256:57ac677d18e19a10588f28216a30366dda7a8536094878403e2d9bfa09093209",
+        "entrySceneId": "dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266",
+        "planSha256": "f825b3250033f6245a99b20b4af55f6896a7ae48d5af867b56f98266c3903b18"
+      }
+    ]
+  },
+  "intermediatePlay": {
+    "crossing": {
+      "archive": "sha256:0c1c66e77029c36ce2069ce9bd9e15ff1a91f17bcab586f8111b3fdb776b029c",
+      "receipt": "d6940c4206edccb7509c52de969973489880ca8b4e8b460fc6b07f749415da0b",
+      "sessionId": "2a89a6d0-14f1-43a7-8b67-c7f53d19c54a",
+      "snapshotId": "sha256:316db887e28d8d72191c3b5a7b6092b72aa8ba6b80635d925bf1892352c67559",
+      "buildId": "efbabebe-2e80-4db4-ab1f-b1fc0ba792de",
+      "processMs": 1806116,
+      "wallMs": 1804519,
+      "gameMs": 1803499,
+      "visitCount": 1267,
+      "eventCount": 3798,
+      "stateRevision": 3166,
+      "retention": {
+        "limit": 16,
+        "total": 1795,
+        "retained": 16,
+        "dropped": 1779
+      },
+      "pending": {
+        "deliveries": 0,
+        "completions": 0,
+        "audio": 0,
+        "animation": 0
+      },
+      "keyboardActions": 2533,
+      "pause": null,
+      "memorySamples": 30,
+      "observedMaxKiB": {
+        "game": {
+          "VmRSS": 318692,
+          "VmHWM": 318692,
+          "VmSwap": 126220
+        },
+        "host": {
+          "VmRSS": 356224,
+          "VmHWM": 356224,
+          "VmSwap": 53640
+        },
+        "studio": {
+          "VmRSS": 217848,
+          "VmHWM": 225816,
+          "VmSwap": 33844
+        }
+      },
+      "authorFiles": 49,
+      "scriptPhase": {
+        "phase": "script-check",
+        "status": "succeeded",
+        "durationMs": 10092
+      },
+      "recordSha256": "ac0c72bab148468649fae56647819ae0e9c3db499e8a9e114203da761f7ddce2"
+    },
+    "courtyard": {
+      "archive": "sha256:8fc0cc4fb75e898ff74e308e7bca6c3c47be3c67e0a4dd16e9844da9282928f2",
+      "receipt": "0699379447ac51dc2f1b0a8b0493cd1aa5b3e6f20be7461d4fe98ff3b0fb21d4",
+      "sessionId": "f8643f88-9ce9-4063-bda6-08843dd19963",
+      "snapshotId": "sha256:4636566f4d4cebc016a931d5480400dabec8ac217cc4ac1fbf17a9030683dcaf",
+      "buildId": "2029897c-3884-4399-9bfd-fe64350df7e6",
+      "processMs": 1807167,
+      "wallMs": 1806103,
+      "gameMs": 1802016,
+      "visitCount": 835,
+      "eventCount": 833,
+      "stateRevision": 1669,
+      "retention": {
+        "limit": 16,
+        "total": 1800,
+        "retained": 16,
+        "dropped": 1784
+      },
+      "pending": {
+        "deliveries": 0,
+        "completions": 0,
+        "audio": 0,
+        "animation": 0
+      },
+      "keyboardActions": 2504,
+      "pause": {
+        "start": [
+          3,
+          2
+        ],
+        "end": [
+          6,
+          2
+        ],
+        "resumed": true
+      },
+      "memorySamples": 31,
+      "observedMaxKiB": {
+        "game": {
+          "VmRSS": 309872,
+          "VmHWM": 309872,
+          "VmSwap": 121928
+        },
+        "host": {
+          "VmRSS": 347292,
+          "VmHWM": 366820,
+          "VmSwap": 103688
+        },
+        "studio": {
+          "VmRSS": 188580,
+          "VmHWM": 227128,
+          "VmSwap": 33768
+        }
+      },
+      "authorFiles": 85,
+      "scriptPhase": {
+        "phase": "script-check",
+        "status": "succeeded",
+        "durationMs": 11737
+      },
+      "recordSha256": "e3c069da62c7ee5b1a482cd884f40115a45dd5030634fff6d1f28fe0436d2b1e"
+    }
+  },
+  "native": {
+    "status": "succeeded",
+    "sourceFile": "documents/scenes/retry.json",
+    "snapshot": "sha256:57ac677d18e19a10588f28216a30366dda7a8536094878403e2d9bfa09093209",
+    "activeScene": "ce99f00d-5992-4d17-86da-8a0ebe2ce24c",
+    "position": [
+      840,
+      115
+    ],
+    "health": [
+      2,
+      1,
+      0
+    ],
+    "receiptSha256": "0743c919819c67a528b37b3b572ff86f3ad49e6102bb3d573d33ede79bb86b10"
+  },
+  "sustained": {
+    "crossing": {
+      "archive": "sha256:0c1c66e77029c36ce2069ce9bd9e15ff1a91f17bcab586f8111b3fdb776b029c",
+      "receipt": "d67b2fc7f3b27d3e08cafc5b9e14e3ea8a8ef19c018fb303611d7452e7234c04",
+      "sessionId": "f8fd9531-fc6a-4e8e-9919-41aabbe78f58",
+      "snapshotId": "sha256:316db887e28d8d72191c3b5a7b6092b72aa8ba6b80635d925bf1892352c67559",
+      "buildId": "2099ed26-f12e-40ba-b2da-035150dc008b",
+      "processMs": 1806791,
+      "wallMs": 1805245,
+      "gameMs": 1804399,
+      "visitCount": 1265,
+      "eventCount": 3792,
+      "stateRevision": 3161,
+      "retention": {
+        "limit": 16,
+        "total": 1796,
+        "retained": 16,
+        "dropped": 1780
+      },
+      "pending": {
+        "deliveries": 0,
+        "completions": 0,
+        "audio": 0,
+        "animation": 0
+      },
+      "keyboardActions": 2529,
+      "pause": null,
+      "memorySamples": 31,
+      "observedMaxKiB": {
+        "game": {
+          "VmRSS": 301048,
+          "VmHWM": 301048,
+          "VmSwap": 126224
+        },
+        "host": {
+          "VmRSS": 314916,
+          "VmHWM": 314916,
+          "VmSwap": 124568
+        },
+        "studio": {
+          "VmRSS": 94452,
+          "VmHWM": 228580,
+          "VmSwap": 34484
+        }
+      },
+      "authorFiles": 49,
+      "scriptPhase": {
+        "phase": "script-check",
+        "status": "succeeded",
+        "durationMs": 17783
+      },
+      "recordSha256": "7f05a00237122bf31cc4f35b79876194e44c1650cf238fe0046e60abcbde1dfb"
+    },
+    "courtyard": {
+      "archive": "sha256:8fc0cc4fb75e898ff74e308e7bca6c3c47be3c67e0a4dd16e9844da9282928f2",
+      "receipt": "7a87ae4d24cfa48b6b4688a10dc1152e5a84a0b6812835f564c830ea698cc888",
+      "sessionId": "34fa77c1-02f1-4252-97dd-898b41a4800c",
+      "snapshotId": "sha256:4636566f4d4cebc016a931d5480400dabec8ac217cc4ac1fbf17a9030683dcaf",
+      "buildId": "0498e1d8-be2f-4d21-be2c-774f250ebf53",
+      "processMs": 1808301,
+      "wallMs": 1806684,
+      "gameMs": 1802866,
+      "visitCount": 835,
+      "eventCount": 833,
+      "stateRevision": 1669,
+      "retention": {
+        "limit": 16,
+        "total": 1802,
+        "retained": 16,
+        "dropped": 1786
+      },
+      "pending": {
+        "deliveries": 0,
+        "completions": 0,
+        "audio": 0,
+        "animation": 0
+      },
+      "keyboardActions": 2504,
+      "pause": {
+        "start": [
+          5,
+          4
+        ],
+        "end": [
+          7,
+          4
+        ],
+        "resumed": true
+      },
+      "memorySamples": 31,
+      "observedMaxKiB": {
+        "game": {
+          "VmRSS": 128328,
+          "VmHWM": 308268,
+          "VmSwap": 123124
+        },
+        "host": {
+          "VmRSS": 110240,
+          "VmHWM": 356260,
+          "VmSwap": 211572
+        },
+        "studio": {
+          "VmRSS": 99312,
+          "VmHWM": 227960,
+          "VmSwap": 33368
+        }
+      },
+      "authorFiles": 85,
+      "scriptPhase": {
+        "phase": "script-check",
+        "status": "succeeded",
+        "durationMs": 8576
+      },
+      "recordSha256": "4509d92cb67927e07cc923ff28f96a27aa162a692188ea192c05dc02f70d42b3"
+    }
+  },
+  "delivery": {
+    "crossing": {
+      "packageSha256": "740afe97ad3d33fb153d950deeb77cfc67ce5e6c78644438be99dc0517416015",
+      "bytes": 44945186,
+      "authorArchive": "sha256:0c1c66e77029c36ce2069ce9bd9e15ff1a91f17bcab586f8111b3fdb776b029c",
+      "languages": [
+        "en",
+        "zh_CN",
+        "ja"
+      ],
+      "rejectedFont": "same-size change",
+      "recordSha256": "6ea884a57ac91ddba459f1a93e4f1e152ded01f72bf3f129dcc90fc1b4d9af0a"
+    },
+    "courtyard": {
+      "packageSha256": "25ccec7babd2bf68f18e0b519a2abc0d729330755f3cf20ad9f528f4429b494b",
+      "bytes": 44925532,
+      "authorArchive": "sha256:8fc0cc4fb75e898ff74e308e7bca6c3c47be3c67e0a4dd16e9844da9282928f2",
+      "languages": [
+        "en",
+        "zh_CN",
+        "ja"
+      ],
+      "rejectedFont": "missing",
+      "recordSha256": "62d6e74db54a75d728a4ad51a2b05db83e225ad008a3788fa05e8b4859717872"
+    }
+  },
+  "recovery": {
+    "crossing-after-temp-sync": {
+      "workerSha256": "sha256:ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+      "before": {
+        "recoverable": true,
+        "action": "publish",
+        "generation": 2,
+        "revision": null
+      },
+      "after": {
+        "recoverable": false,
+        "action": null,
+        "generation": null,
+        "revision": "sha256:6b14aeba134ea4d891674b0146691df396cd23f088e5a9299f9cc187527e40f5"
+      },
+      "runs": [
+        {
+          "sessionId": "82756304-bfaf-4960-9448-f990e355e8ae",
+          "buildId": "0193430f-02b8-41ac-9149-f78ca3dab7e7",
+          "snapshotId": "sha256:c16a0cc5ca39b658b93545ed9ffa9013d524e4f7cf2bdf081ec36b631866e7ff",
+          "receipt": "sha256:339f249d50c5d58604b6c1b46199271c1808bf5a55a3af2986373cd58946ef34",
+          "position": [
+            296,
+            419.99969482421875
+          ]
+        },
+        {
+          "sessionId": "8177b101-3eff-45ad-8e38-433b8d3f2010",
+          "buildId": "0193430f-02b8-41ac-9149-f78ca3dab7e7",
+          "snapshotId": "sha256:c16a0cc5ca39b658b93545ed9ffa9013d524e4f7cf2bdf081ec36b631866e7ff",
+          "receipt": "sha256:76a5657131706a75d2325a5f33e01c9b60e201f03af6c652399f6da3703b48b0",
+          "position": [
+            120,
+            419.99969482421875
+          ]
+        }
+      ],
+      "recordSha256": "fbcad83c235f391c582d01b8371f6b506d0f73560d808a341718135116b92239",
+      "authorFiles": 53,
+      "slotUnchangedDuringPlay": true,
+      "verifiedCandidate": true,
+      "actions": [
+        "import",
+        "return-to-previous",
+        "enter",
+        "select",
+        "review",
+        "build",
+        "profile",
+        "deferred",
+        "rechecked",
+        "recovered",
+        "loaded",
+        "ordinary",
+        "release"
+      ]
+    },
+    "crossing-after-publish": {
+      "workerSha256": "sha256:ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+      "before": {
+        "recoverable": true,
+        "action": "acknowledge",
+        "generation": 2,
+        "revision": null
+      },
+      "after": {
+        "recoverable": false,
+        "action": null,
+        "generation": null,
+        "revision": "sha256:b7896686637f749cda8c8db3f9a22ef52468da4db5a95c94686147e1fbe6c7c7"
+      },
+      "runs": [
+        {
+          "sessionId": "a38c4999-401e-4689-b523-30012da50942",
+          "buildId": "c1399af0-f181-4670-a662-f3e2fc8611a6",
+          "snapshotId": "sha256:c16a0cc5ca39b658b93545ed9ffa9013d524e4f7cf2bdf081ec36b631866e7ff",
+          "receipt": "sha256:9e20eafb2520f0720ecbb3b20854a9d7063a1cc40c73f718da240b4e830298cf",
+          "position": [
+            296,
+            419.99969482421875
+          ]
+        },
+        {
+          "sessionId": "e72e2eac-8df4-40a6-bf40-3a1e5611038d",
+          "buildId": "c1399af0-f181-4670-a662-f3e2fc8611a6",
+          "snapshotId": "sha256:c16a0cc5ca39b658b93545ed9ffa9013d524e4f7cf2bdf081ec36b631866e7ff",
+          "receipt": "sha256:c38b02e948b96ec4dc03f06cfb607e7e3ace7daaeecd6eda02870f887d536915",
+          "position": [
+            120,
+            419.99969482421875
+          ]
+        }
+      ],
+      "recordSha256": "6cd77ce3c78ab3f7763b86b57e7103bb02f816bb4dd22141350a0b47b7fe06ad",
+      "authorFiles": 53,
+      "slotUnchangedDuringPlay": true,
+      "verifiedCandidate": true,
+      "actions": [
+        "import",
+        "return-to-previous",
+        "enter",
+        "select",
+        "review",
+        "build",
+        "profile",
+        "deferred",
+        "rechecked",
+        "recovered",
+        "loaded",
+        "ordinary",
+        "release"
+      ]
+    },
+    "courtyard-after-temp-sync": {
+      "workerSha256": "sha256:ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+      "before": {
+        "recoverable": true,
+        "action": "publish",
+        "generation": 2,
+        "revision": null
+      },
+      "after": {
+        "recoverable": false,
+        "action": null,
+        "generation": null,
+        "revision": "sha256:839207455bee965f876457f602016048006710a11d8fbf45177ec9c5d4292020"
+      },
+      "runs": [
+        {
+          "sessionId": "5fb07953-0dcd-4dc2-ac7a-e6955d168af7",
+          "buildId": "ee6147fe-a130-45fe-b29a-65028d3553c1",
+          "snapshotId": "sha256:007ca63823c52d0de9af8af0c3a4256bbedbb1ae6809036fe2d61db3e738fc24",
+          "receipt": "sha256:7dd384561505148c936045b39f475895a7546aa7870ea438b1241c81c376fd17",
+          "score": 1,
+          "health": 2
+        },
+        {
+          "sessionId": "6174fc5f-6b56-4861-8af5-316e643921f4",
+          "buildId": "ee6147fe-a130-45fe-b29a-65028d3553c1",
+          "snapshotId": "sha256:007ca63823c52d0de9af8af0c3a4256bbedbb1ae6809036fe2d61db3e738fc24",
+          "receipt": "sha256:fe04b38fb4203070b2801d7ae1ad678a1c4f2b5aff87595fa454d3a0ac213dd8",
+          "score": 0,
+          "health": 3
+        }
+      ],
+      "recordSha256": "aa14a18189ba2261ef6208538f96b36237019866d831edb0d9c787055c828e91",
+      "authorFiles": 106,
+      "slotUnchangedDuringPlay": true,
+      "verifiedCandidate": true,
+      "actions": [
+        "import",
+        "return-to-previous",
+        "click",
+        "select",
+        "review",
+        "build",
+        "profile",
+        "deferred",
+        "rechecked",
+        "recovered",
+        "loaded",
+        "ordinary",
+        "release"
+      ]
+    },
+    "courtyard-after-publish": {
+      "workerSha256": "sha256:ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+      "before": {
+        "recoverable": true,
+        "action": "acknowledge",
+        "generation": 2,
+        "revision": null
+      },
+      "after": {
+        "recoverable": false,
+        "action": null,
+        "generation": null,
+        "revision": "sha256:d0e3216a199bdc5cf3f3c542387eda4310e707aeb84f5d38ad25ed6756489e91"
+      },
+      "runs": [
+        {
+          "sessionId": "3e497764-b188-4087-92d8-9c155973c814",
+          "buildId": "ab7e3335-a2ff-4917-96a9-866f090d6489",
+          "snapshotId": "sha256:007ca63823c52d0de9af8af0c3a4256bbedbb1ae6809036fe2d61db3e738fc24",
+          "receipt": "sha256:01a60b69c0912dfc52023b9df29bf469cc3db2e219983065ae35d58c11087374",
+          "score": 1,
+          "health": 2
+        },
+        {
+          "sessionId": "4b782226-16b5-46a8-9c9c-359633f6561d",
+          "buildId": "ab7e3335-a2ff-4917-96a9-866f090d6489",
+          "snapshotId": "sha256:007ca63823c52d0de9af8af0c3a4256bbedbb1ae6809036fe2d61db3e738fc24",
+          "receipt": "sha256:e7dcd544448aa1d00c0de60fbda0ab2629be5ba79ddfc19c495e94d9b6c76b26",
+          "score": 0,
+          "health": 3
+        }
+      ],
+      "recordSha256": "8dbf2d827ec0f10aed6c03a5cdf053412acf87998eb85b8d44f92f100532629c",
+      "authorFiles": 106,
+      "slotUnchangedDuringPlay": true,
+      "verifiedCandidate": true,
+      "actions": [
+        "import",
+        "return-to-previous",
+        "click",
+        "select",
+        "review",
+        "build",
+        "profile",
+        "deferred",
+        "rechecked",
+        "recovered",
+        "loaded",
+        "ordinary",
+        "release"
+      ]
+    }
+  },
+  "transfer": {
+    "courtyard-inline": {
+      "input": "sha256:65c8ca39201f47f7772c301554c8bf1382ca1e77415d9aa5ff338e2f1104a100",
+      "output": "sha256:f91a8ce90a601d26d617b3ad059b0bd0ffe6b7a407245c08258b0eca90b96f23",
+      "worker": "sha256:ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+      "bytes": 604,
+      "authorFiles": 106,
+      "recordSha256": "f95fe7e66433df50359d1154d8af8b79cfc57e2776896766b65d5b0bbeedd5ae"
+    },
+    "courtyard-file": {
+      "input": "sha256:97e90e60394264f01357341fd7c947b05d9d1d6657cb608813346f9145e716c6",
+      "output": "sha256:f8a6870d10bb4e5b55c3cfa7d7e941f5c9cd1e8c02158b887a8a1755da9ea2f9",
+      "worker": "sha256:ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+      "bytes": 604,
+      "authorFiles": 106,
+      "recordSha256": "916675b132e1134c3ebc4f0890c804455afcaa8688eddffce78b0beb5a820646"
+    },
+    "crossing-inline": {
+      "input": "sha256:6ae47d975fb1f604587724fa5406900093a8d04009d06b3b2638edd2d272c124",
+      "output": "sha256:a880d3cb1625beb4e67844023b8dd27f9aeacc1cb0a07f684a8c31557232c974",
+      "worker": "sha256:ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+      "bytes": 700,
+      "authorFiles": 53,
+      "recordSha256": "676178e0595793aec5002ee6b7c7533c9f609369677e07c93566d861c2445e3b"
+    },
+    "crossing-file": {
+      "input": "sha256:f22ca969eaf2bad42570802e89d4647c68aa0718c41dcbbdcc57db053818dd33",
+      "output": "sha256:5d42cd6587f0e3c9275ce14a081d3cbc31b4be708920b606bea1e9ba20cbdb60",
+      "worker": "sha256:ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+      "bytes": 700,
+      "authorFiles": 53,
+      "recordSha256": "27d81bac51a36580a3880321627dc45c290c44b6c25ce6cff811eb3f0cc07054"
+    }
+  },
+  "recoveryBundleSha256": "f64d59415fdb7869baa3c774c1c7e5dc6e119f0c8657d0cb5c258e1b79289c90",
+  "transferBundleSha256": "642f9f20effa2b4bb74e2ba442ce5615a303ab64487c115c19fc88578f5044d6",
+  "fromBlank": {
+    "template": {
+      "packageId": "org.viento.blank",
+      "version": "1.0.0",
+      "documents": 0,
+      "assets": 0
+    },
+    "scope": "Separate source-editor fixtures. Neither is an installed acceptance run or an input to the staged desktop proofs.",
+    "firstAttempt": {
+      "status": "failed",
+      "recordSha256": "1ebf8f2e37a42f071a1123763871fb0d16d9c874157eb3331c0be24a4469d4cb",
+      "observation": "The test opened the registry while a script registration still had a temporary sibling. It did not verify the completed save. The rerun waits for the clean indexed selection and checks its identity against the published record."
+    },
+    "crossing": {
+      "driverSha256": "e63928c555dcc634fb616f155fb96b0da953e39c88b54899b0ad3524fe32c578",
+      "authorReport": "3f7bcbdee923e9cc68c93ec9c69183391a60cc88f299b0eb4a470a679d38ad96",
+      "playReport": "ad80417acfcfca1737583ed708e5f50bbcbfaea3f4aaa1751b1d5649bd1ed208",
+      "archive": {
+        "file": "Sky Crossing - Second Chance.viento.zip",
+        "sha256": "sha256:54f10a344df1551d24b9ddadb13a377fd5c8214a67cc93a7ed8db3826ab88a4c",
+        "bytes": 42315
+      },
+      "files": 48,
+      "documents": 20,
+      "assets": 3,
+      "sceneCount": 2,
+      "parameterChecks": 21,
+      "snapshotId": "sha256:e7d16cc83ec79c30d778e93a832de3af3cabe014aeb91282309e6fd5b0a2dccc",
+      "sessions": [
+        {
+          "id": "13549c1b-c39d-4dac-811f-e7fe1a62e5e1",
+          "visited": 4,
+          "health": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              2
+            ]
+          ]
+        },
+        {
+          "id": "2b19b7ac-88ac-452f-a9c2-7bd21b882ae7",
+          "visited": 4,
+          "health": [
+            2,
+            1,
+            0,
+            2,
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    "courtyard": {
+      "driverSha256": "2279614706f3b0a787d66d4db02621128791f7177f78f2fe8e586ebcc6a866a5",
+      "authorReport": "960bbc597393b710a88b8d8bec37a802b564b30fae317bc17e4b17663afda09b",
+      "playReport": "811bc18c88ec66c28722b55b9d4b5f70b08575aa52e3b45f06302f36aa55a349",
+      "files": 84,
+      "documents": 32,
+      "assets": 9,
+      "sceneCount": 4,
+      "taskCatalog": 12,
+      "vmRuns": 101,
+      "vmAuthorWrites": 0,
+      "vmProposals": 0,
+      "zipSha256": "8f13b62293dd1c6c79c8117a1f8f0fde98be76b61749ca8ef031ce0be446919e",
+      "sessions": [
+        {
+          "name": "original",
+          "startMode": "keyboard",
+          "restartKey": "KeyR",
+          "visits": 7,
+          "stages": 18,
+          "events": 141,
+          "pauseFrames": 10,
+          "acceptedAudio": {
+            "game.collect": 4,
+            "game.hazard": 3,
+            "winCue": 1
+          }
+        },
+        {
+          "name": "offline",
+          "startMode": "mouse",
+          "restartKey": "KeyR",
+          "visits": 7,
+          "stages": 18,
+          "events": 137,
+          "pauseFrames": 10,
+          "acceptedAudio": {
+            "game.collect": 4,
+            "game.hazard": 3,
+            "winCue": 1
+          }
+        }
+      ]
+    }
+  },
+  "checksBeforeObserverUpdate": {
+    "source": "7fe9209f00c8c819169dc9bb2fbe64b46f81873400b50fce45f4d0142e571983",
+    "application": "app-confirmed",
+    "reports": {
+      "app-confirmed": {
+        "source": "7fe9209f00c8c819169dc9bb2fbe64b46f81873400b50fce45f4d0142e571983",
+        "tests": 12577,
+        "passed": 11890,
+        "skipped": 687,
+        "files": 1121,
+        "tapSha256": "f9406c64c03fcdbab7d8f63088f27d7096afbaa3de2fcd82e477fdeb87f35e86",
+        "reportSha256": "4a72ff8a8b1dc6bb3d2da7d1fc9f91827d87ab7821ef5552b9388814b7f0dada"
+      },
+      "focus-stable": {
+        "source": "7fe9209f00c8c819169dc9bb2fbe64b46f81873400b50fce45f4d0142e571983",
+        "tests": 313,
+        "passed": 313,
+        "skipped": 0,
+        "files": 24,
+        "tapSha256": "8059f1d1a740fb647929c8d5375af222dacee86eb34d1248d71797460c5f3748",
+        "reportSha256": "7fdc37b20af1098d48d09b47eade31b1fb3c2b0a9cd0796e35aadcf1aeb27581"
+      },
+      "native-assemblies": {
+        "source": "7fe9209f00c8c819169dc9bb2fbe64b46f81873400b50fce45f4d0142e571983",
+        "tests": 11,
+        "passed": 11,
+        "skipped": 0,
+        "files": 2,
+        "tapSha256": "be51469fa91d175dfe2ec04c0f727badb2fa8be4c6e26cfad7d71c236e1165cb",
+        "reportSha256": "d5f5829e9cfb0b12d202c1033a230609cbbdbdd0ce05bf92b5f4bfaa8b4902ad"
+      },
+      "native-build16": {
+        "source": "7fe9209f00c8c819169dc9bb2fbe64b46f81873400b50fce45f4d0142e571983",
+        "tests": 78,
+        "passed": 78,
+        "skipped": 0,
+        "files": 14,
+        "tapSha256": "65d469f16f865b1f2cc519fd0371b056cf25e7d803ea38510d92f4359dcddc7c",
+        "reportSha256": "98b26f05c1253734537e90fd87391b5a57d396f3b703d35ad5b30d895672ba42"
+      },
+      "native-core": {
+        "source": "7fe9209f00c8c819169dc9bb2fbe64b46f81873400b50fce45f4d0142e571983",
+        "tests": 481,
+        "passed": 481,
+        "skipped": 0,
+        "files": 39,
+        "tapSha256": "4f8b88d014700a655cd55b3346b6f559d6caaae9471ed75e11faa0d60a0009db",
+        "reportSha256": "4c905450a0c602c46bd7890fa00ab6448f5f4808b4eb21a36d3dd4f573ec4b21"
+      },
+      "native-languages": {
+        "source": "7fe9209f00c8c819169dc9bb2fbe64b46f81873400b50fce45f4d0142e571983",
+        "tests": 12,
+        "passed": 12,
+        "skipped": 0,
+        "files": 1,
+        "tapSha256": "d0c96de28e00b7be74574989937abc4b4c2ad3edc4f9a5ba139b109aa2d613ca",
+        "reportSha256": "84eeef4c8becc67013779a07fb4f51ea866b9c2cb38efe3ea923fd9f249ddb44"
+      }
+    },
+    "originalSkippedFiles": 178,
+    "coverage": {
+      "skipped": 687,
+      "covered": 91,
+      "remaining": 596
+    },
+    "validatedSubject": "Skipped test identities in the application baseline only. Supplementary and focused tests may overlap.",
+    "rustCore": {
+      "passed": 425,
+      "logSha256": "e4e0bb01a4198842b3e30819fadae09a1f222dac029bfefec8f54269b2518702"
+    }
+  },
+  "offlinePause": {
+    "failedRun": {
+      "processExit": 143,
+      "case": 7,
+      "reachedTopLevel": 36,
+      "tapSha256": "6e5ab65b87b9f7bf072e0d3ae475890f9a715141e0776357250cab448179d692",
+      "lastSample": {
+        "elapsedSeconds": 8.550000000000004,
+        "visit": 1,
+        "focused": true,
+        "keys": {
+          "4194309": false
+        }
+      },
+      "outcome": "A relocated pause exercise stayed at the initial menu after one Enter. The wider test command later stopped without a complete case report. This attempt is excluded."
+    },
+    "isolated": {
+      "offline-delivery": {
+        "visits": 2,
+        "pauseFrames": 9,
+        "keyEdges": [
+          {
+            "symbol": "0xff0d",
+            "down": true,
+            "seconds": 1.409
+          },
+          {
+            "symbol": "0xff0d",
+            "down": false,
+            "seconds": 1.649
+          }
+        ],
+        "samples": 213,
+        "firstObservedPressVisit": 2,
+        "recordSha256": "0e9cd5232a8fb97592df1ca396742e37c0c72be6b751e95763cb4efc87d8f05b",
+        "keyboardSha256": "060a65e6da855173ee856c7653d980ff41279dfbfd27a5df59e60e9df24e96fb"
+      },
+      "window-flow": {
+        "visits": 2,
+        "pauseFrames": 9,
+        "keyEdges": [
+          {
+            "symbol": "0xff0d",
+            "down": true,
+            "seconds": 1.156
+          },
+          {
+            "symbol": "0xff0d",
+            "down": false,
+            "seconds": 1.342
+          }
+        ],
+        "samples": 213,
+        "firstObservedPressVisit": 2,
+        "recordSha256": "c8b5a1c21a220762f0e10f5943c2620b0bd52d8652d96a82702b716e27f503f2",
+        "keyboardSha256": "ed5da8784d5fb78c3f5d5ea027a6fc71a726ac37e7c5b083f2a6e7a28d627a04"
+      }
+    },
+    "group": {
+      "offline-delivery": {
+        "visits": 2,
+        "pauseFrames": 9,
+        "keyEdges": [
+          {
+            "symbol": "0xff0d",
+            "down": true,
+            "seconds": 1.471
+          },
+          {
+            "symbol": "0xff0d",
+            "down": false,
+            "seconds": 1.642
+          }
+        ],
+        "samples": 214,
+        "firstObservedPressVisit": 2,
+        "recordSha256": "5dce6ab6b1a08dd4e5bece715b94485cc9337a53abfb9932b5149ab31d3955e1",
+        "keyboardSha256": "6e7ecae370a352c403642f8c765ed473ae04348bd5a03e0d89c5a25add2f3a29"
+      },
+      "window-flow": {
+        "visits": 2,
+        "pauseFrames": 9,
+        "keyEdges": [
+          {
+            "symbol": "0xff0d",
+            "down": true,
+            "seconds": 1.122
+          },
+          {
+            "symbol": "0xff0d",
+            "down": false,
+            "seconds": 1.293
+          }
+        ],
+        "samples": 216,
+        "firstObservedPressVisit": 2,
+        "recordSha256": "30042a553d988dbbbea9d09ff309ac8c50daabb25554285fc299f401c72a8c39",
+        "keyboardSha256": "a8ec7327d6e9afa942aa9fe799d4ed753e5601677c3a4bfcc774de2615cca555"
+      }
+    },
+    "result": "Two independent reruns passed with one Enter on each route. Cause of the missed start remains unknown. No timeout was changed.",
+    "diagnosticProbe": {
+      "archiveSha256": "926735e30d95b99af11c44ea41d88947dc8fab6967883b37702e3e6e74b6f045",
+      "observerSha256": "8134b9f8efcac746e697f0d3a74b0511441192d9a2e1c3ad22ce8c4c46783352",
+      "keyboardSha256": "b34d34effca66ef011c07a23ac1122fac91001689f99dfc519f93f3247fec4b8",
+      "samples": 216,
+      "pressVisits": [
+        2
+      ],
+      "pauseFrames": 9,
+      "screenshots": 13,
+      "exit": 0,
+      "scope": "A private candidate driver with added failure logging ran a ZIP from a passing test. A prior sandboxed attempt had no usable display. Neither is counted in the regression total."
+    }
+  },
+  "checks": {
+    "source": "b53379f17475a727a31c8e83768fb8975c80acce3e04beb4f416fda1e6e7ce8a",
+    "application": "app-confirmed-v2",
+    "reports": {
+      "app-confirmed-v2": {
+        "source": "b53379f17475a727a31c8e83768fb8975c80acce3e04beb4f416fda1e6e7ce8a",
+        "tests": 12580,
+        "passed": 11893,
+        "skipped": 687,
+        "files": 1122,
+        "tapSha256": "83ad188407547820e01415f8758f694aae33e2e46da0dfae86425260ad2aa2d4",
+        "reportSha256": "826abfd8fc89b206f6cc6f58218917fbebc040932c5aeac631e8b8a2bb460c4c"
+      },
+      "focus-stable-v2": {
+        "source": "b53379f17475a727a31c8e83768fb8975c80acce3e04beb4f416fda1e6e7ce8a",
+        "tests": 316,
+        "passed": 316,
+        "skipped": 0,
+        "files": 25,
+        "tapSha256": "682d4ef4fa19e90172465f646e2fad028bb263ed93f5abbb0a3cc10a124f5d14",
+        "reportSha256": "dc3cd091aa3a1e89918a463e291959ef22b2d97c5603b7f66d9df1dd05ed02cd"
+      },
+      "scene-fast-loop": {
+        "source": "b53379f17475a727a31c8e83768fb8975c80acce3e04beb4f416fda1e6e7ce8a",
+        "tests": 77,
+        "passed": 77,
+        "skipped": 0,
+        "files": 7,
+        "tapSha256": "6d3e4e00667e43d05b3f59e58a329ccc60292a604fe29fea8ec808c109789cb1",
+        "reportSha256": "31784fe2feb3ddd6bca0b893f6d6ee18d703760e0b2a796f6893a2bdf0c4a297"
+      },
+      "native-anim16-1-v2": {
+        "source": "b53379f17475a727a31c8e83768fb8975c80acce3e04beb4f416fda1e6e7ce8a",
+        "tests": 22,
+        "passed": 22,
+        "skipped": 0,
+        "files": 3,
+        "tapSha256": "1c834a3c1038ab8070cd220b59a3780eb2fe5bf08b3ad242b481eae9d2baaed3",
+        "reportSha256": "3b31ebe0b394af46cd244cd05c35c3150a73d3addd75ba44474ff4bef02583b9"
+      },
+      "native-anim16-2-v2": {
+        "source": "b53379f17475a727a31c8e83768fb8975c80acce3e04beb4f416fda1e6e7ce8a",
+        "tests": 18,
+        "passed": 18,
+        "skipped": 0,
+        "files": 3,
+        "tapSha256": "b77da304f713af45c9b10478683dfb7fa8d8b15495a5a44fa5a041e84e74628a",
+        "reportSha256": "a251e264e662376f7fcaa5d0f0fcaccf3ac4e1cc006cfaa055bc9f1afc243cde"
+      },
+      "native-anim16-3-v2": {
+        "source": "b53379f17475a727a31c8e83768fb8975c80acce3e04beb4f416fda1e6e7ce8a",
+        "tests": 27,
+        "passed": 27,
+        "skipped": 0,
+        "files": 2,
+        "tapSha256": "4c6ef12b9dab3702ddb857b11b1be47a1a2430a44b5f9f652e239227cc55e08d",
+        "reportSha256": "13882cf654e5957ce92b50261323e34eb40c1905eb6d7961bbb4297b161ee3cc"
+      },
+      "native-anim16-4-v2": {
+        "source": "b53379f17475a727a31c8e83768fb8975c80acce3e04beb4f416fda1e6e7ce8a",
+        "tests": 33,
+        "passed": 33,
+        "skipped": 0,
+        "files": 4,
+        "tapSha256": "2b0823e1e57c74d6ce1a477462d799186c48ce24d319b89cd24e8470529ab6e5",
+        "reportSha256": "744b1358c9f8d0ea4d9bb6c9b87e1da694077c11b0436bb33944d0c43b68a019"
+      },
+      "native-anim16b-1-v2": {
+        "source": "b53379f17475a727a31c8e83768fb8975c80acce3e04beb4f416fda1e6e7ce8a",
+        "tests": 22,
+        "passed": 22,
+        "skipped": 0,
+        "files": 3,
+        "tapSha256": "c339a68f28e8ee79cec87c2d11fd9bdbccba597a170a44ac77585cb9e0ebb1a9",
+        "reportSha256": "ea8d3c292e7cb32acb472e8674724272376a088dc976062223d895ad887f37b6"
+      },
+      "native-anim16b-2-v2": {
+        "source": "b53379f17475a727a31c8e83768fb8975c80acce3e04beb4f416fda1e6e7ce8a",
+        "tests": 19,
+        "passed": 19,
+        "skipped": 0,
+        "files": 2,
+        "tapSha256": "3234559698a35bff88a42d9951750343363c51663ab441471ba2402de692883d",
+        "reportSha256": "be45d0e0b1cec785107f47c5881bd6d98d97d56ea3ce4bc8673453bbc5a72490"
+      },
+      "native-anim16b-3-v2": {
+        "source": "b53379f17475a727a31c8e83768fb8975c80acce3e04beb4f416fda1e6e7ce8a",
+        "tests": 41,
+        "passed": 41,
+        "skipped": 0,
+        "files": 6,
+        "tapSha256": "66c18293b7fad962bd589c626ff2513f4470044e6c68bd84e5d9e5cea494a44c",
+        "reportSha256": "ac07e812fb9d381c19f9c69f73a11ecb632e299d677d8d0ae3daaf15ebe56e9d"
+      },
+      "native-assemblies-v2": {
+        "source": "b53379f17475a727a31c8e83768fb8975c80acce3e04beb4f416fda1e6e7ce8a",
+        "tests": 11,
+        "passed": 11,
+        "skipped": 0,
+        "files": 2,
+        "tapSha256": "6e7a615e50af54dd7d498d6be4ca6fea22cde45f8efaf29c3fcc3e86fc30a84d",
+        "reportSha256": "ae53a4b41b596dbd5c8bb84e8da42b89683bc6950eb8857c4a2fab101252728e"
+      },
+      "native-audio13-1-v2": {
+        "source": "b53379f17475a727a31c8e83768fb8975c80acce3e04beb4f416fda1e6e7ce8a",
+        "tests": 30,
+        "passed": 30,
+        "skipped": 0,
+        "files": 3,
+        "tapSha256": "424b1daa8fc7c293ced7d20252b54af0fdc030aec03a44ee3994404ee68e7ddd",
+        "reportSha256": "51d23e3999cac7967f475caf55220dbd5f194ae640daf51fcb2fa9bda7c2f9d3"
+      },
+      "native-audio13-2-v2": {
+        "source": "b53379f17475a727a31c8e83768fb8975c80acce3e04beb4f416fda1e6e7ce8a",
+        "tests": 21,
+        "passed": 21,
+        "skipped": 0,
+        "files": 4,
+        "tapSha256": "85a1d3225bd0b0cde36f51ca47b157f9a8c06c999562deac881fea0a11163c2c",
+        "reportSha256": "9a6be0a31e86654eace8196b41f8b93eeaf99a3ebe604468ee8b5faac2cae69c"
+      },
+      "native-bevy-source-v2": {
+        "source": "b53379f17475a727a31c8e83768fb8975c80acce3e04beb4f416fda1e6e7ce8a",
+        "tests": 24,
+        "passed": 24,
+        "skipped": 0,
+        "files": 2,
+        "tapSha256": "f71546dd7c06a62c1ae36538c4a678cccb8611809eb2c234c6e3619830aba420",
+        "reportSha256": "089b7e3a9baebc6f6f93fc92ea3ad256239687f2f3bd81ac6552296bcfba5b55"
+      },
+      "native-build16-v2": {
+        "source": "b53379f17475a727a31c8e83768fb8975c80acce3e04beb4f416fda1e6e7ce8a",
+        "tests": 78,
+        "passed": 78,
+        "skipped": 0,
+        "files": 14,
+        "tapSha256": "57634ba1c85f75221350c3649b8a46abebdaed6227a9a03b6bf381a83455c9f2",
+        "reportSha256": "aacb5260eb6a149d6159235ceabb5246390624e460bf69ef6d7418674c3e2499"
+      },
+      "native-core-v2": {
+        "source": "b53379f17475a727a31c8e83768fb8975c80acce3e04beb4f416fda1e6e7ce8a",
+        "tests": 481,
+        "passed": 481,
+        "skipped": 0,
+        "files": 39,
+        "tapSha256": "750d116c07247797c58237cb45b5b553998de77bb944b2b948a87a1da1e2f238",
+        "reportSha256": "4370e0215cffa7203297b51714e81e4a767daed1aed1921708ff2929d6542fd0"
+      },
+      "native-languages-v2": {
+        "source": "b53379f17475a727a31c8e83768fb8975c80acce3e04beb4f416fda1e6e7ce8a",
+        "tests": 12,
+        "passed": 12,
+        "skipped": 0,
+        "files": 1,
+        "tapSha256": "b07dc71617c3b99302933cf24c1bf618e63e6578495826584df9b5493b98119b",
+        "reportSha256": "b19f1e829f7156304c25f247a5d349fd54cce898f9f820f5c1e8e03ef2c26d77"
+      },
+      "native-other16-1-v2": {
+        "source": "b53379f17475a727a31c8e83768fb8975c80acce3e04beb4f416fda1e6e7ce8a",
+        "tests": 95,
+        "passed": 95,
+        "skipped": 0,
+        "files": 11,
+        "tapSha256": "baa4eac79e32b34eb5b471292d2cbced065fc84fe53c991c74ec3112f66f2984",
+        "reportSha256": "828794ee22b76dc447d0bd5fdfc035dd82198c28ee0ac21d405f779d317e00cb"
+      },
+      "native-physics16-1-v2": {
+        "source": "b53379f17475a727a31c8e83768fb8975c80acce3e04beb4f416fda1e6e7ce8a",
+        "tests": 30,
+        "passed": 30,
+        "skipped": 0,
+        "files": 9,
+        "tapSha256": "a53164a1fe14f6f0dd78c108182810ecc0d81d83d75837cac6eee8c6b5d1c91c",
+        "reportSha256": "6f4d345d0ecdfafa4a909bb435031de336cc653fc790a865e849eef6524ecf5a"
+      },
+      "native-physics16-2-v2": {
+        "source": "b53379f17475a727a31c8e83768fb8975c80acce3e04beb4f416fda1e6e7ce8a",
+        "tests": 27,
+        "passed": 27,
+        "skipped": 0,
+        "files": 4,
+        "tapSha256": "551d4ecef6dac40235b3f5cfa7317fa8ddbaf362a7f36a21cfaa67e2e10ee010",
+        "reportSha256": "ce2d05540964bbc13500bb12534bfbd13a3e4ef0ed223410a1ca13d5437a2f87"
+      },
+      "native-physics16-3-v2": {
+        "source": "b53379f17475a727a31c8e83768fb8975c80acce3e04beb4f416fda1e6e7ce8a",
+        "tests": 11,
+        "passed": 11,
+        "skipped": 0,
+        "files": 3,
+        "tapSha256": "665d1ce743c33b5ea0e1627e6cc0562d50cb3637b9eaf23769ac3eec5f16bd79",
+        "reportSha256": "b51e10e4b2f2d7e268fb6d38c18cedab722ef5810f2613138d01ba1ec7af25ad"
+      },
+      "native-physics16b-1-v2": {
+        "source": "b53379f17475a727a31c8e83768fb8975c80acce3e04beb4f416fda1e6e7ce8a",
+        "tests": 32,
+        "passed": 31,
+        "skipped": 1,
+        "files": 4,
+        "tapSha256": "906c6b4d234f0cfdab7a38269342f6163a675496e4a413653d1d97fe88e2265f",
+        "reportSha256": "dcb6461d5db4b5f635fdc714845acd6bc39a0a0430cdb9a14ac1367b6ad78dd5"
+      },
+      "native-physics16b-2-v2": {
+        "source": "b53379f17475a727a31c8e83768fb8975c80acce3e04beb4f416fda1e6e7ce8a",
+        "tests": 34,
+        "passed": 32,
+        "skipped": 2,
+        "files": 3,
+        "tapSha256": "856e1ed559fc358d0ee819e1b09b392e5e4c5ce1f71694e66240752b6c71c7ed",
+        "reportSha256": "66638b319848fbd14877b8ca4a9bff0026d0547477fc2880c98e7697e5550dd9"
+      },
+      "native-physics16b-3-v2": {
+        "source": "b53379f17475a727a31c8e83768fb8975c80acce3e04beb4f416fda1e6e7ce8a",
+        "tests": 39,
+        "passed": 39,
+        "skipped": 0,
+        "files": 3,
+        "tapSha256": "d32d3268ae2f16133241bb845d9cf6930ec4d687600c3e6d24b118d4923f52fa",
+        "reportSha256": "641cf7248e95352965640e9643b35ccdde54bf05b37e6300a84b2e48625d8d0e"
+      },
+      "native-physics16b-4-v2": {
+        "source": "b53379f17475a727a31c8e83768fb8975c80acce3e04beb4f416fda1e6e7ce8a",
+        "tests": 33,
+        "passed": 33,
+        "skipped": 0,
+        "files": 2,
+        "tapSha256": "89854689cd211d27590fc74dc6e949575ce713848b3d355e6be4a7d049c75b52",
+        "reportSha256": "6d85a229671e8708db95104d4222f81645ec2396e3b5e56e53ca824fc25744d0"
+      },
+      "native-physics16b-5-v2": {
+        "source": "b53379f17475a727a31c8e83768fb8975c80acce3e04beb4f416fda1e6e7ce8a",
+        "tests": 28,
+        "passed": 28,
+        "skipped": 0,
+        "files": 2,
+        "tapSha256": "4e81f11ed158629ed993de51038df8fe825440a18123b776e0caf43596210a46",
+        "reportSha256": "e6215301d72a4aa4aca06d4dc86ff24b311ca76eb31c560e16cd1f390d346b58"
+      },
+      "native-physics16b-6-v2": {
+        "source": "b53379f17475a727a31c8e83768fb8975c80acce3e04beb4f416fda1e6e7ce8a",
+        "tests": 22,
+        "passed": 22,
+        "skipped": 0,
+        "files": 1,
+        "tapSha256": "efafbb134741e4eb7f4d1fafb05514a426f8bb5de1052fea75717e2e2953ecf7",
+        "reportSha256": "d2328ab74ffcb2697d50c0728dd54c60af5b72469f8a8803498e60d43d9374f6"
+      },
+      "native-physics16b-7-v2": {
+        "source": "b53379f17475a727a31c8e83768fb8975c80acce3e04beb4f416fda1e6e7ce8a",
+        "tests": 26,
+        "passed": 26,
+        "skipped": 0,
+        "files": 2,
+        "tapSha256": "8caf8c17f54de1d1364666986c3b9ea6d4714cc61a0a766791da94aee8207109",
+        "reportSha256": "3669d35cb34596098e97662bb57c84180486380ee4a79ab143bcd7e3b01b38cd"
+      },
+      "native-physics16b-captures-v2": {
+        "source": "b53379f17475a727a31c8e83768fb8975c80acce3e04beb4f416fda1e6e7ce8a",
+        "tests": 3,
+        "passed": 3,
+        "skipped": 0,
+        "files": 3,
+        "tapSha256": "b8486d45f1279cf47d729c91ad071361f3adb69e7e06ec0b934a3f3911908706",
+        "reportSha256": "f83e4480f3d896183b32b1ea8b5bb8a7fa317359bf6dd5e5638fd3f41a6a3adf"
+      },
+      "native-runtime16-1-v2": {
+        "source": "b53379f17475a727a31c8e83768fb8975c80acce3e04beb4f416fda1e6e7ce8a",
+        "tests": 27,
+        "passed": 27,
+        "skipped": 0,
+        "files": 2,
+        "tapSha256": "2655b10fecfd74707e62a9f30fe2d56106d72db9569ce6a6c036162a5c3e94ac",
+        "reportSha256": "41d3615780fa8945d246f1c7f645422ade46d8a045ba6c143ce4c758ac4c3ec4"
+      },
+      "native-runtime16-2-v2": {
+        "source": "b53379f17475a727a31c8e83768fb8975c80acce3e04beb4f416fda1e6e7ce8a",
+        "tests": 31,
+        "passed": 31,
+        "skipped": 0,
+        "files": 4,
+        "tapSha256": "e6238af250dad1a5994b6ba699e91416f224d59fc6a1b5c72298c2b19f9b54c2",
+        "reportSha256": "c0a0c7127c20dc5966876a36cf91955c8a6c265188a069cd9b889e311214ddd1"
+      },
+      "native-runtime16-3-v2": {
+        "source": "b53379f17475a727a31c8e83768fb8975c80acce3e04beb4f416fda1e6e7ce8a",
+        "tests": 25,
+        "passed": 25,
+        "skipped": 0,
+        "files": 5,
+        "tapSha256": "393a429d6551c2d9adc638ab034c6600019c50ea768cf2a48c482927b3e04d7d",
+        "reportSha256": "9b9d44d01c4e627e1cbd133037dc19e5ca3b95a2715aafd786f73fdebf5f7f34"
+      },
+      "native-shared12-v2": {
+        "source": "b53379f17475a727a31c8e83768fb8975c80acce3e04beb4f416fda1e6e7ce8a",
+        "tests": 90,
+        "passed": 90,
+        "skipped": 0,
+        "files": 16,
+        "tapSha256": "cac278b8c8828c282321a3107603c2cb134036cd8a46016697552ee1101d11b4",
+        "reportSha256": "d6707366587bf6acea122568cfe42b69c4c640a313250d89498566915bee0bcc"
+      },
+      "native-stateSuite16-1-v2": {
+        "source": "b53379f17475a727a31c8e83768fb8975c80acce3e04beb4f416fda1e6e7ce8a",
+        "tests": 112,
+        "passed": 112,
+        "skipped": 0,
+        "files": 3,
+        "tapSha256": "e6c8c6109973bcb6cf6f2336ebdc41d49528d2bc2ce19dbd3ad0e42517cc5531",
+        "reportSha256": "2b788a587c247d91a799b2196aa4c045e5ee2193029e08fb3419d6a6e2da7990"
+      },
+      "native-stateSuite16-2-v2": {
+        "source": "b53379f17475a727a31c8e83768fb8975c80acce3e04beb4f416fda1e6e7ce8a",
+        "tests": 33,
+        "passed": 33,
+        "skipped": 0,
+        "files": 5,
+        "tapSha256": "92c6f3e220cfe379234fa82b49a62bfe0715263039a584b0efde59e3363f37a6",
+        "reportSha256": "4d2600258ab6956138df54b251538887876fcc4fd3477c79b4d9b05b92a1803d"
+      },
+      "native-window-1-v2": {
+        "source": "b53379f17475a727a31c8e83768fb8975c80acce3e04beb4f416fda1e6e7ce8a",
+        "tests": 7,
+        "passed": 7,
+        "skipped": 0,
+        "files": 2,
+        "tapSha256": "3c4ff1114aece90a833c68a0c7ceb92456791f69cc4dbcdb914353cb000149ea",
+        "reportSha256": "dd2fe5e710460b9b940e6f881ef1a2578753848ee75925f51745c82793644a56"
+      },
+      "native-window-2-v2": {
+        "source": "b53379f17475a727a31c8e83768fb8975c80acce3e04beb4f416fda1e6e7ce8a",
+        "tests": 9,
+        "passed": 9,
+        "skipped": 0,
+        "files": 3,
+        "tapSha256": "dd47ae3aabc71cac1ca522aa2487cd821e43b49e42186e6ed81e0022134ba9e0",
+        "reportSha256": "89a327b99a0435e46b25d940476784dfafa69797f2d851b8da29406a8be3c2ab"
+      },
+      "native-window-3-v2": {
+        "source": "b53379f17475a727a31c8e83768fb8975c80acce3e04beb4f416fda1e6e7ce8a",
+        "tests": 14,
+        "passed": 14,
+        "skipped": 0,
+        "files": 3,
+        "tapSha256": "ed991a01c7e97919c9dec52099406a6084c5645419da5532417d5101eb19be66",
+        "reportSha256": "31b2101bc4e76a6f9c474dbb7103c8ba3904b0f637323c2908870f79a7e7a3d1"
+      },
+      "native-window-4-v2": {
+        "source": "b53379f17475a727a31c8e83768fb8975c80acce3e04beb4f416fda1e6e7ce8a",
+        "tests": 18,
+        "passed": 18,
+        "skipped": 0,
+        "files": 3,
+        "tapSha256": "81041648b7c60373c3db70b25944b6c8a1b956e9bf4f7e5a498d43ac462dc78a",
+        "reportSha256": "9febc64200dfe5501599134f92b8a70e58fc109498d32a2bb32a19c55cfdacc7"
+      }
+    },
+    "originalSkippedFiles": 178,
+    "coverage": {
+      "skipped": 687,
+      "covered": 687,
+      "remaining": 0
+    },
+    "validatedSubject": "Skipped test identities in the application baseline only. Supplementary and focused tests may overlap.",
+    "rustCore": {
+      "passed": 425,
+      "logSha256": "e4e0bb01a4198842b3e30819fadae09a1f222dac029bfefec8f54269b2518702"
+    },
+    "shortSelection": {
+      "name": "scene-fast-loop",
+      "durationMs": 12498.767973,
+      "suites": [
+        "scripts/tests/build-scene-changes.test.mjs",
+        "scripts/tests/godot4-script-check.test.mjs",
+        "scripts/tests/leselang-task-host.test.mjs",
+        "scripts/tests/leselang-task-service.test.mjs",
+        "scripts/tests/ordinary-editor-save.test.mjs",
+        "scripts/tests/project-scene-changes.test.mjs",
+        "scripts/tests/project-scene-review-ui.test.mjs"
+      ]
+    },
+    "physicsScreenshots": [
+      {
+        "report": "native-physics16b-3-v2",
+        "frame": "drop_through.png",
+        "sha256": "8a51cbfa6e7b2ef0276fbc9a93a2d60f5a1b343692303545d683652ae8cd4488",
+        "width": 800,
+        "height": 480
+      },
+      {
+        "report": "native-physics16b-3-v2",
+        "frame": "observation.png",
+        "sha256": "b3885d5c598b9a46954246ae8967f4c7c129e4d76ffd4ae775efa5c2a4198f5c",
+        "width": 800,
+        "height": 480
+      },
+      {
+        "report": "native-physics16b-4-v2",
+        "frame": "one_way.png",
+        "sha256": "04360f4f9fddf9c1fc37498a1710b3e3f6853b2ec3dfc97671939d528b707e7b",
+        "width": 800,
+        "height": 480
+      },
+      {
+        "report": "native-physics16b-4-v2",
+        "frame": "planar_contacts.png",
+        "sha256": "d95a4187da5b0fc292ac7e8527d31aecbfd12adf35bc4b85fecd3803b0359c14",
+        "width": 800,
+        "height": 480
+      },
+      {
+        "report": "native-physics16b-5-v2",
+        "frame": "platform_control.png",
+        "sha256": "244e7227169f02fbfd229eb86aa17b08650c5763e387a975a6470ed150df968d",
+        "width": 800,
+        "height": 480
+      },
+      {
+        "report": "native-physics16b-5-v2",
+        "frame": "platform_events.png",
+        "sha256": "c27b558dabda32d91072594d65ea9b82a67b07af361e8cb72bcc36a027bcabf3",
+        "width": 800,
+        "height": 480
+      },
+      {
+        "report": "native-physics16b-6-v2",
+        "frame": "platform_motion.png",
+        "sha256": "34af3f887224f210aa37f7332c59caa41882c7429d4f81acbe71f83125ac72bd",
+        "width": 800,
+        "height": 480
+      },
+      {
+        "report": "native-physics16b-7-v2",
+        "frame": "platform_vertical.png",
+        "sha256": "f6a0c61d290397f1f6c5a390d33b4eb74188dea16312530b865d6511a2eebaca",
+        "width": 800,
+        "height": 480
+      },
+      {
+        "report": "native-physics16b-captures-v2",
+        "frame": "contacts.png",
+        "sha256": "b92327bfa8991843d0a90cbd289eac304c9c4da90deafc5779a35305ed3efffd",
+        "width": 800,
+        "height": 480
+      },
+      {
+        "report": "native-physics16b-captures-v2",
+        "frame": "events.png",
+        "sha256": "b92327bfa8991843d0a90cbd289eac304c9c4da90deafc5779a35305ed3efffd",
+        "width": 800,
+        "height": 480
+      },
+      {
+        "report": "native-physics16b-captures-v2",
+        "frame": "motion.png",
+        "sha256": "100291d654e7b8596aa06e59f65d6dd3d28662fee72ef319e31108d30760883a",
+        "width": 800,
+        "height": 480
+      }
+    ],
+    "tools": {
+      "godotSha256": "d0214fafa4af018589761b772f38be02b421cd021ed69c45c1d7a4bcd2acbb04",
+      "leseSha256": "ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+      "bevySha256": "0f15d7ad897a5b4dbc58574cec14eb81284e5c0ba75634bd86232a8de2c1781f",
+      "studioCoreSha256": "87c5c6eac74b682041ce497155a4f9bcbf585177e0e1930c4a115233f51bdb5b"
+    }
+  }
+}

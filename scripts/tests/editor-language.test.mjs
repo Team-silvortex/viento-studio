@@ -4,6 +4,7 @@ import fs from 'node:fs/promises';
 import vm from 'node:vm';
 import { formatMessage } from '../../web/i18n/messages.js';
 import { supportedLanguages, isSupportedLanguage } from '../../web/i18n/languages.js';
+import { createDocumentFieldDraft } from '../lib/document-field-draft.mjs';
 import { deferred, editorHarness } from './editor-harness.mjs';
 import { dialogHarness, flushDialogs } from './dialog-harness.mjs';
 
@@ -14,7 +15,7 @@ async function languageHarness(overrides = {}) {
   const writes = [], reads = [], errors = [];
   const ui = await dialogHarness('../i18n/settings', { formatMessage, supportedLanguages, isSupportedLanguage });
   const translations = await fs.readFile(new URL('../../web/i18n/index.js', import.meta.url), 'utf8');
-  const i18n = vm.runInContext(`(() => { ${stripImports(translations).replaceAll('export ', '')}\nreturn { t, localize, getLanguage, onLanguageChange, applyLanguage, translatePage, translateMessage, isLanguage, LANGUAGES }; })()`, ui.runtime);
+  const i18n = vm.runInContext(`(() => { ${stripImports(translations).replaceAll('export ', '')}\nreturn { t, localize, getLanguage, onLanguageChange, applyLanguage, translatePage, translateMessage, asUiMessage, isLanguage, LANGUAGES }; })()`, ui.runtime);
   Object.assign(ui.runtime, i18n);
   const h = await editorHarness({
     ...i18n, document: ui.document, window: ui.runtime.window,
@@ -38,6 +39,94 @@ async function languageHarness(overrides = {}) {
   const snapshot = () => ({ payload: { docs: h.state.docs.map((doc) => ({ ...doc })), workspace: h.state.workspace, generatedAt: '2026-09-23' } });
   return { ...h, ...ui, runtime: h.runtime, source: ui.element('docSourceEditor'), writes, reads, errors, switchLanguage, begin, snapshot, i18n };
 }
+
+test('language: collapsed directory groups follow their category and name when sorting changes', async () => {
+  const h = await languageHarness({
+    createDetailsGroup(label, count, open) {
+      const node = h.document.createElement('details');
+      node.className = 'doc-group'; node.open = open; node.dataset.label = label;
+      return node;
+    },
+  });
+  const rows = [h.doc, ...['太阳', '其他'].map(name => ({
+    ...h.doc, name, path: 'rule/' + name, sourcePath: 'design-data/' + name + '.md', group: name,
+  })), { ...h.doc, path: 'item/太阳', category: 'item', group: '太阳', sourcePath: 'design-data/other.md' }];
+  h.doc.group = '海边';
+  h.state.workspace = { version: 3, documentTypes: [{ id: 'rule', label: '随笔' }, { id: 'item', label: '收藏' }] };
+  h.state.docs = rows;
+  h.runtime.rebuildDocPathCaches(rows);
+  h.runtime.renderFilteredDocs();
+  await h.begin();
+  h.source.value += '草稿'; h.runtime.handleSourceInput();
+  const groups = () => h.element('docList').children[0].children;
+  const entry = name => groups().find(group => group.dataset.label === name);
+  const firstOrder = groups().map(group => group.dataset.label);
+  entry('太阳').open = false; h.element('docList').scrollTop = 34;
+  h.switchLanguage('en');
+  assert.notDeepEqual(groups().map(group => group.dataset.label), firstOrder);
+  for (const language of ['en', 'ja', 'zh-CN']) {
+    h.switchLanguage(language);
+    assert.equal(entry('海边').open, true);
+    assert.equal(entry('太阳').open, false);
+    assert.equal(h.element('docList').children[1].children[0].open, true);
+    assert.equal(h.element('docList').scrollTop, 34);
+    assert.equal(h.state.activePath, h.doc.path);
+    assert.ok(h.source.value.endsWith('草稿'));
+  }
+  assert.deepEqual(h.writes, []);
+});
+
+test('language: ungrouped documents stay separate from a group the author named 其他', async () => {
+  const h = await languageHarness({
+    createDetailsGroup(label, count, open) {
+      const node = h.document.createElement('details');
+      node.className = 'doc-group'; node.open = open; node.dataset.label = label;
+      return node;
+    },
+  });
+  const rows = [h.doc, { ...h.doc, name: '其他', path: 'rule/other', sourcePath: 'design-data/other.md', group: '其他' }];
+  delete h.doc.group;
+  h.state.workspace = { version: 3, documentTypes: [{ id: 'rule', label: '随笔' }] };
+  h.state.docs = rows;
+  h.runtime.rebuildDocPathCaches(rows);
+  h.runtime.renderFilteredDocs();
+  const groups = () => h.element('docList').children[0].children;
+  const group = name => groups().find(entry => entry.dataset.label === name);
+  assert.equal(groups().length, 2);
+  group('未归组').open = false;
+  for (const [language, missing] of [['en', 'Ungrouped'], ['ja', '所属なし'], ['zh-CN', '未归组']]) {
+    h.switchLanguage(language);
+    assert.equal(group('其他').open, true);
+    assert.equal(group(missing).open, false);
+  }
+  assert.equal(Object.hasOwn(h.doc, 'group'), false);
+  assert.equal(rows[1].group, '其他');
+});
+
+test('directory tabs transfer keyboard focus to the selected category without discarding a draft', async () => {
+  const h = await languageHarness();
+  h.state.workspace = { version: 3, documentTypes: [{ id: 'rule', label: '随笔' }, { id: 'item', label: '收藏' }] };
+  h.runtime.renderFilteredDocs(); await h.begin();
+  h.source.value += '草稿'; h.runtime.handleSourceInput();
+  const tabs = () => h.element('categoryTabs').querySelectorAll('button');
+  tabs()[0].focus();
+  for (const extras of [{ ctrlKey: true }, { shiftKey: true }, { altKey: true }, { metaKey: true }, { isComposing: true }, { keyCode: 229 }, { key: 'Tab' }]) {
+    const event = tabs()[0].dispatch('keydown', { key: 'ArrowRight', ...extras });
+    assert.ok(!event.defaultPrevented); assert.equal(h.state.activeTab, 'all');
+  }
+  for (const [key, index] of [['ArrowLeft', 2], ['ArrowRight', 0], ['End', 2], ['ArrowLeft', 1], ['Home', 0]]) {
+    const event = h.document.activeElement.dispatch('keydown', { key });
+    assert.equal(event.defaultPrevented, true);
+    assert.ok(h.document.activeElement === tabs()[index]);
+    assert.equal(tabs()[index].getAttribute('aria-selected'), 'true');
+    assert.deepEqual(tabs().map(tab => tab.getAttribute('tabindex')), [0, 1, 2].map(i => i === index ? '0' : '-1'));
+    assert.equal(h.state.activePath, h.doc.path);
+    assert.ok(h.source.value.endsWith('草稿'));
+  }
+  h.switchLanguage('ja'); assert.ok(h.document.activeElement === tabs()[0]);
+  h.source.focus(); h.switchLanguage('en'); assert.ok(h.document.activeElement === h.source);
+  assert.deepEqual(h.writes, []);
+});
 
 test('language: source location keeps the authored path instead of exposing the generated cache prefix', async () => {
   const h = await languageHarness();
@@ -119,8 +208,11 @@ test('language: built-in create options translate in place without restarting th
   const type = h.state.activeCreateType, path = h.element('docCreatePathInput').value;
   const option = h.element('docCreateTypeSelect').querySelectorAll('option').find((item) => item.value === 'item');
   assert.equal(option.textContent, '物品');
+  const heading = h.element('docCreateTypeName');
+  assert.equal(heading.textContent, h.runtime.paths.getCreateTypeLabel(type));
   h.switchLanguage('en');
   assert.equal(option.textContent, 'Items');
+  assert.equal(heading.textContent, h.runtime.paths.getCreateTypeLabel(type));
   assert.equal(h.element('docCreateTypeSelect').querySelectorAll('option').find((item) => item.value === 'item'), option);
   assert.equal(h.state.activeCreateType, type);
   assert.equal(h.element('docCreatePathInput').value, path);
@@ -132,6 +224,145 @@ test('language: built-in create options translate in place without restarting th
   assert.deepEqual(h.writes, []);
 });
 
+test('language: a failed template is still explained after correcting the draft name', async () => {
+  const reason = '空白の手紙.md / 17';
+  const h = await languageHarness({ loadTemplateContent: async () => { throw new Error(reason); } });
+  await h.runtime.enterCreateMode();
+  const path = h.element('docCreatePathInput'), status = () => h.element('docEditStatus').textContent;
+  assert.match(status(), /模板加载失败/);
+  path.value = '';
+  h.runtime.creation.pathChanged(true);
+  assert.match(status(), /请先填写新建路径/);
+  path.value = 'design-data/今日の物語.md';
+  h.runtime.creation.pathChanged(true);
+  h.runtime.creation.pathChanged(false);
+  assert.match(status(), /模板加载失败/);
+  for (const [language, text] of [['en', /blank template/i], ['ja', /空のテンプレート/], ['zh-CN', /模板加载失败/]]) {
+    h.switchLanguage(language);
+    assert.match(status(), text);
+    assert.ok(status().includes(reason));
+    assert.equal(h.source.value, '');
+    assert.equal(path.value, 'design-data/今日の物語.md');
+  }
+  assert.deepEqual(h.errors, [reason]);
+  assert.deepEqual(h.writes, []);
+});
+
+test('language: a missing template explains the blank draft once and leaves the original in diagnostics', async () => {
+  const reason = '模板加载失败（404：Not found） / 草稿 № 7';
+  const error = Object.assign(new Error(reason), { status: 'HTTP/1.1 404 Not Found', code: 'not_found' });
+  const h = await languageHarness({ loadTemplateContent: async () => { throw error; } });
+  await h.runtime.enterCreateMode();
+  const path = h.element('docCreatePathInput'), status = () => h.element('docEditStatus').textContent;
+  path.value = 'design-data/'; h.runtime.creation.pathChanged(true);
+  assert.match(status(), /新建路径无效/);
+  path.value = 'design-data/归途 正文.txt'; h.runtime.creation.pathChanged(true);
+  error.status = 500;
+  for (const [language, expected] of [
+    ['zh-CN', '模板加载失败（404），当前草稿使用空模板，可继续编辑。'],
+    ['en', 'Template not found (404). This draft uses a blank template. You can keep writing.'],
+    ['ja', 'テンプレートが見つかりません（404）。空のテンプレートで編集を続けられます。'],
+  ]) {
+    h.switchLanguage(language);
+    assert.equal(status(), expected);
+    assert.equal(path.value, 'design-data/归途 正文.txt');
+    assert.equal(h.source.value, '');
+    assert.equal(h.element('docSaveBtn').disabled, false);
+  }
+  assert.deepEqual(h.errors, [reason]);
+  assert.deepEqual(h.writes, []);
+});
+
+test('language: template failure and filename validation can change language while a draft is open', async () => {
+  const h = await languageHarness({ loadTemplateContent: async () => { throw new Error('草稿 / 17'); } });
+  await h.runtime.enterCreateMode();
+  const status = () => h.element('docEditStatus').textContent;
+  h.switchLanguage('en');
+  assert.match(status(), /blank template/i);
+  assert.ok(status().includes('草稿 / 17'));
+  h.element('docCreatePathInput').value = 'design-data/';
+  h.runtime.creation.pathChanged(true);
+  assert.match(status(), /Invalid document path/);
+  h.switchLanguage('ja');
+  assert.match(status(), /ドキュメントのパスが無効です/);
+  h.switchLanguage('zh-CN');
+  assert.match(status(), /新建路径无效/);
+  assert.deepEqual(h.errors, ['草稿 / 17']);
+});
+
+test('language: a collision notice belongs to its target through blur, rename and undo', async () => {
+  const writes = [];
+  const h = await languageHarness({ writeDoc: async request => {
+    writes.push(request);
+    throw Object.assign(new Error('exists'), { status: 409, payload: { error: 'document already exists' } });
+  } });
+  await h.runtime.enterCreateMode();
+  const path = h.element('docCreatePathInput'), status = () => h.element('docEditStatus').textContent;
+  path.value = 'design-data/上篇.md';
+  h.runtime.creation.pathChanged(true);
+  await h.runtime.saveCurrentDoc();
+  assert.match(status(), /路径已存在/);
+  h.runtime.creation.pathChanged(false);
+  assert.match(status(), /路径已存在/);
+  path.value = 'design-data/下篇.md';
+  h.runtime.creation.pathChanged(true);
+  assert.doesNotMatch(status(), /路径已存在/);
+  path.value = 'design-data/上篇.md';
+  h.runtime.creation.pathChanged(true);
+  assert.match(status(), /路径已存在/);
+  h.switchLanguage('en');
+  assert.match(status(), /path exists/i);
+  assert.equal(writes.length, 1);
+});
+
+for (const result of ['exists', 'unconfirmed']) test('language: switching editing surfaces keeps the new-file warning for ' + result, async () => {
+  const calls = [];
+  const h = await languageHarness({
+    loadTemplateContent: async () => { throw Object.assign(new Error('template missing'), { status: 404 }); },
+    loadDocumentFields: async (content, path) => createDocumentFieldDraft(content, path),
+    writeDoc: async request => {
+      calls.push(request);
+      if (calls.length > 1) return { version: '7' };
+      if (result === 'unconfirmed') return {};
+      throw Object.assign(new Error('exists'), { status: 409, payload: { error: 'document already exists' } });
+    },
+  });
+  const status = () => h.element('docEditStatus').textContent;
+  const path = name => {
+    h.element('docCreatePathInput').value = 'design-data/' + name + '.txt';
+    h.runtime.creation.pathChanged(true);
+  };
+  await h.runtime.enterCreateMode();
+  h.source.value = '标题：傍晚\n'; h.runtime.handleSourceInput();
+  path('傍晚');
+  await h.runtime.saveCurrentDoc();
+  const before = status();
+  assert.match(before, result === 'exists' ? /路径已存在/ : /无法确认/);
+  await h.runtime.enterFieldEditMode();
+  assert.equal(h.state.editInputMode, 'fields');
+  assert.equal(status(), before);
+  h.runtime.setEditInputMode('source');
+  assert.equal(status(), before);
+  h.switchLanguage('en');
+  assert.match(status(), result === 'exists' ? /path exists/i : /not confirm|unable to confirm/i);
+  path('清晨');
+  assert.match(status(), /blank template/i);
+  h.switchLanguage('zh-CN');
+  path('傍晚');
+  assert.equal(status(), before);
+  path('清晨');
+  assert.match(status(), /模板加载失败/);
+  assert.equal(calls.length, 1);
+  assert.equal(h.runtime.getCurrentEditContent(), '标题：傍晚\n');
+  await h.runtime.saveCurrentDoc();
+  assert.equal(calls.length, 2);
+  assert.equal(h.state.isCreating, false);
+  await h.runtime.enterFieldEditMode();
+  h.runtime.setEditInputMode('source');
+  assert.doesNotMatch(status(), /模板加载失败|路径已存在|无法确认/);
+  assert.deepEqual(h.errors, ['template missing']);
+});
+
 test('language: authored type labels and new draft paths are never translated', async () => {
   const h = await languageHarness({ loadTemplateContent: async () => original });
   h.state.workspace = { documentTypes: [{ id: 'item', label: '物品', directory: 'items', templateSource: 'templates/item.md' }] };
@@ -141,6 +372,7 @@ test('language: authored type labels and new draft paths are never translated', 
   const content = h.runtime.getCurrentEditContent();
   h.switchLanguage('en');
   assert.equal(h.element('docCreateTypeSelect').querySelector('option').textContent, '物品');
+  assert.equal(h.element('docCreateTypeName').textContent, '物品');
   assert.equal(h.element('docCreatePathInput').value, 'design-data/items/保存.md');
   assert.equal(h.runtime.getCurrentEditContent(), content);
   assert.equal(h.state.editHasUnsavedChanges, true);

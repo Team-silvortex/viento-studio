@@ -2,20 +2,25 @@ const JSON_LIMIT = 128 * 1024;
 const JSON_NODE_LIMIT = 8192;
 const CATALOG_LIMIT = 256 * 1024;
 export function fault(message) { throw new Error(message); }
+const nonAscii = /[^\x00-\x7f]/;
 /** Validate every scalar while counting bytes, including both halves of surrogate pairs. */
 export function textBytes(value, limit, label) {
     if (value.length > limit)
         fault(`invalid_${label}`);
-    const bytes = utf8Size(value);
+    // Close to the budget, count the ASCII prefix in bulk and scan the rest in place.
+    const prefix = value.length * 3 > limit ? value.search(nonAscii) : 0;
+    if (prefix === -1)
+        return value.length;
+    const bytes = utf8Size(value, prefix);
     if (!Number.isFinite(bytes) || bytes > limit)
         fault(`invalid_${label}`);
     return bytes;
 }
 // An isolated surrogate cannot round-trip as a Rust UTF-8 string.
-function utf8Size(value) {
-    let bytes = 0;
-    for (let index = 0; index < value.length; index++) {
-        const unit = value.charCodeAt(index);
+function utf8Size(value, asciiPrefix = 0) {
+    let bytes = asciiPrefix, index = asciiPrefix;
+    while (index < value.length) {
+        const unit = value.charCodeAt(index++);
         if (unit < 0x80)
             bytes++;
         else if (unit < 0x800)
@@ -23,7 +28,7 @@ function utf8Size(value) {
         else if (unit < 0xd800 || unit > 0xdfff)
             bytes += 3;
         else {
-            const next = value.charCodeAt(++index);
+            const next = value.charCodeAt(index++);
             if (unit > 0xdbff || !(next >= 0xdc00 && next <= 0xdfff))
                 return Infinity;
             bytes += 4;
@@ -35,9 +40,17 @@ function utf8Size(value) {
 export function fitsUtf8(value, limit) {
     return value.length <= limit && (value.length * 3 <= limit || utf8Size(value) <= limit);
 }
+// isWellFormed is optional on ES2022 hosts.
+const { isWellFormed } = String.prototype;
 export function boundedText(value, limit, label, nonempty = false) {
     if (typeof value !== "string" || (nonempty && value.trim().length === 0))
         fault(`invalid_${label}`);
+    // A well-formed string costs at most three bytes per unit, ASCII exactly one.
+    if (value.length * 3 <= limit && isWellFormed) {
+        if (!isWellFormed.call(value))
+            fault(`invalid_${label}`);
+        return value;
+    }
     textBytes(value, limit, label);
     return value;
 }
@@ -136,6 +149,7 @@ export function json(value, label, limit = JSON_LIMIT) {
         return boundedText(value, limit, label);
     let nodes = 0;
     let totalBytes = 0;
+    let hasArray = false;
     const seen = new Set();
     function string(value) {
         totalBytes += textBytes(value, limit, label);
@@ -157,6 +171,7 @@ export function json(value, label, limit = JSON_LIMIT) {
         seen.add(value);
         try {
             if (Array.isArray(value)) {
+                hasArray = true;
                 if (value.length > JSON_NODE_LIMIT)
                     fault(`oversized_${label}`);
                 const entries = [];
@@ -171,18 +186,25 @@ export function json(value, label, limit = JSON_LIMIT) {
                 }
                 return Object.freeze(entries);
             }
+            // fields() already owns the data properties. Detach the children in
+            // that private record before freezing it, never in the caller's object.
             const record = fields(value);
-            const result = Object.create(null);
-            for (const [key, entry] of Object.entries(record))
-                result[string(key)] = copy(entry, depth + 1);
-            return Object.freeze(result);
+            for (const key of Object.keys(record)) {
+                string(key);
+                record[key] = copy(record[key], depth + 1);
+            }
+            return Object.freeze(record);
         }
         finally {
             seen.delete(value);
         }
     }
     const result = copy(value, 0);
-    if (!fitsUtf8(JSON.stringify(result), limit))
+    // A control byte can expand to six bytes. Per node, 32 covers a finite
+    // number (at most 25 bytes) or delimiters, plus key quotes, colon and comma.
+    // Only records have null prototypes. Arrays can inherit a toJSON method.
+    const fits = !hasArray && 6 * totalBytes + 32 * nodes <= limit;
+    if (!fits && !fitsUtf8(JSON.stringify(result), limit))
         fault(`oversized_${label}`);
     return result;
 }

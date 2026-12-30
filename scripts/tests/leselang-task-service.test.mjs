@@ -63,7 +63,7 @@ const withJob = (operation, offset = '0') => `fn main(job: string) = studio.task
 test('task discovery needs no World capture, worker launch or author publication', async t => {
   const f = await fixture(t, { runtime: { describe: async () => ({ id: 'native-worker', profile: 'lese.operations', available: true, protocolVersion: 4 }), createHost() { assert.fail('Catalog cannot start VM'); } } });
   const result = await f.service.catalog({ scope: 'host-task' }); assert.equal(result.scope, 'host-task'); assert.equal(result.available, true);
-  assert.equal(result.currentTask.jobId, id(1)); assert.equal(result.operations.length, 11); assert.equal(result.world, undefined); assert.equal(result.canPropose, false);
+  assert.equal(result.currentTask.jobId, id(1)); assert.equal(result.operations.length, 12); assert.equal(result.world, undefined); assert.equal(result.canPropose, false);
   assert.ok(result.control.operations.every(op => op.available)); assert.deepEqual(f.worldReads, []); await f.unchanged();
 });
 
@@ -497,21 +497,112 @@ test('native source summaries reject invalid offsets, stale identities and malfo
   await changed.unchanged();
 });
 
+const scenesRequest = (f, offset = 0, previous = id(8), jobId = id(1)) => f.input(
+  'fn main(job: string, previous: string) = studio.task.scene_changes(job_id: job, previous_job_id: previous, offset: ' + offset + ')',
+  { arguments: { job: jobId, previous } });
+const scenesReceipt = () => ({
+  jobId: id(1), previousJobId: id(8), backendId: 'org.viento.godot4', targetId: id(3), targetKind: 'project',
+  assemblyChanged: false, assemblyMoved: false, previousEntrySceneId: id(4), previousEntryTitle: '港口', entrySceneId: id(4), orderChanged: false, inputMapChange: 'unchanged',
+  scenes: [{ sceneId: id(4), title: '港口', previousIndex: 0, change: 'unchanged', changedInputs: [] },
+    { sceneId: id(5), title: '灯台 🌊', previousIndex: 1, change: 'source', changedInputs: ['scene'] }],
+});
+const scenesFixture = (t, options = {}) => fixture(t, {
+  job: { ...planWithProblem(), status: 'succeeded', diagnostics: [], previousPlanJobId: id(8) },
+  query: (request, _, read) => request.type === 'sceneChanges' ? scenesReceipt() : read(request), ...options,
+});
+
+test('native scene comparison reads complete UTF-8 titles across bounded pages without opening World', native, async t => {
+  const scenes = Array.from({ length: 64 }, (_, i) => ({
+    sceneId: id(100 + i), title: i < 16 ? 'Scene ' + i : '海'.repeat(158) + '🌊',
+    change: i < 32 ? 'added' : 'removed', previousIndex: i < 32 ? null : i - 32, changedInputs: [],
+  }));
+  const receipt = { ...scenesReceipt(), assemblyChanged: true, previousEntrySceneId: id(132), previousEntryTitle: scenes[32].title, entrySceneId: id(100), scenes };
+  const f = await scenesFixture(t, { receipt: (row, request) => request.type === 'sceneChanges' ? receipt : row });
+  let offset = 0;
+  do {
+    const result = await f.service.run(scenesRequest(f, offset)), page = JSON.parse(result.report.result.value);
+    assert.equal(result.status, 'verified'); assert.equal(result.report.effects, 1); assert.deepEqual(result.proposals, []);
+    assert.ok(Buffer.byteLength(result.report.result.value) <= 4096);
+    assert.ok(page.scenes.length <= 16 && page.scenes.length > 0);
+    const end = offset + page.scenes.length;
+    if (offset === 0) assert.equal(end, 16);
+    if (offset === 16) assert.ok(end < 32);
+    assert.deepEqual(page, { ...receipt, offset, total: 64, nextOffset: end === 64 ? null : end, scenes: scenes.slice(offset, end) });
+    const { signal, ...query } = f.calls.at(-2);
+    assert.ok(signal instanceof AbortSignal);
+    assert.deepEqual(query, { type: 'sceneChanges', jobId: id(1), previousJobId: id(8) });
+    offset = page.nextOffset;
+  } while (offset !== null);
+  const empty = await f.service.run(scenesRequest(f, 64));
+  assert.deepEqual(JSON.parse(empty.report.result.value), { ...receipt, offset: 64, total: 64, nextOffset: null, scenes: [] });
+  assert.ok(f.grants.every(grants => grants.length === 1 && grants[0] === 'studio.task.read'));
+  assert.deepEqual(f.worldReads, []); await f.unchanged();
+});
+
+test('native scene comparison refuses unsuccessful plans, stale jobs and offsets outside the comparison', native, async t => {
+  const f = await scenesFixture(t), original = f.controls.job;
+  for (const offset of [65, '18446744073709551615']) {
+    await assert.rejects(f.service.run(scenesRequest(f, offset)), diagnostic('leselang_task_scene_offset_invalid'));
+  }
+  for (const previous of ['bad', id(1)]) {
+    await assert.rejects(f.service.run(scenesRequest(f, 0, previous)), diagnostic('leselang_task_scene_changes_unavailable'));
+  }
+  await assert.rejects(f.service.run(scenesRequest(f, 0, id(8), id(9))), diagnostic('leselang_task_changed'));
+  for (const patch of [{ kind: 'build' }, { status: 'running' }, { status: 'failed' }, { status: 'cancelled' }, { status: 'timeout' }]) {
+    f.controls.setJob({ ...original, ...patch });
+    await assert.rejects(f.service.run(scenesRequest(f)), diagnostic('leselang_task_scene_changes_unavailable'));
+  }
+  assert.ok(f.calls.every(row => row.type === 'current'));
+  f.controls.setJob(original);
+  await assert.rejects(f.service.run(scenesRequest(f, 3)), diagnostic('leselang_task_scene_offset_invalid'));
+  assert.equal(f.calls.filter(row => row.type === 'sceneChanges').length, 1);
+  await f.unchanged();
+});
+
+test('native scene comparison checks both tasks, backend and unseen rows before returning a page', native, async t => {
+  const receipt = scenesReceipt();
+  let getters = 0;
+  const rows = Array.from({ length: 17 }, (_, i) => ({ sceneId: id(4 + i), title: 'Quay', change: 'inputs', previousIndex: i, changedInputs: ['actors'] }));
+  Object.defineProperty(rows[16], 'title', { enumerable: true, get() { getters++; return 'unexpected'; } });
+  for (const [patch, code] of [[{ previousJobId: id(6) }, 'leselang_task_changed'], [{ jobId: id(9) }, 'leselang_task_changed'],
+    [{ backendId: 'wrong' }, 'leselang_task_changed'], [{ targetId: 'bad' }, 'leselang_task_invalid'],
+    [{ targetKind: 'scene2d' }, 'leselang_task_invalid'], [{ offset: 0 }, 'leselang_task_invalid'],
+    [{ scenes: [receipt.scenes[0], receipt.scenes[0]] }, 'leselang_task_invalid'], [{ scenes: rows }, 'leselang_task_invalid']]) {
+    const f = await scenesFixture(t, { receipt: (row, request) => request.type === 'sceneChanges' ? { ...row, ...patch } : row });
+    await assert.rejects(f.service.run(scenesRequest(f)), diagnostic(code)); await f.unchanged();
+  }
+  assert.equal(getters, 0);
+  for (const [errorCode, code] of [['build_job_missing', 'leselang_task_changed'], ['build_scene_changes_invalid', 'leselang_task_invalid']]) {
+    const unavailable = await scenesFixture(t, { query(request, _, read) {
+      if (request.type === 'sceneChanges') throw Object.assign(new Error('Unusable comparison'), { errorCode });
+      return read(request);
+    } });
+    await assert.rejects(unavailable.service.run(scenesRequest(unavailable)), diagnostic(code));
+    await unavailable.unchanged();
+  }
+  for (const update of [{ id: id(9) }, { status: 'cancelled' }]) {
+    const changed = await scenesFixture(t, { afterVerify: controls => controls.setJob({ ...controls.job, ...update }) });
+    await assert.rejects(changed.service.run(scenesRequest(changed)), errorCode('leselang_task_changed'));
+    await changed.unchanged();
+  }
+});
+
 for (const [type, setup, requestFor, receipt] of [['diagnosticChanges', changesFixture, changesRequest, difference],
-  ['diagnosticSources', sourcesFixture, sourcesRequest, sourcesReceipt]]) {
+  ['diagnosticSources', sourcesFixture, sourcesRequest, sourcesReceipt], ['sceneChanges', scenesFixture, scenesRequest, scenesReceipt]]) {
   test('native ' + type + ' discards cancelled or denied reads without changing either plan', native, async t => {
     const entered = deferred(), pending = deferred(), controller = new AbortController();
     const f = await setup(t, { query: (request, _, read) => {
       if (request.type !== type) return read(request);
       entered.resolve(); return pending.promise;
     } });
+    const before = structuredClone(f.controls.job);
     const running = f.service.run(requestFor(f), { signal: controller.signal });
     await entered.promise; controller.abort(); await assert.rejects(running, errorCode('leselang_cancelled'));
     pending.resolve(receipt());
     f.controls.setPermitted(false);
     await assert.rejects(f.service.run(requestFor(f)), errorCode('leselang_task_read_forbidden'));
     assert.deepEqual(f.calls.map(row => row.type), ['current', type]);
-    assert.deepEqual(f.controls.job, planWithProblem()); await f.unchanged();
+    assert.deepEqual(f.controls.job, before); await f.unchanged();
     const revoked = await setup(t, { receipt(row, request, controls) {
       if (request.type === type) controls.setPermitted(false);
       return row;

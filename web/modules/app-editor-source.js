@@ -5,7 +5,7 @@ import { editorSourcePreview } from '../../engine/editor-source-cache.mjs';
 // always installs the verified source and baseline before showing the input.
 export function createEditorSourceView(host) {
   const { state, replace, elements, labels, t } = host;
-  const { editEditorEl: editor, editPathEl: pathLabel } = elements;
+  const { editPathEl: pathLabel } = elements;
 
   function label(doc) {
     if (!pathLabel) return;
@@ -16,11 +16,12 @@ export function createEditorSourceView(host) {
 
   function preview(doc) {
     label(doc);
-    if (editor) replace(editorSourcePreview(doc));
+    if (elements.editEditorEl) replace(editorSourcePreview(doc));
   }
 
   function open(doc, focus, current) {
     label(doc);
+    const editor = elements.editEditorEl;
     if (editor) {
       editor.setSelectionRange?.(0, 0);
       editor.scrollTop = 0;
@@ -37,7 +38,8 @@ export function createEditorSourceView(host) {
       host.refresh();
       return;
     }
-    host.status('');
+    // The preview owns its progress until the new list is on screen.
+    if (!state.isRebuilding) host.status('');
     const canEdit = enabled && host.canEdit(doc);
     if (canEdit) preview(doc);
     else {
@@ -45,7 +47,7 @@ export function createEditorSourceView(host) {
         pathLabel.textContent = enabled ? labels.nonEditableDoc : labels.browseMode;
         pathLabel.removeAttribute('title');
       }
-      if (editor) replace('');
+      if (elements.editEditorEl) replace('');
     }
     host.controls({ isEditing: false, isCreating: false, canEdit });
     if (enabled) host.permissions();

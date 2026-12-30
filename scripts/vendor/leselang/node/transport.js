@@ -183,11 +183,11 @@ export function createWorkerTransport(options, operationMode) {
                     const timing = marks?.[pending.serial - 1];
                     if (timing)
                         timing.encode = process.hrtime.bigint();
-                    const bytes = Buffer.from(JSON.stringify({ agent_worker_version: version, kind: "reply",
-                        challenge: pending.challenge, reply }) + "\n");
+                    const line = JSON.stringify({ agent_worker_version: version, kind: "reply",
+                        challenge: pending.challenge, reply }) + "\n";
                     if (timing)
                         timing.encoded = process.hrtime.bigint();
-                    if (bytes.length > REQUEST_LIMIT)
+                    if (!fitsDecodedText(line, REQUEST_LIMIT))
                         throw failure("node_worker_reply_limit");
                     // Retire this delivery before callbacks or the next worker request.
                     if (operationMode && reply.status !== "ok")
@@ -196,7 +196,7 @@ export function createWorkerTransport(options, operationMode) {
                     return new Promise((yes, no) => {
                         if (timing)
                             timing.write = process.hrtime.bigint();
-                        child.stdin.write(bytes, (writeError) => {
+                        child.stdin.write(line, "utf8", (writeError) => {
                             if (writeError) {
                                 current.fail(failure("node_worker_write_failed"));
                                 no(writeError);
@@ -381,7 +381,7 @@ export function createWorkerTransport(options, operationMode) {
                             throw failure("node_worker_after_terminal");
                         const lf = chunk.indexOf(10, start);
                         const end = lf < 0 ? chunk.length : lf + 1;
-                        const part = chunk.subarray(start, end);
+                        const part = start === 0 && end === chunk.length ? chunk : chunk.subarray(start, end);
                         if (buffered + part.length > FRAME_LIMIT)
                             throw failure("node_worker_frame_limit");
                         if (lf < 0) {

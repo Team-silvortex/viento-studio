@@ -1,5 +1,6 @@
 // Trusted selection and draft visits remain local. Only the bounded card
 // crosses the provider port. The provider never receives a World command.
+import { LESELANG_VERSION } from './leselang-version.mjs';
 import { canonicalJson } from './canonical-json.mjs';
 import { captureLeselangRecord, leselangError, leselangText } from './leselang-values.mjs';
 import { DRAFT_LIMITS, PROPERTY_DRAFT_SCOPE, capturePropertyTarget, samePropertyTarget,
@@ -14,7 +15,7 @@ export function propertyInstructions(kind, quoted, allowObservation) {
   const signatures = propertyDraftOperations(allowObservation).map(({ name, parameters, result }) =>
     name + '(' + Object.entries(parameters).map(([key, type]) => key + ': ' + type).join(', ') + ') -> ' + result);
   const rules = [
-    'Return only a short Lese 0.5.1 program for the selected ' + kind + ' field. No Markdown or explanations.',
+    `Return only a short Lese ${LESELANG_VERSION} program for the selected ${kind} field. No Markdown or explanations.`,
     'Use fn main() = EXPR with no parameters. Use named arguments and double-quoted string literals.',
     'Call exactly one operation and return its receipt string unchanged.',
     'replace proposes the entire scalar as text, including numbers and booleans. Only the author can adopt or save it.',

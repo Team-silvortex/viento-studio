@@ -34,6 +34,132 @@ function catalogEntry(sourcePath, path = 'rule/重建后的条目') {
   return { path, source: { path: `docs-standard/${sourcePath}` }, category: 'rule', content: '仅供展示的索引摘要', lastModified: '2026-09-23T04:00:00Z' };
 }
 
+for (const firstText of ['甲新正文', '']) {
+  test('a partial rebuild of B cannot restore an outdated catalog entry for A after saving ' + JSON.stringify(firstText), async () => {
+    const h = await indexHarness(), work = { id: 'journal' };
+    const a = 'design-data/design-rules/甲.md', b = 'design-data/design-rules/乙.md';
+    const first = { ...catalogEntry(a, 'rule/甲'), id: 'A', content: '甲原文' };
+    const next = { ...catalogEntry(b, 'rule/乙'), id: 'B', content: '乙原文' };
+    const body = () => h.element('docContent').textContent;
+    const flush = () => new Promise(setImmediate);
+    h.files.set(a, { content: first.content, version: '1' });
+    h.files.set(b, { content: next.content, version: '1' });
+    h.setIndex([first, next], work);
+    await h.runtime.loadData(first.path);
+    await flush();
+    const filters = [];
+    h.runtime.rebuildDocIndex = async ({ sourceFilter }) => {
+      filters.push(sourceFilter);
+      if (filters.length === 1) throw new Error('first preview failed');
+    };
+    await h.runtime.enterEditMode();
+    h.source.value = firstText; h.runtime.handleSourceInput();
+    await h.runtime.saveCurrentDoc();
+    h.runtime.exitEditMode();
+    assert.equal(body(), firstText);
+    h.runtime.selectDoc(next.path);
+    await h.runtime.enterEditMode();
+    h.source.value = '乙新正文'; h.runtime.handleSourceInput();
+    h.setIndex([{ ...first, path: 'rule/甲改名' }, { ...next, content: h.source.value }]);
+    await h.runtime.saveCurrentDoc();
+    h.runtime.exitEditMode();
+    assert.deepEqual(filters, [a, b]);
+    h.runtime.selectDoc('rule/甲改名');
+    await flush();
+    assert.equal(h.source.value, firstText);
+    assert.equal(body(), firstText);
+    await h.runtime.enterEditMode();
+    h.source.value += '未保存'; h.runtime.handleSourceInput();
+    h.runtime.exitEditMode({ skipUnsavedConfirm: true });
+    assert.equal(body(), firstText);
+    assert.equal(h.files.get(a).content, firstText);
+    assert.equal(h.writes.length, 2);
+
+    // A carried display must not be mistaken for a new source read.
+    h.files.set(a, { content: '外部重写', version: '3' });
+    await h.runtime.loadData('rule/甲改名');
+    await flush();
+    assert.equal(body(), '外部重写');
+    assert.equal(h.runtime.getActiveDoc()._sourceVersion, '3');
+    h.setIndex([{ ...first, content: '外部重写' }, next]);
+    await h.runtime.rebuildIndexForDoc(h.runtime.getActiveDoc());
+    assert.equal(h.runtime.getActiveDoc()._sourceRenderedText, undefined);
+    assert.equal(body(), '外部重写');
+    assert.equal(h.writes.length, 2);
+  });
+}
+
+for (const [reason, change, workspace] of [
+  ['switched project', {}, { id: 'other' }],
+  ['unidentified project', {}, {}],
+  ['replaced registration', { id: 'replacement' }],
+  ['changed category', { category: 'note' }],
+  ['different content', { content: '新目录正文' }],
+  ['changed index timestamp', { lastModified: '2026-12-29T00:00:00Z' }],
+]) {
+  test('a partial rebuild cannot transfer a prior display to a ' + reason, async () => {
+    const h = await indexHarness(), path = h.doc.sourcePath;
+    const row = { ...catalogEntry(path), id: 'entry' };
+    h.setIndex([row], { id: 'journal' });
+    await h.runtime.loadData();
+    await h.runtime.enterEditMode();
+    h.runtime.rebuildDocIndex = async () => { throw new Error('editor preview failed'); };
+    h.source.value = '上一份正文';
+    await h.runtime.saveCurrentDoc();
+    h.runtime.exitEditMode();
+    assert.equal(h.element('docContent').textContent, '上一份正文');
+    h.setIndex([{ ...row, ...change }], workspace);
+    h.files.set(path, { content: '新文件', version: '3' });
+    await h.runtime.loadData();
+    await new Promise(setImmediate);
+    assert.equal(h.runtime.getActiveDoc()._sourceRenderedText, undefined);
+    assert.notEqual(h.element('docContent').textContent, '上一份正文');
+    assert.equal(h.writes.length, 1);
+  });
+}
+
+for (const mode of ['source', 'blocks']) {
+  test(`index refresh: a new ${mode} draft retires the last successful notice without hiding later diagnostics`, async () => {
+    const h = await indexHarness();
+    h.setIndex([catalogEntry(h.doc.sourcePath)]);
+    await h.runtime.enterEditMode();
+    if (mode === 'blocks') h.runtime.setEditInputMode(mode);
+    const input = mode === 'blocks' ? h.element('docBlockEditor').querySelectorAll('textarea')[1] : h.source;
+    const before = input.value;
+    input.value = before.replace('保留格式。', '保存后的正文。');
+    await h.runtime.saveCurrentDoc();
+    const status = h.element('docEditStatus');
+    assert.match(status.textContent, /重建完成/);
+    h.runtime.updateEditUnsavedUi();
+    assert.match(status.textContent, /重建完成/);
+    input.value = before;
+    assert.equal(h.runtime.refreshEditSessionDirtyState(), true);
+    assert.equal(status.textContent, '');
+    assert.equal(status.className, 'doc-edit-status');
+    assert.equal(h.files.get(h.doc.sourcePath).content, edited);
+    h.runtime.setEditorStatus('无法确认这次保存的结果');
+    input.value += '继续写';
+    h.runtime.refreshEditSessionDirtyState();
+    assert.equal(status.textContent, '无法确认这次保存的结果');
+    assert.equal(h.writes.length, 1);
+  });
+}
+
+test('index refresh: a newer status survives completion of an earlier refresh', async () => {
+  const h = await indexHarness();
+  await h.runtime.enterEditMode();
+  const gate = deferred();
+  h.runtime.rebuildDocIndex = () => gate.promise;
+  h.setIndex([catalogEntry(h.doc.sourcePath)]);
+  const refresh = h.runtime.rebuildIndexForDoc(h.doc);
+  assert.match(h.element('docEditStatus').textContent, /重建索引中/);
+  h.runtime.setEditorStatus('请先核对当前文档');
+  gate.resolve();
+  assert.equal(await refresh, true);
+  assert.equal(h.element('docEditStatus').textContent, '请先核对当前文档');
+  assert.equal(h.state.isRebuilding, false);
+});
+
 test('index refresh: reusing a catalog ID for another source cannot redirect a dirty draft or its save', async () => {
   const h = await indexHarness();
   const otherPath = 'design-data/design-rules/另一份.md';
@@ -89,6 +215,27 @@ for (const missing of ['empty', 'unrelated']) {
     assert.equal(h.writes.length, 1, 'retrying the index must not resubmit the saved file');
   });
 }
+
+test('manual preview refuses a reused catalog path and can retry by file without entering Edit', async () => {
+  const h = await indexHarness(), path = h.doc.sourcePath;
+  const previous = catalogEntry(path, 'rule/灯');
+  h.setIndex([previous]);
+  await h.runtime.loadData(previous.path);
+  const shown = h.runtime.getActiveDoc();
+  const other = catalogEntry('design-data/design-rules/另一份.md', previous.path);
+  h.setIndex([other]);
+  assert.equal(await h.runtime.rebuildIndexForDoc(shown), false);
+  assert.equal(h.runtime.getActiveDoc(), shown);
+  assert.match(h.element('docEditStatus').textContent, /找不到原文对应的条目/);
+  const renamed = catalogEntry(path, 'rule/灯下');
+  h.setIndex([other, renamed]);
+  assert.equal(await h.runtime.rebuildIndexForDoc(shown), true);
+  assert.equal(h.state.activePath, renamed.path);
+  assert.equal(h.state.isEditing, false);
+  assert.equal(h.runtime.getActiveDoc().sourcePath, previous.source.path);
+  assert.match(h.element('docEditStatus').textContent, /重建完成/);
+  assert.deepEqual(h.writes, []);
+});
 
 for (const overlapping of [false, true]) {
   test(`index refresh: saved source bytes survive reindexing and editor exit (overlapping refresh: ${overlapping})`, async () => {
@@ -167,6 +314,32 @@ test('index refresh: a new file keeps its saved source and version when assigned
   assert.deepEqual(h.errors, []);
 });
 
+test('the initial save preserves the source line map for a later undo and explicit save', async () => {
+  const h = await indexHarness(), sourcePath = 'design-data/design-rules/日记.md';
+  const body = '\uFEFF甲\n乙\r\n丙\r';
+  h.setIndex([catalogEntry(sourcePath)]);
+  await h.runtime.enterCreateMode();
+  h.element('docCreatePathInput').value = sourcePath;
+  h.runtime.setSourceEditorContent(body);
+  const visible = h.source.value;
+  h.source.value = visible.replace('乙', '晴');
+  h.runtime.handleSourceInput();
+  await h.runtime.saveCurrentDoc();
+  assert.equal(h.writes.length, 1);
+  assert.equal(h.writes[0].isCreate, true);
+  assert.equal(h.state.editHasUnsavedChanges, false);
+  h.source.value = visible;
+  h.runtime.handleSourceInput();
+  assert.equal(h.state.editHasUnsavedChanges, true);
+  assert.equal(h.runtime.getCurrentEditContent(), body);
+  assert.equal(h.writes.length, 1);
+  await h.runtime.saveCurrentDoc();
+  assert.equal(h.writes.length, 2);
+  assert.equal(h.writes[1].expectedVersion, '2');
+  assert.equal(h.files.get(sourcePath).content, body);
+  assert.deepEqual(h.errors, []);
+});
+
 for (const mode of ['source', 'blocks']) {
   test(`index refresh: remapping a ${mode} draft preserves its dirty state and restores only the read baseline on discard`, async () => {
     const h = await indexHarness();
@@ -214,6 +387,23 @@ test('an identified draft can save again after the original workspace index retu
   assert.equal(h.state.editHasUnsavedChanges, false);
 });
 
+test('a lost receipt stays visible through a catalogue alias for the same document', async () => {
+  const h = await indexHarness(), path = h.doc.sourcePath;
+  await h.runtime.enterEditMode();
+  h.source.value = edited;
+  h.runtime.writeDoc = async () => ({});
+  await h.runtime.saveCurrentDoc();
+  h.source.value = h.source.value.replace('保存后的正文。', '保留格式。');
+  h.runtime.handleSourceInput();
+  const label = h.element('docEditDirtyIndicator');
+  assert.equal(label.textContent, '保存结果待核对');
+  h.setIndex([catalogEntry(path)]);
+  await h.runtime.loadData();
+  assert.equal(h.state.activeEditSource, 'docs-standard/' + path);
+  assert.equal(label.textContent, '保存结果待核对');
+  assert.equal(h.runtime.sourceEditorContext().atSavedRevision, false);
+});
+
 test('a recovered lock survives remapping while discard shows the newer verified read', async () => {
   const h = await indexHarness(), path = h.doc.sourcePath;
   const disk = original.replace('原文', '来自磁盘的新版本');
@@ -227,6 +417,14 @@ test('a recovered lock survives remapping while discard shows the newer verified
   assert.equal(recovered.content, edited);
   assert.equal(recovered.baselineContent, original);
   assert.equal(recovered.expectedVersion, '1');
+  assert.match(h.element('docEditDirtyIndicator').textContent, /文件已在外部更改/);
+  h.source.value = original;
+  h.runtime.handleSourceInput();
+  assert.equal(h.state.editHasUnsavedChanges, false);
+  assert.equal(h.element('docEditDirtyIndicator').textContent, '文件已在外部更改');
+  h.source.value = edited;
+  h.runtime.handleSourceInput();
+  assert.deepEqual(h.runtime.captureEditorDraft(), recovered);
   h.runtime.exitEditMode({ skipUnsavedConfirm: true });
   assert.equal(h.runtime.getSourceEditorContent(), disk);
   assert.equal(h.runtime.getActiveDoc()._sourceVersion, '2');

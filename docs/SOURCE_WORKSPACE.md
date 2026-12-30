@@ -16,15 +16,28 @@ Opening a source folder does not add it to recent Viento projects, create metada
 
 ## Navigate and check code
 
-**Ctrl+F** finds individual occurrences, including repeats on one line. Use **Enter** and **Shift+Enter** to move between them. **Esc** closes Find. Choose **Edit source** to select just that occurrence. An empty query or a miss keeps the current line for editing and Lese suggestions. You can also click a line in a large plain-text file to target it directly.
+**Ctrl+F** finds individual occurrences, including repeats on one line. Type in Find and use **Enter** or **Shift+Enter** to move between them. Close it with **Esc**, the close button or **Find** again. **Esc** also works after tabbing to the arrow buttons. You can now copy the match or choose **Edit source** to edit it. On a host without custom highlights, the reader marks the row until you close Find.
+
+Drag across the text to choose a different passage, even across blank lines. **Edit source** keeps your selection and follows the end you dragged to. Double-click a word to edit it directly. If you extend a query until it no longer matches, editing starts just after the previous match. The current line stays available for line suggestions.
 
 Choose **ƒ** beside **Find in files**. **Ctrl+Shift+O** lists symbols, **F12** follows a definition and **Ctrl+Shift+M** checks the active file where supported. See [language services](LANGUAGE_SERVICES.md) for coverage, optional TypeScript, rust-analyzer and clangd configuration, read-only use and formatting review.
 
 ## Try a two-file change
 
+**Source 0.4.7.** Undo and redo belong to the text pane currently being edited. An Undo in an empty Find or file filter leaves the draft alone. Changing files keeps open drafts but can clear native typing history. Redo in the next file must never bring back text or blank lines discarded in the first.
+
+When clearing a file and then entering new lines, Undo can take you back to an empty pane before it restores the old text. In the [keyboard checks](test-results/editor-draft-continuity/README.md#undo-across-views-and-empty-text), Redo restored the first line as well as the following lines. An empty pane can still have a file signature. Check the format indicator before saving.
+
+- **Tab** indents selected lines, including the single line selected by **Edit source**. A selection ending at the start of another line leaves that line alone. **Shift+Tab** removes indentation. Without a selection, **Tab** inserts one indent at the caret.
+- After a search misses or you clear the query, the previous search hit is no longer selected for replacement. A different selection you made by hand stays in place.
+- If the open text is unchanged, look for the unsaved count on other tabs. Closing a background tab returns focus to your draft. Closing the current tab returns to **Edit source** when available.
+- **Undo last save** prepares a draft for review. The previous version may have different line endings or a UTF-8 signature even when the words look identical. Check the format comparison before saving. Switching tabs and reversing a local edit should keep that pending difference.
+
+The [text pane and reader check](../scripts/tests/source-text-input-smoke.mjs) uses in-memory examples. See its [scope and limits](test-results/editor-draft-continuity/README.md).
+
 1. Open a directory containing a Rust declaration and a TOML setting that both mention `SignalLoop`. If a README contains the same name, keep it as a reference. A recognized top-level README opens first when available.
 2. Choose **Find in files** or press **Ctrl+Shift+F**. Enter `SignalLoop`, choose **ab** for whole words and press **Enter**. **Aa** enables exact case. **Path contains** filters relative paths without regard to case.
-3. Use **F4** and **Shift+F4** to visit matches. Clear the README checkbox. Press **Ctrl+Shift+H**, enter `StoryLoop` and choose **Replace in drafts**. An empty replacement deletes just the checked occurrences. **Undo replace** restores the previous drafts until the next edit.
+3. Use **F4** and **Shift+F4** to visit matches. Clear the README checkbox. Press **Ctrl+Shift+H**, enter `StoryLoop` and choose **Replace in drafts**. Pressing **Enter** in the replacement field leaves your checked rows alone. Starting a fresh search can select all its matches again. An empty replacement deletes just the checked occurrences. **Undo replace** restores the previous drafts until the next edit.
 4. Switch between draft tabs. Each tab keeps its position. **Ctrl+F** searches the active file. **Alt+Left** and **Alt+Right** revisit locations within this index. Manual searches include unsaved text.
 5. **Ctrl+S** reviews the current modified draft. If only background tabs have changes, it opens the set. **Ctrl+Shift+S** reviews all changes. Check each path, line range, encoding and before/after text. Return to editing to revise a candidate. Only confirming the save writes the reviewed versions.
 6. **Undo last save** loads the previous set into drafts. For a single file, select it first. Review again and confirm to restore the original bytes.
@@ -51,6 +64,8 @@ On success, Studio updates the comparison baseline without writing files. It ret
 After a lost reply, use **Verify saved result**. The editor keeps the submitted draft unchanged while it checks the existing receipt. Formatting and replacement undo stay disabled until you resolve the save. If it succeeded, **Undo last save** puts the previous bytes into a new draft. You can inspect that draft before confirming another save.
 
 When a line begins after a CR and ends with LF, clearing its contents leaves two separate breaks. The editor encodes the empty row with CR followed by CRLF. If you refill it before saving and the line endings still align with the saved file, the original LF returns. The [source checks](test-results/source-draft-roundtrip/README.md) include this case across tabs.
+
+In Studio 0.4.7, deleting and restoring whole lines also recovers their original line endings when the restored text matches the saved passage between two unique neighbors, even if an earlier edit moved that passage. Repeated or missing neighbors can leave the original line endings ambiguous. Check the format summary before saving a mixed file.
 
 Each file is replaced by rename under a shared directory lock. Multiple renames can be visible to other applications. Studio stages originals beside the targets and records an in-progress batch under `$XDG_STATE_HOME/io.viento.studio/source-edits` (by default `~/.local/state/io.viento.studio/source-edits`). Godot keeps its existing `godot-edits` records. A failed batch rolls back in reverse order where safe.
 

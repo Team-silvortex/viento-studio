@@ -82,7 +82,7 @@ test('runtime descriptions reject false profiles, malformed carrier metadata, pa
   assert.equal(captureLeselangRuntimeDescription({ ...withoutCarrier, protocolVersion: 8 }).protocolVersion, 8);
   for (const value of [{ ...description, profile: 'javascript.registered' }, { ...description, protocolVersion: '4' },
     { ...description, protocolVersion: 0 }, { ...description, protocolVersion: Number.MAX_SAFE_INTEGER + 1 },
-    { ...description, sdkVersion: '1/2/3' }, { ...description, sdkVersion: '0.5.1/private/path' },
+    { ...description, sdkVersion: '1/2/3' }, { ...description, sdkVersion: `${LESELANG_VERSION}/private/path` },
     { ...description, sdkVersion: 4 }, { ...description, sdkVersion: '1000000.0.0' },
     { ...description, available: 1 }, { ...description, id: '/private/path' },
     { ...description, reason: '/private/path' }, { ...description, executable: process.execPath }, null]) {

@@ -162,8 +162,8 @@ export function setupLanguagePanel({ reader, state, editor, post, request, error
   function movedCaret() {
     if (active?.follow && moved(active)) { clear(); render(); }
   }
-  el('sourceInput').addEventListener('selectionchange', movedCaret);
-  document.addEventListener('selectionchange', movedCaret);
+  // Capture non-bubbling caret changes on the current tab's control.
+  document.addEventListener('selectionchange', movedCaret, true);
   document.addEventListener('keydown', event => {
     if (event.isComposing || event.keyCode === 229 || event.altKey || document.querySelector('dialog[open]')) return;
     const key = event.key.toLowerCase();

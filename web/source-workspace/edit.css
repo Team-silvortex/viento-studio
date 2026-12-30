@@ -76,6 +76,11 @@
 }
 @media (max-width: 680px) {
   .changes { grid-template-columns: minmax(0, 1fr); }
-  #path { flex: 1 1 65%; }
+  #path { flex: 1 1 45%; width: auto; }
+  #editState.is-unsaved, #sourceEditor[aria-busy=true] #editState {
+    display: block;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
   .edit-flash { flex-wrap: wrap; }
 }

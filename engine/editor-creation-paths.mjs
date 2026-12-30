@@ -87,6 +87,9 @@ export function createCreationPaths({ workspace, template, labels, text, message
     if (!project?.projectTypes && project?.version !== 3) return 'txt';
     const definition = getProjectCreateType(type);
     const file = definition?.template || definition?.templateSource || '';
+    // The settings reader treats a declared, extensionless v2 template
+    // as plain text. A type with no template still defaults to Markdown.
+    if (project.version === 2 && file && !/\.[^./\\]+$/.test(file)) return 'txt';
     const suffix = file.slice(file.lastIndexOf('.')).toLowerCase();
     return suffix && DOCUMENT_SOURCE_EXTENSIONS.includes(suffix) ? suffix.slice(1) : 'md';
   }

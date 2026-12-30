@@ -111,7 +111,9 @@ function bind(element, options, kind, handler, beforeCommit) {
             invocation.error = error;
         }
         invocation.finished = true;
-        if (!invocation.notified) {
+        // The caller still receives the failure. A disposed view no longer owns
+        // the error display, even if a new binding uses the same element.
+        if (!disposed && !invocation.notified) {
             invocation.notified = true;
             try {
                 asyncResult(onError?.(invocation.error, invocation.origin));

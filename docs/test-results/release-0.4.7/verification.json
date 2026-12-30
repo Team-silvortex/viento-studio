@@ -1,0 +1,585 @@
+{
+  "version": "0.4.7",
+  "date": "2026-12-30",
+  "previousHead": "bd2de66bc923d124d30d2a4450130acdc76227b8",
+  "platform": "Linux x86_64",
+  "installerVersions": {
+    "androidVersionCode": 1004007,
+    "macOSBundleVersion": "1.4.7"
+  },
+  "buildTools": [
+    "Node.js 24.21.0",
+    "npm 11.19.0",
+    "rustc 1.95.0",
+    "cargo 1.95.0",
+    "Chrome 159.0.8154.112",
+    "Godot 4.7.2-viento-audiofix1",
+    "Bevy runtime 0.3.0",
+    "LeseLang 0.5.2 protocol 4",
+    "Node.js 24.20.0 (desktop sidecar)",
+    "rust-analyzer 0.3.3121",
+    "TypeScript 5.9.3",
+    "clangd 19.0.0"
+  ],
+  "leseWorker": {
+    "sdk": "0.5.2",
+    "revision": "18e6d83c0eacebb96969839f1cd5e781ce6d22a5",
+    "protocol": 4,
+    "binarySha256": "28f54856d76851e6ed4a9d04c60f79446b1f58b2e8af8a767fd76521637779cd",
+    "verificationSha256": "a0591328757c57b7577d73869cd4603a269bd9717c5f0692d72ba16221be250f"
+  },
+  "desktopRuntime": {
+    "format": "viento-prepared-editor-check",
+    "schemaVersion": 1,
+    "files": 1494,
+    "bytes": 15579948,
+    "manifestSha256": "ad3fcff52b37e4335b8907299e942fde63cf8d2922c36d8e256c5f296d109361",
+    "nodeVersion": "v24.20.0",
+    "nodeSha256": "89af8424dd53e560b1933f87ba650d8bf57c83ca5a04600eefb31f416aabbae7",
+    "wasmSha256": "76b8fb46a5d047b4323acab2a6ad13321f66940394b6f78968ef49356ba3e424"
+  },
+  "browserStepCounts": {
+    "document-catalog": 10,
+    "source-text-input": 63,
+    "editor-workflow": 33,
+    "editor-creation": 82,
+    "scene-comparison": 7
+  },
+  "inputCount": 3134,
+  "migration": [
+    {
+      "archive": "docs/test-results/portable-author-games/Full from blank Crystal Courtyard.viento.zip",
+      "sha256": "8fc0cc4fb75e898ff74e308e7bca6c3c47be3c67e0a4dd16e9844da9282928f2",
+      "files": 85,
+      "unpackedBytes": 108524,
+      "roundTripArchiveBytes": 86766,
+      "matchesEveryArchivedPayload": true,
+      "outcome": "passed"
+    },
+    {
+      "archive": "docs/test-results/portable-author-games/Sky Crossing - Second Chance.viento.zip",
+      "sha256": "0c1c66e77029c36ce2069ce9bd9e15ff1a91f17bcab586f8111b3fdb776b029c",
+      "files": 49,
+      "unpackedBytes": 52804,
+      "roundTripArchiveBytes": 41019,
+      "matchesEveryArchivedPayload": true,
+      "outcome": "passed"
+    },
+    {
+      "archive": "docs/test-results/field-rule-handback/Harbor-Light.viento.zip",
+      "sha256": "5bc849403998d38364ef773aaae5eef5f0376831c4a2a26d6d07091a4088e4e3",
+      "files": 12,
+      "unpackedBytes": 4312,
+      "roundTripArchiveBytes": 5717,
+      "matchesEveryArchivedPayload": true,
+      "outcome": "passed"
+    },
+    {
+      "archive": "docs/test-results/field-rule-handback/Harbor-Light-Revision.viento.zip",
+      "sha256": "44f92d02c4c0fc494d96097389560ab9edefd233c55379f6826615b9712e645a",
+      "files": 12,
+      "unpackedBytes": 4486,
+      "roundTripArchiveBytes": 5860,
+      "matchesEveryArchivedPayload": true,
+      "outcome": "passed"
+    }
+  ],
+  "scope": "Source release with disposable projects, a staged desktop, a native LeseLang worker and local model fixtures. The application test fingerprint covers application and test inputs. Documentation, browser visits and native builds have separate receipts. No installation, physical device, online model or distributed binary is certified.",
+  "earlierAttempts": [
+    "attempts.json",
+    "upgrade-comparison.json",
+    "dialog-timing.json",
+    "native-lese.json",
+    "../leselang-0.5.2/verification.json"
+  ],
+  "earlierTargetedRuns": {
+    "version": {
+      "files": [
+        "scripts/tests/browser-module-graph.test.mjs",
+        "scripts/tests/desktop-runtime-files.test.mjs",
+        "scripts/tests/mobile-platform.test.mjs",
+        "scripts/tests/version.test.mjs"
+      ],
+      "tests": 20,
+      "passed": 20,
+      "skipped": 0,
+      "source": "b197885798ad0c6c21db7dc10408017812aa92b53ffd04e53087fb57c49c6fa0",
+      "caseReportSha256": "70f0fe9690f5ce25c16337df4c559065adc7c217bc623fa2de9d66666e0bd790"
+    },
+    "affected": {
+      "files": [
+        "scripts/tests/build-repair-ui.test.mjs",
+        "scripts/tests/build-review-session.test.mjs",
+        "scripts/tests/build-scene-changes.test.mjs",
+        "scripts/tests/editor-control-context.test.mjs",
+        "scripts/tests/editor-creation-paths.test.mjs",
+        "scripts/tests/editor-creation.test.mjs",
+        "scripts/tests/editor-diagnostics.test.mjs",
+        "scripts/tests/editor-dialogs.test.mjs",
+        "scripts/tests/editor-draft.test.mjs",
+        "scripts/tests/editor-fields.test.mjs",
+        "scripts/tests/editor-filtering.test.mjs",
+        "scripts/tests/editor-index-refresh.test.mjs",
+        "scripts/tests/editor-keyboard.test.mjs",
+        "scripts/tests/editor-language.test.mjs",
+        "scripts/tests/editor-runtime.test.mjs",
+        "scripts/tests/editor-save.test.mjs",
+        "scripts/tests/editor-session.test.mjs",
+        "scripts/tests/editor-source-lifecycle.test.mjs",
+        "scripts/tests/editor-text-history.test.mjs",
+        "scripts/tests/editor-view.test.mjs",
+        "scripts/tests/field-draft.test.mjs",
+        "scripts/tests/godot-source-edit.test.mjs",
+        "scripts/tests/godot4-adapter.test.mjs",
+        "scripts/tests/godot4-script-check.test.mjs",
+        "scripts/tests/leselang-assembly-input-map-return.test.mjs",
+        "scripts/tests/leselang-progress-control.test.mjs",
+        "scripts/tests/leselang-task-control.test.mjs",
+        "scripts/tests/leselang-task-host.test.mjs",
+        "scripts/tests/leselang-task-service.test.mjs",
+        "scripts/tests/leselang-template-sections.test.mjs",
+        "scripts/tests/media-drop.test.mjs",
+        "scripts/tests/media-recovery.test.mjs",
+        "scripts/tests/mobile-drafts.test.mjs",
+        "scripts/tests/ordinary-editor-save.test.mjs",
+        "scripts/tests/project-module-boundaries.test.mjs",
+        "scripts/tests/project-scene-changes.test.mjs",
+        "scripts/tests/project-scene-review-ui.test.mjs",
+        "scripts/tests/source-history.test.mjs",
+        "scripts/tests/source-indentation-ui.test.mjs",
+        "scripts/tests/source-position-ui.test.mjs",
+        "scripts/tests/source-reveal.test.mjs",
+        "scripts/tests/source-search-host.test.mjs",
+        "scripts/tests/source-search-ui.test.mjs"
+      ],
+      "tests": 715,
+      "passed": 715,
+      "skipped": 0,
+      "source": "b197885798ad0c6c21db7dc10408017812aa92b53ffd04e53087fb57c49c6fa0",
+      "caseReportSha256": "25ecb60de9b3c4b060a9263c2299b5ab672b7cd3bc27183a0da114b7096b9f41"
+    },
+    "withoutWorker": {
+      "files": [
+        "scripts/tests/leselang-assembly-input-map-return.test.mjs",
+        "scripts/tests/leselang-progress-control.test.mjs",
+        "scripts/tests/leselang-task-control.test.mjs",
+        "scripts/tests/leselang-task-host.test.mjs",
+        "scripts/tests/leselang-task-service.test.mjs",
+        "scripts/tests/leselang-template-sections.test.mjs"
+      ],
+      "tests": 69,
+      "passed": 15,
+      "skipped": 54,
+      "source": "b197885798ad0c6c21db7dc10408017812aa92b53ffd04e53087fb57c49c6fa0",
+      "caseReportSha256": "9ecb4c7142d876d32fe172ee29b594eded123bebe542e5b2183a3d631a7456d6"
+    },
+    "compatibility": {
+      "files": [
+        "scripts/tests/archive-registry.test.mjs",
+        "scripts/tests/export-metrics-lifecycle.test.mjs",
+        "scripts/tests/export.test.mjs",
+        "scripts/tests/mobile-archive.test.mjs",
+        "scripts/tests/mobile-platform.test.mjs",
+        "scripts/tests/predecessor-compatibility.test.mjs"
+      ],
+      "tests": 101,
+      "passed": 101,
+      "skipped": 0,
+      "source": "b197885798ad0c6c21db7dc10408017812aa92b53ffd04e53087fb57c49c6fa0",
+      "caseReportSha256": "91d38e1ff5df7d1505734b39d9cdb007aba981e56f15ae233c09dcbd960fe555"
+    },
+    "leseSource": {
+      "files": [
+        "scripts/tests/desktop-assistant.test.mjs",
+        "scripts/tests/game-progress-host.test.mjs",
+        "scripts/tests/godot-preview-http.test.mjs",
+        "scripts/tests/godot-source-control.test.mjs",
+        "scripts/tests/godot-source-edit.test.mjs",
+        "scripts/tests/godot-source-workspace.test.mjs",
+        "scripts/tests/i18n-coverage.test.mjs",
+        "scripts/tests/leselang-animation-create.test.mjs",
+        "scripts/tests/leselang-assembly-input-map-return.test.mjs",
+        "scripts/tests/leselang-assembly-input.test.mjs",
+        "scripts/tests/leselang-assistant-models.test.mjs",
+        "scripts/tests/leselang-assistant-session.test.mjs",
+        "scripts/tests/leselang-assistant.test.mjs",
+        "scripts/tests/leselang-behavior-state.test.mjs",
+        "scripts/tests/leselang-console-examples.test.mjs",
+        "scripts/tests/leselang-control-manifest.test.mjs",
+        "scripts/tests/leselang-control-session.test.mjs",
+        "scripts/tests/leselang-control-ui.test.mjs",
+        "scripts/tests/leselang-control.test.mjs",
+        "scripts/tests/leselang-field-rule.test.mjs",
+        "scripts/tests/leselang-field-study.test.mjs",
+        "scripts/tests/leselang-film.test.mjs",
+        "scripts/tests/leselang-harness-cli.test.mjs",
+        "scripts/tests/leselang-http.test.mjs",
+        "scripts/tests/leselang-input-action.test.mjs",
+        "scripts/tests/leselang-input-bindings.test.mjs",
+        "scripts/tests/leselang-input-map-create.test.mjs",
+        "scripts/tests/leselang-input-map.test.mjs",
+        "scripts/tests/leselang-menu-state-values.test.mjs",
+        "scripts/tests/leselang-menu.test.mjs",
+        "scripts/tests/leselang-model-port.test.mjs",
+        "scripts/tests/leselang-object-actions.test.mjs",
+        "scripts/tests/leselang-openai-responses.test.mjs",
+        "scripts/tests/leselang-physics2d-create.test.mjs",
+        "scripts/tests/leselang-progress-control.test.mjs",
+        "scripts/tests/leselang-progress-profile.test.mjs",
+        "scripts/tests/leselang-progress-service.test.mjs",
+        "scripts/tests/leselang-project-capabilities.test.mjs",
+        "scripts/tests/leselang-property-draft.test.mjs",
+        "scripts/tests/leselang-property-harness.test.mjs",
+        "scripts/tests/leselang-runtime.test.mjs",
+        "scripts/tests/leselang-scalar-parameters.test.mjs",
+        "scripts/tests/leselang-scope-registry.test.mjs",
+        "scripts/tests/leselang-service.test.mjs",
+        "scripts/tests/leselang-source-location.test.mjs",
+        "scripts/tests/leselang-task-control.test.mjs",
+        "scripts/tests/leselang-task-host.test.mjs",
+        "scripts/tests/leselang-task-service.test.mjs",
+        "scripts/tests/leselang-template-catalog.test.mjs",
+        "scripts/tests/leselang-template-rules.test.mjs",
+        "scripts/tests/leselang-template-sections.test.mjs",
+        "scripts/tests/leselang-tool.test.mjs",
+        "scripts/tests/leselang-transport.test.mjs",
+        "scripts/tests/leselang-workload.test.mjs",
+        "scripts/tests/project-progress-recovery.test.mjs",
+        "scripts/tests/project-progress-transfer.test.mjs",
+        "scripts/tests/source-folder.test.mjs",
+        "scripts/tests/source-language-lese.test.mjs",
+        "scripts/tests/source-language-ports.test.mjs",
+        "scripts/tests/source-language.test.mjs",
+        "scripts/tests/topdown-collect-leselang.test.mjs",
+        "scripts/tests/world-property-readability.test.mjs",
+        "scripts/tests/world-read-services.test.mjs"
+      ],
+      "tests": 699,
+      "passed": 699,
+      "skipped": 0,
+      "source": "b197885798ad0c6c21db7dc10408017812aa92b53ffd04e53087fb57c49c6fa0",
+      "caseReportSha256": "d39b30c15e7e49bcc44d25d666211df71b1cdc20a7c5d8ff6962afbe65730ef1"
+    }
+  },
+  "earlierPassesMatchedByFinalIdentity": {
+    "leseAndSource": {
+      "firstSource": "b197885798ad0c6c21db7dc10408017812aa92b53ffd04e53087fb57c49c6fa0",
+      "firstPassed": 699,
+      "alsoPassedOnFinalInputs": 699,
+      "coveredByBaselineAlone": 699
+    },
+    "affected": {
+      "firstSource": "b197885798ad0c6c21db7dc10408017812aa92b53ffd04e53087fb57c49c6fa0",
+      "firstPassed": 715,
+      "alsoPassedOnFinalInputs": 715,
+      "coveredByBaselineAlone": 715
+    },
+    "compatibility": {
+      "firstSource": "b197885798ad0c6c21db7dc10408017812aa92b53ffd04e53087fb57c49c6fa0",
+      "firstPassed": 101,
+      "alsoPassedOnFinalInputs": 101,
+      "coveredByBaselineAlone": 101
+    },
+    "version": {
+      "firstSource": "b197885798ad0c6c21db7dc10408017812aa92b53ffd04e53087fb57c49c6fa0",
+      "firstPassed": 20,
+      "alsoPassedOnFinalInputs": 20,
+      "coveredByBaselineAlone": 20
+    }
+  },
+  "suites": {
+    "core": {
+      "passed": 425,
+      "ignored": 0
+    },
+    "desktop": {
+      "passed": 68,
+      "ignored": 1
+    },
+    "atlas": {
+      "files": 5,
+      "passed": 87,
+      "skipped": 0,
+      "tests": 87
+    },
+    "app": {
+      "files": 1122,
+      "passed": 11897,
+      "skipped": 684,
+      "tests": 12581
+    },
+    "bridges": {
+      "files": 16,
+      "passed": 194,
+      "skipped": 0,
+      "tests": 194
+    },
+    "control": {
+      "files": 6,
+      "passed": 32,
+      "skipped": 0,
+      "tests": 32
+    },
+    "parity": {
+      "files": 39,
+      "passed": 486,
+      "skipped": 0,
+      "tests": 486
+    },
+    "replay": {
+      "files": 10,
+      "passed": 53,
+      "skipped": 0,
+      "tests": 53
+    },
+    "projection": {
+      "files": 3,
+      "passed": 30,
+      "skipped": 0,
+      "tests": 30
+    },
+    "assembly": {
+      "files": 7,
+      "passed": 48,
+      "skipped": 0,
+      "tests": 48
+    }
+  },
+  "applicationPreflight": {
+    "javascriptFiles": 2607,
+    "apiContract": true,
+    "testFiles": 1122,
+    "concurrency": 2
+  },
+  "applicationTestSource": "550a7a170f21436260e8cdb61eb914d754983dc628bc869ad0c1f0089b025773",
+  "caseReportSha256": "9c20dd2ebe1b5536838281c3318823475377cb602fa6601a2a72dfcf6f1ab838",
+  "applicationSubsetsByFilePrefix": {
+    "leselang-": {
+      "files": 47,
+      "tests": 547,
+      "passed": 547,
+      "skipped": 0
+    },
+    "leselang-task-service.": {
+      "files": 1,
+      "tests": 46,
+      "passed": 46,
+      "skipped": 0
+    },
+    "scene-behavior-create-": {
+      "files": 18,
+      "tests": 317,
+      "passed": 317,
+      "skipped": 0
+    },
+    "source-language": {
+      "files": 3,
+      "tests": 34,
+      "passed": 34,
+      "skipped": 0
+    },
+    "project-scene-": {
+      "files": 14,
+      "tests": 82,
+      "passed": 74,
+      "skipped": 8
+    },
+    "godot4-script-check.": {
+      "files": 1,
+      "tests": 7,
+      "passed": 7,
+      "skipped": 0
+    },
+    "editor-text-history.": {
+      "files": 1,
+      "tests": 10,
+      "passed": 10,
+      "skipped": 0
+    },
+    "ordinary-editor-save.": {
+      "files": 1,
+      "tests": 3,
+      "passed": 3,
+      "skipped": 0
+    },
+    "project-assembly-workflow.": {
+      "files": 1,
+      "tests": 4,
+      "passed": 3,
+      "skipped": 1
+    }
+  },
+  "caseCoverage": {
+    "baseline": 12581,
+    "passedBeforeSupplements": 11897,
+    "baselineSkips": 684,
+    "coveredSkips": 101,
+    "passedWithSupplements": 11998,
+    "remaining": 583
+  },
+  "supplements": [
+    {
+      "name": "bridges",
+      "files": [
+        "scripts/tests/bevy-scene-unicode.test.mjs",
+        "scripts/tests/film-template-workflow.test.mjs",
+        "scripts/tests/game-progress-host.test.mjs",
+        "scripts/tests/project-templates.test.mjs",
+        "scripts/tests/resource-packages.test.mjs",
+        "scripts/tests/scene-authoring.test.mjs",
+        "scripts/tests/scene-composition-workflow.test.mjs",
+        "scripts/tests/scene-edit.test.mjs",
+        "scripts/tests/scene3d-export.test.mjs",
+        "scripts/tests/source-folder.test.mjs",
+        "scripts/tests/studio-profile-project.test.mjs",
+        "scripts/tests/topdown-collect-leselang.test.mjs",
+        "scripts/tests/world-object-create.test.mjs",
+        "scripts/tests/world-read-services.test.mjs",
+        "scripts/tests/world-relations.test.mjs",
+        "scripts/tests/world-resources.test.mjs"
+      ],
+      "caseReportSha256": "59b1580c5ebde05ed664ab5b6ebb987c3bb4963cef12704b09eb02379ccac06e"
+    },
+    {
+      "name": "control",
+      "files": [
+        "scripts/tests/godot-preview-http.test.mjs",
+        "scripts/tests/runtime-control-backends.test.mjs",
+        "scripts/tests/runtime-instance-backends.test.mjs",
+        "scripts/tests/scene-control-cli.test.mjs",
+        "scripts/tests/scene-instance-control-cli.test.mjs",
+        "scripts/tests/scene-runtime-query-host.test.mjs"
+      ],
+      "caseReportSha256": "408744aa48ce5acc7e1a8105862dde7c5404b6e12575e87dda2cfd576dafaf5d"
+    },
+    {
+      "name": "parity",
+      "files": [
+        "scripts/tests/animation-state-branches-core.test.mjs",
+        "scripts/tests/animation-state-combinations-core.test.mjs",
+        "scripts/tests/animation-state-conditions-core.test.mjs",
+        "scripts/tests/animation-state-selectors-core.test.mjs",
+        "scripts/tests/animation-state-table-core.test.mjs",
+        "scripts/tests/scene-animation-clips-core.test.mjs",
+        "scripts/tests/scene-animation-core.test.mjs",
+        "scripts/tests/scene-animation-retime-core.test.mjs",
+        "scripts/tests/scene-animation-sprites-core.test.mjs",
+        "scripts/tests/scene-animation-track-copy-core.test.mjs",
+        "scripts/tests/scene-animation-transport-core.test.mjs",
+        "scripts/tests/scene-audio-core.test.mjs",
+        "scripts/tests/scene-composition.test.mjs",
+        "scripts/tests/studio-core-composition-batch-patch.test.mjs",
+        "scripts/tests/studio-core-composition-definition-rename.test.mjs",
+        "scripts/tests/studio-core-composition-definitions-patch.test.mjs",
+        "scripts/tests/studio-core-composition-fragment-edit.test.mjs",
+        "scripts/tests/studio-core-composition-fragment-patch.test.mjs",
+        "scripts/tests/studio-core-composition-groups-patch.test.mjs",
+        "scripts/tests/studio-core-composition-patch.test.mjs",
+        "scripts/tests/studio-core-composition-placement-patch.test.mjs",
+        "scripts/tests/studio-core-composition-placements-patch.test.mjs",
+        "scripts/tests/studio-core-composition-structure-patch.test.mjs",
+        "scripts/tests/studio-core-draft.test.mjs",
+        "scripts/tests/studio-core-save.test.mjs",
+        "scripts/tests/studio-core-scene3d-alignment.test.mjs",
+        "scripts/tests/studio-core-scene3d-copy.test.mjs",
+        "scripts/tests/studio-core-scene3d-distribution.test.mjs",
+        "scripts/tests/studio-core-scene3d-environment.test.mjs",
+        "scripts/tests/studio-core-scene3d-fog-parity.test.mjs",
+        "scripts/tests/studio-core-scene3d-objects.test.mjs",
+        "scripts/tests/studio-core-scene3d-particles-parity.test.mjs",
+        "scripts/tests/studio-core-scene3d-patch.test.mjs",
+        "scripts/tests/studio-core-scene3d-properties.test.mjs",
+        "scripts/tests/studio-core-scene3d-removal.test.mjs",
+        "scripts/tests/studio-core-scene3d-translation.test.mjs",
+        "scripts/tests/studio-core-scene3d.test.mjs",
+        "scripts/tests/studio-core-source.test.mjs",
+        "scripts/tests/studio-core.test.mjs"
+      ],
+      "caseReportSha256": "16efc07871ceab00831060b094bc4c86f3a78822d334a0c6224e60e7555a34cf"
+    },
+    {
+      "name": "replay",
+      "files": [
+        "scripts/tests/animation-state-script-source-godot.test.mjs",
+        "scripts/tests/bevy-adapter.test.mjs",
+        "scripts/tests/bevy-project-assembly-workflow.test.mjs",
+        "scripts/tests/bevy-project-delivery-regression.test.mjs",
+        "scripts/tests/bevy-project-runtime-case.test.mjs",
+        "scripts/tests/bevy-project-runtime.test.mjs",
+        "scripts/tests/bevy-workflow.test.mjs",
+        "scripts/tests/execution-tool-cli.test.mjs",
+        "scripts/tests/project-assembly-backend-project.test.mjs",
+        "scripts/tests/runtime-case-cli.test.mjs"
+      ],
+      "caseReportSha256": "3f8ea5cb7f49dfd8119cb84ab98e84155c97529db30cd1b31c66596cb5bc2e0f"
+    },
+    {
+      "name": "projection",
+      "files": [
+        "scripts/tests/json-source-query.test.mjs",
+        "scripts/tests/projection-build.test.mjs",
+        "scripts/tests/projection-edit.test.mjs"
+      ],
+      "caseReportSha256": "b6ca39fb2800e8ea296fa40d6cd785f72e77ce362582fefb30dadd9e9a67d8f7"
+    },
+    {
+      "name": "assembly",
+      "files": [
+        "scripts/tests/godot4-behaviors.test.mjs",
+        "scripts/tests/godot4-project-menu.test.mjs",
+        "scripts/tests/godot4-project.test.mjs",
+        "scripts/tests/project-animation-target-delivery.test.mjs",
+        "scripts/tests/project-assembly-workflow.test.mjs",
+        "scripts/tests/project-build-http.test.mjs",
+        "scripts/tests/project-build.test.mjs"
+      ],
+      "caseReportSha256": "f6e52ad6b9855cbc93f7f9130643c33d95711b844cf4358ba238b5570a429793"
+    }
+  ],
+  "portableCaseMap": {
+    "file": "cases.json.gz",
+    "abbreviatedSkipReasons": 8,
+    "scope": "Only the local test root prefix in skip explanations was replaced with <source>. Original receipt hashes are listed above. Recomputing remaining cases on the portable copies yielded the same identities and counts."
+  },
+  "files": {
+    "README.md": "f9b19c72125862db53dd0a44aa82d03a31948a9cbc78f81fd505d959bb28f31a",
+    "application-before-dialog.tap.gz": "b178616105c40bb4d2d6204df491e7eadc799c492590a5fa15f40651ca0e53e6",
+    "application.tap.gz": "37bdb5813035759eaa3c659d7d316ec02385ced086ee7802c33d7086f5b1e884",
+    "assembly.tap.gz": "dcba4702a8d1bfc369aea0f753e46ae0ea7f3d273ab4e02f462b4e088c35dacb",
+    "atlas-checks.json": "e9d156bcdae7b1b7c7d9d5d13cece0da0a75766ca63aab655bff6fc0e0f40bb8",
+    "atlas.tap.gz": "6bcb907b52c8ac2a235b541e6d1da174193cf1fc814f910bd7d727c15c690094",
+    "attempts.json": "94e5484e9a860d027a2f0a8dd01fd98c6ab553112ce2ac520a181ddd10641ce7",
+    "before-dialog-atlas-checks.json": "78981cdb0175dd0ce2e58e66ae6400df5439019bedfd111dc05811fa826ef2ff",
+    "before-dialog-atlas.tap.gz": "f61228176d4736c69be5fbe20452c666f28f3c7246fbd08bfdfcaaea17b79dac",
+    "before-dialog-source-inputs.json.gz": "153226b0e3399b5a26f016961f9308a9fc05f6bd1bebd63bd9b5b9648aaae874",
+    "bridges.tap.gz": "84413f5b70c612a6ff66b1dcc7fb2ffdcbf89c918be58ff38d42bde8822f0b29",
+    "browser.json": "1c744362974e3f1e7829d2581293955a464ec14e5f71dd32860357cf03095312",
+    "cases.json.gz": "bb92d871cef4917f70eb2519878da7e62e522b52679ddff291fd2051106d1e40",
+    "changed.tap.gz": "03e487c192b95eb4fc4808c06e35930fd47daad33e4eb947394e2aecbb3df6cf",
+    "compatibility.tap.gz": "c01622757725bf2a6945c5221e44b21ad6513b289f2efeff507288d8c353133b",
+    "control.tap.gz": "3dcf95da225b9250f596ef261f9d07e02d1662aad2306a78c13d941b3c684fde",
+    "core.log.gz": "ce8e0739ebbfbb25128fd00915fa0673b788589588d61c89c83c1b26500e334a",
+    "desktop-build.log.gz": "1b8efbdae19a0bafbf42798311c0c7b3f545acdf949ee0f5a7cca98d4b431a3b",
+    "desktop.log.gz": "10363aa305b933f3bf074730ca84ec7ba70fe1c35ccb54862ab790733ead521d",
+    "dialog-delayed-after.tap.gz": "370709c6d22535947a35d4dfbd8e881d4fa69592a77fd0fa87056e34684ebb21",
+    "dialog-delayed-before.tap.gz": "a792a4119727ba7d5977a044ea324ab8d1df5eb242ce4894a9f750d8be458870",
+    "dialog-timing.json": "e1cf1d3bf8600e5ea09fdb514afb5b0410cf11e101fefca69c138f01fc4753c0",
+    "edited-scene.png": "4e0b27d2c1c52eaa1572cfdb949374178e3a5c1359cc761c79e6da299b3b87ba",
+    "examples.log.gz": "1c577e3f957165c35faebe00fc3bba0d6ef4457ff6e39a34f390a21b740570d9",
+    "migration.json": "157131abef69d7750b6cb55650e8f29807770b92c9c958986ae62b6b56d00ba9",
+    "native-lese.json": "502121d91a7dcb118d2f14e220dcbd11326f839b8c0466f04a0bb12835f88fd5",
+    "native-lese.png": "b87d6cfd3c33113d4772464762e387b632917c47a14451bc6d33fcfdc4f0a07a",
+    "native-window.json": "6dd5537b51fd7cb35d294c9ecd0dc6032f53e099d5b4863e2b175151e571bdb8",
+    "parity.tap.gz": "a62b9d317cd95dbdf05ca8fd7b0205f1e98f515ae8b59c3e0dfaaa1b2432189a",
+    "preparation.log.gz": "39f95178b780148565c523e8e170668d58481020964d210f451c32d3e19c3edd",
+    "projection.tap.gz": "1431bc1398f2fcf8df03ee07282263405fd8dc03231309c44d725443ad31deb4",
+    "remaining.json.gz": "3ca53bcce79c11dfd460b3833b257149ac4a72ba43fc02ef103b9d26edcf177f",
+    "replay.tap.gz": "4f482f194c259ca4ef7ae435e10a6b0530c1da3e5d7e13cf52ecc5dafa273bae",
+    "runtime.json": "caa6e1d9f67fcbd694b10078465495e3673d15d03abf9f8d95ec004355a0e804",
+    "source-inputs.json.gz": "d1c0db679f924199ca8ca1a0c6faee392b27bfe84db56668cfb5b0fb233e8151",
+    "source-membership.json": "a3e80c6d09c36457ec98040e8de40ff30d92a4c1007ca6a75590d69093662408",
+    "upgrade-comparison.json": "ceeb7b8f0f1277e48829a65231f85b5a1511cded22ef30d0a5a941f50268d79b",
+    "version.tap.gz": "5a00cdc483cbd1f7fc39af6863fbc93e7b630abb1be02df0c15db417ec2f90ba",
+    "without-worker.tap.gz": "17cc3f1e5db50d15721327c84009c4e2c70343b64485d6e44f800b6184740fcb"
+  }
+}

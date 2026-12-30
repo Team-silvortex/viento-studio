@@ -17,7 +17,7 @@ Choose a host, then create or open a workspace. The application, workspaces, ass
 | Edit an existing workspace in a browser | Start the local editing service below |
 | Try Android | Follow the separate [Android host guide](../mobile/README.md) and its device limits |
 
-For the current source version, local Linux installation and platform checks, see [Status](STATUS.md#versions-and-delivery). In [0.4.6](RELEASE_0.4.6.md), [write one line](test-results/field-rule-handback/story.md) and let a rule suggest changes to the prose. Try the [live naming rule](TEMPLATE_RULES.md#try-the-included-rule) introduced in [0.4.5](RELEASE_0.4.5.md). [0.4.4](RELEASE_0.4.4.md) introduced the [AI assistant](LESE_HARNESS.md). [Linux game export](LINUX_PLAYER.md) arrived in [0.4.3](RELEASE_0.4.3.md). The two Linux Library entries for existing code first shipped in [0.4.2](RELEASE_0.4.2.md).
+For the current source version, local Linux installation and platform checks, see [Status](STATUS.md#versions-and-delivery). In [0.4.7](RELEASE_0.4.7.md), [compare an assembly before and after a saved edit](PROJECT_BUILD.md#compare-saved-scenes) to see which scenes use the changed inputs. In [0.4.6](RELEASE_0.4.6.md), [write one line](test-results/field-rule-handback/story.md) and let a rule suggest changes to the prose. Try the [live naming rule](TEMPLATE_RULES.md#try-the-included-rule) introduced in [0.4.5](RELEASE_0.4.5.md). [0.4.4](RELEASE_0.4.4.md) introduced the [AI assistant](LESE_HARNESS.md). [Linux game export](LINUX_PLAYER.md) arrived in [0.4.3](RELEASE_0.4.3.md). The two Linux Library entries for existing code first shipped in [0.4.2](RELEASE_0.4.2.md).
 
 ## Start the desktop host
 

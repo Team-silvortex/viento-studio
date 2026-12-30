@@ -86,6 +86,17 @@ test('first line skips an initial BOM and terminal empty line remains navigable'
   assert.equal(empty.textarea.selectionStart, 0); assert.equal(empty.el('Text').textContent, '第 1 行，第 1 列 · 共 1 行');
 });
 
+test('a native redo can report the caret from a longer draft while rendering a shorter one', async t => {
+  const h = await fixture(t, { text: '春日\n小路\n', start: 6, end: 6 });
+  h.textarea.value = '\n小路\n';
+  h.textarea.dispatch('input', { inputType: 'historyRedo' });
+  assert.equal(h.el('Text').textContent, '第 3 行，第 1 列 · 共 3 行');
+  assert.equal(h.selections.length, 0);
+  h.textarea.selectionStart = h.textarea.selectionEnd = 2;
+  h.textarea.dispatch('select');
+  assert.equal(h.el('Text').textContent, '第 2 行，第 2 列 · 共 3 行');
+});
+
 test('invalid, fractional, exponential, nonfinite and out-of-range rows stay open without moving source', async t => {
   const h = await fixture(t), before = state(h); h.open();
   for (const value of ['', '0', '-1', '2.5', '2.0', '1e0', ' 2', 'Infinity', '5', '9007199254740992']) {
@@ -129,6 +140,18 @@ test('textarea and input IME sessions suppress navigation including keyCode229 a
   const repeatButton = h.el('Go').dispatch('keydown', { key: 'Enter', repeat: true, bubbles: true });
   assert.equal(repeatButton.defaultPrevented, true); assert.equal(h.el('Dialog').open, true);
   h.el('Line').dispatch('keydown', { key: 'Enter', bubbles: true }); assert.equal(h.el('Dialog').open, false); assert.equal(h.textarea.selectionStart, 12);
+});
+
+test('an interrupted input method does not strand Go to line on a new document', async t => {
+  const h = await fixture(t);
+  h.textarea.dispatch('compositionstart');
+  h.controller.refresh();
+  assert.equal(h.el('Open').disabled, true);
+  h.context.sourceToken = 'new';
+  h.controller.refresh();
+  assert.equal(h.el('Open').disabled, false);
+  h.key({ key: 'g', ctrlKey: true });
+  assert.equal(h.el('Dialog').open, true);
 });
 
 test('stale source, token, mode, busy, readonly and disconnection reject Go and cancel restoration', async t => {

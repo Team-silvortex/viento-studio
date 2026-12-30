@@ -39,9 +39,10 @@ async function workspace(legacy) {
       content: 'A handwritten note.', blocks: [{ type: 'paragraph', text: 'NightTrain 一封信' }],
       owners: [] };
     docs[0].ownedDocuments = [{ path: child.path, title: child.name, slot: 'Prop' }];
-    docs.push(child, { category: 'item', path: 'item/watch', sourcePath: 'documents/items/watch.md', name: 'Clock',
+    docs[0].group = '海边';
+    docs.push(child, { category: 'item', path: 'item/watch', sourcePath: 'documents/items/watch.md', name: 'Clock', group: '太阳',
       content: 'ClockworkBlue', fields: { 价格: '501' } });
-    docs.push({ ...character, path: 'hero/chart', sourcePath: 'documents/heroes/chart.md', name: 'Chart',
+    docs.push({ ...character, path: 'hero/chart', sourcePath: 'documents/heroes/chart.md', name: 'Chart', group: '太阳',
       layout: { schemaVersion: 'viento-layout-v1', sections: [{ id: 'map', title: 'Map',
         blocks: [{ type: 'kv', key: 'Regions', value: [{ anchor: 'ReefNorth 海岸' }] }] }] } });
   }
@@ -155,6 +156,77 @@ async function exercise({ call, evaluate }, legacy, generic) {
   await click('#searchClear'); await rows(character.path, 'hero/chart', 'item/watch'); await verify();
   assert.equal(await evaluate(el('#docList .active') + '.dataset.path'), character.path);
   steps.push('An empty result list and clearing the filter preserved the dirty source, its exact selection and the active marker.');
+  const press = async (key, windowsVirtualKeyCode) => {
+    for (const type of ['keyDown', 'keyUp']) await call('Input.dispatchKeyEvent', {
+      type, key, code: key, windowsVirtualKeyCode, text: type === 'keyDown' && key === 'Enter' ? '\r' : '',
+    });
+  };
+  const focus = () => evaluate('document.activeElement.id || document.activeElement.parentElement?.id');
+  await evaluate(el('#searchInput') + '.focus()');
+  await press('Tab', 9);
+  assert.equal(await focus(), 'categoryTabs');
+  await evaluate(el('#searchInput') + '.focus()');
+  await call('Input.insertText', { text: 'clockwork' });
+  await rows('item/watch');
+  await press('Tab', 9);
+  assert.equal(await focus(), 'searchClear');
+  await press('Enter', 13);
+  assert.equal(await focus(), 'searchInput');
+  await rows(character.path, 'hero/chart', 'item/watch'); await verify();
+  await press('Tab', 9);
+  assert.equal(await focus(), 'categoryTabs');
+  steps.push('Tab skipped the invisible Clear button, then reached it with a query. Enter returned to search without touching the draft.');
+  const visible = () => evaluate('[...document.querySelectorAll("#docList button[data-path]")].filter(e=>e.checkVisibility()).map(e=>e.dataset.path)');
+  const order = () => evaluate('[...document.querySelectorAll("#docList button[data-path]")].map(e=>e.dataset.path)');
+  const before = await order();
+  await evaluate(el('#docList [data-path="hero/chart"]') + '.closest("details").querySelector("summary").click()');
+  assert.deepEqual(await visible(), [character.path, 'item/watch']);
+  for (const language of ['en', 'ja', 'zh-CN']) {
+    await evaluate(`(await import('/web/i18n/index.js')).applyLanguage('${language}')`);
+    if (language === 'en') assert.notDeepEqual(await order(), before);
+    assert.deepEqual(await visible(), [character.path, 'item/watch']);
+    await verify();
+    if (language === 'en') {
+      const image = await call('Page.captureScreenshot', { format: 'png' });
+      await fs.writeFile(path.join(output, 'language-groups.png'), Buffer.from(image.data, 'base64'));
+    }
+    const labels = await evaluate(`[...document.querySelectorAll('details.doc-group>summary')].map(s=>({
+      correct: getComputedStyle(s,'::after').content===JSON.stringify(s.parentElement.open?s.dataset.collapseLabel:s.dataset.expandLabel),
+      open:s.parentElement.open
+    }))`);
+    assert.ok(labels.some(group => !group.open));
+    assert.deepEqual({
+      wrongActions: labels.filter(group => !group.correct).length,
+      phantomDate: await evaluate("/静态生成|Generated|生成日時/.test(document.querySelector('#status').textContent)"),
+    }, { wrongActions: 0, phantomDate: false });
+  }
+  steps.push('Changing language reordered the groups while the active document and selection stayed visible. Only the original category kept its same-named group folded.');
+  report.viewports = [];
+  for (const [width, height] of [[320, 480], [360, 640], [667, 350], [768, 500], [1024, 480], [1280, 720]]) {
+    await call('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+    await evaluate("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))");
+    await evaluate(source + '.focus()');
+    const measure = await evaluate(`((area) => {
+      const css = getComputedStyle(area);
+      const reachable = el => {
+        el.scrollIntoView({block:'nearest', inline:'nearest'});
+        const box = el.getBoundingClientRect();
+        return el.contains(document.elementFromPoint(box.x + box.width/2, box.y + box.height/2));
+      };
+      const lines = Math.floor((area.clientHeight-parseFloat(css.paddingTop)-parseFloat(css.paddingBottom))/parseFloat(css.lineHeight));
+      return { lines, save:reachable(document.querySelector('#docSaveBtn')), draft:reachable(document.querySelector('#docEditDirtyIndicator')),
+        source:reachable(area), overflow:document.documentElement.scrollWidth>innerWidth };
+    })(${source})`);
+    report.viewports.push({ width, height, ...measure });
+    if (width === 360 || measure.lines < 2 || !measure.source) {
+      const image = await call('Page.captureScreenshot', { format: 'png' });
+      await fs.writeFile(path.join(output, 'source-' + width + '.png'), Buffer.from(image.data, 'base64'));
+    }
+    await verify();
+  }
+  await call('Emulation.clearDeviceMetricsOverride');
+  assert.deepEqual(report.viewports.filter(v => v.lines < 2 || !v.save || !v.draft || !v.source || v.overflow), []);
+  steps.push('The two-line draft, save button and dirty state remained reachable in narrow and short windows.');
   await legacy.verify(); await generic.verify();
   assert.deepEqual(report.writes, []); assert.deepEqual(report.errors, []);
   steps.push('All fixture source bytes stayed unchanged. The editor made no POST requests and raised no uncaught exception.');
@@ -162,7 +234,7 @@ async function exercise({ call, evaluate }, legacy, generic) {
 
 async function inputs() {
   const sources = ['scripts/tests/document-catalog-smoke.mjs', 'scripts/tests/helpers.mjs',
-    'scripts/tests/helpers/world-build-browser.mjs', 'web/index.html', 'web/app.js'];
+    'scripts/tests/helpers/world-build-browser.mjs', 'web/index.html', 'web/app.js', 'web/styles.css', 'web/editor-layout.css', 'web/modules/app-keyboard.js'];
   for (const dir of ['web/modules', 'engine']) {
     for (const file of (await fs.readdir(path.join(app, dir))).sort()) {
       if (/^(?:app-)?(?:document-|editor-|viento-|helpers\.|state\.|render\.|structured\.|runtime\.)/.test(file)) sources.push(dir + '/' + file);

@@ -363,13 +363,15 @@ Resource packages rederive scene/script dependencies and validate registration e
 <a id="原文查找与替换"></a>
 ## Find and replace
 
-`Ctrl/Cmd+F` opens literal current-document search. Navigate previous/next with buttons, F3/Shift+F3, or Enter/Shift+Enter in search. Case-sensitive is default; multiline inputs are supported. Source ranges use UTF-16 regardless of wrapping. Search edits nothing.
+`Ctrl/Cmd+F` opens literal current-document search. Navigate previous/next with buttons, F3/Shift+F3, or Enter/Shift+Enter in search. In Studio 0.4.7, Esc closes search even after focus returns to the selected match in Source. Case-sensitive is the default. Multiline inputs are supported. Source ranges use UTF-16 regardless of wrapping. Search edits nothing.
+
+If Find selected the text, changing the query or case option releases the selection when it stops matching. If you selected the text yourself, Find leaves your selection alone. A fresh search started from a selection uses that phrase when the query is empty.
 
 **Replace current** requires an exactly selected match. **Replace all** edits nonoverlapping matches in one undoable native transaction. Replacement is literal: `$&`, `$1`, and backslashes are not substitution syntax. Ordinary Save persists results; diagnostics need explicit recheck.
 
-`Ctrl/Cmd+Z`, `Ctrl/Cmd+Shift+Z`, or Ctrl+Y use the focused source textarea's native history, including the desktop WebKit routing adapter. Busy/dialog/IME states do not intercept keys. No second history or cross-document/restart guarantee exists. [Installed0.1.1 evidence](test-results/native-installed-0.1.1/README.md) belongs to that historical installer.
+`Ctrl/Cmd+Z`, `Ctrl/Cmd+Shift+Z`, or Ctrl+Y use the focused source textarea's native history, including the desktop WebKit routing adapter. Studio 0.4.7 also routes shortcuts for text fields, blocks, filenames, search terms and template text in WebKitGTK. Busy/dialog/IME states do not intercept keys. No second history or cross-document/restart guarantee exists. [Installed0.1.1 evidence](test-results/native-installed-0.1.1/README.md) belongs to that historical installer.
 
-Search boxes do not forward pasted images/dropped files into media imports. Document reload/switch clears context. Empty queries match nothing. Source/final result ≤4 Mi UTF-16 units; query≤4096, replacement≤65536, matches≤10000. Excess fails the whole operation. No regex, project-wide replacement, or language service.
+Search boxes do not forward pasted images/dropped files into media imports. Document reload/switch clears context. In Studio 0.4.7, Redo in Find, Replace or Go to line cannot recall a previous document's search phrase, replacement or line number. Empty queries match nothing. Source/final result ≤4 Mi UTF-16 units; query≤4096, replacement≤65536, matches≤10000. Excess fails the whole operation. No regex, project-wide replacement, or language service.
 
 <a id="将动画片段编号填入行为参数"></a>
 ## Fill animation clip IDs

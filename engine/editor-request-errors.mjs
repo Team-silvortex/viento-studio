@@ -127,7 +127,8 @@ export function createRequestMessages({ t, messages }) {
   }
 
   function statusMessage(status, code, retryAfter) {
-    const combine = (base, hint) => [base, hint].filter(Boolean).join('，');
+    const combine = (base, hint) => base && hint
+      ? t`${base.replace(/[.。]$/, '')}，${hint}` : base || hint || '';
     switch (status) {
       case 401:
         return combine(messages.requestUnauthorized,
@@ -166,9 +167,11 @@ export function createRequestMessages({ t, messages }) {
     if (!friendly && payload && payload !== errorCode && !message.includes(payload)) details.push(payload);
     if (requestId) details.push(t`请求ID：${requestId}`);
     if (errorCode) details.push(t`错误码：${errorCode}`);
-    const attempts = summarizeRequestAttempts(error.attempts, options);
+    const attempts = options?.includeAttempts === false ? '' : summarizeRequestAttempts(error.attempts, options);
     if (attempts) details.push(attempts);
-    return details.length ? `${message}（${details.join('；')}）` : message;
+    if (!details.length) return message;
+    const summary = details.reduce((a, b) => t`${a}；${b}`);
+    return t`${message}（${summary}）`;
   }
 
   function unavailable({ reason, reasonText, attempts }) {

@@ -39,6 +39,8 @@ See the [request contract](EXPORT.md#export-a-world-selection) and [browser and 
 
 While a plan is running, **Cancel task** addresses that job only. Closing the dialog leaves the host task running. If a response is lost, refresh the status in **Build and run** before trying again. If any saved input changed, including another member of an assembly, refresh **World & objects** and start a fresh review.
 
+When two consecutive plans for the same assembly succeed, [compare saved scenes](PROJECT_BUILD.md#compare-saved-scenes). A row can take you to the current scene source even when there are no problems. After an explicit save, **Review target again** keeps the assembly selected.
+
 If a problem points into another document, choose **Open source**, fix the value and save. **Review target again** [returns to the original scene or assembly](PROJECT_BUILD.md#fix-a-diagnostic-and-review-again) with a fresh plan.
 
 See the [planning contract](PROJECT_BUILD.md#review-from-world) and [browser results](test-results/world-build-review/README.md).

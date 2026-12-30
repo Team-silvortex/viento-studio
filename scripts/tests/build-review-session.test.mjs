@@ -41,6 +41,26 @@ test('review continuation belongs to the accepted task, target and snapshot unti
   assert.equal(reviews.canContinue(handoff), false);
 });
 
+test('an intervening review cannot become the source baseline on handoff or report return', () => {
+  const reviews = createBuildReviewSession({ captureFilters: assert.fail });
+  const body = reviews.start({ ...origin, fromSource: true, previousJobId: 'A' }, {});
+  const current = status(body, 'C');
+  current.job.previousPlanJobId = 'B';
+  reviews.accept(current, true);
+  reviews.observe(current.job, backend.id);
+  assert.equal(reviews.expectedScenePredecessor('C'), 'A');
+  const { previousJobId, ...report } = reviews.active;
+  reviews.end();
+  assert.equal(reviews.expectedScenePredecessor('C'), 'A');
+  assert.equal(reviews.resume(report), true);
+  reviews.observe(current.job, backend.id);
+  assert.equal(reviews.expectedScenePredecessor('C'), 'A');
+  reviews.end();
+  reviews.observe(status(body, 'D').job, backend.id);
+  assert.equal(reviews.expectedScenePredecessor('D'), undefined);
+  assert.equal(reviews.expectedScenePredecessor('C'), undefined);
+});
+
 test('an interrupted recheck consumes the source callback before a nested refresh', () => {
   const reviews = createBuildReviewSession({ captureFilters: assert.fail });
   const completions = [];

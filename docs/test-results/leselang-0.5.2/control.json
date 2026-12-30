@@ -1,0 +1,1242 @@
+{
+  "startedAt": "2026-12-30T06:59:42.519Z",
+  "status": "passed",
+  "steps": [
+    "The initial document preview completed during a real pending catalog read. The same catalog enabled Run without a retry.",
+    "Actual module assembly exposes 32 declared operations and a saved World; the native Rust VM reads a typed summary with zero authored-file changes.",
+    "The Film catalog runs episode discovery in the native worker, returning an empty list on a non-film project.",
+    "Film motion lists saved episodes and exposes 22 operations. Keyframe, render, review history, comparison and delivery plan examples load without an Apply action.",
+    "Menu editing loads four read-only operations and its own draft. Switching back restores only the original World draft.",
+    "Invalid native source exposes diagnostics and publishes no proposal or authored-file write.",
+    "The real native property proposal displays object, field, values and source revisions while every initial authored file remains byte-for-byte unchanged.",
+    "Chinese, English and Japanese render the same proposal at 390 px without horizontal overflow or changing the source, named arguments or approved proposal.",
+    "Exactly one explicit Apply changes only the reviewed 100→125 token, preserving BOM, CRLF and all other files; the ordinary Studio refresh displays the saved field.",
+    "An ordinary unsaved document draft blocks catalog/run/apply and remains unchanged in the editor; opening and closing the console adds zero control requests and zero authored writes."
+  ],
+  "screenshots": [
+    "menu-edit-1440.png",
+    "film-1440.png",
+    "film-render-1440.png",
+    "film-delivery-1440.png",
+    "invalid-source-1440.png",
+    "proposal-1440.png",
+    "proposal-zh-CN-390.png",
+    "proposal-en-390.png",
+    "proposal-ja-390.png",
+    "applied-ja-390.png",
+    "dirty-draft-protection.png"
+  ],
+  "errors": [],
+  "requests": [
+    {
+      "url": "/api/leselang",
+      "method": "GET"
+    },
+    {
+      "url": "/api/leselang/run",
+      "method": "POST",
+      "body": {
+        "source": "fn main() = studio.world.summary()",
+        "arguments": {},
+        "expectedWorldId": "world:6f166b49254aab99c9229fef7baa440481a306f2cb2cf1ecadacbcfebebfc212",
+        "expectedRevision": "sha256:e5cb180c35b9a02957af019c5d44a16a2588ec284f200ca5516e2a6fbe9f01c7",
+        "allowProposals": true
+      }
+    },
+    {
+      "url": "/api/leselang",
+      "method": "GET"
+    },
+    {
+      "url": "/api/leselang",
+      "method": "GET"
+    },
+    {
+      "url": "/api/leselang/run",
+      "method": "POST",
+      "body": {
+        "source": "fn main() = studio.film.episodes.page(offset: 0)",
+        "arguments": {},
+        "expectedWorldId": "world:6f166b49254aab99c9229fef7baa440481a306f2cb2cf1ecadacbcfebebfc212",
+        "expectedRevision": "sha256:e5cb180c35b9a02957af019c5d44a16a2588ec284f200ca5516e2a6fbe9f01c7",
+        "scope": "film"
+      }
+    },
+    {
+      "url": "/api/leselang",
+      "method": "GET"
+    },
+    {
+      "url": "/api/leselang/run",
+      "method": "POST",
+      "body": {
+        "source": "fn main() = studio.film.episodes.page(offset: 0)",
+        "arguments": {},
+        "expectedWorldId": "world:6f166b49254aab99c9229fef7baa440481a306f2cb2cf1ecadacbcfebebfc212",
+        "expectedRevision": "sha256:e5cb180c35b9a02957af019c5d44a16a2588ec284f200ca5516e2a6fbe9f01c7",
+        "scope": "film-motion"
+      }
+    },
+    {
+      "url": "/api/leselang",
+      "method": "GET"
+    },
+    {
+      "url": "/api/leselang/run",
+      "method": "POST",
+      "body": {
+        "source": "fn main() = bind(note: \"雪🚉\", body: studio.world.absent())",
+        "arguments": {},
+        "expectedWorldId": "world:6f166b49254aab99c9229fef7baa440481a306f2cb2cf1ecadacbcfebebfc212",
+        "expectedRevision": "sha256:e5cb180c35b9a02957af019c5d44a16a2588ec284f200ca5516e2a6fbe9f01c7",
+        "allowProposals": true
+      }
+    },
+    {
+      "url": "/api/leselang/run",
+      "method": "POST",
+      "body": {
+        "source": "fn main(object_id: string, property_path: string, value: string) = studio.property.propose_set(object_id: object_id, property_path: property_path, value: value)",
+        "arguments": {
+          "object_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+          "property_path": "/properties/field-1",
+          "value": "125"
+        },
+        "expectedWorldId": "world:6f166b49254aab99c9229fef7baa440481a306f2cb2cf1ecadacbcfebebfc212",
+        "expectedRevision": "sha256:e5cb180c35b9a02957af019c5d44a16a2588ec284f200ca5516e2a6fbe9f01c7",
+        "allowProposals": true
+      }
+    },
+    {
+      "url": "/api/leselang/apply",
+      "method": "POST",
+      "body": {
+        "proposalId": "e46b10f4-23e3-444b-8954-9cc8be5a1ad5"
+      }
+    }
+  ],
+  "layouts": {
+    "zh-CN": {
+      "pageWidth": 390,
+      "width": 390,
+      "left": 8,
+      "right": 382,
+      "dialogClient": 372,
+      "dialogScroll": 372,
+      "button": "应用提案",
+      "selects": [
+        {
+          "id": "leselangControlScope",
+          "appearance": "none",
+          "hasArrow": true,
+          "color": "rgb(234, 240, 255)",
+          "surface": "rgb(9, 21, 36)",
+          "label": "工程控制"
+        },
+        {
+          "id": "leselangControlExample",
+          "appearance": "none",
+          "hasArrow": true,
+          "color": "rgb(234, 240, 255)",
+          "surface": "rgb(9, 21, 36)",
+          "label": "读取工程概况"
+        }
+      ]
+    },
+    "en": {
+      "pageWidth": 390,
+      "width": 390,
+      "left": 8,
+      "right": 382,
+      "dialogClient": 372,
+      "dialogScroll": 372,
+      "button": "Apply proposal",
+      "selects": [
+        {
+          "id": "leselangControlScope",
+          "appearance": "none",
+          "hasArrow": true,
+          "color": "rgb(234, 240, 255)",
+          "surface": "rgb(9, 21, 36)",
+          "label": "Project control"
+        },
+        {
+          "id": "leselangControlExample",
+          "appearance": "none",
+          "hasArrow": true,
+          "color": "rgb(234, 240, 255)",
+          "surface": "rgb(9, 21, 36)",
+          "label": "Read project summary"
+        }
+      ]
+    },
+    "ja": {
+      "pageWidth": 390,
+      "width": 390,
+      "left": 8,
+      "right": 382,
+      "dialogClient": 372,
+      "dialogScroll": 372,
+      "button": "提案を適用",
+      "selects": [
+        {
+          "id": "leselangControlScope",
+          "appearance": "none",
+          "hasArrow": true,
+          "color": "rgb(234, 240, 255)",
+          "surface": "rgb(9, 21, 36)",
+          "label": "プロジェクト操作"
+        },
+        {
+          "id": "leselangControlExample",
+          "appearance": "none",
+          "hasArrow": true,
+          "color": "rgb(234, 240, 255)",
+          "surface": "rgb(9, 21, 36)",
+          "label": "プロジェクト概要を読む"
+        }
+      ]
+    }
+  },
+  "limitations": [
+    "Real Chrome, local HTTP Studio and locally selected native Rust worker only. Installed Tauri, Android and engine behavior execution are not claimed.",
+    "The smoke seeds a registered synthetic two-document workspace. It does not automate project-library creation or native file pickers.",
+    "Control source and named arguments are submitted through real UI input events. Read/run/proposal phases must preserve every initial authored file; one explicit Apply may change only the reviewed field.",
+    "Browser rendering and translated layout are checked at 390 px. Audio output, GPU rendering and game runtime are outside this control-layer test."
+  ],
+  "sourcesBefore": {
+    "engine/assembly-input-review.mjs": "8085f0d8cc678d2af4716f1ce4bb399d483464aa31746722ce26e7755dac85f4",
+    "engine/assistant-models.mjs": "1e3e9400cfc3bda895bd6ead0c4eddfbc91542131eaa72d256bddb4dc4cba166",
+    "engine/document-contract.mjs": "53cabbf6d51966a07934cdb7154e5c27b39e1653483661f994f43f797e8a5d48",
+    "engine/document-presentation.mjs": "1f0ca68e3306f4d86640b61d376a48b43a2d027fc26a43dee3fdd93f7cf61508",
+    "engine/editor-control-context.mjs": "72ceafda7a7127cdc97a5f96d54554707edd5a146b04d72035633dfedebf67eb",
+    "engine/editor-creation-paths.mjs": "fb4c4b7599cf3130f629998cf3533cf0f939654cc490ea5c1fb08b7334a5fa06",
+    "engine/editor-creation.mjs": "af8ca15e46ce2cd485108cddd35de52e383f9dac309e586375da6813ec1f89cc",
+    "engine/editor-input-map.mjs": "10a58ec7765966e68f2f08d3e82b7eacb3f135f835c70fc9df2dd8ff323e1c3e",
+    "engine/editor-input.mjs": "15ad5e3477b33a0246ae4b6c610beed82592a451b2be420cdc7b2b41e283f7b3",
+    "engine/editor-lifecycle.mjs": "d7f468ca3b77c7ea67aa04cf6eaf0685febc4034eaca08cd4bfb91dd2d572ead",
+    "engine/editor-mode.mjs": "7d691268c027e320010ad134ae6582f31eed7d0af2ca523abbde54283148dd24",
+    "engine/editor-module-ports.mjs": "4254ddce850c39ea036011a372fa2cc8c6eb453a357631b11ef2d80c434ce6c2",
+    "engine/editor-navigation-session.mjs": "7f1d679f09e746d1690d1d841537abd60e2238f604de0362177cd2666d85b6a9",
+    "engine/editor-navigation.mjs": "a7499ba4d212422e1466acb64a116ac42e495fff106f8b9e6b723d9c07ffc96b",
+    "engine/editor-preview.mjs": "ada358cbda4ccc1d1dd9eeab750443dba8794a24d678748f39cc91ba68c01498",
+    "engine/editor-reads.mjs": "d34c6c3321ab516e4c40a060a0b0ec6b466bb2ec694a554144cc349a0a9ab719",
+    "engine/editor-repair-apply.mjs": "d9edd9e7353c8dcdf63ec0229ec2d0b87c3601d05ff78782e7b3427ad0179721",
+    "engine/editor-request-errors.mjs": "b56eb4d363fcdfefb4bbecdef892201bb5acd51b6b62505aba1cf2f8abaa04d5",
+    "engine/editor-save.mjs": "20f33eeff6e999d683d68a9978f5bfe47434ab926c4a77ac31dadc42842965eb",
+    "engine/editor-scene-creation.mjs": "e1131f7518a581cfb11666169e1b575100c6cae779569403dfe117464f6bb78b",
+    "engine/editor-scene-script.mjs": "d9978c747c6106bab2fb3f61f2a316bc70dcd1c1863450eac140206471f4ee11",
+    "engine/editor-session.mjs": "7fd5f86bbb35bb0ed087104185850be7b5d943af958e630223c9437a63db78b7",
+    "engine/editor-source-cache.mjs": "bff8db82edb45d8bbcc96dbb4d187248a830575134c07169c6820e1517dcb5d2",
+    "engine/editor-source-ports.mjs": "3d1b118664698f65d23cb323ebe1418d2119a37ef1100a65befa4dfd05d7346a",
+    "engine/editor-source.mjs": "0d662f6d3c8bc82cb97db8d637e19573df9e6fe1b82b4673684e81081842b49b",
+    "engine/editor-view.mjs": "802047773bd4d213a63e587834299b14140c6aaa2184fee607085e015b042997",
+    "engine/editor-workspace.mjs": "23fa32a901484cb11bec0a6ba2872add95c6ed4062cbaf20ce87d22bff1a7507",
+    "engine/input-action-review.mjs": "5ad0214bec420f262b8092909b7254660c4bbc7267c91e87a4eeb5fb9675d85f",
+    "engine/input-map-creation-review.mjs": "64f679f6fc55c811bf535a94310aeb7ed23d571924896d359831bfe2a62c6053",
+    "engine/input-map-review.mjs": "24b91cd35c066d1de1b4c9203cb4ee6e190dc3ee6196bb7a34e694f76733f97b",
+    "engine/leselang-assistant.mjs": "0065df381e4dcc129c809c9cea9c71a933cfc7d3c98e0c73ac0696edffa11fbd",
+    "engine/leselang-control-session.mjs": "e82d9a1c1c58228fc1044c8d22ef589aeab775d8d007e3e7f50c9c2f051b0124",
+    "engine/leselang-control.mjs": "8d6c11da2c9e95c84881f916a384aa2c72c890fe71376cc0ffe6db23d6a4c036",
+    "engine/leselang-operations.mjs": "c598db5afe9f33a4ca577b161acdb6cdfd063aca7eb8fbee606505fb77140d11",
+    "engine/leselang-progress-control.mjs": "ed4c7e03f5cae99cc9b4b603140187144dbd8a2e72c704097a1da69ef2100b7b",
+    "engine/leselang-property-draft.mjs": "43e489624eebdf3d1cf22b53f282094f18a61d1c2d49bc50e31d7e82f21b3b4f",
+    "engine/leselang-scopes.mjs": "3a61c6eb1b659aa5f29b364adb702abe5c80d84c416eeaa9426c5f8941c7f3c0",
+    "engine/leselang-values.mjs": "3ca6ec754e7651a94323f4cbb910810b0402a200a8173798ddb54c1d84c84d5f",
+    "engine/leselang-workload-inspection.mjs": "8fe2517bb29d0d13b342ddf332e4897069cabf48e3234fe133be94e2f282daec",
+    "engine/project-build-contract.mjs": "dc6935b2a24c5a1b365bcc8b29bb7000dcec2ff502045173a10ff85a5a5716c2",
+    "engine/resource-package.mjs": "fe7eee206331ec6d5dd16c90e76474b1483742e1796921392529b9521db4ac92",
+    "engine/scene-animation-creation-contract.mjs": "19e2f945e931efae0ae7fae5196666bb8f33cc1aaf8dac407476e73813653a45",
+    "engine/scene-animation-directory.mjs": "eb91c83d690fbf0076e47a7c9444d793f060e4ee15ecc7d8b340f6dd49ceb82c",
+    "engine/scene-animation-targets.mjs": "5985b21e2bdc181c663c81d1a538fd6a759409e9cd506e4724ee0bd587ca2cd3",
+    "engine/scene-animation-usage.mjs": "0eeca76ea7a3b3742ba35609c2bd960f52bb8ef300bc8dbe8bda017b130ec4b6",
+    "engine/scene-audio-creation-contract.mjs": "c520144e9025982685046d7d7679d2ed7796bd7d57cef840ab3a97903317abf1",
+    "engine/scene-audio-directory.mjs": "7c41d2c60f1d5cfa6e652a4168f9f33b3271c26c91de5432dfde308bfcfbacff",
+    "engine/scene-audio-usage.mjs": "68319a354a74e850620d77b12f98db297f6d4ed0feda148b4ec77d53794aad00",
+    "engine/scene-author-document-contract.mjs": "3fb0867d9624bb3705c475c31cd805e9508f76c8a63afcb5a2eedfea89ed26a6",
+    "engine/scene-behavior-authoring-contract.mjs": "328e9d5fa29a8257ed333c871d6ac34dbe54f579e13884b359a22c76c9d9cb6b",
+    "engine/scene-behavior-creation-contract.mjs": "c2ae49d7ba16d33a67af6faea23c44bf42a5108dc86297504e2badb24d4a8d65",
+    "engine/scene-behavior-directory.mjs": "51ce505e317ee114ec8d7531b63a25842a3ee01eab42dbac85132df4540edce0",
+    "engine/scene-behavior-reference-directory.mjs": "040ae7f2b03ef11321efc934781ab95c2033ee40b7669262e295bf35b7313faf",
+    "engine/scene-physics2d-creation-contract.mjs": "06b792d093cc48d47011f49950dbe855cec61a8ecf67d8aed73dff7f4b50a7a9",
+    "engine/scene-physics2d-space.mjs": "2acb5de0fffcd6b4496dd4e3da092afa7c8355cf1e257edb14646687a5df2bc2",
+    "engine/scene-physics2d-targets.mjs": "6cbb847621ccc7ff4bce65d68676d54fa487d859feee58408a5f9e2143830534",
+    "engine/script-usage.mjs": "61f74b8a3aaa06c4b672faa5db88aa36efd930d2d3fb247338a7ce60adfee03e",
+    "engine/studio-core.mjs": "f252efb7c3efce9923150214456e4b0d93e84e9d6c07b0305a29e0fa93149bee",
+    "engine/world-command-contract.mjs": "2df60945ed6dfd07cb75f5a738628aeeb5ac6124d9aa390f1396051f11482571",
+    "engine/world-property-review.mjs": "88ea757bcce5148d739d6575d6223a0870a6ba7c682bbd907edff75f278546c6",
+    "scripts/adapters/node-world-projection.mjs": "b10f8b80e3e11592d108c53d8285e6b7340888162ae924ce45792b11c0be8ffd",
+    "scripts/adapters/node-world-snapshot.mjs": "14fb891bf4e83a2557fe91f5df217ef5810eeba246fa6a972860e65e4a16f938",
+    "scripts/lib/doc-api-contract.mjs": "fb0333e2d1523f7d3c8eaff8858e895feacd74e61bd6924fa6f1a80910896b1c",
+    "scripts/lib/doc-api-service.mjs": "9d632b79cd365bc55842ac4b40da8133ad2fbb1556776fde83a8f0d412216528",
+    "scripts/lib/doc-server-routes.mjs": "8902f7a81bc4f45d752bb1422800a338d349f2c0b857000afa82cd0b536f1fd5",
+    "scripts/lib/editor-inspection-host.mjs": "20e52c5fa40dab0c064fc47e8b0d1dec8502396a0121c8fe64e5ec68789b7a67",
+    "scripts/lib/film-http-routes.mjs": "5fdb991dac5f4a77e02252b29643c1ea4d839447b1ace51e736b55af7ef082f2",
+    "scripts/lib/http-files.mjs": "2dca2081cdfe10d529eea3c554fbfc6ba21c7c0809bfca53e87eabec1d6a6078",
+    "scripts/lib/http-json.mjs": "49686c639320d6fc8a75422822032bc63e3369e91e2cbcad641d7517606441bd",
+    "scripts/lib/http-response.mjs": "a509feb69cb1da46ad58ce58a8bf1e11f2059e733701e7d4611a290339726ff1",
+    "scripts/lib/http-route-table.mjs": "9561c74721f075f11e9298401b0d9b8bb5b622404fc5e426cd50a7eb6d4e11a4",
+    "scripts/lib/leselang-assistant.mjs": "d8cf4da0c2caac541d1df483cfbda027c653ab56941fc38612e39b36ae150c4d",
+    "scripts/lib/leselang-execution.mjs": "5457641ead0a633f88f3c951b1577c95950cee54d347c92629db29651a2870ea",
+    "scripts/lib/leselang-http-routes.mjs": "207bab2921181e78a2aa408cb62ce474c70cc8d13b25cbb853990a0ae6533526",
+    "scripts/lib/leselang-progress-service.mjs": "0db805048d938c1ecc6f6cb5eb01edb3f8c475dbf49d8f6bd8b731ef5990f0d7",
+    "scripts/lib/leselang-property-draft.mjs": "d716908dfe14d81675e1e5d3ca5311130ebd0c47a18c6b08d1ddebd8d25b046f",
+    "scripts/lib/leselang-runtime.mjs": "1c86dbdbe2fc101e1930a5e30521d889d52c20477c016ae2da95ffea52200191",
+    "scripts/lib/leselang-service.mjs": "2a7783d9e5b6b7870c1c17a5eae1ed1ef0d075ce8acd98a043bd127dd4941412",
+    "scripts/lib/leselang-task-service.mjs": "4f7be99ea4e900fee7b16b22db397a0c7ddf9faceac0a7d7f420cc5fee5b9c7c",
+    "scripts/lib/leselang-tool.mjs": "1d179d7d6aa2fd053b90ed17249092a07f4e431e011cd824ec4c9fe0c8d6675b",
+    "scripts/lib/leselang-world-scopes.mjs": "79cce9ba7940dc8d23e2f5201719eb184bfeffd5c3211dee90d0a9b9b615de68",
+    "scripts/lib/local-editor-request.mjs": "7d4585cde681bdc31781335821c3c6a4d6000023a704cd31165b37617ee3421d",
+    "scripts/lib/project-build-http.mjs": "46b70902bf295bdfb68f1cf1e6748357a5b74c2551ccbadf6661d45501347676",
+    "scripts/lib/scene-editor-http.mjs": "4b82856dcfd34b5ac186376cafeae1edbe99cc0ae4ff0b5c2076af3c23a938f3",
+    "scripts/lib/scene-inspection-http.mjs": "64f16c921373d91309b7ce4085f7edfc04a78a68cd8ef944e12c388997d1d6cf",
+    "scripts/lib/studio-world-read-services.mjs": "333a1f9838587e685cfbd685348bbdaf50e38c1a0352acce0754d74268fe1618",
+    "scripts/lib/world-http-routes.mjs": "f51987d8acf0df1ca342b0c234b25107d284a6db7c0826277b341e4d56e35bd6",
+    "scripts/lib/world-snapshot-reader.mjs": "2a1dbcd4c1c75d4140b862f471b8221fb23f14193fb2a0b77e7923894602b61f",
+    "scripts/tests/helpers/browser-module-inputs.mjs": "8acd88c8306fe680e4a8ac944e41c69b43693803599f39eded9c677b7aa3294d",
+    "scripts/tests/helpers/build-panel-sources.mjs": "1ec6f9d79470abbf52ebb9240f24ddbeb0ab00e0a264b7cd3521c263f9aafde0",
+    "scripts/tests/helpers/editor-host-inputs.mjs": "11a0cd9a95a29e6d4ec19a08b64d233d0029ac3793f5f0775502e0dce8c9771e",
+    "scripts/tests/helpers/module-boundaries.mjs": "221aa64c45e77cd6a6b3b7674c43162527775b936291e5738341eec006c23e65",
+    "scripts/tests/helpers/source-references.mjs": "c5084efac3040511133df18e267dd46599f5c4358a88afd88dfe9e0b91b028e7",
+    "scripts/tests/leselang-control-smoke.mjs": "6b2de5d23a1682c4974b306fbe49b6db86de7860e6dd7d07fd37dc482ee5c3ea",
+    "scripts/vendor/leselang/operations/index.js": "4cf9f2ded5c3ee58086351a91119d2c8e14bd4522125ff258f0be59345b3cb51",
+    "scripts/vendor/leselang/provenance.json": "eee08ab39dfd1a8e57f0ddf0e0faeacb996b25e781000570679220f057567b55",
+    "web/i18n/diagnostics.js": "7e36abec6da52886c3bd844b40653323a79b6f045a43a562c965011944423f44",
+    "web/i18n/en.js": "627b58bfb6e39d4388c7297514fcd84f2cb41af4637ab6b458212c997ccea5f8",
+    "web/i18n/index.js": "74c86ed56017e915280972d1bceb0e06574b9dadaad73e92b4bb09a3c7017567",
+    "web/i18n/ja.js": "b62beba88f9c8db24ac7b2ea2f7de4772c9cc0a7bb4ef7cdfc1d985578f8d293",
+    "web/leselang-control.css": "0a8d5c1da8a7911f8df5a9651b9f89128483a1e1f9f9f59707e9b44ba60565e1",
+    "web/modules/app-animation-state-script-source.js": "8f991023f59183edf24ad8565c8383fccc78973820b55d060b0da51b9073d62e",
+    "web/modules/app-api-auth.js": "c479fd6bf3c7fda8d7fd2df9b9f06f3cc92e385afc366f48926823ed0603a0e6",
+    "web/modules/app-behavior-source.js": "a96a1b1d63898f6de3228d611bb7e72be6e2fbe48a021de7b0284742f64e0863",
+    "web/modules/app-build-repair.js": "f17b2f06f48b4bb48e7c2f7b8cd488ab0a32019a46b2f8060acc0f7541a90bb7",
+    "web/modules/app-doc-service.js": "aa98a137dc81265ece9f692ba070972a62bd34e8722c983ece1f97407f79d368",
+    "web/modules/app-document-create.js": "98aafc6b7c736ab2996a003208c290f6af3496201edcfe12e820d1cf6be41c06",
+    "web/modules/app-document-directory.js": "3879559d7a5ef0009199a9c1fb863f439945962f9ea2576742fb172f48ee8b50",
+    "web/modules/app-document-list.js": "ad3648ed650e72c7b37fc196b419bd21d2198fa24eafef7120e7f7660e78957d",
+    "web/modules/app-document-view.js": "79efe47a4477f12b6834108ff58cf987cf11a977d92882610cf60a574078b0c9",
+    "web/modules/app-editor-diagnostics.js": "ee70ccaa8c4f066d3853fb96b58ab8a920b3300277ec7f8c6a1cc155aac3b071",
+    "web/modules/app-editor-events.js": "573d7f7ab5c47e4adba448329a0aa5b9439215838031cd6f294d65b0d88dd901",
+    "web/modules/app-editor-feedback.js": "ec8c85301e7901c3506c10b3a51e89be68b3e163072c314b4f0010ec09f9ca7b",
+    "web/modules/app-editor-history.js": "f6df5496924d4057ec3cf1335cc5b1ca3b7601382fb3a67aaf0b0b878d00b2ae",
+    "web/modules/app-editor-input.js": "325bc96fa281b453975cb4bc658388a606dc7ccf6a2b4c933c15c27087d04a26",
+    "web/modules/app-editor-labels.js": "1dfc754d1e1d1338d4223b141cc7ab9282a3e6272a6b9e86d9baaefcf5f748ea",
+    "web/modules/app-editor-mode.js": "82afa408285c7915f9552f0d666e2a1ff63a75c94f94c3d27c726a3b4784a01d",
+    "web/modules/app-editor-navigation.js": "fb5a6acbc891abe3c821f0ff4d4067973bd4fca97c71921b9777b23e61f46249",
+    "web/modules/app-editor-save-feedback.js": "62027dfd1afeee02ef28d18ecfde276ef5c9cb9aff5bf0fbd2248eca03faf2e6",
+    "web/modules/app-editor-scene.js": "2998b2f5bb6a76f22ea3aeb272103905af9314653b7b0a11e4f0d2c1759593d6",
+    "web/modules/app-editor-shortcuts.js": "893c9069ad3eb018c61dd7b3059ff0439c7685d47e885e7c3768e9d90a271490",
+    "web/modules/app-editor-source-tools.js": "6408638e1d36ee3264f9501b4cda767050aa7feb70c17e9972f814ba74fbe1d8",
+    "web/modules/app-editor-source.js": "86936378fee26064b20c44e059def350d406d7adde3f7fcbcfdcb3c6e501cd29",
+    "web/modules/app-editor-view.js": "5955f7c266f19fa0e88ab60853bab1726edb106a3b30a28c20470e71e361291a",
+    "web/modules/app-film-episode.js": "75e734f39a40ee9b77deaa618edddd03112294233c0497debd33cf9260cf5437",
+    "web/modules/app-helpers.js": "1c9e680e73024ed1ce0b46ebf0e053dc3ee1dccd7f07b2cb06ff3949278bcfba",
+    "web/modules/app-index-load.js": "3cdc7a38f2baf91d23f3c1c2b8b609353945390f908081270cda7f6d0ea9f8af",
+    "web/modules/app-keyboard.js": "1df6c3835ecf79315863da963e5b673dacd4be964e9adde3e448154837e89693",
+    "web/modules/app-leselang-control.js": "623f48a836bc2c3100963c76f957e01043b7ddcef71530adf145032ce74ad718",
+    "web/modules/app-native-text.js": "04f52aacc8b1811b19de13b657eb168f3a88c3865f8a885929a7ea6b78f98c14",
+    "web/modules/app-render.js": "9fb6a3244a28ae18932d05d887a1d61eb156d6b6775ac3d8ffe0a23c31ddb8b5",
+    "web/modules/app-request-labels.js": "1c85c6b0e47f9c11ccaae4ae12145098eb58f486691092722babe5f9111956fd",
+    "web/modules/app-runtime.js": "487ecf41ca9378ed6f8177de7b529645f9d12d3ecf72bff8aa166f06a5a9cc32",
+    "web/modules/app-scene-animation-source.js": "4db6bee2f660422240bb6833449ad0e00b54c99a1c79b42636f87c2e61233c06",
+    "web/modules/app-scene-audio-media.js": "6648b6145a0fc9f2470e96f59283856448557ea87e36a8b3e53df1c893e25c88",
+    "web/modules/app-scene-audio-source.js": "6510dd042290e942ff86a3b7fe4c7c0df9b7683f11e98e47b3c6c9b8bc7257af",
+    "web/modules/app-scene-inspection.js": "439fdb6d7854ae404a4cddb116cd7d1ea0e870678973145c2cb6fec2e028026c",
+    "web/modules/app-scene-physics2d-source.js": "d5ebde8d42763b664321083f80bdf9cd7665967aa385f4a3d0583f8be2b67213",
+    "web/modules/app-scene-script-return-host.js": "701d1f9958a12b53d005451377f08af19ea27d6866609d1e917154e34473a0cb",
+    "web/modules/app-scene-source-tools.js": "2b9a0235574a1f4b3ed1c359666f80494d863f9cd2646012ba5778a51e80c00d",
+    "web/modules/app-script-usage-source.js": "9846c4734068af0643789ff446af1374783f6fcfcbb999c8be77aaed15128203",
+    "web/modules/app-services.js": "cbfabb927bd92e31f951d90df302a6e5aedd7a1cb86916c56e527ca44b6fe188",
+    "web/modules/app-source-diagnostic.js": "cdc4591683d33801f1ef0ccd84c59412d8a2769a954a9db40f772dd5982834f6",
+    "web/modules/app-source-history.js": "ce46e83c0dc3fbcc03fdee1bae2006926311a61bc650e679ba65705719378fc4",
+    "web/modules/app-source-indentation.js": "51bcb2a1e7cc0762fbf62cfd872682f505d46db5795aeaf390066d21dce68e89",
+    "web/modules/app-source-position.js": "230057b2bf7ceee4ab110b27bbe9869ab4bd653e966d8e6877b32e579ee34682",
+    "web/modules/app-source-search.js": "22af1f16218d66f6580f7f9ba021fa7811e2013dd00d93fd7deb18ba7481e2f4",
+    "web/modules/app-state.js": "c7b661789ef3fc817ded8144d9c3886f9dc3bc9b084c22326c4288694269d967",
+    "web/modules/app-structured.js": "1d47ceb549d536f911ba7ad75c9fb9e27b9ec9ea821930a9dc5d80227fe948f3",
+    "web/modules/app-studio-system.js": "d69368763474af8e4a4e37839da7e33ab31e636c431e160bf3d1bb26f9f10d70",
+    "web/modules/app-type-templates.js": "3d9c97c4f68d341d418118e96a69a6f3b31f3eb8fc6a2aa86a0e6ee4b6922e9b",
+    "web/modules/input-impact-view.js": "282ceabc1603836a0523deeb588a00a862369095e17950ac2d9d11b8b5be0bb3",
+    "web/modules/leselang-compile-feedback.js": "e4d6ac5017ac32ac4e504d3f8f5422ad4291cf429f338254c391dc93a7844dc0",
+    "web/modules/leselang-console.js": "ee0bf24582ceec911a0553ce0231cbcbbd3bbf589b341592608ad84f046d17dd",
+    "web/modules/leselang-proposal-review.js": "52edec6b86c6c73d0f035b8362c2e3dcbe0089ff5b583ff1b652af560b7ae803",
+    "web/modules/progress-profile-feedback.js": "fb3a344aed0de2fa1bcae864f6c7088160eedf7e7d845aa63a247c1b784f36e4",
+    "web/modules/scene-source-tasks.js": "dbd60721aeb8b794dcd40850e5b442ebc26806617e9f406d25cc94a1b703ede4"
+  },
+  "node": "v24.21.0",
+  "worker": {
+    "sourceRevision": "18e6d83c0eacebb96969839f1cd5e781ce6d22a5",
+    "protocolVersion": 4,
+    "sha256": "28f54856d76851e6ed4a9d04c60f79446b1f58b2e8af8a767fd76521637779cd",
+    "bytes": 6930656
+  },
+  "before": {
+    ".viento/workspace.json": "1bce15b707707d32150e437dc542c405c2c9364e0e7dfab505fb6c4ac13e6808",
+    "assets/reference.svg": "bca3fa76d54a35d55738b725d44d37a7791b33499f876a75ebc8bebcecf80433",
+    "documents/characters/traveler.md": "482cac83dddfa2ed48c360bd6c5b2e5420a7f8ce9205e139bd9d7b2c68438c69",
+    "documents/stories/origin.md": "aad89a6b51f8eef9dee9b05d95bbb1dff3f37ec246fb886fad1d267f1029a38b",
+    "metadata/assets/cccccccc-cccc-4ccc-8ccc-cccccccccccc.json": "dab6b30722fa6cb913d3821f6450df47405d6048fa499bce3b96047e06591d59",
+    "metadata/documents/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa.json": "6ce2092d08bb050e0656cc090402a193f9c6ed89d3ca90001e438dc382f0de1a",
+    "metadata/documents/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb.json": "836aa8bc4f1901b7ec8a4a22ac81e7e91efed5ef15e982981b41991f6ec7a22a",
+    "templates/character.md": "e1b9c05235cf98857586f49874367b2484e2d7ff08d2331e86e469c933091de9",
+    "templates/story.md": "e03ad45b251ca23530f9d73d78445b8286d86d1332f0fedd04a7ad02df571cc2",
+    "workspace.json": "f71b33bcfa156a6233b59d923c9c797ba6b7e2ff3f9ecda71ce07be095d38a15"
+  },
+  "browser": "Chrome/159.0.8154.112",
+  "initialCatalog": {
+    "profile": "lese.operations",
+    "protocolVersion": 4,
+    "runtime": {
+      "id": "native-worker",
+      "profile": "lese.operations",
+      "available": true,
+      "protocolVersion": 4,
+      "sdkVersion": "0.5.2"
+    },
+    "control": {
+      "schemaVersion": 1,
+      "coverage": "incremental",
+      "snapshot": "saved-world",
+      "operations": [
+        {
+          "name": "studio.world.summary",
+          "effect": "read",
+          "available": true,
+          "unavailableReasons": []
+        },
+        {
+          "name": "studio.world.valid",
+          "effect": "read",
+          "available": true,
+          "unavailableReasons": []
+        },
+        {
+          "name": "studio.objects.page",
+          "effect": "read",
+          "available": true,
+          "unavailableReasons": []
+        },
+        {
+          "name": "studio.object.summary",
+          "effect": "read",
+          "available": true,
+          "unavailableReasons": []
+        },
+        {
+          "name": "studio.properties.page",
+          "effect": "read",
+          "available": true,
+          "unavailableReasons": []
+        },
+        {
+          "name": "studio.property.read",
+          "effect": "read",
+          "available": true,
+          "unavailableReasons": []
+        },
+        {
+          "name": "studio.property.propose_set",
+          "effect": "propose",
+          "command": "property.set",
+          "available": true,
+          "unavailableReasons": []
+        },
+        {
+          "name": "studio.animation.clips.page",
+          "effect": "read",
+          "available": true,
+          "unavailableReasons": []
+        },
+        {
+          "name": "studio.animation.clip.summary",
+          "effect": "read",
+          "available": true,
+          "unavailableReasons": []
+        },
+        {
+          "name": "studio.behavior.creation.summary",
+          "effect": "read",
+          "available": true,
+          "unavailableReasons": []
+        },
+        {
+          "name": "studio.behavior.creation.instances.page",
+          "effect": "read",
+          "available": true,
+          "unavailableReasons": []
+        },
+        {
+          "name": "studio.behavior.creation.instance.summary",
+          "effect": "read",
+          "available": true,
+          "unavailableReasons": []
+        },
+        {
+          "name": "studio.behavior.creation.sources.page",
+          "effect": "read",
+          "available": true,
+          "unavailableReasons": []
+        },
+        {
+          "name": "studio.behavior.creation.source.summary",
+          "effect": "read",
+          "available": true,
+          "unavailableReasons": []
+        },
+        {
+          "name": "studio.behavior.creation.animation.fill",
+          "effect": "pure",
+          "available": true,
+          "unavailableReasons": []
+        },
+        {
+          "name": "studio.behavior.creation.menu.assemblies.page",
+          "effect": "read",
+          "available": true,
+          "unavailableReasons": []
+        },
+        {
+          "name": "studio.behavior.creation.menu.assembly.summary",
+          "effect": "read",
+          "available": true,
+          "unavailableReasons": []
+        },
+        {
+          "name": "studio.behavior.creation.menu.members.page",
+          "effect": "read",
+          "available": true,
+          "unavailableReasons": []
+        },
+        {
+          "name": "studio.behavior.creation.menu.member.summary",
+          "effect": "read",
+          "available": true,
+          "unavailableReasons": []
+        },
+        {
+          "name": "studio.behavior.creation.menu.set_target",
+          "effect": "pure",
+          "available": true,
+          "unavailableReasons": []
+        },
+        {
+          "name": "studio.behavior.creation.menu.append",
+          "effect": "pure",
+          "available": true,
+          "unavailableReasons": []
+        },
+        {
+          "name": "studio.behavior.propose_create",
+          "effect": "propose",
+          "command": "behavior.create",
+          "available": true,
+          "unavailableReasons": []
+        },
+        {
+          "name": "studio.object.source_location",
+          "effect": "read",
+          "available": true,
+          "unavailableReasons": []
+        },
+        {
+          "name": "studio.project.capabilities.summary",
+          "effect": "read",
+          "available": true,
+          "unavailableReasons": []
+        },
+        {
+          "name": "studio.project.capabilities.page",
+          "effect": "read",
+          "available": true,
+          "unavailableReasons": []
+        },
+        {
+          "name": "studio.project.capability.summary",
+          "effect": "read",
+          "available": true,
+          "unavailableReasons": []
+        },
+        {
+          "name": "studio.behavior.creation.menu.set_values",
+          "effect": "pure",
+          "available": true,
+          "unavailableReasons": []
+        },
+        {
+          "name": "studio.behavior.creation.parameters.set",
+          "effect": "pure",
+          "available": true,
+          "unavailableReasons": []
+        },
+        {
+          "name": "studio.behavior.creation.parameters.remove",
+          "effect": "pure",
+          "available": true,
+          "unavailableReasons": []
+        },
+        {
+          "name": "studio.physics2d.creation.summary",
+          "effect": "read",
+          "available": true,
+          "unavailableReasons": []
+        },
+        {
+          "name": "studio.physics2d.creation.targets.page",
+          "effect": "read",
+          "available": true,
+          "unavailableReasons": []
+        },
+        {
+          "name": "studio.physics2d.propose_create",
+          "effect": "propose",
+          "command": "physics2d.create",
+          "available": true,
+          "unavailableReasons": []
+        }
+      ],
+      "proposals": {
+        "requestOptIn": true,
+        "maxPerRun": 1,
+        "programApply": false
+      },
+      "apply": {
+        "action": "apply",
+        "input": "proposalId",
+        "explicit": true,
+        "singleDispatch": true,
+        "unknownOutcome": "refresh-before-next-action"
+      }
+    },
+    "operations": [
+      {
+        "name": "studio.world.summary",
+        "parameters": {},
+        "result": "string",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.world.valid",
+        "parameters": {},
+        "result": "boolean",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.objects.page",
+        "parameters": {
+          "search": "string",
+          "type_ref": "string",
+          "offset": "integer"
+        },
+        "result": "string_list",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.object.summary",
+        "parameters": {
+          "object_id": "string"
+        },
+        "result": "string",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.properties.page",
+        "parameters": {
+          "object_id": "string",
+          "offset": "integer"
+        },
+        "result": "string_list",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.property.read",
+        "parameters": {
+          "object_id": "string",
+          "property_path": "string"
+        },
+        "result": "optional_string",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.property.propose_set",
+        "parameters": {
+          "object_id": "string",
+          "property_path": "string",
+          "value": "string"
+        },
+        "result": "string",
+        "capability": "studio.property.propose"
+      },
+      {
+        "name": "studio.animation.clips.page",
+        "parameters": {
+          "scene_object_id": "string",
+          "offset": "integer"
+        },
+        "result": "string_list",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.animation.clip.summary",
+        "parameters": {
+          "scene_object_id": "string",
+          "clip_id": "string"
+        },
+        "result": "string",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.behavior.creation.summary",
+        "parameters": {
+          "scene_object_id": "string"
+        },
+        "result": "string",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.behavior.creation.instances.page",
+        "parameters": {
+          "scene_object_id": "string",
+          "offset": "integer"
+        },
+        "result": "string_list",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.behavior.creation.instance.summary",
+        "parameters": {
+          "scene_object_id": "string",
+          "instance_id": "string"
+        },
+        "result": "string",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.behavior.creation.sources.page",
+        "parameters": {
+          "scene_object_id": "string",
+          "offset": "integer"
+        },
+        "result": "string_list",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.behavior.creation.source.summary",
+        "parameters": {
+          "scene_object_id": "string",
+          "source_object_id": "string"
+        },
+        "result": "string",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.behavior.creation.animation.fill",
+        "parameters": {
+          "scene_object_id": "string",
+          "parameters": "string",
+          "parameter": "string",
+          "clip_id": "string"
+        },
+        "result": "string",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.behavior.creation.menu.assemblies.page",
+        "parameters": {
+          "scene_object_id": "string",
+          "offset": "integer"
+        },
+        "result": "string_list",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.behavior.creation.menu.assembly.summary",
+        "parameters": {
+          "scene_object_id": "string",
+          "assembly_object_id": "string"
+        },
+        "result": "string",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.behavior.creation.menu.members.page",
+        "parameters": {
+          "scene_object_id": "string",
+          "assembly_object_id": "string",
+          "offset": "integer"
+        },
+        "result": "string_list",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.behavior.creation.menu.member.summary",
+        "parameters": {
+          "scene_object_id": "string",
+          "assembly_object_id": "string",
+          "member_scene_id": "string"
+        },
+        "result": "string",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.behavior.creation.menu.set_target",
+        "parameters": {
+          "scene_object_id": "string",
+          "assembly_object_id": "string",
+          "parameters": "string",
+          "item_id": "string",
+          "target_scene_id": "string"
+        },
+        "result": "string",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.behavior.creation.menu.append",
+        "parameters": {
+          "scene_object_id": "string",
+          "assembly_object_id": "string",
+          "parameters": "string",
+          "item_id": "string",
+          "label": "string",
+          "command": "string",
+          "target_scene_id": "string"
+        },
+        "result": "string",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.behavior.propose_create",
+        "parameters": {
+          "scene_object_id": "string",
+          "document_type": "string",
+          "source_path": "string",
+          "content": "string"
+        },
+        "result": "string",
+        "capability": "studio.behavior.propose"
+      },
+      {
+        "name": "studio.object.source_location",
+        "parameters": {
+          "object_id": "string",
+          "property_path": "string"
+        },
+        "result": "string",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.project.capabilities.summary",
+        "parameters": {},
+        "result": "string",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.project.capabilities.page",
+        "parameters": {
+          "offset": "integer"
+        },
+        "result": "string_list",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.project.capability.summary",
+        "parameters": {
+          "capability": "string"
+        },
+        "result": "string",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.behavior.creation.menu.set_values",
+        "parameters": {
+          "scene_object_id": "string",
+          "assembly_object_id": "string",
+          "parameters": "string",
+          "item_id": "string",
+          "values_json": "string"
+        },
+        "result": "string",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.behavior.creation.parameters.set",
+        "parameters": {
+          "scene_object_id": "string",
+          "parameters": "string",
+          "parameter": "string",
+          "value_type": "string",
+          "value": "string"
+        },
+        "result": "string",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.behavior.creation.parameters.remove",
+        "parameters": {
+          "scene_object_id": "string",
+          "parameters": "string",
+          "parameter": "string"
+        },
+        "result": "string",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.physics2d.creation.summary",
+        "parameters": {
+          "scene_object_id": "string"
+        },
+        "result": "string",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.physics2d.creation.targets.page",
+        "parameters": {
+          "scene_object_id": "string",
+          "offset": "integer"
+        },
+        "result": "string_list",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.physics2d.propose_create",
+        "parameters": {
+          "scene_object_id": "string",
+          "document_type": "string",
+          "source_path": "string",
+          "content": "string"
+        },
+        "result": "string",
+        "capability": "studio.physics2d.propose"
+      }
+    ],
+    "limits": {
+      "sourceBytes": 16384,
+      "argumentBytes": 4096,
+      "argumentTotalBytes": 16384,
+      "arguments": 8,
+      "page": 64,
+      "scalarBytes": 4096,
+      "proposals": 16,
+      "proposalTtlMs": 300000
+    }
+  },
+  "summary": {
+    "effects": 1,
+    "fuel_remaining": 9998,
+    "kind": "operation_task_run",
+    "profile": "lese.operations",
+    "result": {
+      "type": "string",
+      "value": "{\"id\":\"world:6f166b49254aab99c9229fef7baa440481a306f2cb2cf1ecadacbcfebebfc212\",\"revision\":\"sha256:e5cb180c35b9a02957af019c5d44a16a2588ec284f200ca5516e2a6fbe9f01c7\",\"name\":\"Compatibility v3\",\"objectCount\":2,\"resourceCount\":1,\"diagnosticCount\":0}"
+    },
+    "schema_version": 1
+  },
+  "motion": {
+    "operations": 22,
+    "render": [
+      {
+        "name": "studio.film.render.plan",
+        "effect": "read",
+        "available": true,
+        "unavailableReasons": []
+      },
+      {
+        "name": "studio.film.render.status",
+        "effect": "read",
+        "available": true,
+        "unavailableReasons": []
+      }
+    ],
+    "delivery": [
+      {
+        "name": "studio.film.reviews.page",
+        "effect": "read",
+        "available": true,
+        "unavailableReasons": []
+      },
+      {
+        "name": "studio.film.review.compare",
+        "effect": "read",
+        "available": true,
+        "unavailableReasons": []
+      },
+      {
+        "name": "studio.film.delivery.plan",
+        "effect": "read",
+        "available": true,
+        "unavailableReasons": []
+      }
+    ]
+  },
+  "invalidDiagnostic": "Lese失败（422：Lese compilation failed.）\n{\n  \"phase\": \"compile\",\n  \"code\": \"unknown_operation\",\n  \"operation\": \"studio.world.absent\",\n  \"span\": {\n    \"start\": 40,\n    \"end\": 59\n  },\n  \"utf16\": {\n    \"start\": 36,\n    \"end\": 55\n  }\n}",
+  "errorSelection": "studio.world.absent",
+  "review": "对象编号aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa字段名称生命字段路径/properties/field-1原文路径documents/characters/traveler.md修改前100修改后125World 来源修订sha256:e5cb180c35b9a02957af019c5d44a16a2588ec284f200ca5516e2a6fbe9f01c7对象来源修订sha256:cb0ca21f8259100aab30bf49a52bc181fe9a831b6efb15a41cec24a920a35fb8原文来源修订sha256:482cac83dddfa2ed48c360bd6c5b2e5420a7f8ce9205e139bd9d7b2c68438c69提案有效期2026-12-30T07:04:51.253Z",
+  "appliedStatus": "提案を保存しました。",
+  "applyReceipt": {
+    "status": "applied",
+    "proposalId": "e46b10f4-23e3-444b-8954-9cc8be5a1ad5",
+    "result": {
+      "status": "applied",
+      "worldId": "world:6f166b49254aab99c9229fef7baa440481a306f2cb2cf1ecadacbcfebebfc212",
+      "baseRevision": "sha256:e5cb180c35b9a02957af019c5d44a16a2588ec284f200ca5516e2a6fbe9f01c7",
+      "revision": "sha256:7402bc18fe63f99d23ed95d944a8bf6cae1227b30b3c97805491ff2cd1608c0c",
+      "proposal": {
+        "format": "viento-changeset",
+        "schemaVersion": 1,
+        "id": "proposal:58f9623b0ed6c2f02cbc13acc7eb472e0611dadb7991d1011460b950fdc615d1",
+        "worldId": "world:6f166b49254aab99c9229fef7baa440481a306f2cb2cf1ecadacbcfebebfc212",
+        "actorRef": {
+          "kind": "tool",
+          "id": "viento-leselang"
+        },
+        "baseRevision": "sha256:e5cb180c35b9a02957af019c5d44a16a2588ec284f200ca5516e2a6fbe9f01c7",
+        "commands": [
+          {
+            "id": "property.set",
+            "input": {
+              "worldId": "world:6f166b49254aab99c9229fef7baa440481a306f2cb2cf1ecadacbcfebebfc212",
+              "baseRevision": "sha256:e5cb180c35b9a02957af019c5d44a16a2588ec284f200ca5516e2a6fbe9f01c7",
+              "objectId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+              "objectRevision": "sha256:cb0ca21f8259100aab30bf49a52bc181fe9a831b6efb15a41cec24a920a35fb8",
+              "sourceRevision": "sha256:482cac83dddfa2ed48c360bd6c5b2e5420a7f8ce9205e139bd9d7b2c68438c69",
+              "propertyPath": "/properties/field-1",
+              "value": "125",
+              "actorRef": {
+                "kind": "tool",
+                "id": "viento-leselang"
+              }
+            }
+          }
+        ],
+        "preconditions": [
+          {
+            "objectId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "revision": "sha256:cb0ca21f8259100aab30bf49a52bc181fe9a831b6efb15a41cec24a920a35fb8"
+          }
+        ],
+        "affectedObjects": [
+          "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+        ],
+        "state": "proposed"
+      },
+      "change": {
+        "objectId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        "propertyPath": "/properties/field-1",
+        "sourcePath": "documents/characters/traveler.md",
+        "label": "生命",
+        "beforeValue": "100",
+        "afterValue": "125",
+        "beforeSourceRevision": "sha256:482cac83dddfa2ed48c360bd6c5b2e5420a7f8ce9205e139bd9d7b2c68438c69",
+        "afterSourceRevision": "sha256:a75059ed4b12cf933f482c2a931ebe15207794a6ccca60c8bf18735923a686cd",
+        "range": {
+          "start": 19,
+          "end": 22,
+          "unit": "utf16"
+        },
+        "beforeText": "100",
+        "afterText": "125"
+      },
+      "inverseCommand": {
+        "command": "property.set",
+        "mode": "preview",
+        "worldId": "world:6f166b49254aab99c9229fef7baa440481a306f2cb2cf1ecadacbcfebebfc212",
+        "baseRevision": "sha256:7402bc18fe63f99d23ed95d944a8bf6cae1227b30b3c97805491ff2cd1608c0c",
+        "objectId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        "objectRevision": "sha256:b63f7bad94ea9cb315951d97c802f61d7c3fd01cdfe56fe2c7fe145977299dd6",
+        "sourceRevision": "sha256:a75059ed4b12cf933f482c2a931ebe15207794a6ccca60c8bf18735923a686cd",
+        "propertyPath": "/properties/field-1",
+        "value": "100",
+        "actorRef": {
+          "kind": "tool",
+          "id": "viento-leselang"
+        }
+      }
+    }
+  },
+  "afterApply": {
+    ".viento/workspace.json": "1bce15b707707d32150e437dc542c405c2c9364e0e7dfab505fb6c4ac13e6808",
+    "assets/reference.svg": "bca3fa76d54a35d55738b725d44d37a7791b33499f876a75ebc8bebcecf80433",
+    "documents/characters/traveler.md": "a75059ed4b12cf933f482c2a931ebe15207794a6ccca60c8bf18735923a686cd",
+    "documents/stories/origin.md": "aad89a6b51f8eef9dee9b05d95bbb1dff3f37ec246fb886fad1d267f1029a38b",
+    "metadata/assets/cccccccc-cccc-4ccc-8ccc-cccccccccccc.json": "dab6b30722fa6cb913d3821f6450df47405d6048fa499bce3b96047e06591d59",
+    "metadata/documents/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa.json": "6ce2092d08bb050e0656cc090402a193f9c6ed89d3ca90001e438dc382f0de1a",
+    "metadata/documents/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb.json": "836aa8bc4f1901b7ec8a4a22ac81e7e91efed5ef15e982981b41991f6ec7a22a",
+    "templates/character.md": "e1b9c05235cf98857586f49874367b2484e2d7ff08d2331e86e469c933091de9",
+    "templates/story.md": "e03ad45b251ca23530f9d73d78445b8286d86d1332f0fedd04a7ad02df571cc2",
+    "workspace.json": "f71b33bcfa156a6233b59d923c9c797ba6b7e2ff3f9ecda71ce07be095d38a15"
+  },
+  "changed": [
+    "documents/characters/traveler.md"
+  ],
+  "after": {
+    ".viento/workspace.json": "1bce15b707707d32150e437dc542c405c2c9364e0e7dfab505fb6c4ac13e6808",
+    "assets/reference.svg": "bca3fa76d54a35d55738b725d44d37a7791b33499f876a75ebc8bebcecf80433",
+    "documents/characters/traveler.md": "a75059ed4b12cf933f482c2a931ebe15207794a6ccca60c8bf18735923a686cd",
+    "documents/stories/origin.md": "aad89a6b51f8eef9dee9b05d95bbb1dff3f37ec246fb886fad1d267f1029a38b",
+    "metadata/assets/cccccccc-cccc-4ccc-8ccc-cccccccccccc.json": "dab6b30722fa6cb913d3821f6450df47405d6048fa499bce3b96047e06591d59",
+    "metadata/documents/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa.json": "6ce2092d08bb050e0656cc090402a193f9c6ed89d3ca90001e438dc382f0de1a",
+    "metadata/documents/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb.json": "836aa8bc4f1901b7ec8a4a22ac81e7e91efed5ef15e982981b41991f6ec7a22a",
+    "templates/character.md": "e1b9c05235cf98857586f49874367b2484e2d7ff08d2331e86e469c933091de9",
+    "templates/story.md": "e03ad45b251ca23530f9d73d78445b8286d86d1332f0fedd04a7ad02df571cc2",
+    "workspace.json": "f71b33bcfa156a6233b59d923c9c797ba6b7e2ff3f9ecda71ce07be095d38a15"
+  },
+  "sourcesAfter": {
+    "engine/assembly-input-review.mjs": "8085f0d8cc678d2af4716f1ce4bb399d483464aa31746722ce26e7755dac85f4",
+    "engine/assistant-models.mjs": "1e3e9400cfc3bda895bd6ead0c4eddfbc91542131eaa72d256bddb4dc4cba166",
+    "engine/document-contract.mjs": "53cabbf6d51966a07934cdb7154e5c27b39e1653483661f994f43f797e8a5d48",
+    "engine/document-presentation.mjs": "1f0ca68e3306f4d86640b61d376a48b43a2d027fc26a43dee3fdd93f7cf61508",
+    "engine/editor-control-context.mjs": "72ceafda7a7127cdc97a5f96d54554707edd5a146b04d72035633dfedebf67eb",
+    "engine/editor-creation-paths.mjs": "fb4c4b7599cf3130f629998cf3533cf0f939654cc490ea5c1fb08b7334a5fa06",
+    "engine/editor-creation.mjs": "af8ca15e46ce2cd485108cddd35de52e383f9dac309e586375da6813ec1f89cc",
+    "engine/editor-input-map.mjs": "10a58ec7765966e68f2f08d3e82b7eacb3f135f835c70fc9df2dd8ff323e1c3e",
+    "engine/editor-input.mjs": "15ad5e3477b33a0246ae4b6c610beed82592a451b2be420cdc7b2b41e283f7b3",
+    "engine/editor-lifecycle.mjs": "d7f468ca3b77c7ea67aa04cf6eaf0685febc4034eaca08cd4bfb91dd2d572ead",
+    "engine/editor-mode.mjs": "7d691268c027e320010ad134ae6582f31eed7d0af2ca523abbde54283148dd24",
+    "engine/editor-module-ports.mjs": "4254ddce850c39ea036011a372fa2cc8c6eb453a357631b11ef2d80c434ce6c2",
+    "engine/editor-navigation-session.mjs": "7f1d679f09e746d1690d1d841537abd60e2238f604de0362177cd2666d85b6a9",
+    "engine/editor-navigation.mjs": "a7499ba4d212422e1466acb64a116ac42e495fff106f8b9e6b723d9c07ffc96b",
+    "engine/editor-preview.mjs": "ada358cbda4ccc1d1dd9eeab750443dba8794a24d678748f39cc91ba68c01498",
+    "engine/editor-reads.mjs": "d34c6c3321ab516e4c40a060a0b0ec6b466bb2ec694a554144cc349a0a9ab719",
+    "engine/editor-repair-apply.mjs": "d9edd9e7353c8dcdf63ec0229ec2d0b87c3601d05ff78782e7b3427ad0179721",
+    "engine/editor-request-errors.mjs": "b56eb4d363fcdfefb4bbecdef892201bb5acd51b6b62505aba1cf2f8abaa04d5",
+    "engine/editor-save.mjs": "20f33eeff6e999d683d68a9978f5bfe47434ab926c4a77ac31dadc42842965eb",
+    "engine/editor-scene-creation.mjs": "e1131f7518a581cfb11666169e1b575100c6cae779569403dfe117464f6bb78b",
+    "engine/editor-scene-script.mjs": "d9978c747c6106bab2fb3f61f2a316bc70dcd1c1863450eac140206471f4ee11",
+    "engine/editor-session.mjs": "7fd5f86bbb35bb0ed087104185850be7b5d943af958e630223c9437a63db78b7",
+    "engine/editor-source-cache.mjs": "bff8db82edb45d8bbcc96dbb4d187248a830575134c07169c6820e1517dcb5d2",
+    "engine/editor-source-ports.mjs": "3d1b118664698f65d23cb323ebe1418d2119a37ef1100a65befa4dfd05d7346a",
+    "engine/editor-source.mjs": "0d662f6d3c8bc82cb97db8d637e19573df9e6fe1b82b4673684e81081842b49b",
+    "engine/editor-view.mjs": "802047773bd4d213a63e587834299b14140c6aaa2184fee607085e015b042997",
+    "engine/editor-workspace.mjs": "23fa32a901484cb11bec0a6ba2872add95c6ed4062cbaf20ce87d22bff1a7507",
+    "engine/input-action-review.mjs": "5ad0214bec420f262b8092909b7254660c4bbc7267c91e87a4eeb5fb9675d85f",
+    "engine/input-map-creation-review.mjs": "64f679f6fc55c811bf535a94310aeb7ed23d571924896d359831bfe2a62c6053",
+    "engine/input-map-review.mjs": "24b91cd35c066d1de1b4c9203cb4ee6e190dc3ee6196bb7a34e694f76733f97b",
+    "engine/leselang-assistant.mjs": "0065df381e4dcc129c809c9cea9c71a933cfc7d3c98e0c73ac0696edffa11fbd",
+    "engine/leselang-control-session.mjs": "e82d9a1c1c58228fc1044c8d22ef589aeab775d8d007e3e7f50c9c2f051b0124",
+    "engine/leselang-control.mjs": "8d6c11da2c9e95c84881f916a384aa2c72c890fe71376cc0ffe6db23d6a4c036",
+    "engine/leselang-operations.mjs": "c598db5afe9f33a4ca577b161acdb6cdfd063aca7eb8fbee606505fb77140d11",
+    "engine/leselang-progress-control.mjs": "ed4c7e03f5cae99cc9b4b603140187144dbd8a2e72c704097a1da69ef2100b7b",
+    "engine/leselang-property-draft.mjs": "43e489624eebdf3d1cf22b53f282094f18a61d1c2d49bc50e31d7e82f21b3b4f",
+    "engine/leselang-scopes.mjs": "3a61c6eb1b659aa5f29b364adb702abe5c80d84c416eeaa9426c5f8941c7f3c0",
+    "engine/leselang-values.mjs": "3ca6ec754e7651a94323f4cbb910810b0402a200a8173798ddb54c1d84c84d5f",
+    "engine/leselang-workload-inspection.mjs": "8fe2517bb29d0d13b342ddf332e4897069cabf48e3234fe133be94e2f282daec",
+    "engine/project-build-contract.mjs": "dc6935b2a24c5a1b365bcc8b29bb7000dcec2ff502045173a10ff85a5a5716c2",
+    "engine/resource-package.mjs": "fe7eee206331ec6d5dd16c90e76474b1483742e1796921392529b9521db4ac92",
+    "engine/scene-animation-creation-contract.mjs": "19e2f945e931efae0ae7fae5196666bb8f33cc1aaf8dac407476e73813653a45",
+    "engine/scene-animation-directory.mjs": "eb91c83d690fbf0076e47a7c9444d793f060e4ee15ecc7d8b340f6dd49ceb82c",
+    "engine/scene-animation-targets.mjs": "5985b21e2bdc181c663c81d1a538fd6a759409e9cd506e4724ee0bd587ca2cd3",
+    "engine/scene-animation-usage.mjs": "0eeca76ea7a3b3742ba35609c2bd960f52bb8ef300bc8dbe8bda017b130ec4b6",
+    "engine/scene-audio-creation-contract.mjs": "c520144e9025982685046d7d7679d2ed7796bd7d57cef840ab3a97903317abf1",
+    "engine/scene-audio-directory.mjs": "7c41d2c60f1d5cfa6e652a4168f9f33b3271c26c91de5432dfde308bfcfbacff",
+    "engine/scene-audio-usage.mjs": "68319a354a74e850620d77b12f98db297f6d4ed0feda148b4ec77d53794aad00",
+    "engine/scene-author-document-contract.mjs": "3fb0867d9624bb3705c475c31cd805e9508f76c8a63afcb5a2eedfea89ed26a6",
+    "engine/scene-behavior-authoring-contract.mjs": "328e9d5fa29a8257ed333c871d6ac34dbe54f579e13884b359a22c76c9d9cb6b",
+    "engine/scene-behavior-creation-contract.mjs": "c2ae49d7ba16d33a67af6faea23c44bf42a5108dc86297504e2badb24d4a8d65",
+    "engine/scene-behavior-directory.mjs": "51ce505e317ee114ec8d7531b63a25842a3ee01eab42dbac85132df4540edce0",
+    "engine/scene-behavior-reference-directory.mjs": "040ae7f2b03ef11321efc934781ab95c2033ee40b7669262e295bf35b7313faf",
+    "engine/scene-physics2d-creation-contract.mjs": "06b792d093cc48d47011f49950dbe855cec61a8ecf67d8aed73dff7f4b50a7a9",
+    "engine/scene-physics2d-space.mjs": "2acb5de0fffcd6b4496dd4e3da092afa7c8355cf1e257edb14646687a5df2bc2",
+    "engine/scene-physics2d-targets.mjs": "6cbb847621ccc7ff4bce65d68676d54fa487d859feee58408a5f9e2143830534",
+    "engine/script-usage.mjs": "61f74b8a3aaa06c4b672faa5db88aa36efd930d2d3fb247338a7ce60adfee03e",
+    "engine/studio-core.mjs": "f252efb7c3efce9923150214456e4b0d93e84e9d6c07b0305a29e0fa93149bee",
+    "engine/world-command-contract.mjs": "2df60945ed6dfd07cb75f5a738628aeeb5ac6124d9aa390f1396051f11482571",
+    "engine/world-property-review.mjs": "88ea757bcce5148d739d6575d6223a0870a6ba7c682bbd907edff75f278546c6",
+    "scripts/adapters/node-world-projection.mjs": "b10f8b80e3e11592d108c53d8285e6b7340888162ae924ce45792b11c0be8ffd",
+    "scripts/adapters/node-world-snapshot.mjs": "14fb891bf4e83a2557fe91f5df217ef5810eeba246fa6a972860e65e4a16f938",
+    "scripts/lib/doc-api-contract.mjs": "fb0333e2d1523f7d3c8eaff8858e895feacd74e61bd6924fa6f1a80910896b1c",
+    "scripts/lib/doc-api-service.mjs": "9d632b79cd365bc55842ac4b40da8133ad2fbb1556776fde83a8f0d412216528",
+    "scripts/lib/doc-server-routes.mjs": "8902f7a81bc4f45d752bb1422800a338d349f2c0b857000afa82cd0b536f1fd5",
+    "scripts/lib/editor-inspection-host.mjs": "20e52c5fa40dab0c064fc47e8b0d1dec8502396a0121c8fe64e5ec68789b7a67",
+    "scripts/lib/film-http-routes.mjs": "5fdb991dac5f4a77e02252b29643c1ea4d839447b1ace51e736b55af7ef082f2",
+    "scripts/lib/http-files.mjs": "2dca2081cdfe10d529eea3c554fbfc6ba21c7c0809bfca53e87eabec1d6a6078",
+    "scripts/lib/http-json.mjs": "49686c639320d6fc8a75422822032bc63e3369e91e2cbcad641d7517606441bd",
+    "scripts/lib/http-response.mjs": "a509feb69cb1da46ad58ce58a8bf1e11f2059e733701e7d4611a290339726ff1",
+    "scripts/lib/http-route-table.mjs": "9561c74721f075f11e9298401b0d9b8bb5b622404fc5e426cd50a7eb6d4e11a4",
+    "scripts/lib/leselang-assistant.mjs": "d8cf4da0c2caac541d1df483cfbda027c653ab56941fc38612e39b36ae150c4d",
+    "scripts/lib/leselang-execution.mjs": "5457641ead0a633f88f3c951b1577c95950cee54d347c92629db29651a2870ea",
+    "scripts/lib/leselang-http-routes.mjs": "207bab2921181e78a2aa408cb62ce474c70cc8d13b25cbb853990a0ae6533526",
+    "scripts/lib/leselang-progress-service.mjs": "0db805048d938c1ecc6f6cb5eb01edb3f8c475dbf49d8f6bd8b731ef5990f0d7",
+    "scripts/lib/leselang-property-draft.mjs": "d716908dfe14d81675e1e5d3ca5311130ebd0c47a18c6b08d1ddebd8d25b046f",
+    "scripts/lib/leselang-runtime.mjs": "1c86dbdbe2fc101e1930a5e30521d889d52c20477c016ae2da95ffea52200191",
+    "scripts/lib/leselang-service.mjs": "2a7783d9e5b6b7870c1c17a5eae1ed1ef0d075ce8acd98a043bd127dd4941412",
+    "scripts/lib/leselang-task-service.mjs": "4f7be99ea4e900fee7b16b22db397a0c7ddf9faceac0a7d7f420cc5fee5b9c7c",
+    "scripts/lib/leselang-tool.mjs": "1d179d7d6aa2fd053b90ed17249092a07f4e431e011cd824ec4c9fe0c8d6675b",
+    "scripts/lib/leselang-world-scopes.mjs": "79cce9ba7940dc8d23e2f5201719eb184bfeffd5c3211dee90d0a9b9b615de68",
+    "scripts/lib/local-editor-request.mjs": "7d4585cde681bdc31781335821c3c6a4d6000023a704cd31165b37617ee3421d",
+    "scripts/lib/project-build-http.mjs": "46b70902bf295bdfb68f1cf1e6748357a5b74c2551ccbadf6661d45501347676",
+    "scripts/lib/scene-editor-http.mjs": "4b82856dcfd34b5ac186376cafeae1edbe99cc0ae4ff0b5c2076af3c23a938f3",
+    "scripts/lib/scene-inspection-http.mjs": "64f16c921373d91309b7ce4085f7edfc04a78a68cd8ef944e12c388997d1d6cf",
+    "scripts/lib/studio-world-read-services.mjs": "333a1f9838587e685cfbd685348bbdaf50e38c1a0352acce0754d74268fe1618",
+    "scripts/lib/world-http-routes.mjs": "f51987d8acf0df1ca342b0c234b25107d284a6db7c0826277b341e4d56e35bd6",
+    "scripts/lib/world-snapshot-reader.mjs": "2a1dbcd4c1c75d4140b862f471b8221fb23f14193fb2a0b77e7923894602b61f",
+    "scripts/tests/helpers/browser-module-inputs.mjs": "8acd88c8306fe680e4a8ac944e41c69b43693803599f39eded9c677b7aa3294d",
+    "scripts/tests/helpers/build-panel-sources.mjs": "1ec6f9d79470abbf52ebb9240f24ddbeb0ab00e0a264b7cd3521c263f9aafde0",
+    "scripts/tests/helpers/editor-host-inputs.mjs": "11a0cd9a95a29e6d4ec19a08b64d233d0029ac3793f5f0775502e0dce8c9771e",
+    "scripts/tests/helpers/module-boundaries.mjs": "221aa64c45e77cd6a6b3b7674c43162527775b936291e5738341eec006c23e65",
+    "scripts/tests/helpers/source-references.mjs": "c5084efac3040511133df18e267dd46599f5c4358a88afd88dfe9e0b91b028e7",
+    "scripts/tests/leselang-control-smoke.mjs": "6b2de5d23a1682c4974b306fbe49b6db86de7860e6dd7d07fd37dc482ee5c3ea",
+    "scripts/vendor/leselang/operations/index.js": "4cf9f2ded5c3ee58086351a91119d2c8e14bd4522125ff258f0be59345b3cb51",
+    "scripts/vendor/leselang/provenance.json": "eee08ab39dfd1a8e57f0ddf0e0faeacb996b25e781000570679220f057567b55",
+    "web/i18n/diagnostics.js": "7e36abec6da52886c3bd844b40653323a79b6f045a43a562c965011944423f44",
+    "web/i18n/en.js": "627b58bfb6e39d4388c7297514fcd84f2cb41af4637ab6b458212c997ccea5f8",
+    "web/i18n/index.js": "74c86ed56017e915280972d1bceb0e06574b9dadaad73e92b4bb09a3c7017567",
+    "web/i18n/ja.js": "b62beba88f9c8db24ac7b2ea2f7de4772c9cc0a7bb4ef7cdfc1d985578f8d293",
+    "web/leselang-control.css": "0a8d5c1da8a7911f8df5a9651b9f89128483a1e1f9f9f59707e9b44ba60565e1",
+    "web/modules/app-animation-state-script-source.js": "8f991023f59183edf24ad8565c8383fccc78973820b55d060b0da51b9073d62e",
+    "web/modules/app-api-auth.js": "c479fd6bf3c7fda8d7fd2df9b9f06f3cc92e385afc366f48926823ed0603a0e6",
+    "web/modules/app-behavior-source.js": "a96a1b1d63898f6de3228d611bb7e72be6e2fbe48a021de7b0284742f64e0863",
+    "web/modules/app-build-repair.js": "f17b2f06f48b4bb48e7c2f7b8cd488ab0a32019a46b2f8060acc0f7541a90bb7",
+    "web/modules/app-doc-service.js": "aa98a137dc81265ece9f692ba070972a62bd34e8722c983ece1f97407f79d368",
+    "web/modules/app-document-create.js": "98aafc6b7c736ab2996a003208c290f6af3496201edcfe12e820d1cf6be41c06",
+    "web/modules/app-document-directory.js": "3879559d7a5ef0009199a9c1fb863f439945962f9ea2576742fb172f48ee8b50",
+    "web/modules/app-document-list.js": "ad3648ed650e72c7b37fc196b419bd21d2198fa24eafef7120e7f7660e78957d",
+    "web/modules/app-document-view.js": "79efe47a4477f12b6834108ff58cf987cf11a977d92882610cf60a574078b0c9",
+    "web/modules/app-editor-diagnostics.js": "ee70ccaa8c4f066d3853fb96b58ab8a920b3300277ec7f8c6a1cc155aac3b071",
+    "web/modules/app-editor-events.js": "573d7f7ab5c47e4adba448329a0aa5b9439215838031cd6f294d65b0d88dd901",
+    "web/modules/app-editor-feedback.js": "ec8c85301e7901c3506c10b3a51e89be68b3e163072c314b4f0010ec09f9ca7b",
+    "web/modules/app-editor-history.js": "f6df5496924d4057ec3cf1335cc5b1ca3b7601382fb3a67aaf0b0b878d00b2ae",
+    "web/modules/app-editor-input.js": "325bc96fa281b453975cb4bc658388a606dc7ccf6a2b4c933c15c27087d04a26",
+    "web/modules/app-editor-labels.js": "1dfc754d1e1d1338d4223b141cc7ab9282a3e6272a6b9e86d9baaefcf5f748ea",
+    "web/modules/app-editor-mode.js": "82afa408285c7915f9552f0d666e2a1ff63a75c94f94c3d27c726a3b4784a01d",
+    "web/modules/app-editor-navigation.js": "fb5a6acbc891abe3c821f0ff4d4067973bd4fca97c71921b9777b23e61f46249",
+    "web/modules/app-editor-save-feedback.js": "62027dfd1afeee02ef28d18ecfde276ef5c9cb9aff5bf0fbd2248eca03faf2e6",
+    "web/modules/app-editor-scene.js": "2998b2f5bb6a76f22ea3aeb272103905af9314653b7b0a11e4f0d2c1759593d6",
+    "web/modules/app-editor-shortcuts.js": "893c9069ad3eb018c61dd7b3059ff0439c7685d47e885e7c3768e9d90a271490",
+    "web/modules/app-editor-source-tools.js": "6408638e1d36ee3264f9501b4cda767050aa7feb70c17e9972f814ba74fbe1d8",
+    "web/modules/app-editor-source.js": "86936378fee26064b20c44e059def350d406d7adde3f7fcbcfdcb3c6e501cd29",
+    "web/modules/app-editor-view.js": "5955f7c266f19fa0e88ab60853bab1726edb106a3b30a28c20470e71e361291a",
+    "web/modules/app-film-episode.js": "75e734f39a40ee9b77deaa618edddd03112294233c0497debd33cf9260cf5437",
+    "web/modules/app-helpers.js": "1c9e680e73024ed1ce0b46ebf0e053dc3ee1dccd7f07b2cb06ff3949278bcfba",
+    "web/modules/app-index-load.js": "3cdc7a38f2baf91d23f3c1c2b8b609353945390f908081270cda7f6d0ea9f8af",
+    "web/modules/app-keyboard.js": "1df6c3835ecf79315863da963e5b673dacd4be964e9adde3e448154837e89693",
+    "web/modules/app-leselang-control.js": "623f48a836bc2c3100963c76f957e01043b7ddcef71530adf145032ce74ad718",
+    "web/modules/app-native-text.js": "04f52aacc8b1811b19de13b657eb168f3a88c3865f8a885929a7ea6b78f98c14",
+    "web/modules/app-render.js": "9fb6a3244a28ae18932d05d887a1d61eb156d6b6775ac3d8ffe0a23c31ddb8b5",
+    "web/modules/app-request-labels.js": "1c85c6b0e47f9c11ccaae4ae12145098eb58f486691092722babe5f9111956fd",
+    "web/modules/app-runtime.js": "487ecf41ca9378ed6f8177de7b529645f9d12d3ecf72bff8aa166f06a5a9cc32",
+    "web/modules/app-scene-animation-source.js": "4db6bee2f660422240bb6833449ad0e00b54c99a1c79b42636f87c2e61233c06",
+    "web/modules/app-scene-audio-media.js": "6648b6145a0fc9f2470e96f59283856448557ea87e36a8b3e53df1c893e25c88",
+    "web/modules/app-scene-audio-source.js": "6510dd042290e942ff86a3b7fe4c7c0df9b7683f11e98e47b3c6c9b8bc7257af",
+    "web/modules/app-scene-inspection.js": "439fdb6d7854ae404a4cddb116cd7d1ea0e870678973145c2cb6fec2e028026c",
+    "web/modules/app-scene-physics2d-source.js": "d5ebde8d42763b664321083f80bdf9cd7665967aa385f4a3d0583f8be2b67213",
+    "web/modules/app-scene-script-return-host.js": "701d1f9958a12b53d005451377f08af19ea27d6866609d1e917154e34473a0cb",
+    "web/modules/app-scene-source-tools.js": "2b9a0235574a1f4b3ed1c359666f80494d863f9cd2646012ba5778a51e80c00d",
+    "web/modules/app-script-usage-source.js": "9846c4734068af0643789ff446af1374783f6fcfcbb999c8be77aaed15128203",
+    "web/modules/app-services.js": "cbfabb927bd92e31f951d90df302a6e5aedd7a1cb86916c56e527ca44b6fe188",
+    "web/modules/app-source-diagnostic.js": "cdc4591683d33801f1ef0ccd84c59412d8a2769a954a9db40f772dd5982834f6",
+    "web/modules/app-source-history.js": "ce46e83c0dc3fbcc03fdee1bae2006926311a61bc650e679ba65705719378fc4",
+    "web/modules/app-source-indentation.js": "51bcb2a1e7cc0762fbf62cfd872682f505d46db5795aeaf390066d21dce68e89",
+    "web/modules/app-source-position.js": "230057b2bf7ceee4ab110b27bbe9869ab4bd653e966d8e6877b32e579ee34682",
+    "web/modules/app-source-search.js": "22af1f16218d66f6580f7f9ba021fa7811e2013dd00d93fd7deb18ba7481e2f4",
+    "web/modules/app-state.js": "c7b661789ef3fc817ded8144d9c3886f9dc3bc9b084c22326c4288694269d967",
+    "web/modules/app-structured.js": "1d47ceb549d536f911ba7ad75c9fb9e27b9ec9ea821930a9dc5d80227fe948f3",
+    "web/modules/app-studio-system.js": "d69368763474af8e4a4e37839da7e33ab31e636c431e160bf3d1bb26f9f10d70",
+    "web/modules/app-type-templates.js": "3d9c97c4f68d341d418118e96a69a6f3b31f3eb8fc6a2aa86a0e6ee4b6922e9b",
+    "web/modules/input-impact-view.js": "282ceabc1603836a0523deeb588a00a862369095e17950ac2d9d11b8b5be0bb3",
+    "web/modules/leselang-compile-feedback.js": "e4d6ac5017ac32ac4e504d3f8f5422ad4291cf429f338254c391dc93a7844dc0",
+    "web/modules/leselang-console.js": "ee0bf24582ceec911a0553ce0231cbcbbd3bbf589b341592608ad84f046d17dd",
+    "web/modules/leselang-proposal-review.js": "52edec6b86c6c73d0f035b8362c2e3dcbe0089ff5b583ff1b652af560b7ae803",
+    "web/modules/progress-profile-feedback.js": "fb3a344aed0de2fa1bcae864f6c7088160eedf7e7d845aa63a247c1b784f36e4",
+    "web/modules/scene-source-tasks.js": "dbd60721aeb8b794dcd40850e5b442ebc26806617e9f406d25cc94a1b703ede4"
+  },
+  "finishedAt": "2026-12-30T06:59:54.959Z"
+}

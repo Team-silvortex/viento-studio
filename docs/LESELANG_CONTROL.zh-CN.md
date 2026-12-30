@@ -1,6 +1,8 @@
 # 用 LeseLang 控制 Studio
 
-当前工作树使用 **LeseLang 0.5.1**。在编辑器打开 **Lese 控制**，已保存的 World 信息旁会显示 SDK 版本。桌面应用版本、SDK 版本、worker 协议版本分别管理。程序由独立的 Rust 编译器和虚拟机执行。游戏行为仍由 Godot GDScript 或 Bevy Rust 承担。
+> **2026-12-30 版本说明**　Studio 0.4.7 使用 [LeseLang 0.5.2](test-results/leselang-0.5.2/README.md)。请按[当前准备指南](LESELANG_CONTROL.md#prepare-the-local-execution-tool)使用实现修订 `18e6d83c0eacebb96969839f1cd5e781ce6d22a5` 构建 worker，保留旧缓存即可。下文保留 0.5.1 时的操作记录。
+
+当时的工作树使用 **LeseLang 0.5.1**。在编辑器打开 **Lese 控制**，已保存的 World 信息旁会显示 SDK 版本。桌面应用版本、SDK 版本、worker 协议版本分别管理。程序由独立的 Rust 编译器和虚拟机执行。游戏行为仍由 Godot GDScript 或 Bevy Rust 承担。
 
 使用默认版本目录时，编译器会报告未知操作、参数类型不匹配及部分编译限制。控制台在草稿中选中有位置的错误，保留用户输入。CLI 和 HTTP 的首条诊断中，`span` 是 UTF-8 字节范围，`utf16` 是编辑器使用的 UTF-16 码元范围，均从零开始、右端不含。只提供原因的诊断不会移动选区。外部指定的 worker 版本未知，沿用基础协议 4。
 

@@ -419,9 +419,10 @@ test('template loading: changing a new draft extension refreshes media parsing a
 });
 
 async function projectHarness(content, apply = async () => {}, save = async () => {}) {
-  let configuration = { workspace: { name: '测试作品' }, revision: 'one', warnings: [], entries: [{
+  const entries = Array.isArray(content) ? content : [{
     type: { id: 'character', label: '角色', directory: 'characters', parserProfile: 'structured' }, format: 'md', content,
-  }] };
+  }];
+  let configuration = { workspace: { name: '测试作品' }, revision: 'one', warnings: entries.map(entry => entry.problem).filter(Boolean), entries };
   const writes = [];
   let busy = false;
   const harness = await dialogHarness('app-project-settings', {
@@ -493,6 +494,175 @@ test('type settings distinguish creation from editing and retain a rejected new 
   assert.equal(writes.length, 3);
 });
 
+test('template preview confirms parsing without promising that a new type can be saved', async () => {
+  const { element, writes } = await projectHarness('# 角色\n');
+  element('projectTypeAdd').click();
+  element('projectTypeLabel').value = '自定义角色';
+  // A template can parse even if its type ID or directory is already taken.
+  for (const [id, directory] of [['character', 'custom'], ['custom', 'characters']]) {
+    element('projectTypeId').value = id;
+    element('projectTypeDirectory').value = directory;
+    element('projectTypeForm').dispatch('input');
+    element('projectTemplatePreview').click(); await flushDialogs();
+    assert.equal(element('projectTemplatePreviewPanel').hidden, false);
+    assert.equal(element('projectSettingsMessage').textContent, '模板解析通过。');
+    assert.equal(element('projectSettingsDialog').dataset.dirty, 'true');
+  }
+  assert.deepEqual(writes.map(({ action }) => action), ['preview', 'preview']);
+});
+
+const unreadStory = {
+  type: { id: 'story', label: '故事', directory: 'stories', parserProfile: 'prose', template: 'story.md' },
+  format: 'md', content: '', problem: '类型“故事”的模板不可用：模板超过 1 MB',
+};
+
+test('unread template: preview and declining a keyboard save keep the problem, selection and draft', async () => {
+  const { element, runtime, document, writes, isBusy } = await projectHarness([unreadStory]);
+  const label = element('projectTypeLabel'), message = element('projectSettingsMessage'), prompts = [];
+  assert.equal(message.textContent, unreadStory.problem);
+  label.value = '短篇'; label.dispatch('input', { bubbles: true });
+  element('projectTemplatePreview').click(); await flushDialogs();
+  assert.match(message.textContent, /模板超过 1 MB/);
+  assert.match(message.textContent, /空白草稿解析通过.*替换原模板/);
+  assert.equal(message.classList.contains('is-warning'), true);
+  runtime.window.confirm = text => {
+    prompts.push(text); document.body.focus(); label.setSelectionRange(0, 0); return false;
+  };
+  label.focus(); label.setSelectionRange(1, 2);
+  label.dispatch('keydown', { key: 's', ctrlKey: true, bubbles: true }); await flushDialogs();
+  assert.equal(prompts.length, 1);
+  assert.match(prompts[0], /模板超过 1 MB[\s\S]+空白模板.*story/);
+  assert.deepEqual(writes.map(w => w.action), ['preview']);
+  assert.equal(element('projectTemplatePreviewPanel').hidden, false);
+  assert.equal(element('projectSettingsDialog').dataset.dirty, 'true');
+  assert.equal(label.value, '短篇');
+  assert.equal(document.activeElement === label, true);
+  assert.deepEqual([label.selectionStart, label.selectionEnd], [1, 2]);
+  assert.equal(isBusy(), false);
+  label.value = '故事集'; label.dispatch('input', { bubbles: true });
+  assert.equal(message.textContent, unreadStory.problem);
+  const button = element('projectTemplateSave');
+  button.focus(); element('projectTypeForm').requestSubmit(); await flushDialogs();
+  assert.equal(document.activeElement === button, true);
+  assert.deepEqual(writes.map(w => w.action), ['preview']);
+});
+
+test('unread template: explicit replacement needs fresh approval on retry and a confirmed repair clears the warning', async () => {
+  let attempts = 0;
+  const { element, runtime, writes } = await projectHarness([unreadStory], undefined, async () => {
+    if (++attempts === 1) throw new Error('保存未完成');
+  });
+  const body = element('projectTemplateContent'), form = element('projectTypeForm'), prompts = [];
+  runtime.window.confirm = text => { prompts.push(text); return prompts.length !== 2; };
+  body.value = '# 替换正文\n'; body.dispatch('input', { bubbles: true });
+  form.requestSubmit(); await flushDialogs();
+  assert.match(prompts[0], /当前正文.*story/);
+  assert.match(element('projectSettingsMessage').textContent, /模板超过 1 MB[\s\S]+保存未完成/);
+  assert.equal(body.value, '# 替换正文\n');
+  assert.equal(element('projectSettingsDialog').dataset.dirty, 'true');
+  body.value = ''; body.dispatch('input', { bubbles: true });
+  form.requestSubmit(); await flushDialogs();
+  assert.equal(writes.length, 1);
+  assert.match(prompts[1], /空白模板.*story/);
+  form.requestSubmit(); await flushDialogs();
+  assert.equal(prompts.length, 3);
+  assert.deepEqual(writes.map(w => [w.type.id, w.content, w.revision]), [['story', '# 替换正文\n', 'one'], ['story', '', 'one']]);
+  assert.doesNotMatch(element('projectSettingsMessage').textContent, /不可用/);
+  form.requestSubmit(); await flushDialogs();
+  assert.equal(prompts.length, 3, 'a verified empty template has no read problem');
+  assert.equal(writes.at(-1).revision, 'next');
+});
+
+test('unread template: confirmation cannot move to another type or changed text', async () => {
+  const other = { ...unreadStory, type: { ...unreadStory.type, id: 'note', label: '札记', template: 'note.md' },
+    problem: '类型“札记”的模板不可用：模板文件缺失' };
+  const { element, runtime, writes } = await projectHarness([unreadStory, other]);
+  const list = element('projectTypeList'), form = element('projectTypeForm'), body = element('projectTemplateContent');
+  const prompts = [];
+  runtime.window.confirm = text => {
+    prompts.push(text);
+    if (prompts.length === 1) { list.value = 'note'; list.dispatch('change'); }
+    else if (prompts.length === 2) { body.value = '刚改的正文'; body.dispatch('input', { bubbles: true }); }
+    return true;
+  };
+  form.requestSubmit(); await flushDialogs();
+  form.requestSubmit(); await flushDialogs();
+  assert.deepEqual(writes, []);
+  assert.match(prompts[0], /story/);
+  assert.match(prompts[1], /note/);
+  assert.equal(element('projectSettingsMessage').textContent, other.problem);
+  form.requestSubmit(); await flushDialogs();
+  assert.equal(prompts.length, 3);
+  assert.deepEqual(writes.map(w => [w.type.id, w.content]), [['note', '刚改的正文']]);
+});
+
+test('unread template: a failed readback keeps the proposed repair visible and requires a new decision', async () => {
+  const { element, runtime } = await projectHarness([unreadStory]);
+  const form = element('projectTypeForm'), body = element('projectTemplateContent');
+  const config = await runtime.requestProject(), prompts = [], saved = [];
+  runtime.requestProject = async (action, value) => {
+    saved.push([action, value.revision, value.content]);
+    return { ...config, revision: 'next', preview: {} };
+  };
+  runtime.window.confirm = text => { prompts.push(text); return prompts.length === 1; };
+  body.value = '修复正文'; body.dispatch('input', { bubbles: true });
+  form.requestSubmit(); await flushDialogs();
+  assert.equal(body.value, '修复正文');
+  assert.equal(element('projectSettingsDialog').dataset.dirty, 'true');
+  assert.equal(element('projectSettingsMessage').textContent, unreadStory.problem);
+  form.requestSubmit(); await flushDialogs();
+  assert.equal(prompts.length, 2);
+  assert.deepEqual(saved, [['save', 'one', '修复正文']]);
+});
+
+test('unread template: clearing the body after a failed readback cannot silently discard the empty draft', async () => {
+  const { element, runtime } = await projectHarness([{ ...unreadStory, content: '第一稿', problem: '' },
+    { type: { ...unreadStory.type, id: 'note', label: '笔记' }, format: 'md', content: '另一篇' }]);
+  const config = await runtime.requestProject(), prompts = [], saved = [];
+  runtime.requestProject = async (action, value) => {
+    saved.push([action, value.revision, value.content]);
+    const result = saved.length === 1 ? unreadStory : { ...unreadStory, problem: '', content: value.content };
+    return { ...config, revision: 'next', entries: [result, config.entries[1]], preview: {} };
+  };
+  const dialog = element('projectSettingsDialog'), body = element('projectTemplateContent');
+  const list = element('projectTypeList'), cancel = element('projectTypeCancel');
+  runtime.window.confirm = text => { prompts.push(text); return false; };
+  body.value = '第二稿'; body.dispatch('input', { bubbles: true });
+  body.dispatch('keydown', { key: 's', ctrlKey: true, bubbles: true }); await flushDialogs();
+  assert.equal(body.value, '第二稿');
+  body.value = ''; body.dispatch('input', { bubbles: true });
+  assert.equal(dialog.dataset.dirty, 'true');
+  assert.equal(cancel.hidden, false);
+  list.value = 'note'; list.dispatch('change');
+  assert.equal(list.value, 'story');
+  dialog.dispatch('cancel'); await flushDialogs();
+  assert.equal(dialog.open, true);
+  assert.equal(body.value, '');
+  assert.equal(prompts.length, 2);
+  for (const prompt of prompts) assert.match(prompt, /确定丢弃/);
+  assert.deepEqual(saved, [['save', 'one', '第二稿']]);
+  runtime.window.confirm = text => { prompts.push(text); return true; };
+  element('projectTypeForm').requestSubmit(); await flushDialogs();
+  assert.match(prompts.at(-1), /空白模板/);
+  assert.deepEqual(saved.at(-1), ['save', 'next', '']);
+  assert.equal(dialog.dataset.dirty, 'false');
+  assert.equal(cancel.hidden, true);
+});
+
+test('unread template: a readable parse error can still be corrected without a replacement prompt', async () => {
+  const { element, runtime, writes } = await projectHarness([{
+    ...unreadStory, format: 'json', content: '{', problem: '类型“故事”的模板不可用：模板解析失败',
+  }]);
+  const body = element('projectTemplateContent');
+  assert.equal(body.value, '{');
+  let prompts = 0;
+  runtime.window.confirm = () => { prompts++; return false; };
+  body.value = '{}'; body.dispatch('input', { bubbles: true });
+  element('projectTypeForm').requestSubmit(); await flushDialogs();
+  assert.equal(prompts, 0);
+  assert.deepEqual(writes.map(w => [w.action, w.type.id, w.content]), [['save', 'story', '{}']]);
+});
+
 test('template preview and save retain original BOM and line endings when only its label changes', async () => {
   const original = '\uFEFF# 角色\r\n\r\n姓名：\r\n背景：\r尾行\n';
   const { element, writes } = await projectHarness(original);
@@ -505,6 +675,125 @@ test('template preview and save retain original BOM and line endings when only i
   element('projectTemplateContent').value = element('projectTemplateContent').value.replace('姓名：', '姓名：风');
   element('projectTypeForm').requestSubmit(); await flushDialogs();
   assert.equal(writes.at(-1).content, original.replace('姓名：', '姓名：风'));
+});
+
+test('template undo after a save uses the initial endings and the new project revision', async () => {
+  const original = '\uFEFF标题\n晨光\r\n终章\n';
+  const { element, writes } = await projectHarness(original);
+  const editor = element('projectTemplateContent'), form = element('projectTypeForm');
+  const before = editor.value;
+  editor.value = before.replace('晨光', '月光');
+  editor.dispatch('input', { bubbles: true });
+  form.requestSubmit(); await flushDialogs();
+  assert.equal(writes[0].content, original.replace('晨光\r\n', '月光\n'));
+  editor.value = before; editor.dispatch('input', { bubbles: true });
+  assert.equal(element('projectSettingsDialog').dataset.dirty, 'true');
+  element('projectTemplatePreview').click(); await flushDialogs();
+  form.requestSubmit(); await flushDialogs();
+  assert.deepEqual(writes.map(entry => entry.revision), ['one', 'next', 'next']);
+  assert.equal(writes[1].content, original);
+  assert.equal(writes[2].content, original);
+  assert.equal(element('projectSettingsDialog').dataset.dirty, 'false');
+});
+
+test('template preview and save feedback describes only the draft that produced it', async () => {
+  const { element, writes } = await projectHarness('# 初稿\n');
+  const body = element('projectTemplateContent'), message = element('projectSettingsMessage');
+  const preview = element('projectTemplatePreviewPanel'), form = element('projectTypeForm');
+  element('projectTemplatePreview').click(); await flushDialogs();
+  assert.match(message.textContent, /解析通过/); assert.equal(preview.hidden, false);
+  body.value += '新的一行'; form.dispatch('input');
+  assert.equal(preview.hidden, true); assert.doesNotMatch(message.textContent, /解析通过/);
+  assert.equal(element('projectSettingsDialog').dataset.dirty, 'true');
+  form.requestSubmit(); await flushDialogs();
+  assert.match(message.textContent, /已保存/);
+  body.value += '。'; form.dispatch('input');
+  assert.equal(preview.hidden, true); assert.doesNotMatch(message.textContent, /已保存/);
+  assert.equal(element('projectSettingsDialog').dataset.dirty, 'true');
+  assert.deepEqual(writes.map(write => [write.action, write.content]), [['preview', '# 初稿\n'], ['save', '# 初稿\n新的一行']]);
+});
+
+test('a keyboard save restores a type property selection unless the author moved on or the value changed', async () => {
+  for (const move of ['stay', 'elsewhere', 'normalized']) {
+    const pending = deferred();
+    const { document, element, writes } = await projectHarness('# 模板\n', undefined, () => pending.promise);
+    const label = element('projectTypeLabel'), close = element('projectSettingsClose');
+    const outer = element('projectSettingsDialog'), inner = outer.querySelector('.project-settings-body');
+    label.value = move === 'normalized' ? ' 新名称 ' : '新名称';
+    outer.scrollTop = 154;
+    inner.scrollTop = 36;
+    label.focus(); label.setSelectionRange(1, 2);
+    label.dispatch('keydown', { key: 's', ctrlKey: true, bubbles: true });
+    assert.equal(writes.length, 1);
+    const destination = move === 'elsewhere' ? close : document.body;
+    destination.focus();
+    label.setSelectionRange(0, 0);
+    outer.scrollTop = 720;
+    inner.scrollTop = 210;
+    pending.resolve(); await flushDialogs();
+    assert.equal(label.value, '新名称');
+    assert.equal(document.activeElement === (move === 'stay' ? label : destination), true, move);
+    assert.deepEqual([outer.scrollTop, inner.scrollTop], move === 'stay' ? [154, 36] : [720, 0]);
+    assert.deepEqual([label.selectionStart, label.selectionEnd], move === 'stay' ? [1, 2] : [0, 0]);
+  }
+});
+
+test('a field group added before the button takes focus and removal leaves a reachable target', async () => {
+  const h = await projectHarness('# 演出\n');
+  const groups = h.element('projectFieldGroups'), add = h.element('projectGroupAdd');
+  add.focus(); add.click();
+  const first = groups.children[0];
+  assert.ok(h.document.activeElement === first.querySelector('input'));
+  add.focus(); add.click();
+  const second = groups.children[1];
+  first.querySelector('button').click();
+  assert.ok(h.document.activeElement === second.querySelector('input'));
+  second.querySelector('button').click();
+  assert.ok(h.document.activeElement === add);
+  assert.equal(h.element('projectSettingsDialog').dataset.dirty, 'false');
+  assert.deepEqual(h.writes, []);
+});
+
+test('a keyboard save in a field group keeps unchanged inputs but does not carry them into another type', async () => {
+  const h = await projectHarness('# 演出\n');
+  const groups = h.element('projectFieldGroups');
+  h.element('projectGroupAdd').click();
+  const title = groups.querySelector('input'), keys = groups.querySelector('textarea');
+  title.value = '演出人员'; keys.value = '姓名\n说明';
+  for (const field of [keys, title]) {
+    field.dispatch('input', { bubbles: true });
+    field.focus(); field.setSelectionRange(1, 3, 'backward');
+    field.dispatch('keydown', { key: 's', ctrlKey: true, bubbles: true });
+    h.document.body.focus(); field.setSelectionRange(0, 0);
+    await flushDialogs();
+    assert.ok(groups.contains(field), 'saving the same group must keep the current control');
+    assert.ok(h.document.activeElement === field);
+    assert.deepEqual([field.selectionStart, field.selectionEnd, field.selectionDirection], [1, 3, 'backward']);
+    assert.equal(h.element('projectSettingsDialog').dataset.dirty, 'false');
+    assert.deepEqual(structuredClone(h.writes.at(-1).type.fieldGroups), [{ title: '演出人员', fields: ['姓名', '说明'] }]);
+  }
+  h.element('projectTypeAdd').click();
+  assert.equal(groups.children.length, 0);
+  h.element('projectTypeCancel').click();
+  assert.ok(!groups.contains(keys) && !groups.contains(title));
+  assert.equal(groups.querySelector('textarea').value, '姓名\n说明');
+  assert.equal(h.writes.length, 2);
+});
+
+test('a normalized field group displays the saved definition and does not restore a stale selection', async () => {
+  const h = await projectHarness('# 演出\n');
+  const groups = h.element('projectFieldGroups');
+  h.element('projectGroupAdd').click();
+  const title = groups.querySelector('input'), keys = groups.querySelector('textarea');
+  title.value = ' 人员 '; keys.value = '姓名\n\n 说明  ';
+  keys.focus(); keys.setSelectionRange(4, 6);
+  keys.dispatch('keydown', { key: 's', ctrlKey: true, bubbles: true });
+  h.document.body.focus();
+  await flushDialogs();
+  assert.equal(groups.querySelector('input').value, '人员');
+  assert.equal(groups.querySelector('textarea').value, '姓名\n说明');
+  assert.ok(h.document.activeElement === h.document.body);
+  assert.equal(h.element('projectSettingsDialog').dataset.dirty, 'false');
 });
 
 test('returning from saved project settings keeps editing locked until the new index applies', async () => {
@@ -531,6 +820,38 @@ test('discarding edits after a template save cannot leave a closed dialog marked
   assert.equal(writes.length, 1);
   element('projectSettingsBtn').click(); await flushDialogs();
   assert.equal(element('projectTemplateContent').value, '# 角色\n');
+});
+
+test('reopening template settings hides a discarded draft and its preview while loading and after a failed read', async () => {
+  const { runtime, element, writes } = await projectHarness('# 原模板\n');
+  element('projectTemplateContent').value = '# 放弃的草稿\n';
+  element('projectTypeForm').dispatch('input');
+  element('projectTemplatePreview').click(); await flushDialogs();
+  assert.equal(element('projectTemplatePreviewPanel').hidden, false);
+  element('projectSettingsClose').click(); await flushDialogs();
+  const read = runtime.requestProject, pending = deferred();
+  runtime.requestProject = () => pending.promise;
+  element('projectSettingsBtn').click();
+  const checkUnavailable = () => {
+    assert.equal(element('projectSettingsName').textContent, '');
+    assert.equal(element('projectTypeList').children.length, 0);
+    assert.equal(element('projectTypeForm').hidden, true);
+    assert.equal(element('projectTemplatePreviewPanel').hidden, true);
+    assert.equal(element('projectSettingsDialog').dataset.dirty, 'false');
+    assert.equal(element('projectTemplateSave').disabled, true);
+  };
+  checkUnavailable();
+  pending.reject(new Error('配置读取失败')); await flushDialogs();
+  checkUnavailable();
+  assert.equal(element('projectSettingsMessage').textContent, '配置读取失败');
+  element('projectSettingsClose').click(); await flushDialogs();
+  runtime.requestProject = read;
+  element('projectSettingsBtn').click(); await flushDialogs();
+  assert.equal(element('projectTypeForm').hidden, false);
+  assert.equal(element('projectTemplateContent').value, '# 原模板\n');
+  assert.equal(element('projectTemplatePreviewPanel').hidden, true);
+  assert.equal(element('projectTemplateSave').disabled, false);
+  assert.deepEqual(writes.map(({ action }) => action), ['preview']);
 });
 
 test('a failed project index application keeps the settings available for retry without another save', async () => {

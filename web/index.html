@@ -43,7 +43,7 @@
                 <h1 id="siteTitle">Viento Studio</h1>
                 <p id="siteSubtitle" data-i18n="角色、故事与世界设定">角色、故事与世界设定</p>
               </div>
-              <span id="appVersion" class="release-version">0.4.6</span>
+              <span id="appVersion" class="release-version">0.4.7</span>
             </div>
           </div>
           <nav id="topbarNav" class="topbar-nav" aria-label="—">
@@ -114,7 +114,10 @@
                   <span id="docPathChip" class="doc-chip">—</span>
                 </div>
                 <div id="docTitle" class="doc-title">—</div>
-                <div class="doc-create-title" data-i18n="新建文档">新建文档</div>
+                <div class="doc-create-title">
+                  <span data-i18n="新建文档">新建文档</span>
+                  <bdi id="docCreateTypeName" class="doc-create-type-name"></bdi>
+                </div>
                 <div id="docSubtitle" class="doc-subtitle">—</div>
               </div>
               <div id="docEditPanel" class="doc-edit-panel is-hidden">
@@ -267,12 +270,14 @@
       <div id="docMediaList" class="doc-media-list" aria-label="作品素材" data-i18n-aria-label="作品素材"></div>
       <button id="docMediaMoreBtn" type="button" class="doc-btn doc-btn-ghost" hidden data-i18n="显示更多">显示更多</button>
     </dialog>
-    <div id="docSaveConflictDialog" class="doc-conflict-overlay is-hidden" role="dialog" aria-modal="true" aria-labelledby="docSaveConflictDialogTitle" aria-describedby="docSaveConflictDialogMessage">
+    <dialog id="docSaveConflictDialog" class="doc-conflict-overlay is-hidden" aria-labelledby="docSaveConflictDialogTitle" aria-describedby="docSaveConflictDialogMessage">
       <div class="doc-conflict-backdrop"></div>
-        <div class="doc-conflict-dialog" role="document">
+      <div class="doc-conflict-dialog" role="document">
         <h3 id="docSaveConflictDialogTitle" class="doc-conflict-title">—</h3>
-        <p id="docSaveConflictDialogMessage" class="doc-conflict-message"></p>
-        <div id="docSaveConflictDialogWarning" class="doc-conflict-warning is-hidden" aria-live="polite"></div>
+        <div class="doc-conflict-explanation" tabindex="0">
+          <p id="docSaveConflictDialogMessage" class="doc-conflict-message"></p>
+          <div id="docSaveConflictDialogWarning" class="doc-conflict-warning is-hidden" aria-live="polite"></div>
+        </div>
         <div class="doc-conflict-actions">
           <button id="docSaveConflictReloadBtn" type="button" class="doc-btn doc-btn-ghost" data-save-conflict-action="1">—</button>
           <button id="docSaveConflictKeepBtn" type="button" class="doc-btn" data-save-conflict-action="2">—</button>
@@ -280,7 +285,7 @@
           <button id="docSaveConflictCancelBtn" type="button" class="doc-btn doc-btn-ghost" data-save-conflict-action="cancel">—</button>
         </div>
       </div>
-    </div>
+    </dialog>
     <script type="module" src="/web/app.js"></script>
     <script type="module" src="/web/modules/desktop-bridge.js"></script>
   </body>

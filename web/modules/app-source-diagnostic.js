@@ -1,5 +1,6 @@
 import { createSourceDiagnosticSnapshot } from '../../engine/source-diagnostic.mjs';
 import { createSourceLineIndex } from '../../engine/source-position.mjs';
+import { bindTextControl } from './app-keyboard.js';
 import { t, onLanguageChange } from '../i18n/index.js';
 
 // Build results are observations of one source revision. This panel never
@@ -98,7 +99,7 @@ export function setupSourceDiagnostic({ textarea, container, getContext = () => 
     }
   }
   dismiss.addEventListener('pointerdown', keepSelection); dismiss.addEventListener('click', close);
-  textarea.addEventListener('input', input); textarea.addEventListener('focus', refresh);
+  const unbind = bindTextControl(textarea, next => { textarea = next; }, { input, focus: refresh });
   const unsubscribe = onLanguageChange(refresh);
   clear();
   return Object.freeze({ show, refresh, clear, dispose() {
@@ -106,7 +107,7 @@ export function setupSourceDiagnostic({ textarea, container, getContext = () => 
     clear(); disposed = true;
     if (typeof unsubscribe === 'function') unsubscribe();
     dismiss.removeEventListener('pointerdown', keepSelection); dismiss.removeEventListener('click', close);
-    textarea.removeEventListener('input', input); textarea.removeEventListener('focus', refresh);
+    unbind();
     panel.remove(); container.classList.remove('source-diagnostic-container');
   } });
 }

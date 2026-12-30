@@ -50,6 +50,98 @@ async function mediaPicker({ sourcePath = 'documents/角色.md', content = '# �
     get busy() { return busy; }, get dirty() { return dirty; }, get reads() { return reads; } };
 }
 
+test('reopening the picker retires old choices while reading and after a failed read', async () => {
+  const next = deferred();
+  let reads = 0;
+  const old = Array.from({ length: 65 }, (_, index) => ({ ...existingAsset, id: 'previous-' + index }));
+  const h = await mediaPicker({ services: { loadMediaAssets: async () => {
+    if (++reads === 1) return { assets: old };
+    if (reads === 2) return next.promise;
+    return { assets: [importedAsset] };
+  } } });
+  await h.open();
+  const stale = h.choice(old[0].id);
+  assert.ok(stale); assert.equal(h.element('docMediaMoreBtn').hidden, false);
+  h.element('docMediaCloseBtn').click(); await h.open();
+  const rows = () => h.element('docMediaList').children.length;
+  assert.equal(rows(), 0);
+  assert.equal(h.element('docMediaMoreBtn').hidden, true);
+  h.element('docMediaSearch').dispatch('input'); assert.equal(rows(), 0);
+  next.reject(new Error('catalogue offline')); await flushDialogs();
+  h.element('docMediaKind').dispatch('change'); assert.equal(rows(), 0);
+  assert.equal(h.element('docMediaMessage').textContent, 'catalogue offline');
+  stale.click(); await flushDialogs();
+  assert.equal(h.input.value, h.original); assert.equal(h.dirty, false);
+  assert.equal(h.element('docMediaDialog').open, true);
+  h.element('docMediaCloseBtn').click(); await h.open();
+  h.choice(importedAsset.id).click(); await flushDialogs();
+  assert.equal(h.input.value, h.original + `\n\n${mediaMarkup(importedAsset)}\n\n`);
+});
+
+test('a retired picker row cannot insert after closing, filtering or reopening with the same asset', async () => {
+  const h = await mediaPicker();
+  await h.open(); const stale = h.choice(existingAsset.id);
+  h.element('docMediaCloseBtn').click(); stale.click(); await flushDialogs();
+  assert.equal(h.input.value, h.original);
+  await h.open(); stale.click(); await flushDialogs();
+  assert.equal(h.input.value, h.original);
+  const filtered = h.choice(existingAsset.id), search = h.element('docMediaSearch');
+  search.value = 'unmatched'; search.dispatch('input'); filtered.click(); await flushDialogs();
+  assert.equal(h.input.value, h.original);
+  assert.equal(h.element('docMediaDialog').open, true);
+});
+
+for (const action of ['Escape', 'button']) test('cancelling structured insertion with ' + action + ' retires even a late response', async () => {
+  const pending = [];
+  const h = await mediaPicker({ sourcePath: 'documents/角色.json', content: '{"title":"原始草稿"}\n',
+    assets: [existingAsset, importedAsset], services: {
+      prepareDraftMedia(content, path, ids, type, signal) {
+        const next = deferred();
+        pending.push({ ...next, signal, id: ids[0] });
+        return next.promise;
+      },
+    } });
+  await h.open();
+  h.choice(existingAsset.id).click();
+  const dialog = h.element('docMediaDialog'), cancel = h.element('docMediaAbortBtn');
+  assert.equal(h.busy, true);
+  if (action === 'Escape') assert.equal(dialog.dispatch('cancel').defaultPrevented, true);
+  else { assert.equal(cancel.hidden, false); assert.equal(cancel.textContent, '取消插入'); cancel.click(); }
+  await flushDialogs();
+  assert.equal(h.busy, false); assert.ok(pending[0].signal.aborted);
+  assert.equal(dialog.open, true); assert.equal(cancel.hidden, true);
+  assert.match(h.element('docMediaMessage').textContent, /取消插入/);
+  h.choice(importedAsset.id).click();
+  assert.match(h.element('docMediaMessage').textContent, /正在准备/);
+  pending[0].resolve({ content: '过期结果', media: [] }); await flushDialogs();
+  assert.equal(h.input.value, h.original); assert.equal(h.dirty, false);
+  assert.equal(h.busy, true); assert.equal(dialog.open, true);
+  assert.equal(cancel.hidden, false); assert.equal(pending[1].signal.aborted, false);
+  const updated = JSON.stringify({ title: '原始草稿', media: [importedAsset.id] });
+  pending[1].resolve({ content: updated, media: [] }); await flushDialogs();
+  assert.equal(h.input.value, updated); assert.equal(h.dirty, true);
+  assert.equal(h.busy, false); assert.equal(dialog.open, false);
+  assert.deepEqual(h.uploads, []);
+});
+
+test('media insertion keeps the JSON draft and the picker when preparation returns no new source', async () => {
+  const content = '{"title":"未保存"}\n';
+  const replies = [{}, { content }, { content: '' }, { content: {} }];
+  const h = await mediaPicker({ sourcePath: 'documents/角色.json', content, services: {
+    prepareDraftMedia: async () => replies.shift(),
+  } });
+  await h.open();
+  while (replies.length) {
+    const remaining = replies.length - 1;
+    h.choice(existingAsset.id).click(); await flushDialogs();
+    assert.equal(replies.length, remaining);
+    assert.equal(h.input.value, content);
+    assert.ok(h.element('docMediaDialog').open);
+    assert.match(h.element('docMediaMessage').textContent, /草稿保持不变/);
+    assert.equal(h.dirty, false); assert.equal(h.busy, false);
+  }
+});
+
 test('a structured text field inserts markup at its caret without appending root media', async () => {
   const h = await mediaPicker({ sourcePath: 'documents/角色.json', content: '前文后文', field: true });
   h.input.selectionStart = h.input.selectionEnd = 2;
@@ -137,6 +229,52 @@ test('a failed structured insertion retains its uploaded asset for retry without
   h.choice(importedAsset.id).click(); await flushDialogs();
   assert.deepEqual(JSON.parse(h.input.value), { title: '角色', number: 0, 媒体: [importedAsset.id] });
   assert.equal(h.uploads.length, 1); assert.equal(h.busy, false);
+});
+
+for (const before of [false, true]) test('media picker stays usable if the initial read completes ' + (before ? 'during' : 'after') + ' a cancelled first import', async () => {
+  const reading = deferred();
+  let reads = 0;
+  const h = await mediaPicker({ services: {
+    loadMediaAssets: () => { reads++; return reading.promise; },
+    uploadMediaFile: (_file, { signal }) => new Promise((_, reject) => {
+      signal.addEventListener('abort', () => reject(new DOMException('cancelled', 'AbortError')), { once: true });
+    }),
+  } });
+  await h.open(); h.upload([first]);
+  const load = async () => { reading.resolve({ assets: [existingAsset] }); await flushDialogs(); };
+  if (before) {
+    await load();
+    assert.match(h.element('docMediaMessage').textContent, /导入 1\/1/);
+    assert.ok(h.choice(existingAsset.id)?.disabled);
+  }
+  h.element('docMediaAbortBtn').click(); await flushDialogs();
+  if (!before) await load();
+  assert.equal(h.busy, false);
+  assert.match(h.element('docMediaMessage').textContent, /已取消导入/);
+  assert.equal(reads, 1);
+  assert.equal(h.input.value, h.original);
+  assert.equal(h.choice(existingAsset.id)?.disabled, false);
+  h.choice(existingAsset.id).click(); await flushDialogs();
+  assert.equal(h.input.value, h.original + '\n\n' + mediaMarkup(existingAsset) + '\n\n');
+});
+
+test('media picker stays usable after the first dropped file fails without losing the diagnostic', async () => {
+  const h = await mediaPicker();
+  h.input.dispatch('drop', { bubbles: true, dataTransfer: { files: [second], types: ['Files'] } });
+  await flushDialogs();
+  assert.equal(h.busy, false);
+  assert.equal(h.input.value, h.original);
+  assert.match(h.element('docMediaMessage').textContent, /格式不符/);
+  assert.equal(h.choice(existingAsset.id)?.disabled, false);
+});
+
+test('media picker stays ready for the same filename after local rejection', async () => {
+  const h = await mediaPicker();
+  await h.open(); h.upload([{ ...first, size: MEDIA_MAX_BYTES + 1 }]);
+  assert.match(h.element('docMediaMessage').textContent, /256 MB/);
+  assert.equal(h.element('docMediaFileInput').value, '');
+  assert.equal(h.uploads.length, 0);
+  assert.equal(h.input.value, h.original);
 });
 
 test('the stale list requested before importing cannot hide the recovered asset', async t => {

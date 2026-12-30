@@ -29,6 +29,15 @@ alsa = Path(os.environ['ALSA_CONFIG_PATH'])
 assert alsa.resolve() == case / 'config/test-alsa.conf'
 assert alsa.read_text() == 'pcm.!default { type null }\n'
 assert os.environ['DBUS_SESSION_BUS_ADDRESS'] and (not os.environ.get('WAYLAND_DISPLAY'))
+mode = sys.argv[4]
+assert mode in ('progress', 'player', 'playtest', 'recovery', 'scene-review')
+# During a long playtest, cached AT-SPI children can disappear even though
+# the private registry still lists Studio. Read the live controls in this
+# observer only. Pass the original environment to Studio and its children.
+application_env = None
+if mode == 'playtest':
+    application_env = dict(os.environ)
+    os.environ['ATSPI_NO_CACHE'] = '1'
 gi.require_version('Atspi', '2.0')
 from gi.repository import Atspi, Gio, GLib
 Atspi.init()
@@ -54,6 +63,17 @@ def winlist():
 
 def owners():
     return [desk.get_child_at_index(i) for i in range(desk.get_child_count())]
+
+def refresh_desktop():
+    # A cached desktop can be empty after a window registers. Bound each
+    # pass so bus traffic cannot keep the caller from checking its deadline.
+    global desk
+    loop = GLib.MainContext.default()
+    for _ in range(100):
+        if not loop.iteration(False):
+            break
+    if not owners():
+        desk = Atspi.get_desktop(0)
 
 def walk(node, depth=0):
     if not node or depth > 30:
@@ -241,7 +261,7 @@ def run(app, scenario):
     assert app.is_absolute() and app.name == 'viento-studio' and app.is_file()
     xinit()
     with open('app.out', 'w') as out, open('app.err', 'w') as err:
-        proc = subprocess.Popen([str(app)], stdout=out, stderr=err, start_new_session=True)
+        proc = subprocess.Popen([str(app)], stdout=out, stderr=err, start_new_session=True, env=application_env)
     try:
         scenario()
     except BaseException:
@@ -284,8 +304,6 @@ def chooser(title, location):
 application = Path(sys.argv[1])
 label = sys.argv[2]
 target = sys.argv[3]
-mode = sys.argv[4]
-assert mode in ('progress', 'player', 'playtest', 'recovery')
 archive = case / 'trial.viento.zip'
 restores = case / 'restore'
 restores.mkdir()
@@ -295,10 +313,13 @@ report = {'game': label, 'object': target, 'archive': sha(archive), 'actions': [
 def tree(folder):
     return {str(p.relative_to(folder)): sha(p) for p in sorted(folder.rglob('*')) if p.is_file() and (not str(p.relative_to(folder)).startswith('.viento/cache/'))}
 
-def verify_content(folder):
+def verify_content(folder, expected_edits=None):
     with zipfile.ZipFile(archive, 'r') as z:
         entries = [p for p in z.namelist() if not p.endswith('/') and p != 'manifest.json']
         before = {n: hashlib.sha256(z.read(n)).hexdigest() for n in entries}
+    if expected_edits:
+        assert set(expected_edits).issubset(before)
+        before.update(expected_edits)
     after = tree(folder)
     lock = folder / '.viento/session.lock'
     assert lock.is_file() and (not lock.is_symlink()) and (lock.stat().st_size == 0)
@@ -371,8 +392,10 @@ def select_assembly():
     click('Review build plan')
     seek('Go to Build and run', timeout=60)
     trace('review')
-    click('Go to Build and run')
     report['actions'].append('review')
+    if mode == 'scene-review':
+        return
+    click('Go to Build and run')
     click('Build project', timeout=30)
     click('View project details', timeout=120)
     entry = {'player': 'Export Linux game', 'progress': 'Playtest with saves',
@@ -542,7 +565,11 @@ def scenario():
     before = verify_content(work)
     report['authorFiles'] = len(before)
     select_assembly()
-    if mode == 'progress':
+    expected_edits = None
+    if mode == 'scene-review':
+        from desktop_scene_review import compare
+        expected_edits = compare(sys.modules[__name__], work)
+    elif mode == 'progress':
         transfer_save(work, before)
     elif mode == 'recovery':
         from desktop_recovery import recover
@@ -564,7 +591,7 @@ def scenario():
         fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
         fcntl.flock(f, fcntl.LOCK_UN)
     report['actions'].append('release')
-    assert verify_content(work) == before
+    assert verify_content(work, expected_edits) == {**before, **(expected_edits or {})}
 run(application, scenario)
 report['exit'] = proc.returncode
 save_json('report.json', report)

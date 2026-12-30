@@ -3,9 +3,8 @@ import { revealSourceOffset } from './app-source-reveal.js';
 
 // Render navigation outcomes on the current text surface. Focus can be
 // handed off after the initiating dialog closes, independently of the read.
-export function createEditorNavigationView({
-  document, editor, statusElement, status, busy, show, revealSteps, position, loadingText, t,
-}) {
+export function createEditorNavigationView(host) {
+  const { document, statusElement, status, busy, show, revealSteps, position, loadingText, t } = host;
   let previous, message;
   function loading(active) {
     if (active) {
@@ -31,6 +30,7 @@ export function createEditorNavigationView({
   }
 
   function present(target, selection, diagnostic, current) {
+    const { editor } = host;
     const value = editor.value, exact = selection.status === 'exact';
     const { start = 0, end = 0 } = selection;
     const reveal = () => {
@@ -48,7 +48,7 @@ export function createEditorNavigationView({
     else status(t('已打开文档，但无法精确定位来源。请刷新构建或场景预览后重试。'));
     if (diagnostic) show(diagnostic);
     return { focus: sourceFocus({
-      current: () => current() && editor.value === value,
+      current: () => current() && host.editor === editor && editor.value === value,
       blocked: () => busy() || document.querySelector?.('dialog[open]'),
       focus: () => editor.focus({ preventScroll: true }),
       reveal() {

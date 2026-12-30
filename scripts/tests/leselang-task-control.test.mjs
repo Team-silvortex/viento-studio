@@ -7,7 +7,7 @@ import { describeLeselangControl, describeLeselangTaskControl, LESELANG_TASK_OPE
 const id = '11111111-1111-4111-8111-111111111111';
 const input = () => ({ scope: LESELANG_TASK_SCOPE, source: 'fn main() = studio.task.current()', arguments: {}, expectedJobId: id });
 
-test('task scope exposes eleven read-only operations while default World declarations stay exact', () => {
+test('task scope exposes twelve read-only operations while default World declarations stay exact', () => {
   assert.equal(LESELANG_OPERATIONS.length, 32); assert.ok(LESELANG_OPERATIONS.every(op => !op.name.startsWith('studio.task.')));
   assert.deepEqual(LESELANG_TASK_OPERATIONS.map(op => [op.name, op.parameters, op.result, op.capability]), [
     ['studio.task.current', {}, 'optional_string', 'studio.task.read'],
@@ -21,6 +21,7 @@ test('task scope exposes eleven read-only operations while default World declara
     ['studio.task.playtest', { job_id: 'string' }, 'string', 'studio.task.read'],
     ['studio.task.standalone', { job_id: 'string' }, 'string', 'studio.task.read'],
     ['studio.task.progress', { job_id: 'string' }, 'string', 'studio.task.read'],
+    ['studio.task.scene_changes', { job_id: 'string', previous_job_id: 'string', offset: 'integer' }, 'string', 'studio.task.read'],
   ]);
   const registry = createOperationRegistry(LESELANG_TASK_OPERATIONS.map(op => ({ ...op, handle() {} })));
   assert.deepEqual(JSON.parse(JSON.stringify(registry.describe())), LESELANG_TASK_OPERATIONS);
@@ -55,7 +56,8 @@ test('task catalog scope and run accessors reject without evaluating executable 
 
 test('task manifest requires runtime, host output port and independent strict-true read policy', () => {
   const ready = { runtimeAvailable: true, taskOutputAvailable: true, canReadTasks: true }, manifest = describeLeselangTaskControl(ready);
-  assert.equal(manifest.scope, LESELANG_TASK_SCOPE); assert.equal(manifest.snapshot, 'current-host-task'); assert.equal(manifest.operations.length, 11);
+  assert.equal(manifest.scope, LESELANG_TASK_SCOPE); assert.equal(manifest.snapshot, 'current-host-task'); assert.equal(manifest.operations.length, 12);
+  assert.ok(!describeLeselangTaskControl({ ...ready, previewOnly: true }).operations.some(op => op.name === 'studio.task.scene_changes'));
   assert.ok(manifest.operations.every(op => op.available && op.effect === 'read')); assert.deepEqual(manifest.proposals, { requestOptIn: false, maxPerRun: 0, programApply: false });
   assert.deepEqual(manifest.unmapped, ['raw-event-records', 'execution', 'job-cancellation', 'author-writes']);
   for (const [key, reason] of [['runtimeAvailable', 'runtime_unavailable'], ['taskOutputAvailable', 'task_output_unavailable'], ['canReadTasks', 'task_read_policy_denied']]) {

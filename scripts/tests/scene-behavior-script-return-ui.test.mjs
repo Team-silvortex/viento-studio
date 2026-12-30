@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { createHash, webcrypto } from 'node:crypto';
-import { dialogHarness, flushDialogs } from './dialog-harness.mjs';
+import { dialogHarness, dialogDigests } from './dialog-harness.mjs';
 import { createSceneBehaviorCreationDraft } from '../../engine/scene-behavior-create-plan.mjs';
 import { SCENE_BEHAVIOR_LIMITS } from '../../engine/scene-behaviors.mjs';
 import en from '../../web/i18n/en.js';
@@ -11,7 +11,7 @@ const id = n => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const rev = value => 'sha256:' + createHash('sha256').update(value).digest('hex');
 const copy = value => JSON.parse(JSON.stringify(value));
 const defer = () => { let resolve; const promise = new Promise(r => { resolve = r; }); return { promise, resolve }; };
-const settle = async () => { for (let i = 0; i < 3; i++) { await flushDialogs(); await new Promise(resolve => setTimeout(resolve, 2)); } };
+const { subtle, settle } = dialogDigests(webcrypto.subtle);
 const script = (n = 9) => ({ objectId: id(n), sourcePath: `documents/scripts/source${n}.txt`, sourceRevision: rev('script' + n), name: 'Script <b>' + n });
 const catalog = (empty = false) => ({ format: 'viento-behavior-creation-context', schemaVersion: 1, worldId: 'world:original', baseRevision: rev('world'), documentRoot: 'documents',
   documentTypes: [{ id: 'document', label: 'Notes' }, { id: 'behavior', label: 'Behavior' }],
@@ -31,7 +31,7 @@ async function fixture(t, settings = {}) {
   const reads = [], commands = [], intents = [], busy = [], confirms = [];
   const context = { editable: true, dirty: false, creating: false, busy: false, visible: true, session: 'build:1', sceneId: id(1), sourceToken: 'scene:1' };
   const translate = (key, ...args) => (({ en, ja }[language]?.[key] || key).replace(/\{(\d+)\}/g, (_, n) => String(args[n] ?? '')));
-  const h = await dialogHarness('app-scene-behavior-create', { SCENE_BEHAVIOR_LIMITS, createSceneBehaviorCreationDraft: value => createSceneBehaviorCreationDraft(copy(value)), crypto: { subtle: webcrypto.subtle, randomUUID: () => id(++serial) },
+  const h = await dialogHarness('app-scene-behavior-create', { SCENE_BEHAVIOR_LIMITS, createSceneBehaviorCreationDraft: value => createSceneBehaviorCreationDraft(copy(value)), crypto: { subtle, randomUUID: () => id(++serial) },
     t: translate, translatePage: root => { for (const node of root.querySelectorAll('[data-i18n]')) node.textContent = translate(node.dataset.i18n); }, onLanguageChange: fn => { onLanguage = fn; return () => { onLanguage = () => {}; }; } });
   let controller;
   h.runtime.window.confirm = text => { confirms.push(text); return settings.confirm?.() ?? true; };

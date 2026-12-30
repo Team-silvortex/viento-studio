@@ -1,3 +1,4 @@
+import { bindTextControl } from '../modules/app-keyboard.js';
 import { t } from '/i18n/index.js';
 import { WORKSPACE_LIMITS } from '../../engine/source-contract.mjs';
 import { node } from './syntax.js';
@@ -156,7 +157,10 @@ export function setupProjectSearch({ reader, state, editor, post, request, error
     if (!open || !result) return;
     for (const mark of list.querySelectorAll('mark')) {
       const line = mark.parentElement;
-      line.scrollLeft = mark.offsetLeft + mark.offsetWidth > line.clientWidth ? Math.max(0, mark.offsetLeft - line.clientWidth / 3) : 0;
+      // Spend space on context only after the match itself fits.
+      const spare = line.clientWidth - mark.offsetWidth;
+      const context = Math.max(0, Math.min(line.clientWidth / 3, spare - 1));
+      line.scrollLeft = mark.offsetLeft >= spare ? Math.max(0, mark.offsetLeft - context) : 0;
     }
   }
   new ResizeObserver(alignMatches).observe(list);
@@ -224,13 +228,17 @@ export function setupProjectSearch({ reader, state, editor, post, request, error
   }
   el('projectSearch').addEventListener('focusin', () => reader.cancelHit());
   el('searchForm').onsubmit = event => { event.preventDefault(); void execute('search'); };
-  el('searchText').oninput = el('searchPath').oninput = () => { clear(); render(); };
+  for (const id of ['searchText', 'searchPath']) bindTextControl(el(id), null, {
+    input() { clear(); render(); },
+  });
   for (const id of ['matchCase', 'wholeWord']) el(id).onclick = () => {
     el(id).setAttribute('aria-pressed', String(!pressed(id)));
     clear();
     render();
   };
-  el('replacement').oninput = () => { reader.cancelHit(); code = null; render(); };
+  bindTextControl(el('replacement'), null, {
+    input() { reader.cancelHit(); code = null; render(); },
+  });
   el('allHits').onchange = () => select(hitIds(result.hits), el('allHits').checked);
   el('draftSelection').onclick = () => execute('draft');
   el('leseSelection').onclick = () => execute('lese');

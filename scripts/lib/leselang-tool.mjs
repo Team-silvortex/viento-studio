@@ -5,8 +5,8 @@ import path from 'node:path';
 import { APP_ID } from './app-storage.mjs';
 
 // Pin the matching SDK and registered host release separately from the worker protocol.
-export const LESELANG_VERSION = '0.5.1';
-export const LESELANG_SOURCE_REVISION = '8452f423459db66140f47a055ff5073d23055693';
+export { LESELANG_VERSION } from '../../engine/leselang-version.mjs';
+export const LESELANG_SOURCE_REVISION = '18e6d83c0eacebb96969839f1cd5e781ce6d22a5';
 export const LESELANG_PROTOCOL_VERSION = 4;
 export const LESELANG_WORKER_NAME = `leselang-agent-worker${process.platform === 'win32' ? '.exe' : ''}`;
 

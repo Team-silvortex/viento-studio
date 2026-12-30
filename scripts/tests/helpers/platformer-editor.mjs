@@ -1,5 +1,6 @@
 // Browser actions shared by the complete platformer path. Reads of disk
 // registrations verify the identity and bytes that Studio actually saved.
+import { saveOrdinaryDocument } from './ordinary-editor-save.mjs';
 
 export function editorPorts(browser, { wait, fill, read, ...context }) {
   const { click, evaluate, ready } = browser;
@@ -41,5 +42,6 @@ export function editorPorts(browser, { wait, fill, read, ...context }) {
     await click('#docEditSourceModeBtn');
     await ready('#docSourceEditor');
   };
-  return { ...browser, ...context, wait, fill, read, savedIdle, openDocument, leaveEditor, closeBuild, selectScene };
+  const saveOrdinary = file => saveOrdinaryDocument({ author: context.author, click, wait, evaluate }, file);
+  return { ...browser, ...context, wait, fill, read, saveOrdinary, savedIdle, openDocument, leaveEditor, closeBuild, selectScene };
 }

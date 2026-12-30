@@ -30,18 +30,20 @@ const messages = {
 // One surface for all in-memory source edits. Textarea offsets are measured
 // in the displayed value, which may use LF for a CRLF document.
 export function createEditorScene(host) {
-  const { editor, document, style, status, t, readEditor, digest, sourceTasks, preparers } = host;
+  const { document, style, status, t, readEditor, digest, sourceTasks, preparers } = host;
   const source = createSceneSource({ readEditor, digest });
   const blocked = () => Boolean(document?.querySelector?.('dialog[open]'));
-  const focus = () => { if (!blocked()) editor.focus({ preventScroll: true }); };
+  const focus = () => { if (!blocked()) host.editor.focus({ preventScroll: true }); };
 
   function selection() {
+    const { editor } = host;
     return { start: editor.selectionStart, end: editor.selectionEnd, top: editor.scrollTop, left: editor.scrollLeft };
   }
 
   function replace(content, saved) {
     host.replace(content);
     if (saved) {
+      const { editor } = host;
       const { start, end, top, left } = saved;
       const length = editor.value.length;
       if (Number.isInteger(start) && Number.isInteger(end)) {
@@ -59,8 +61,9 @@ export function createEditorScene(host) {
   }
 
   const locateScene3DSource = createSceneNavigation(source, {
-    value: () => editor?.value, claim: host.claim, blocked, focus,
+    value: () => host.editor?.value, claim: host.claim, blocked, focus,
     selection({ start, end }, row) {
+      const { editor } = host;
       const lineHeight = Number.parseFloat(style?.(editor)?.lineHeight) || 20;
       const scroll = Math.max(0, row * lineHeight - (editor.clientHeight || 0) / 2);
       return () => {
@@ -68,7 +71,7 @@ export function createEditorScene(host) {
         editor.scrollTop = scroll;
       };
     },
-    scroll: () => editor.scrollIntoView?.({ block: 'nearest' }),
+    scroll: () => host.editor.scrollIntoView?.({ block: 'nearest' }),
     located: path => status(t('已定位草稿字段：{0}', path)),
   });
 

@@ -1,6 +1,12 @@
 import { applicationBinder } from "../bridge.js";
 import { consumePromiseRejection } from "../native-promise.js";
-import { applicationObservationRows } from "./registered-evidence.js";
+import { applicationEvidence } from "./registered-evidence.js";
+// Only the exact frozen SDK connection owns this reader. A wrapper may
+// reconcile a separate application model in observe() and must run as given.
+const snapshotReaders = new WeakMap();
+export function registeredSnapshotReader(application) {
+    return snapshotReaders.get(application);
+}
 function invalid() { throw new Error("invalid_registered_application_controls"); }
 function declaration(name, control) {
     if (!control || typeof control !== "object" || Array.isArray(control)
@@ -26,7 +32,9 @@ function declaration(name, control) {
  * await. No scheduler, retry, rollback or cached application evidence is added.
  */
 export function createRegisteredApplication(controls) {
-    return applicationEngine(controls, false).application;
+    const engine = applicationEngine(controls, false);
+    snapshotReaders.set(engine.application, engine.snapshot);
+    return engine.application;
 }
 /**
  * Explicit mounting for at most 64 predeclared names. Structural changes never
@@ -34,8 +42,10 @@ export function createRegisteredApplication(controls) {
  */
 export function createDynamicRegisteredApplication(slots) {
     const engine = applicationEngine(slots, true);
-    return Object.freeze({ ...engine.application, mount: engine.mount, replace: engine.replace,
+    const application = Object.freeze({ ...engine.application, mount: engine.mount, replace: engine.replace,
         unmount: engine.unmount, bindingRevision: engine.bindingRevision });
+    snapshotReaders.set(application, engine.snapshot);
+    return application;
 }
 function applicationEngine(controls, dynamic) {
     if (!controls || typeof controls !== "object" || Array.isArray(controls)
@@ -186,6 +196,40 @@ function applicationEngine(controls, dynamic) {
             busy = false;
         }
     }
+    function observe(order) {
+        available();
+        const declarations = mounted(), before = revision;
+        if (dynamic)
+            busy = true;
+        try {
+            const rows = declarations.map((declared) => {
+                const { name } = declared;
+                const value = read(declared);
+                if (!value || typeof value !== "object" || Array.isArray(value)
+                    || ![Object.prototype, null].includes(Object.getPrototypeOf(value))) {
+                    consumePromiseRejection(value);
+                    throw new Error("invalid_application_observation");
+                }
+                const fields = Object.getOwnPropertyDescriptors(value);
+                if (Object.hasOwn(fields, "identifier"))
+                    throw new Error("invalid_application_observation");
+                // Capture now so a later reader cannot replace this control's fields.
+                const prototype = Object.getPrototypeOf(value);
+                Object.defineProperty(fields, "identifier", {
+                    enumerable: true, value: { enumerable: true, value: name },
+                });
+                return { prototype, fields };
+            });
+            const owned = applicationEvidence(rows, order);
+            if (dynamic && revision !== before)
+                throw new Error("registered_application_bindings_changed");
+            return owned;
+        }
+        finally {
+            if (dynamic)
+                busy = false;
+        }
+    }
     const application = Object.freeze({
         attach(bridge) {
             if (active)
@@ -229,38 +273,12 @@ function applicationEngine(controls, dynamic) {
             }
         },
         observe() {
-            available();
-            const declarations = mounted(), before = revision;
-            if (dynamic)
-                busy = true;
-            try {
-                const rows = declarations.map((declared) => {
-                    const { name } = declared;
-                    const value = read(declared);
-                    if (!value || typeof value !== "object" || Array.isArray(value)
-                        || ![Object.prototype, null].includes(Object.getPrototypeOf(value))) {
-                        consumePromiseRejection(value);
-                        throw new Error("invalid_application_observation");
-                    }
-                    const fields = Object.getOwnPropertyDescriptors(value);
-                    if (Object.hasOwn(fields, "identifier"))
-                        throw new Error("invalid_application_observation");
-                    // Capture now so a later reader cannot replace this control's fields.
-                    const prototype = Object.getPrototypeOf(value);
-                    Object.defineProperty(fields, "identifier", {
-                        enumerable: true, value: { enumerable: true, value: name },
-                    });
-                    return { prototype, fields };
-                });
-                const owned = applicationObservationRows(rows);
-                if (dynamic && revision !== before)
-                    throw new Error("registered_application_bindings_changed");
-                return owned;
-            }
-            finally {
-                if (dynamic)
-                    busy = false;
-            }
+            // Copy the validated fields in wire order without enumerating each
+            // null-prototype row again. JSON represents -0 as 0.
+            return observe("declared").rows.map(row => ({
+                clicks: row.clicks || 0, editable: row.editable, enabled: row.enabled,
+                identifier: row.identifier, role: row.role, title: row.title, value: row.value,
+            }));
         },
         changed(...values) {
             const selected = checkedNames(values);
@@ -277,6 +295,7 @@ function applicationEngine(controls, dynamic) {
         },
     });
     return { application,
+        snapshot: () => observe("canonical").snapshot,
         mount: (name, control) => change("mount", name, control),
         replace: (name, control) => change("replace", name, control),
         unmount: (name) => change("unmount", name),

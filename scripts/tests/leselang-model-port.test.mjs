@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { exclude } from './helpers/module-boundaries.mjs';
+import { dependencies, exclude } from './helpers/module-boundaries.mjs';
 import { captureLeseCard, captureLeseReply, collectLeseReply, requestLeseReply } from '../../engine/leselang-model-port.mjs';
 import { createLeseHarness } from '../../engine/leselang-harness.mjs';
 import { leselangTextIssue, leselangText } from '../../engine/leselang-values.mjs';
@@ -190,10 +190,12 @@ test('a pre-aborted request, pause at a phase boundary or a manual takeover stop
 });
 
 test('the portable driver and harness never import Studio operations, views or host adapters', async () => {
+  // Generation prompts may share a version literal, never a transitive host dependency.
+  assert.deepEqual(await dependencies('engine/leselang-version.mjs'), []);
   const transport = /^(?!engine\/(?:leselang-(?:model-port|values)|plain-data|service-error)\.mjs$)/;
   await exclude('engine/leselang-harness.mjs', transport);
   await exclude('engine/leselang-property-port.mjs',
-    /^(?!engine\/(?:leselang-(?:model-port|values|harness|assistant|assistant-input|property-harness|property-draft)|canonical-json|plain-data|service-error)\.mjs$)/);
+    /^(?!engine\/(?:leselang-(?:model-port|values|version|harness|assistant|assistant-input|property-harness|property-draft)|canonical-json|plain-data|service-error)\.mjs$)/);
 });
 
 test('outbound cards copy bounded data and reject accidental extra fields before any adapter call', async () => {

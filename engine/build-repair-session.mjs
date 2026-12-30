@@ -8,7 +8,7 @@ import { captureObjectActions } from './object-actions.mjs';
 export function createBuildRepairSession({ getContext, modal, present, read, openReview, clearDiagnostic, focus }) {
   let available = false, owner = null;
   const matches = (item, ctx) => item && item === owner && available && ctx.editing && item.workspaceId === ctx.workspaceId
-    && item.session === ctx.session && item.diagnostic.sourcePath === ctx.path;
+    && item.session === ctx.session && item.origin.sourcePath === ctx.path;
   const unchanged = (item, ctx) => matches(item, ctx) && !ctx.dirty && !ctx.saving && ctx.sourceMode && ctx.version === item.savedRevision;
   const ready = (item, ctx) => unchanged(item, ctx) && !ctx.busy;
   const pending = item => item.request && !item.request.opened;
@@ -25,26 +25,30 @@ export function createBuildRepairSession({ getContext, modal, present, read, ope
     if (retired) retire(retired);
     if (!owner) present(null);
   }
-  function begin({ diagnostic, title, targetPath, navigation, back }) {
+  function begin({ diagnostic, member, title, targetPath, navigation, back }) {
     clear();
+    const origin = member ?? diagnostic;
     const ctx = getContext();
     if (!available || !ctx.editing || !ctx.sourceMode || !ctx.workspaceId || !ctx.version
-      || ctx.dirty || ctx.path !== diagnostic.sourcePath || !diagnostic.sourceRevision) return;
-    const unchanged = ctx.version === diagnostic.sourceRevision;
+      || ctx.dirty || !origin || ctx.path !== origin.sourcePath || !origin.sourceRevision) return;
+    const unchanged = ctx.version === origin.sourceRevision;
+    // A reviewed member may have no diagnostics at all. Never synthesize a
+    // problem cursor or carry an old member across a changed source read.
+    if (member && (!unchanged || !member.memberId || diagnostic)) return;
     // Saving later cannot make an already stale location eligible.
-    const { index, count = BUILD_DIAGNOSTIC_LIMIT } = diagnostic;
-    const canLocateRepair = unchanged && diagnostic.kind === 'plan' && typeof diagnostic.jobId === 'string' && diagnostic.jobId.length > 0
+    const { index, count = BUILD_DIAGNOSTIC_LIMIT } = origin;
+    const canLocateRepair = !member && unchanged && origin.kind === 'plan' && typeof origin.jobId === 'string' && origin.jobId.length > 0
       && Number.isSafeInteger(index) && index >= 0 && Number.isSafeInteger(count) && index < count && count <= BUILD_DIAGNOSTIC_LIMIT;
-    owner = { diagnostic, title, targetPath, previousJobId: diagnostic.jobId, session: ctx.session, canLocateRepair,
-      workspaceId: ctx.workspaceId, savedRevision: ctx.version, navigation: unchanged ? navigation : null,
-      back: unchanged && typeof back === 'function' ? back : null };
+    owner = { origin, title, targetPath, previousJobId: origin.jobId, session: ctx.session, canLocateRepair,
+      workspaceId: ctx.workspaceId, savedRevision: ctx.version, navigation: !member && unchanged ? navigation : null,
+      back: !member && unchanged && typeof back === 'function' ? back : null };
     refresh();
   }
 
   // The problem order may have one row even when other files match.
   function problemOrder(item) {
     const indices = item.navigation?.indices;
-    return indices?.length > 1 && indices.includes(item.diagnostic.index) ? indices : null;
+    return indices?.length > 1 && indices.includes(item.origin.index) ? indices : null;
   }
   function fileOrder(item) {
     return typeof item.navigation?.moveFile === 'function' ? item.navigation.files : null;
@@ -60,10 +64,10 @@ export function createBuildRepairSession({ getContext, modal, present, read, ope
     present({
       visible: ctx.sourceMode, title: item.title, targetPath: item.targetPath,
       pending: pending(item) ? item.request.kind : null, blocked: Boolean(pending(item)) || !ready(item, ctx),
-      position: order ? order.indexOf(item.diagnostic.index) + 1 : 0, total: order?.length ?? 0, files: fileOrder(item),
+      position: order ? order.indexOf(item.origin.index) + 1 : 0, total: order?.length ?? 0, files: fileOrder(item),
       back: Boolean(item.back), saving: ctx.saving, dirty: ctx.dirty, error: item.error,
-      reported: item.reported, kind: item.diagnostic.kind, saved: item.saved,
-      sourceIssue: item.canLocateRepair && !item.saved && !pending(item) && ready(item, ctx) ? item.diagnostic : null,
+      reported: item.reported, kind: item.origin.kind, saved: item.saved,
+      sourceIssue: item.canLocateRepair && !item.saved && !pending(item) && ready(item, ctx) ? item.origin : null,
     });
   }
 
@@ -114,7 +118,7 @@ export function createBuildRepairSession({ getContext, modal, present, read, ope
   function step(direction, file = false) {
     const item = owner;
     if (!item?.navigation || direction !== 1 && direction !== -1) return false;
-    const index = file ? null : diagnosticStep(problemOrder(item) ?? [], item.diagnostic.index, direction);
+    const index = file ? null : diagnosticStep(problemOrder(item) ?? [], item.origin.index, direction);
     if (file ? !fileOrder(item) : index === null) return false;
     const request = start(item, 'step');
     if (!request) return false;
@@ -142,7 +146,7 @@ export function createBuildRepairSession({ getContext, modal, present, read, ope
     if (!request) return;
     const { isCurrent, controller, focus, leave } = request;
     try {
-      const restored = await item.back(item.diagnostic.index, { signal: controller.signal, isCurrent, focus, leave });
+      const restored = await item.back(item.origin.index, { signal: controller.signal, isCurrent, focus, leave });
       if (!isCurrent()) return;
       request.opened = restored === true;
       if (!request.opened && !modal()) expire(item, 'expired');
@@ -163,16 +167,16 @@ export function createBuildRepairSession({ getContext, modal, present, read, ope
       const actions = await read({ command: 'object.actions', objectId: expected.objectId, expectedRevision: expected.revision }, controller.signal);
       if (!isCurrent() || modal()) return;
       const receipt = captureObjectActions(actions, expected);
-      if (receipt.targetKind !== item.diagnostic.targetKind
+      if (receipt.targetKind !== item.origin.targetKind
         || !receipt.actions.some(row => row.id === 'build.plan' && row.status === 'available')) {
         expire(item, 'unavailable'); return;
       }
       // Only the first accepted recheck may use the original row as a hint.
-      const repaired = item.saved && item.canLocateRepair && item.previousJobId === item.diagnostic.jobId;
+      const repaired = item.saved && item.canLocateRepair && item.previousJobId === item.origin.jobId;
       let reported = false;
       request.opened = openReview({ receipt, title: item.title, path: item.targetPath, isCurrent, focus, leave, fromSource: true,
-        backendId: item.diagnostic.backendId, previousJobId: item.previousJobId,
-        ...(repaired ? { repaired: item.diagnostic } : {}),
+        backendId: item.origin.backendId, previousJobId: item.previousJobId,
+        ...(repaired ? { repaired: item.origin } : {}),
         onReviewed(jobId, count) {
           if (reported || !request.opened || !isCurrent()) return;
           reported = true;
@@ -186,7 +190,9 @@ export function createBuildRepairSession({ getContext, modal, present, read, ope
       else { item.back = null; item.navigation = null; item.canLocateRepair = false; }
     } catch (error) {
       if (!isCurrent()) return;
-      if ([404, 409].includes(error?.status ?? error?.statusCode) || error?.errorCode === 'object_actions_invalid') expire(item, 'conflict');
+      if ([404, 409].includes(error?.status ?? error?.statusCode) || error?.errorCode === 'object_actions_invalid') {
+        expire(item, item.origin.memberId ? 'memberConflict' : 'conflict');
+      }
       else item.error = 'reviewFailed';
     } finally { request.finish(); }
   }
@@ -203,7 +209,7 @@ export function createBuildRepairSession({ getContext, modal, present, read, ope
     },
     saved(ticket, path, revision) {
       const item = owner;
-      if (!ticket || item?.ticket !== ticket || path !== item.diagnostic.sourcePath || !matches(item, getContext())) return;
+      if (!ticket || item?.ticket !== ticket || path !== item.origin.sourcePath || !matches(item, getContext())) return;
       item.ticket = null;
       if (!/^sha256:[0-9a-f]{64}$/.test(revision)) { clear(); return; }
       item.navigation = null; item.back = null; item.savedRevision = revision; item.saved = true; item.reported = null; item.error = null;

@@ -40,10 +40,11 @@ export const APP_ERROR_MESSAGES = localize({
   requestUnauthorizedHint: '请确认当前页面登录状态已刷新，或重新打开编辑页面后再试',
   requestForbidden: '当前账号没有写入文档的权限',
   requestForbiddenHint: '请使用具备文档写权限的账号后重试，或联系管理员授予权限',
-  requestRateLimited: '请求过于频繁，请稍后再试',
-  requestRateLimitedHint: (retryAfterText) => retryAfterText
-    ? t`服务限制中，建议 ${retryAfterText} 秒后重试`
-    : t('服务限制中，请稍后再试'),
+  requestRateLimited: '请求过于频繁',
+  requestRateLimitedHint: seconds => {
+    if (seconds === 1) return t('请在 1 秒后重试');
+    return seconds ? t`请在 ${seconds} 秒后重试` : t('请稍后重试');
+  },
   requestUnsupportedMediaType: '请求体类型不支持，请使用 application/json',
   requestUnsupportedMediaTypeHint: (pathHint = '') => pathHint
     ? t`请检查 ${pathHint} 接口请求头是否包含正确的 Content-Type`

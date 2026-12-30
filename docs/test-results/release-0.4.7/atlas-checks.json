@@ -1,0 +1,188 @@
+{
+  "catalogVersion": "0.4.7",
+  "catalog": {
+    "ok": true,
+    "mode": "check",
+    "architectures": 11,
+    "functions": 264,
+    "implementations": 854,
+    "bindings": 1073,
+    "cells": 4292,
+    "dependencyEdges": 799,
+    "workflows": 252,
+    "historicalChains": 50,
+    "referencedFiles": 4526
+  },
+  "review": {
+    "ok": true,
+    "mode": "check",
+    "baselineCounts": {
+      "architectures": 11,
+      "functions": 264,
+      "implementations": 854,
+      "bindings": 1073,
+      "cells": 4292,
+      "evidence": 5135,
+      "dependencies": 799,
+      "workflows": 252
+    },
+    "reviewCounts": {
+      "contexts": 101,
+      "observations": 161,
+      "gates": 30,
+      "sourceMembership": 2,
+      "crossProjectEdges": 2,
+      "scopedVerifications": 39
+    },
+    "gateStates": {
+      "open": 1,
+      "passed": 27,
+      "failed": 0,
+      "blocked": 0,
+      "unreviewed": 2,
+      "not-applicable": 0
+    },
+    "inventory": {
+      "observationsOutsideGatesAndReleases": 87,
+      "namedGapReferences": 35,
+      "distinctGapFunctions": 5,
+      "workflowsWithoutGapReview": 74,
+      "workflowsWithNamedGaps": 31,
+      "workflowsWithEmptyGaps": 147,
+      "functionsOutsideWorkflows": 5
+    },
+    "readyGates": [
+      "installed-current"
+    ],
+    "evidenceTypes": [
+      "D",
+      "I",
+      "R",
+      "A"
+    ]
+  },
+  "pinnedSource": {
+    "revision": "375bff3fad36e9671a5e9cff06b6e8b3aa5ee942",
+    "version": "0.4.5",
+    "atlasSha256": "f701c61bb8b00f3cfba34bc3c9796674b2c2f2ade460096aba969fd7422bd740",
+    "fileCount": 1362,
+    "fileListSha256": "f18fe95082740d17efcac0f64fc6e807821d1dce904cfb16e2e51abb70b6dbad"
+  },
+  "pinnedFeatures": 256,
+  "preserved": {
+    "workingTreeCells": 4292,
+    "workingTreeDependencies": 799,
+    "workingTreeObservations": 153,
+    "preReleaseGates": 30
+  },
+  "tests": {
+    "files": 5,
+    "passed": 87,
+    "skipped": 0,
+    "tests": 87
+  },
+  "reviewBrowser": {
+    "browser": "Chrome/159.0.8154.112",
+    "evidence": "release-inclusion",
+    "binding": "b968",
+    "feature": "studio.source_workspace",
+    "layout": [
+      {
+        "width": 1100,
+        "available": 1085,
+        "content": 1085,
+        "gates": 0,
+        "observations": 1
+      },
+      {
+        "width": 390,
+        "available": 375,
+        "content": 375,
+        "gates": 30,
+        "observations": 161
+      },
+      {
+        "width": 320,
+        "available": 305,
+        "content": 305,
+        "gates": 30,
+        "observations": 161
+      },
+      {
+        "width": 390,
+        "available": 375,
+        "content": 375,
+        "gates": 1,
+        "observations": 1
+      },
+      {
+        "width": 320,
+        "available": 305,
+        "content": 305,
+        "gates": 1,
+        "observations": 1
+      }
+    ],
+    "errors": []
+  },
+  "atlasBrowser": {
+    "ok": true,
+    "sources": {
+      "docs/function-atlas.json": "69402754eefade690f1974d942813ac96a8f432f172d8b536fb39d30093b50d5",
+      "scripts/function-atlas-view.mjs": "c5b04394d1517c8bfe22ca9466341ae4bdfaf254378936ae55d4f071265a4e16",
+      "scripts/tests/function-atlas-smoke.mjs": "616a725fcfa199f15d9e9b577072c49d34b615a8098572bbc7405de510caf530"
+    },
+    "startedAt": "2026-12-30T07:45:50.258Z",
+    "finishedAt": "2026-12-30T07:45:56.465Z",
+    "atlas": {
+      "version": "0.4.7",
+      "commit": "bd2de66bc923d124d30d2a4450130acdc76227b8",
+      "functions": 264,
+      "bindings": 1073,
+      "cells": 4292,
+      "scoreSha256": "d4f99c514133e652779f49007f3fafd9033581f9c94cf8c5a61a341796414813",
+      "workflow": "composition-to-delivery",
+      "gapIds": [
+        "build.standalone_distribution"
+      ],
+      "binding": "b441"
+    },
+    "htmlSha256": "b17e0ccddda43f5ad2923bb55a0551e9ef33d3534148a95179c0804d6b3eded0",
+    "groups": [
+      "A direct offline workflow URL expands its ordered functional stages and separately lists planned gaps; the normal binding list contains only the executable stage scope.",
+      "The materialization binding shows its four original scores, reasons and source/report links; planned-gap navigation escapes the stage filter without losing workflow context; browser back/forward restores both routes.",
+      "Workflow overview reset clears conflicting filters while keeping the route; full reset restores all bindings. Unknown or duplicate route parameters cannot silently select another scope. Priority links open their actual feature bindings.",
+      "At 390 CSS pixels the workflow and binding details fit horizontally; light/dark themes produce different backgrounds; keyboard Tab retains a visible focus ring and links hand off focus to their semantic target.",
+      "A separate generated fixture renders hostile labels literally, blocks executable file links and initiates no HTTP request. The real atlas data and four-axis scores are untouched."
+    ],
+    "layout": {
+      "light": {
+        "width": 390,
+        "scrollWidth": 375,
+        "theme": "light",
+        "background": "rgb(243, 245, 248)",
+        "stageCount": 10
+      },
+      "dark": {
+        "width": 390,
+        "scrollWidth": 375,
+        "theme": "dark",
+        "background": "rgb(12, 19, 32)",
+        "stageCount": 10
+      }
+    },
+    "keyboard": {
+      "id": "reset",
+      "tag": "BUTTON",
+      "focusVisible": true,
+      "outlineStyle": "solid",
+      "outlineWidth": "3px",
+      "left": 27,
+      "right": 182.5,
+      "top": 452.046875,
+      "bottom": 492.046875
+    },
+    "errors": [],
+    "chrome": "Chrome/159.0.8154.112"
+  }
+}

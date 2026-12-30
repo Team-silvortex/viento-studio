@@ -1,8 +1,8 @@
 """Desktop decision on a private interrupted writer and two independent windows."""
 import os
 from pathlib import Path
-import time
 from desktop_playtest import find_game, one, read, window
+from desktop_reference_window import ReferenceWindow
 
 
 def inventory(ui, slot):
@@ -44,13 +44,21 @@ def play(ui, build, stage):
         ui.focus_x(game)
         _, pid = ui.wait_for(lambda: find_game(ui.proc.pid, session.parent / 'project'), 'preview process')
         assert Path('/proc', pid, 'exe').samefile(os.environ['VIENTO_GODOT_BIN'])
-        time.sleep(0.75)
-        if ui.label == 'crossing':
+        # A mapped window can still be loading. Send the command once, after
+        # the level or the focused menu is visible, then observe its result.
+        view = ReferenceWindow(game)
+        sky = ui.label == 'crossing'
+        ready = (lambda: view.checkpoint(120)) if sky else view.courtyard_first_choice
+        ui.wait_for(ready, 'initial position or focused start menu', 15).save(stage + '-ready.png')
+        ui.focus_x(game)
+        if sky:
             ui.key('c', hold=0.24)
+            expected = 296 if loaded else 120
+            frame = ui.wait_for(lambda: view.checkpoint(expected), 'Runner at x=' + str(expected), 10)
         else:
             ui.key('Return', hold=0.11)
-        time.sleep(0.65)
-        ui.shot(stage)
+            frame = ui.wait_for(lambda: view.courtyard_level(loaded), 'courtyard level after selection', 10)
+        frame.save(stage + '.png')
         ui.key('Escape')
         terminal = ui.wait_for(lambda: read(session)['status'] == 'succeeded' or
                                read(session)['status'] in ('failed', 'cancelled'), 'session exit', 50)

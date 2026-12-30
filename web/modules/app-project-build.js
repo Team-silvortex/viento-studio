@@ -19,6 +19,9 @@ import { setupProjectStateObservation } from './app-project-state-observation.js
 import { setupProjectAssembly } from './app-project-assembly.js';
 import { createBuildAssemblyReturn } from '../../engine/project-build-assembly-return.mjs';
 import { createBuildReviewSession } from '../../engine/build-review-session.mjs';
+import { prepareReviewedScene } from '../../engine/build-scene-review.mjs';
+import { WORLD_API_PATH } from '../../engine/world-query.mjs';
+import { setupProjectSceneChanges } from './app-project-scene-changes.js';
 import { buildProblemsSnapshot, captureProblemOrigin, createBuildReportNavigation } from '../../engine/build-report-navigation.mjs';
 import { setupProjectProblems } from './app-project-problems.js';
 import { setupSceneBehaviorLinks } from './app-scene-behavior-links.js';
@@ -94,7 +97,9 @@ ${progressMarkup}
 ${runInputMarkup}
     <p id="projectBuildStatus" role="status" aria-live="polite"></p><p id="projectBuildPauseStatus" class="build-hint" role="status" aria-live="polite" hidden></p><p id="projectBuildError" role="alert" hidden></p>
     <div id="projectBuildBackendProjects"></div>
-    <section id="projectBuildPlanSummary" class="build-summary" hidden aria-labelledby="projectBuildPlanTitle"><h3 id="projectBuildPlanTitle" data-i18n="构建计划"></h3><p id="projectBuildPlanCounts"></p><p id="projectBuildBehaviorCounts" hidden></p><p id="projectBuildSnapshot" class="build-monospace"></p></section>
+    <section id="projectBuildPlanSummary" class="build-summary" hidden aria-labelledby="projectBuildPlanTitle"><h3 id="projectBuildPlanTitle" data-i18n="构建计划"></h3><p id="projectBuildPlanCounts"></p><p id="projectBuildBehaviorCounts" hidden></p>
+      <section id="projectBuildSceneChanges" class="build-scene-changes" hidden aria-labelledby="projectBuildSceneChangesTitle"></section>
+      <p id="projectBuildSnapshot" class="build-monospace"></p></section>
     <p id="projectBuildRunNote" class="build-hint" data-i18n="先检查计划，再构建。测试与预览使用最近成功构建的快照；编辑后需重新构建。无头测试不验证画面。"></p>
     <section id="projectBuildProblems" aria-labelledby="projectBuildDiagnosticsTitle"><h3 id="projectBuildDiagnosticsTitle" data-i18n="构建诊断"></h3><ul id="projectBuildDiagnostics"></ul></section>
     <button id="projectBuildReviewContinue" type="button" class="doc-btn" hidden data-i18n="转到构建与运行"></button>
@@ -749,6 +754,47 @@ ${runInputMarkup}
     ? '行为绑定或脚本有误，请检查标出的位置和原始日志。' : '构建请求未完成，请刷新状态核对结果。');
   const friendly = code => t(diagnosticLabel(code));
   const repair = connectRepair?.(openReview);
+  let memberRead = null;
+  const sceneChanges = setupProjectSceneChanges({ container: el('projectBuildSceneChanges'), open: openReviewedScene });
+
+  async function openReviewedScene(jobId, sceneId) {
+    if (memberRead || !repair || !canContinueReview() || data.job.id !== jobId) return;
+    const owner = reviews.active, controller = new AbortController();
+    memberRead = controller;
+    const owns = () => memberRead === controller && !controller.signal.aborted && dialog.open
+      && reviews.active === owner && available && data?.job?.id === jobId && planJob === jobId
+      && !reviews.isRetired(jobId) && backendUnchanged();
+    try {
+      // Even a clean comparison is historical. Reconfirm both the target
+      // and the member before replacing the author's current document.
+      if (!await refresh(true, data.job) || !owns() || !canContinueReview()) return;
+      const prepared = prepareReviewedScene(owner, data, sceneId, reviews.expectedScenePredecessor(jobId));
+      if (!prepared) throw new Error('Scene no longer belongs to this review');
+      const { payload } = await fetchJsonApiRequest(WORLD_API_PATH + '?' + new URLSearchParams(prepared.query),
+        { signal: controller.signal, cache: 'no-store' }, 45000, t('读取世界'));
+      if (!owns() || !canContinueReview()) return;
+      const origin = prepared.bind(payload);
+      if (!origin) throw new Error('Scene changed');
+      const { sourcePath, sourceRevision } = origin.member;
+      const opened = await navigateOwnedSource([sourcePath, { sourceRevision, verifyBeforeSelect: true }], owns, openAuthorSource, true);
+      if (typeof opened?.focus === 'function') repair.begin(origin);
+      else if (!opened && owns()) throw new Error('Source not opened');
+    } catch {
+      if (owns()) {
+        reviews.retirePlan(jobId);
+        plan = null; planScene = '';
+        errorMessage = t('无法确认场景原文，请刷新后重新审查组装。');
+      }
+    } finally {
+      if (memberRead === controller) {
+        memberRead = null;
+        if (dialog.open && reviews.active === owner) {
+          render();
+          if (reviews.isRetired(jobId)) el('projectBuildClose').focus();
+        }
+      }
+    }
+  }
   const problemContext = () => ({
     status: data, session: problemSession, backendIdentity: acceptedBackend, baselineJobId: reviews.baselineJobId,
     valid: available && !catalogUnavailable() && backendUnchanged() && !invalidatedBackendJobs.has(data?.job?.id)
@@ -774,7 +820,7 @@ ${runInputMarkup}
     container: el('projectBuildProblems'),
     getContext: () => {
       const ctx = getContext();
-      return { available: available && dialog.open && activeTab === 'build',
+      return { available: available && dialog.open && activeTab === 'build' && !memberRead,
         blocked: !ctx.editable || ctx.dirty || ctx.creating || ctx.busy || requestBusy,
         token: JSON.stringify([problemSession, acceptedBackend, data?.job?.id || '']) };
     },
@@ -830,7 +876,8 @@ ${runInputMarkup}
     el('projectBuildReview').hidden = !review;
     el('projectBuildReviewContinue').hidden = !review || !plan || Boolean(errorMessage);
     const retired = reviews.isRetired(job?.id);
-    el('projectBuildProblems').hidden = retired || Boolean(review && !job?.diagnostics?.length && !(job && reviews.changes));
+    const noPreviousIssues = job?.plan?.sceneChanges && reviews.changes?.previousCount === 0;
+    el('projectBuildProblems').hidden = retired || Boolean(review && !job?.diagnostics?.length && (!job || !reviews.changes || noPreviousIssues));
     if (review) {
       const target = selectedScene();
       el('projectBuildReviewTarget').textContent = t('{0} · {1}', t(review.kind === 'project' ? '项目组装' : '场景'), target?.title || review.title);
@@ -838,7 +885,7 @@ ${runInputMarkup}
       const entry = plan?.kind === 'project' && planScene === selected && review.isCurrent() ? plan.entrySceneId : '';
       el('projectBuildReviewEntry').hidden = !entry;
       el('projectBuildReviewEntry').textContent = entry ? t('启动场景：{0}', data.scenes.find(item => item.id === entry)?.title || entry) : '';
-      el('projectBuildReviewContinue').disabled = !canContinueReview();
+      el('projectBuildReviewContinue').disabled = Boolean(memberRead) || !canContinueReview();
     }
     el('projectBuildNote').hidden = activeTab === 'preview';
     el('projectBuildBackend').hidden = activeTab === 'preview' || Boolean(review && !data?.backend);
@@ -941,6 +988,10 @@ ${runInputMarkup}
     el('projectBuildBehaviorCounts').hidden = !hasBehaviorCounts;
     el('projectBuildBehaviorCounts').textContent = hasBehaviorCounts ? t('{0} 个行为绑定 · {1} 份行为源码', summary.behaviorBindingCount, summary.behaviorSourceCount) : '';
     el('projectBuildSnapshot').textContent = summary ? t('快照：{0}', summary.snapshotId) : '';
+    sceneChanges.render(summary && job?.id === planJob && !retired && !catalogUnavailable() ? job : null, {
+      links: Boolean(review && repair), blocked: Boolean(memberRead) || !canContinueReview(),
+      previousJobId: reviews.expectedScenePredecessor(job?.id),
+    });
     renderProblems(retired ? null : job);
     renderRuntimeObjects();
     jobOutput.render(job, errorDetails);
@@ -1171,10 +1222,11 @@ ${runInputMarkup}
       && reviews.canContinue({ job: data?.job, targetId: selected, planJob, snapshotId: plan?.snapshotId });
   }
   function endReview() {
+    memberRead?.abort(); memberRead = null;
     reviews.end(); delete dialog.dataset.review;
   }
   el('projectBuildReviewContinue').addEventListener('click', async () => {
-    if (!canContinueReview()) return;
+    if (memberRead || !canContinueReview()) return;
     const owner = reviews.active, next = el('projectBuildReviewContinue');
     const focused = document.activeElement === next;
     const verified = await refresh(true, data.job);

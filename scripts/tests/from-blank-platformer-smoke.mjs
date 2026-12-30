@@ -110,9 +110,7 @@ try {
     await fill('#docCreateTypeSelect', 'document'); await fill('#docCreatePathInput', file);
     await fill('#docSourceEditor', content);
     assert.deepEqual(await authors(), before);
-    await click('#docSaveBtn'); definitions[role] = await saved(file);
-    await wait(() => evaluate('((s) => !s.isSaving && !s.isRebuilding && !s.isLoadingSource && !s.editHasUnsavedChanges)(' + editor + ')'),
-      'save settled');
+    definitions[role] = await ports.saveOrdinary(file);
     assert.equal(await read(file), content);
   }
   report.checks.push('Created ordinary definitions through the source editor from the official empty template.');

@@ -1,5 +1,7 @@
 import { createDocumentCatalog, projectCategories } from '../../engine/document-catalog.mjs';
 import { workspaceSelection } from '../../engine/editor-workspace.mjs';
+import { isComposingInput } from './app-keyboard.js';
+import { resetHistoryTool } from './app-editor-history.js';
 
 // One accepted snapshot per host. Changing project policy must invalidate
 // the catalog even when a host happens to reuse the same array of rows.
@@ -20,10 +22,13 @@ export function renderDirectoryTabs({ document, element, state, t, defaults, cou
   const tabs = projectCategories(state.workspace)
     ? [{ id: 'all', label: t('全部') }, ...(state.workspace.documentTypes || []).map(type => ({ id: 'type:' + type.id, label: type.label }))]
     : defaults;
+  const refocus = element.contains(document.activeElement);
   element.replaceChildren();
-  for (const tab of tabs) {
+  let active;
+  for (const [index, tab] of tabs.entries()) {
     const button = document.createElement('button');
     const selected = tab.id === state.activeTab;
+    if (selected) active = button;
     button.type = 'button';
     button.className = selected ? 'tab-btn is-active' : 'tab-btn';
     button.textContent = `${tab.label}（${counts[tab.id] || 0}）`;
@@ -33,15 +38,26 @@ export function renderDirectoryTabs({ document, element, state, t, defaults, cou
     button.addEventListener('click', () => {
       if (state.activeTab !== tab.id) change(tab.id);
     });
+    button.addEventListener('keydown', event => {
+      if (event.defaultPrevented || isComposingInput(event) || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const last = tabs.length - 1;
+      const next = event.key === 'Home' ? 0 : event.key === 'End' ? last
+        : event.key === 'ArrowLeft' ? (index || tabs.length) - 1
+        : event.key === 'ArrowRight' ? (index + 1) % tabs.length : null;
+      if (next === null || !element.contains(button)) return;
+      event.preventDefault();
+      if (next !== index) change(tabs[next].id);
+    });
     element.appendChild(button);
   }
+  if (refocus) active?.focus();
 }
 
 export function createDocumentDirectory({ state, elements, text, catalog, index, list, select, status, tabs,
   schedule, cancel, search, loading }) {
-  const { searchInput, searchClearEl, listEl } = elements;
+  const { searchClearEl } = elements;
   let composing = false, committed = '', timer = null, previous = null;
-  const query = () => composing ? committed : searchInput.value.trim().toLowerCase();
+  const query = () => composing ? committed : elements.searchInput.value.trim().toLowerCase();
   const current = () => catalog(state.docs, state.workspace);
 
   function cancelSearch() {
@@ -50,7 +66,7 @@ export function createDocumentDirectory({ state, elements, text, catalog, index,
   }
 
   function clearState() {
-    searchClearEl?.classList.toggle('is-visible', Boolean(searchInput.value.trim()));
+    searchClearEl?.classList.toggle('is-visible', Boolean(elements.searchInput.value.trim()));
   }
 
   function input(event, force = false) {
@@ -69,7 +85,8 @@ export function createDocumentDirectory({ state, elements, text, catalog, index,
   function clear() {
     cancelSearch();
     composing = false;
-    committed = searchInput.value = '';
+    committed = '';
+    resetHistoryTool(elements.searchInput);
     clearState();
   }
 
@@ -86,7 +103,8 @@ export function createDocumentDirectory({ state, elements, text, catalog, index,
     // A project may drop a type during a refresh without changing its ID.
     if (!Object.hasOwn(model.counts(), state.activeTab)) state.activeTab = 'all';
     const filtered = model.filter(keyword, state.activeTab);
-    const keepEditorSelection = Boolean(state.isEditing || state.isCreating || state.isLoadingSource);
+    const keepEditorSelection = Boolean(state.isEditing || state.isCreating || state.isLoadingSource
+      || (state.isRebuilding && options.allowDuringWrite));
     const target = workspaceSelection(index(), filtered, {
       activePath: state.activePath, children: model.children, preferredPath, preferredSourcePath: options.preferredSourcePath,
       preserveSelection: options.preserveSelection, keepEditorSelection,
@@ -111,10 +129,9 @@ export function createDocumentDirectory({ state, elements, text, catalog, index,
   }
 
   function relabel(showLoading) {
-    const open = Array.from(listEl?.querySelectorAll('details.doc-group') || [], node => node.open);
-    const scroll = listEl?.scrollTop || 0;
+    const restore = list.snapshot();
     previous = null;
-    if (!showLoading()) render(state.activePath, { preserveSelection: true, restore: { open, scroll } });
+    if (!showLoading()) render(state.activePath, { preserveSelection: true, restore });
   }
 
   function reset(switched) {
@@ -130,7 +147,7 @@ export function createDocumentDirectory({ state, elements, text, catalog, index,
   return { query, input, render, renderTabs, relabel, reset, clear, clearState,
     begin() { composing = true; cancelSearch(); },
     end() { composing = false; input(null, true); },
-    clearSearch() { clear(); search(); searchInput.focus(); },
+    clearSearch() { clear(); search(); elements.searchInput.focus(); },
     visible: () => current().filter(query(), state.activeTab),
   };
 }

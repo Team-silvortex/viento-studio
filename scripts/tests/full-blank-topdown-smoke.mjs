@@ -20,6 +20,7 @@ import { LESELANG_STATE_OPERATIONS, LESELANG_STATE_SCOPE, LESELANG_MENU_OPERATIO
 import { listScriptStarters } from '../../engine/script-authoring.mjs';
 import { createFullBlankSceneFacilities } from './helpers/full-blank-topdown-authoring.mjs';
 import { createFullBlankPlayerProjection } from './helpers/full-blank-topdown-projection.mjs';
+import { saveOrdinaryDocument } from './helpers/ordinary-editor-save.mjs';
 import { captureBuildSnapshot } from '../adapters/node-build-snapshot.mjs';
 
 const appRoot = fileURLToPath(new URL('../../', import.meta.url));
@@ -47,7 +48,7 @@ async function sourceHashes() {
     for (const entry of await fs.readdir(path.join(appRoot, folder), { recursive: true, withFileTypes: true })) {
       if (!entry.isFile()) continue;
       const file = path.join(entry.parentPath || entry.path, entry.name), name = path.relative(appRoot, file);
-      if (name.startsWith('scripts/tests/') && !['scripts/tests/full-blank-topdown-smoke.mjs', 'scripts/tests/helpers.mjs', 'scripts/tests/helpers/full-blank-topdown-authoring.mjs', 'scripts/tests/helpers/full-blank-topdown-projection.mjs', 'scripts/tests/helpers/full-blank-menu-buttons.mjs', 'scripts/tests/helpers/full-blank-state-values.mjs', 'scripts/tests/helpers/projection-choice.mjs'].includes(name)) continue;
+      if (name.startsWith('scripts/tests/') && !['scripts/tests/full-blank-topdown-smoke.mjs', 'scripts/tests/helpers.mjs', 'scripts/tests/helpers/ordinary-editor-save.mjs', 'scripts/tests/helpers/full-blank-topdown-authoring.mjs', 'scripts/tests/helpers/full-blank-topdown-projection.mjs', 'scripts/tests/helpers/full-blank-menu-buttons.mjs', 'scripts/tests/helpers/full-blank-state-values.mjs', 'scripts/tests/helpers/projection-choice.mjs'].includes(name)) continue;
       result[name] = hash(await fs.readFile(file));
     }
   }
@@ -124,8 +125,10 @@ try {
   await evaluate(`window.__referenceState=(await import('/web/modules/app-state.js')).appState`);
 
   const record = async sourcePath => { const rows = (await readRegistry(author)).documents; const found = rows.find(row => row.sourcePath === sourcePath); assert.ok(found, 'saved registration ' + sourcePath); return found; };
-  const savedIdle = () => wait(() => evaluate(`!window.__referenceState.isSaving&&!window.__referenceState.isRebuilding&&!window.__referenceState.isLoadingSource&&!window.__referenceState.editHasUnsavedChanges`), 'ordinary save idle');
-  const saveOrdinary = async file => { await enabled('#docSaveBtn'); await click('#docSaveBtn'); await wait(async () => { try { return (await readRegistry(author)).documents.some(row => row.sourcePath === file); } catch { return false; } }, 'ordinary registered Save ' + file); await savedIdle(); };
+  const saveOrdinary = async file => {
+    await enabled('#docSaveBtn');
+    return saveOrdinaryDocument({ author, click, wait, evaluate }, file);
+  };
   const closeBuild = async () => { await click('#projectBuildClose'); await wait(() => evaluate(`!document.querySelector('#projectBuildDialog').open`), 'build closed'); };
   const openBuild = async target => { if (!await evaluate(`document.querySelector('#projectBuildDialog').open`)) { await enabled('#projectBuildBtn'); await click('#projectBuildBtn'); } if (target) { await enabled('#projectBuildScene'); await wait(() => evaluate(`Array.from(document.querySelector('#projectBuildScene').options).some(row=>row.value===${JSON.stringify(target)})`), 'build target registered'); await fill('#projectBuildScene', target, 'change'); } };
   let previous = initial;
@@ -145,7 +148,8 @@ try {
   const assetNames = ['player.svg', 'crystal.svg', 'gate.svg', 'hazard.svg', 'wall.svg', 'floor.svg', 'pickup.wav', 'hurt.wav', 'win.wav'];
   const dom = await call('DOM.getDocument'), fileInput = await call('DOM.querySelector', { nodeId: dom.root.nodeId, selector: '#docMediaFileInput' });
   await call('DOM.setFileInputFiles', { nodeId: fileInput.nodeId, files: assetNames.map(name => path.join(source, 'assets', name)) });
-  await wait(async () => (await readRegistry(author)).assets.length === assetNames.length && await evaluate(`!document.querySelector('#docMediaDialog').open&&window.__referenceState.editHasUnsavedChanges`), 'nine real media assets imported and inserted');
+  await wait(() => evaluate(`!document.querySelector('#docMediaDialog').open&&window.__referenceState.editHasUnsavedChanges`), 'nine real media assets imported and inserted');
+  assert.equal((await readRegistry(author)).assets.length, assetNames.length);
   await saveOrdinary(definitions.media.sourcePath);
   const assets = Object.fromEntries((await readRegistry(author)).assets.map(row => [row.name, row]));
   for (const name of assetNames) assert.deepEqual(await fs.readFile(path.join(author, 'assets', assets[name].location.path)), await fs.readFile(path.join(source, 'assets', name)), 'actual imported media: ' + name);

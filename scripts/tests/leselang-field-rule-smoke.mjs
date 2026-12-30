@@ -264,7 +264,13 @@ try {
   assert.equal(await evaluate(el(pause) + '.disabled'), false);
   await locale('ja');
   await resize(320, 640);
+  assert.equal(await evaluate(el('#docSidebarToggleBtn') + ".getAttribute('aria-expanded')"), 'false');
+  assert.equal(await visible('#docSidebarBackdrop'), false);
   await click('#docFieldRuleJump');
+  assert.equal(await focused(), status.slice(1));
+  assert.equal(await evaluate(el(panel) + '.dataset.phase'), 'paused');
+  assert.equal(checks(), atPause);
+  assert.equal(await evaluate(el(hold(1)) + '.checked'), true);
   assert.equal(await text(pause), 'プレビューを再開');
   assert.equal(await evaluate(el(hold(2)) + '.checked'), true);
   await fits('takeover');

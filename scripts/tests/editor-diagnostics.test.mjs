@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createEditorDiagnostics } from '../../engine/editor-diagnostics.mjs';
 import { catalogUrls } from '../../web/modules/app-index-load.js';
-import { applyLanguage, getLanguage } from '../../web/i18n/index.js';
+import { applyLanguage, getLanguage, t as translate } from '../../web/i18n/index.js';
 import { editorHarness, deferred } from './editor-harness.mjs';
 import { exclude } from './helpers/module-boundaries.mjs';
 
@@ -84,6 +84,27 @@ test('the selected untagged group survives relabeling and cannot collide with a 
     assert.match(list.querySelector('.runtime-error-item').textContent, /literal detail/);
     assert.doesNotMatch(list.querySelector('.runtime-error-item').textContent, /distinct/);
     if (value === 'en') assert.match(list.querySelector('.runtime-error-code-summary-clear').textContent, /Unmarked/);
+  }
+});
+
+test('a diagnostic retains its UI source across long sessions and language changes without translating author text', async t => {
+  const language = getLanguage();
+  t.after(() => applyLanguage(language));
+  const h = await editorHarness(), list = h.element('runtimeErrorList');
+  const source = () => list.querySelector('.runtime-error-item-context').textContent;
+  const body = () => list.querySelector('.runtime-error-item-summary').textContent;
+  for (const initial of ['zh-CN', 'ja', 'en']) {
+    applyLanguage(initial);
+    h.runtime.logRuntimeErrorOrMessage(translate('加载文档索引'), { code: 'catalog_busy', message: '保存' });
+    for (let i = 0; i < 2100; i++) translate`首次：${i}；最近：${i}`;
+    applyLanguage('en');
+    h.runtime.diagnostics.render();
+    assert.equal(source(), 'Source: Document index loading');
+    assert.match(body(), /保存/);
+    applyLanguage('ja');
+    h.runtime.diagnostics.render();
+    assert.match(source(), /ドキュメントのインデックスの読み込み/);
+    assert.match(body(), /保存/);
   }
 });
 

@@ -1,5 +1,8 @@
 import { findSourceMatches, planSourceReplacement } from '../../engine/source-search.mjs';
 import { revealSourceOffset } from './app-source-reveal.js';
+import { bindTextControl } from './app-keyboard.js';
+import { resetHistoryTool } from './app-editor-history.js';
+import { insertNativeText } from './app-native-text.js';
 import { t, onLanguageChange } from '../i18n/index.js';
 
 // The ordinary editor owns drafts, input and undo. Search can move a selection;
@@ -17,10 +20,13 @@ export function setupSourceSearch({ textarea, container, getContext = () => ({})
   tools.innerHTML = '<button id="sourceSearchOpen" type="button" class="doc-btn doc-btn-ghost" aria-controls="sourceSearchPanel" aria-expanded="false"></button><section id="sourceSearchPanel" class="source-search-panel"><div class="source-search-row"><label for="sourceSearchQuery" id="sourceSearchQueryLabel"></label><textarea id="sourceSearchQuery" rows="1" maxlength="4096" spellcheck="false"></textarea></div><div class="source-search-row"><label for="sourceSearchReplacement" id="sourceSearchReplacementLabel"></label><textarea id="sourceSearchReplacement" rows="1" maxlength="65536" spellcheck="false"></textarea></div><div class="source-search-actions"><label class="source-search-case"><input id="sourceSearchMatchCase" type="checkbox"><span id="sourceSearchMatchCaseLabel"></span></label><button id="sourceSearchPrevious" type="button" class="doc-btn doc-btn-ghost"></button><button id="sourceSearchNext" type="button" class="doc-btn doc-btn-ghost"></button><button id="sourceSearchReplace" type="button" class="doc-btn doc-btn-ghost"></button><button id="sourceSearchReplaceAll" type="button" class="doc-btn doc-btn-ghost"></button><button id="sourceSearchClose" type="button" class="doc-btn doc-btn-ghost"></button></div><p id="sourceSearchStatus" role="status" aria-live="polite"></p></section>';
   container.prepend(tools); container.classList.add('source-search-container');
   const el = suffix => tools.querySelector('#sourceSearch' + suffix);
-  const openButton = el('Open'), panel = el('Panel'), query = el('Query'), replacement = el('Replacement');
+  const openButton = el('Open'), panel = el('Panel');
+  let query = el('Query'), replacement = el('Replacement');
   const matchCase = el('MatchCase'), previous = el('Previous'), next = el('Next');
   const replace = el('Replace'), replaceAll = el('ReplaceAll'), closeButton = el('Close'), status = el('Status');
   let disposed = false, opened = false, executing = false, token, message = '', messageCount = 0, cache = null;
+  let navigated = null, documentKey;
+  const replaced = '已替换 {0} 处；请按普通流程保存。';
   const compositions = new Set();
   matchCase.checked = true;
   const context = () => { try { return getContext() || {}; } catch { return {}; } };
@@ -29,10 +35,10 @@ export function setupSourceSearch({ textarea, container, getContext = () => ({})
     && textarea.isConnected && container.isConnected && !textarea.readOnly && !textarea.disabled
     && !document.querySelector('dialog[open]');
   const available = current => !compositions.size && writable(current);
-  const snapshot = () => ({ token: context().sourceToken, text: textarea.value, query: query.value,
+  const snapshot = () => ({ owner: textarea, token: context().sourceToken, text: textarea.value, query: query.value,
     matchCase: matchCase.checked, replacement: replacement.value, start: textarea.selectionStart,
     end: textarea.selectionEnd, direction: textarea.selectionDirection, top: textarea.scrollTop, left: textarea.scrollLeft });
-  const sameOwner = saved => { const current = context(); return available(current) && current.sourceToken === saved.token; };
+  const sameOwner = saved => { const current = context(); return saved.owner === textarea && available(current) && current.sourceToken === saved.token; };
   const owns = saved => sameOwner(saved) && textarea.value === saved.text && query.value === saved.query
     && matchCase.checked === saved.matchCase && replacement.value === saved.replacement && opened;
   function matches() {
@@ -49,9 +55,15 @@ export function setupSourceSearch({ textarea, container, getContext = () => ({})
     if (disposed) return;
     const current = context();
     if (token !== current.sourceToken) {
-      token = current.sourceToken; opened = false; query.value = ''; replacement.value = '';
-      matchCase.checked = true; message = ''; cache = null; compositions.clear();
+      if (!documentKey || documentKey !== current.documentKey || compositions.size) {
+        resetHistoryTool(query, '', compositions.has(query));
+        resetHistoryTool(replacement, '', compositions.has(replacement));
+        navigated = null; matchCase.checked = true;
+      }
+      documentKey = current.documentKey; token = current.sourceToken;
+      opened = false; message = ''; cache = null; compositions.clear();
     }
+    if (message === replaced && current.atSavedRevision) message = '';
     tools.hidden = current.editable !== true;
     panel.hidden = !opened || current.editable !== true;
     openButton.hidden = opened; openButton.setAttribute('aria-expanded', String(opened));
@@ -85,7 +97,9 @@ export function setupSourceSearch({ textarea, container, getContext = () => ({})
     refresh();
     const saved = snapshot();
     opened = true; message = '';
-    if (!query.value && saved.start !== saved.end && saved.end - saved.start <= 4096) query.value = saved.text.slice(saved.start, saved.end);
+    if (!query.value && saved.start !== saved.end && saved.end - saved.start <= 4096) {
+      resetHistoryTool(query, saved.text.slice(saved.start, saved.end));
+    }
     refresh(); executing = true;
     try {
       query.focus();
@@ -101,7 +115,10 @@ export function setupSourceSearch({ textarea, container, getContext = () => ({})
       textarea.focus({ preventScroll: true }); restore(saved);
       if (!owns(saved)) { refresh(); return; }
     }
-    opened = false; message = ''; refresh();
+    // Closing Find keeps a valid hit selected. Reopening it must still
+    // distinguish that hit from an author selection.
+    opened = false; message = '';
+    refresh();
   }
   function navigate(backward = false, event) {
     if (executing || event?.isComposing || event?.keyCode === 229 || !available(context())) return false;
@@ -120,7 +137,9 @@ export function setupSourceSearch({ textarea, container, getContext = () => ({})
     try {
       textarea.focus({ preventScroll: true }); if (!owns(saved) || document.activeElement !== textarea) return false;
       textarea.setSelectionRange(match.start, match.end, 'forward');
-      if (!owns(saved) || textarea.selectionStart !== match.start || textarea.selectionEnd !== match.end) return false;
+      if (!owns(saved) || document.activeElement !== textarea
+        || textarea.selectionStart !== match.start || textarea.selectionEnd !== match.end) return false;
+      navigated = { start: match.start, end: match.end, direction: textarea.selectionDirection };
       revealSourceOffset(textarea, saved.text, match.start); message = ''; return true;
     } finally { executing = false; refresh(); }
   }
@@ -143,7 +162,7 @@ export function setupSourceSearch({ textarea, container, getContext = () => ({})
       if (!owns(saved) || document.activeElement !== textarea || textarea.selectionStart !== plan.start || textarea.selectionEnd !== plan.end) return false;
       const expected = saved.text.slice(0, plan.start) + plan.replacement + saved.text.slice(plan.end);
       textarea.addEventListener('input', observeInput);
-      try { document.execCommand('insertText', false, plan.replacement); } catch { /* Never retry with a history-destroying fallback. */ }
+      try { insertNativeText(document, saved.owner, plan.replacement); } catch { /* Never retry with a history-destroying fallback. */ }
       if (!sameOwner(saved)) return false;
       const actual = textarea.value;
       if (actual === saved.text) {
@@ -160,41 +179,70 @@ export function setupSourceSearch({ textarea, container, getContext = () => ({})
           || matchCase.checked !== saved.matchCase || replacement.value !== saved.replacement) return false;
         revealSourceOffset(textarea, actual, plan.selectionStart);
       }
-      message = exact ? '已替换 {0} 处；请按普通流程保存。' : '替换未能完整应用，请检查原文或撤销后重试。';
+      message = exact ? replaced : '替换未能完整应用，请检查原文或撤销后重试。';
       messageCount = plan.count;
       return exact;
     } finally {
-      textarea.removeEventListener('input', observeInput); executing = false; refresh();
+      saved.owner.removeEventListener('input', observeInput); executing = false; refresh();
     }
   }
   const keepSelection = event => { if (!compositions.size && event.button === 0) event.preventDefault(); };
   const nextMatch = event => navigate(false, event), previousMatch = event => navigate(true, event);
   const replaceCurrent = event => perform(false, event), replaceEvery = event => perform(true, event);
-  const changed = () => { if (!executing) message = ''; refresh(); };
-  const sourceInput = () => { if (!executing) message = ''; refresh(); };
+  // Only Find's own highlight expires with the query. Never collapse a
+  // selection the author made before opening Find or took back afterwards.
+  const stillSelected = () => navigated && textarea.selectionStart === navigated.start
+    && textarea.selectionEnd === navigated.end && textarea.selectionDirection === navigated.direction;
+  const takeSelection = () => { navigated = null; };
+  const selected = () => { if (!stillSelected()) takeSelection(); refresh(); };
+  function changed(event) {
+    if (!executing) message = '';
+    refresh();
+    if (!navigated || !opened || executing || !available(context()) || event?.target === replacement) return;
+    if (!stillSelected()) { takeSelection(); return; }
+    if (matches().matches.some(match => match.start === navigated.start && match.end === navigated.end)) return;
+    // Escape must not turn the next keystroke into a replacement of the
+    // previous hit. Keep the caret there, without pulling focus out of Find.
+    const saved = snapshot();
+    takeSelection();
+    textarea.setSelectionRange(saved.end, saved.end, 'none');
+    if (owns(saved) && textarea.selectionStart === saved.end && textarea.selectionEnd === saved.end) {
+      textarea.scrollTop = saved.top; textarea.scrollLeft = saved.left;
+    }
+    refresh();
+  }
+  const sourceInput = () => { takeSelection(); if (!executing) message = ''; refresh(); };
   const keydown = event => {
     if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || compositions.size || executing || event.repeat || event.altKey) return;
     const source = event.target === textarea, inPanel = panel.contains(event.target);
     if (!source && !inPanel) return;
+    if (source && (event.ctrlKey || event.metaKey) && event.key?.toLowerCase() === 'a') takeSelection();
     const find = source && !event.shiftKey && (event.ctrlKey || event.metaKey) && event.key?.toLowerCase() === 'f';
     const step = !event.ctrlKey && !event.metaKey && (event.key === 'F3' || (event.target === query && event.key === 'Enter'));
-    const escape = inPanel && event.key === 'Escape' && !event.ctrlKey && !event.metaKey;
+    // Enter and F3 move focus from the panel to the selected source range.
+    const escape = opened && event.key === 'Escape' && !event.ctrlKey && !event.metaKey;
     if (!(find || step || escape) || !available(context())) return;
     event.preventDefault(); event.stopPropagation();
     if (find) open(event); else if (escape) close(); else navigate(event.shiftKey, event);
   };
   const compositionStart = event => { compositions.add(event.target); refresh(); };
-  const compositionEnd = event => { compositions.delete(event.target); refresh(); };
+  const compositionEnd = event => {
+    compositions.delete(event.target);
+    if (event.target === query) changed(event); else refresh();
+  };
   openButton.addEventListener('click', open); closeButton.addEventListener('click', close);
   previous.addEventListener('click', previousMatch); next.addEventListener('click', nextMatch);
   replace.addEventListener('click', replaceCurrent); replaceAll.addEventListener('click', replaceEvery);
   for (const button of [openButton, previous, next, replace, replaceAll, closeButton]) button.addEventListener('pointerdown', keepSelection);
-  query.addEventListener('input', changed); replacement.addEventListener('input', changed); matchCase.addEventListener('change', changed);
-  for (const field of [textarea, query, replacement]) {
-    field.addEventListener('compositionstart', compositionStart); field.addEventListener('compositionend', compositionEnd);
-  }
-  textarea.addEventListener('input', sourceInput); textarea.addEventListener('keydown', keydown); panel.addEventListener('keydown', keydown);
-  for (const type of ['select', 'keyup', 'click', 'focus']) textarea.addEventListener(type, refresh);
+  const composition = { compositionstart: compositionStart, compositionend: compositionEnd };
+  const unbindQuery = bindTextControl(query, next => { query = next; }, { input: changed, ...composition });
+  const unbindReplacement = bindTextControl(replacement, next => { replacement = next; }, { input: changed, ...composition });
+  const unbindSource = bindTextControl(textarea, next => {
+    takeSelection(); compositions.delete(textarea); textarea = next; documentKey = undefined;
+  }, {
+    ...composition, input: sourceInput, keydown, select: selected, keyup: selected, pointerdown: takeSelection, click: selected, focus: refresh,
+  });
+  matchCase.addEventListener('change', changed); panel.addEventListener('keydown', keydown);
   document.addEventListener?.('close', refresh, true);
   const unsubscribe = onLanguageChange(refresh);
   refresh();
@@ -205,12 +253,8 @@ export function setupSourceSearch({ textarea, container, getContext = () => ({})
     previous.removeEventListener('click', previousMatch); next.removeEventListener('click', nextMatch);
     replace.removeEventListener('click', replaceCurrent); replaceAll.removeEventListener('click', replaceEvery);
     for (const button of [openButton, previous, next, replace, replaceAll, closeButton]) button.removeEventListener('pointerdown', keepSelection);
-    query.removeEventListener('input', changed); replacement.removeEventListener('input', changed); matchCase.removeEventListener('change', changed);
-    for (const field of [textarea, query, replacement]) {
-      field.removeEventListener('compositionstart', compositionStart); field.removeEventListener('compositionend', compositionEnd);
-    }
-    textarea.removeEventListener('input', sourceInput); textarea.removeEventListener('keydown', keydown); panel.removeEventListener('keydown', keydown);
-    for (const type of ['select', 'keyup', 'click', 'focus']) textarea.removeEventListener(type, refresh);
+    unbindQuery(); unbindReplacement(); unbindSource();
+    matchCase.removeEventListener('change', changed); panel.removeEventListener('keydown', keydown);
     document.removeEventListener?.('close', refresh, true);
     tools.remove(); container.classList.remove('source-search-container');
   } });

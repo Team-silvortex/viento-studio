@@ -178,7 +178,9 @@ export function createDocumentCatalog({ workspace, docs = [] } = {}) {
     const result = new Map();
     for (const doc of filtered) {
       const category = displayCategory(doc, workspace);
-      const group = old(doc) ? getPurposeGroup(doc, pairs) : doc.group || '其他';
+      // An absent group has no authored label. Keep it distinct from a
+      // group literally named “其他” in every display language.
+      const group = old(doc) ? getPurposeGroup(doc, pairs) : doc.group || '';
       if (!result.has(category)) result.set(category, new Map());
       const buckets = result.get(category);
       if (!buckets.has(group)) buckets.set(group, []);

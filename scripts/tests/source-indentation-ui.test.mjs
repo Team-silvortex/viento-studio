@@ -134,6 +134,19 @@ test('composition sessions block both buttons and shortcuts even when an event l
   h.el('').click(); assert.equal(h.commands.length, 1);
 });
 
+test('an interrupted composition cannot disable indentation on the next source', async t => {
+  const h = await fixture(t);
+  h.textarea.dispatch('compositionstart');
+  h.context.editable = false; h.controller.refresh();
+  h.context.editable = true; h.controller.refresh();
+  assert.equal(h.el('').disabled, true);
+  h.context.sourceToken = 'new'; h.textarea.value = '  灯光\n'; h.textarea.setSelectionRange(2, 2);
+  h.controller.refresh();
+  assert.equal(h.el('Unit').value, 'spaces-2');
+  h.key({ key: ']', ctrlKey: true });
+  assert.equal(h.commands.length, 1); assert.equal(h.inputs.length, 1);
+});
+
 test('busy, readonly, disabled and disconnected editor contexts cannot mutate source', async t => {
   for (const disable of [h => h.context.editable = false, h => h.textarea.readOnly = true, h => h.textarea.disabled = true,
     h => h.textarea.isConnected = false, h => h.container.isConnected = false, h => h.context.sourceToken = '']) {
@@ -196,6 +209,35 @@ test('button pointer selection protection does not consume other mouse buttons o
 test('focus-driven session changes cancel before issuing any native text operation', async t => {
   const h = await fixture(t); h.textarea.focus = () => { h.context.sourceToken = 'other'; h.textarea.value = 'other source'; };
   h.el('').click(); assert.equal(h.commands.length, 0); assert.equal(h.textarea.value, 'other source'); assert.equal(h.inputs.length, 0);
+});
+
+test('indentation follows only the source selection and never a different focused field', async t => {
+  for (const stage of ['focus', 'select', 'selection changed']) {
+    const h = await fixture(t), other = h.document.createElement('textarea');
+    const move = () => { other.focus(); };
+    if (stage === 'focus') h.textarea.focus = move;
+    else if (stage === 'select') h.textarea.setSelectionRange = move;
+    else h.textarea.setSelectionRange = () => { h.textarea.selectionStart = 2; };
+    h.el('').click();
+    assert.equal(h.commands.length, 0, stage);
+    assert.equal(h.inputs.length, 0);
+    assert.equal(h.textarea.value, 'alpha\nbeta\n');
+  }
+});
+
+test('changing document during native indentation cannot relocate the new selection or issue a stale input', async t => {
+  const h = await fixture(t, { exec: ({ context, textarea }) => {
+    context.sourceToken = 'another';
+    textarea.value = '新段落。';
+    textarea.setSelectionRange(2, 2);
+    textarea.scrollTop = 10; textarea.scrollLeft = 20;
+    return true;
+  } });
+  h.el('').click();
+  assert.equal(h.commands.length, 1); assert.equal(h.inputs.length, 0);
+  assert.deepEqual([h.textarea.value, h.textarea.selectionStart, h.textarea.selectionEnd,
+    h.textarea.scrollTop, h.textarea.scrollLeft], ['新段落。', 2, 2, 10, 20]);
+  assert.equal(h.el('Status').textContent, '');
 });
 
 test('native input cannot recursively start another indentation transaction', async t => {

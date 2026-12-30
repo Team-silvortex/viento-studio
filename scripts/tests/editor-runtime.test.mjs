@@ -163,8 +163,13 @@ test('the initial creation hint cannot hide a failed template load', async () =>
   assert.equal(state.isLoadingTemplate, false);
   assert.equal(source.value, '');
   assert.match(element('docEditStatus').textContent, /模板加载失败.*模板读取连接中断/);
-  runtime.loadTemplateContent = async () => '重新读取的模板';
-  await runtime.setCreateTypeState(state.activeCreateType);
+  const replacement = deferred();
+  runtime.loadTemplateContent = () => replacement.promise;
+  const pending = runtime.setCreateTypeState(state.activeCreateType);
+  assert.equal(state.isLoadingTemplate, true);
+  assert.doesNotMatch(element('docEditStatus').textContent, /模板加载失败/);
+  replacement.resolve('重新读取的模板');
+  await pending;
   assert.equal(source.value, '重新读取的模板');
   assert.doesNotMatch(element('docEditStatus').textContent, /模板加载失败/);
 });

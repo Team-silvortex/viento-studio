@@ -2,7 +2,7 @@
 
 [Retained Chinese reference](MILESTONE_0.5.0.zh-CN.md) · [Documentation policy](DOCUMENTATION.md)
 
-These are acceptance gates, not a claim that the work is complete or a promised release date. Progress scope updated 2026-12-27. See [Status](STATUS.md#versions-and-delivery) for source and installation versions. The [roadmap](ROADMAP.md) owns sequence; this page owns release acceptance.
+These are acceptance gates, not a claim that the work is complete or a promised release date. Progress scope updated 2026-12-30. See [Status](STATUS.md#versions-and-delivery) for source and installation versions. The [roadmap](ROADMAP.md) owns sequence; this page owns release acceptance.
 
 ## Two reference games
 
@@ -26,7 +26,7 @@ Both must be created mainly in Studio. Writing GDScript or other supported behav
 
 The first standalone target is **Linux x86_64**. Windows/macOS/Android and other backends require separate scope and evidence. Studio's Chinese, English and Japanese UI must be checked. Games must declare, package, actually use and have permission to distribute their Chinese/Japanese fonts; development-machine fonts cannot stand in for this closure.
 
-[A staged desktop build](test-results/prepared-editor/README.md) covers native delivery from restored copies. Its bundled host also completed both sustained runs through Chrome. Still repeat creation through delivery in the installed application, including recovery, transfer and the three interface languages.
+[A staged desktop build](test-results/prepared-editor/README.md) covers native delivery from restored copies. Its bundled host also completed both sustained runs through Chrome. The [check before the 0.4.7 version change](test-results/assembly-review-inputs/README.md) also takes one saved scene change through a new assembly build and reaches that scene in the running game. It exercises interruption recovery on dedicated checkpoint and collection fixtures. The installed gate still requires both complete creation and delivery runs, including recovery, transfer and all three interface languages.
 
 ## Sequence and replaceable implementation
 

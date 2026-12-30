@@ -258,6 +258,8 @@ export class AgentWorkflowSession {
                 this.#check(task);
                 if (decision && index === decision.afterStep) {
                     guard = admitWorkflowGuard(capture.call(this.#host, Object.freeze(task.plan.steps.slice(index).map(step => step.task))));
+                    // Capture can synchronously end the visit while reading the controls.
+                    this.#check(task);
                     checkObservation();
                 }
                 stepEnteredHost = false;
@@ -291,11 +293,11 @@ export class AgentWorkflowSession {
                         value: resultText(outcome, decision.format) });
                     const selected = await settleSelection(choose.call(this.#provider, context, signal));
                     this.#check(task);
-                    checkObservation();
                     if (selected === null)
                         fault("workflow_decision_declined");
                     if (selected !== index + 1 && selected !== index + 2)
                         fault("invalid_workflow_selection");
+                    checkObservation();
                     task.selection = Object.freeze({ afterStep: index, step: selected });
                     index = selected;
                 }

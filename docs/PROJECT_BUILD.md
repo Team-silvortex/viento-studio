@@ -39,6 +39,27 @@ Track status through `GET /api/project-build?raw=0`. The existing `cancel` actio
 
 An edit to another assembly member can invalidate the plan even when the assembly file itself is unchanged. Return to **World & objects**, refresh and review the target again. In the ordinary Build picker, choose **Check plan**. Once the host reports a changed selection or rejects a snapshot, a cached poll or a reopened panel cannot approve that job again. A fresh plan can still produce the same snapshot. Cancelling an in-progress check remains tied to its own job.
 
+## Compare saved scenes
+
+To see where a change landed, start in **World & objects**. Select a project assembly and choose **Actions and outputs → Review build plan**. After a successful plan, edit and save one scene, refresh the World and review the same assembly again. **Since the previous review** is available even when both plans have no problems.
+
+For example, moving the actor in *Out of health* changes that scene's source and actor data. Expand **Unchanged inputs** to check the other scene. Changing a shared actor can affect both scenes without changing either scene file.
+
+The assembly has its own change summary. Renaming or moving the assembly file is reported separately from editing its contents. Both notices can appear together. A move alone leaves all scene inputs unchanged.
+
+| What you see | What to check |
+| --- | --- |
+| **Scene source changed** | Saved bytes differ, including formatting. Listed areas identify resolved inputs that also changed. |
+| **Related inputs changed** | The source stayed the same. Inspect the listed areas, such as actors, resources, behavior bindings or audio. |
+| Added or removed scenes | Numbers belong to the corresponding plan. A removed scene has no shortcut into the current project. |
+| **Unchanged inputs** | The scene source and its resolved inputs match. The entry, ordering or input map may still have changed for the assembly. |
+
+Use **Open scene source** on a current row to inspect it. The editor verifies the saved selection and the scene again before switching documents. An unsaved edit keeps **Review target again** disabled. Save explicitly, then choose that action to check the original assembly. You can also recheck without editing. The ordinary **Check plan** view can display the comparison. To open a scene from it, begin a review from **World & objects**.
+
+Only consecutive successful plans for the same assembly, World, project and backend count. An intervening task or a closed workspace breaks the pair. If the target or source has changed, refresh and choose it again. A comparison carries no author approval. Build and play the result to check what the audience will see and hear.
+
+[Reproduction and results](test-results/assembly-review-inputs/README.md) · [Read the same comparison through Lese](LESELANG_CONTROL.md#compare-saved-scene-inputs)
+
 ## Fix a diagnostic and review again
 
 1. In **Current task problems**, choose **Open source** on a completed plan or build diagnostic with a saved location. Check the highlighted value and the original build target above the editor. A problem in a member scene can belong to the entire assembly.
@@ -519,6 +540,8 @@ Author Scene2D 1–3, assemblies1/2(input map), animation1–4, and physics1–6
 | `sessions/<UUID>/preview.png` | Explicit window screenshot |
 
 Run rechecks snapshot/plan/inventory/adapter/tool before making an isolated copy. Offline author source is supported after build; changed output/tool/adapter requires rebuild. Physical author asset paths do not enter the portable snapshot.
+
+The current Godot adapter includes its [script checker](../scripts/backends/godot4-script-check.mjs) in the adapter fingerprint. Rebuild a project produced by the earlier adapter before trying it again. After import, Linux checks inventories of at least 16 scripts with two concurrent processes. Smaller inventories and other platforms use one process at a time. Every script still needs a successful check. The phase shares a single time limit (30 seconds by default) and a combined 1 MiB output limit. Cancellation and errors stop further checks and wait for the active processes to exit before cleanup.
 
 Known Godot legacy records may omit specific newer fingerprint fields only under explicit compatibility rules; present fields still must match, and other backends do not inherit it. See [Frozen replay](BACKEND_MIDDLEWARE.md#宿主适配与冻结回放).
 

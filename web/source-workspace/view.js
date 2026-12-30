@@ -1,3 +1,5 @@
+import { bindTextControl } from '../modules/app-keyboard.js';
+import { resetHistoryTool } from '../modules/app-editor-history.js';
 import { t } from '/i18n/index.js';
 import { createSourceLineIndex } from '../../engine/source-position.mjs';
 import { displaySource } from '../../engine/source-text.mjs';
@@ -10,7 +12,7 @@ export function setupReader(read, errorText, { beforeNavigate, onSelection, onEd
   let loaded = null, pendingHit, caret;
   let project, entries = [], selected, kind = 'all', generation = 0, limit = 300;
   let lines = [], matches = [], at = 0, marked, note = null;
-  let display, positionsByLine, findHit, findRange;
+  let display, positionsByLine, editHit, findRange;
   const back = [], forward = [], links = new Map(), positions = new Map();
   const fileList = el('files'), pane = el('sourcePane'), code = el('code');
   const kinds = Object.keys(profile.kinds);
@@ -55,8 +57,24 @@ export function setupReader(read, errorText, { beforeNavigate, onSelection, onEd
   function displayIndex() {
     return positionsByLine ??= createSourceLineIndex(display, { skipBom: false });
   }
+  const highlights = globalThis.CSS?.highlights;
+  const matchName = 'viento-source-match';
+  function clearMatch() {
+    if (findRange) highlights?.delete(matchName);
+    findRange = null;
+  }
+  function selectRange(range) {
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    highlights?.delete(matchName);
+  }
+  function selectedLine() {
+    return editHit?.line || Number(marked?.dataset.line) || undefined;
+  }
   function jump(line, scroll = true) {
-    findHit = null;
+    clearMatch();
+    editHit = null;
     if (caret?.line !== line) caret = null;
     marked?.classList.remove('focus');
     marked = null;
@@ -85,12 +103,15 @@ export function setupReader(read, errorText, { beforeNavigate, onSelection, onEd
       if (end <= text.length) {
         range.setEnd(text, end);
         if (hit.text !== undefined && range.toString() !== hit.text) return;
-        const selection = window.getSelection();
-        selection.removeAllRanges();
-        selection.addRange(range);
+        // A native selection outside a focused input can consume its
+        // next keystroke. Paint the match without moving the query caret.
+        // Older hosts still mark the row until Find closes.
+        if (document.activeElement?.matches('input, textarea')) {
+          if (highlights && globalThis.Highlight) highlights.set(matchName, new Highlight(range));
+        } else selectRange(range);
         // F4 can land in the reader when all draft tabs are occupied.
         // Keep the verified occurrence for Edit after a tab is freed.
-        findHit = hit;
+        editHit = hit;
         findRange = range;
         pane.scrollLeft += range.getBoundingClientRect().left - pane.getBoundingClientRect().left - pane.clientWidth * .35;
         return;
@@ -112,7 +133,14 @@ export function setupReader(read, errorText, { beforeNavigate, onSelection, onEd
     // A miss must not reset the line used by Edit and Lese proposals.
     const selected = window.getSelection();
     if (findRange && selected?.rangeCount && selected.getRangeAt(0) === findRange) selected.removeAllRanges();
-    findRange = findHit = null;
+    if (findRange) {
+      // The default edit action selects a whole line. After a miss, leave
+      // an insertion point at the end of the previously verified match.
+      const offset = editHit.offset + (editHit.text?.length ?? editHit.length);
+      editHit = { line: editHit.line, offset, length: 0 };
+      caret = { line: editHit.line, column: offset + 1 };
+      clearMatch();
+    }
     if (!matches.length) return;
     const start = matches[at], { line, column } = displayIndex().position(start);
     jump(line);
@@ -134,7 +162,8 @@ export function setupReader(read, errorText, { beforeNavigate, onSelection, onEd
     selected = file;
     loaded = caret = null;
     matches = [];
-    display = positionsByLine = findHit = findRange = null;
+    clearMatch();
+    display = positionsByLine = editHit = null;
     const index = project?.files.indexOf(file);
     onSelection(index);
     finder(false);
@@ -206,7 +235,7 @@ export function setupReader(read, errorText, { beforeNavigate, onSelection, onEd
   function remember(stack) {
     if (!selected) return;
     stack.push({ file: selected, kind, filter: el('filter').value, limit, listTop: fileList.scrollTop,
-      top: pane.scrollTop, left: pane.scrollLeft, line: Number(marked?.dataset.line) || undefined });
+      top: pane.scrollTop, left: pane.scrollLeft, line: selectedLine() });
     if (stack.length > 50) stack.shift();
   }
   function travel(from, to) {
@@ -214,7 +243,7 @@ export function setupReader(read, errorText, { beforeNavigate, onSelection, onEd
     const entry = from.pop();
     if (!entry) return;
     remember(to);
-    el('filter').value = entry.filter;
+    resetHistoryTool(el('filter'), entry.filter);
     setKind(entry.kind, entry.limit);
     fileList.scrollTop = entry.listTop;
     updateHistory();
@@ -228,7 +257,7 @@ export function setupReader(read, errorText, { beforeNavigate, onSelection, onEd
       updateHistory();
     }
     if (revealInList) {
-      el('filter').value = '';
+      resetHistoryTool(el('filter'));
       const position = entries.findIndex(item => item.file === file);
       setKind('all', Math.max(300, position + 1));
     }
@@ -241,28 +270,55 @@ export function setupReader(read, errorText, { beforeNavigate, onSelection, onEd
   }
   el('back').onclick = () => travel(back, forward);
   el('forward').onclick = () => travel(forward, back);
+  // Reader rows are separate elements, so Range.toString() can omit
+  // blank lines. Resolve both ends against the same LF text as the editor.
+  function sourceOffset(container, offset) {
+    if (container === code) {
+      if (lines.length <= rowLimit) return offset === lines.length ? display.length : displayIndex().lineRange(offset + 1).start;
+      let total = 0;
+      for (let i = 0; i < offset; i++) total += code.childNodes[i].textContent.length;
+      return total;
+    }
+    if (lines.length > rowLimit && container.parentNode === code && container.nodeType === Node.TEXT_NODE) {
+      // One plain text node, or a prefix and suffix around a marked row.
+      return (container === code.firstChild ? 0 : display.length - container.length) + offset;
+    }
+    const row = (container.nodeType === Node.TEXT_NODE ? container.parentElement : container)?.closest('[data-line]');
+    if (!row) return;
+    const before = document.createRange();
+    before.selectNodeContents(row);
+    before.setEnd(container, offset);
+    const line = Number(row.dataset.line);
+    const bom = line === 1 && lines.length <= rowLimit && loaded.content.startsWith('\ufeff') ? 1 : 0;
+    return displayIndex().lineRange(line).start + Math.max(0, before.toString().length - bom);
+  }
   function sourceCaret() {
     const selected = window.getSelection();
     if (!loaded || editor()?.active || !selected?.rangeCount) return;
     const range = selected.getRangeAt(0);
-    const row = range.startContainer.parentElement?.closest('[data-line]');
-    if (lines.length > rowLimit) {
-      // Plain text, or a prefix, the highlighted row and a suffix.
-      // Ignore the collapsed selection on the container after repaint.
-      const text = range.startContainer;
-      if (text.nodeType !== Node.TEXT_NODE || !code.contains(text)) return;
-      const base = row ? displayIndex().lineRange(Number(row.dataset.line)).start
-        : text === code.firstChild ? 0 : display.length - text.length;
-      return displayIndex().position(base + range.startOffset);
-    }
-    if (!row || !code.contains(row)) return;
-    const before = document.createRange();
-    before.selectNodeContents(row);
-    before.setEnd(range.startContainer, range.startOffset);
-    const line = Number(row.dataset.line), text = before.toString();
-    return { line, column: (line === 1 ? text.replace(/^\ufeff/, '') : text).length + 1 };
+    const insideStart = code.contains(range.startContainer), insideEnd = code.contains(range.endContainer);
+    if ((!insideStart && !insideEnd) || (range.collapsed && range.startContainer === code)) return;
+    display ??= displaySource(loaded.content);
+    // A drag can finish on the header or footer. Clip the ordered range
+    // to this file, even if the pointer skipped the final line entirely.
+    const start = insideStart ? sourceOffset(range.startContainer, range.startOffset) : 0;
+    if (start === undefined) return;
+    caret = displayIndex().position(start);
+    if (range === findRange && !range.collapsed) return caret;
+    // A keyboard collapse inside the reader ends a selection. A focus
+    // change to the Edit button must not erase it before the handoff.
+    if (range.collapsed && (!editHit || document.activeElement !== pane)) return caret;
+    const end = insideEnd ? sourceOffset(range.endContainer, range.endOffset) : display.length;
+    if (end === undefined || end < start) return caret;
+    const backward = !range.collapsed && selected.anchorNode === range.endContainer && selected.anchorOffset === range.endOffset;
+    editHit = { line: caret.line, offset: caret.column - 1, length: end - start,
+      direction: backward ? 'backward' : 'forward' };
+    clearMatch();
+    // Painting another long row here would destroy the live selection.
+    if (Number(marked?.dataset.line) !== caret.line) marked?.classList.remove('focus');
+    return caret;
   }
-  document.addEventListener('selectionchange', () => { caret = sourceCaret() ?? caret; });
+  document.addEventListener('selectionchange', sourceCaret);
   function clickedLine(target) {
     if (lines.length <= rowLimit) return Number(target.closest('.row')?.dataset.line);
     const position = sourceCaret();
@@ -272,7 +328,8 @@ export function setupReader(read, errorText, { beforeNavigate, onSelection, onEd
   code.addEventListener('click', event => {
     const index = event.target.closest('button[data-reference]')?.dataset.reference;
     if (index !== undefined) navigate(project?.files[Number(index)], true);
-    else if (!window.getSelection()?.toString()) {
+    else if (window.getSelection()?.isCollapsed === false) sourceCaret();
+    else {
       const line = clickedLine(event.target);
       if (line) jump(line, false);
     }
@@ -280,7 +337,8 @@ export function setupReader(read, errorText, { beforeNavigate, onSelection, onEd
   code.addEventListener('dblclick', event => {
     const line = clickedLine(event.target);
     if (!line || event.target.closest('.reference')) return;
-    jump(line, false);
+    sourceCaret();
+    if (!editHit || window.getSelection()?.isCollapsed) jump(line, false);
     onEdit();
   });
   function translate() {
@@ -291,24 +349,35 @@ export function setupReader(read, errorText, { beforeNavigate, onSelection, onEd
     }
     el('counts').textContent = project ? profile.counts(project) : '';
   }
-  el('filter').addEventListener('input', () => setKind(kind));
+  bindTextControl(el('filter'), null, { input: () => setKind(kind) });
   for (const button of el('kinds').children) button.addEventListener('click', () => setKind(button.dataset.kind));
-  el('findButton').onclick = () => finder(el('finder').hidden);
   function dismissFind() {
     finder(false);
     if (editor()?.active) editor().focus();
-    else el('findButton').focus();
+    else {
+      el('findButton').focus();
+      if (findRange && code.contains(findRange.startContainer)) selectRange(findRange);
+    }
   }
+  el('findButton').onclick = () => el('finder').hidden ? finder(true) : dismissFind();
   el('hideFind').onclick = dismissFind;
-  el('query').oninput = () => find();
+  let composingQuery = false;
+  const endQueryComposition = () => { composingQuery = false; };
   el('previous').onclick = () => find(-1);
   el('next').onclick = () => find(1);
-  el('query').onkeydown = event => {
-    if (event.key === 'Enter') { event.preventDefault(); find(event.shiftKey ? -1 : 1); }
+  const findKey = event => {
+    if (event.defaultPrevented || composingQuery || event.isComposing || event.keyCode === 229) return;
+    if (event.key === 'Enter' && event.target === el('query')) { event.preventDefault(); find(event.shiftKey ? -1 : 1); }
     if (event.key === 'Escape') { event.preventDefault(); dismissFind(); }
   };
+  el('finder').addEventListener('keydown', findKey);
+  bindTextControl(el('query'), endQueryComposition, {
+    input: () => find(),
+    compositionstart: () => { composingQuery = true; },
+    compositionend: endQueryComposition, blur: endQueryComposition,
+  });
   document.addEventListener('keydown', event => {
-    if (event.isComposing || event.keyCode === 229 || document.querySelector('dialog[open]')) return;
+    if (event.defaultPrevented || composingQuery || event.isComposing || event.keyCode === 229 || document.querySelector('dialog[open]')) return;
     if (event.altKey && !event.ctrlKey && !event.metaKey && ['ArrowLeft', 'ArrowRight'].includes(event.key)) {
       event.preventDefault();
       el(event.key === 'ArrowLeft' ? 'back' : 'forward').click();
@@ -321,9 +390,9 @@ export function setupReader(read, errorText, { beforeNavigate, onSelection, onEd
     owns: (index, path) => project?.files[index]?.readable && project.files[index].path === path,
     cancelHit() { pendingHit = null; },
     translate, reveal, closeFind: () => finder(false),
-    get findHit() { return findHit; },
-    caret: () => caret ?? { line: Number(marked?.dataset.line) || 1, column: 1 },
-    selection: () => loaded && { ...loaded, line: Number(marked?.dataset.line) || 1 },
+    get editHit() { return editHit; },
+    caret: () => caret ?? { line: selectedLine() || 1, column: 1 },
+    selection: () => loaded && { ...loaded, line: selectedLine() || 1 },
     load(next, focus) {
       const previous = selected?.path;
       project = next;

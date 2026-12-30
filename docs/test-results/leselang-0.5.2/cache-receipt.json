@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "sourceRepository": "https://github.com/Team-silvortex/leselang",
+  "projectVersion": "0.5.2",
+  "sourceRevision": "18e6d83c0eacebb96969839f1cd5e781ce6d22a5",
+  "sourceTree": "4fe5df2fc58fee53f121d898870d16f381caaa8f",
+  "sourceTrackedSha256": "d59bae140aa05eac51ca8a8a6bbbed12105f804b086b6bf1c10da10b36f3bbed",
+  "protocolVersion": 4,
+  "binaryName": "leselang-agent-worker",
+  "binarySha256": "28f54856d76851e6ed4a9d04c60f79446b1f58b2e8af8a767fd76521637779cd",
+  "rustcVersion": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2",
+  "rustcVersionSha256": "0f1e5974425d9a3f3697d68725b2196a47e04096fb98160ce78b3b706d7c5054",
+  "cargoVersion": "cargo 1.95.0 (f2d3ce0bd 2026-03-21)",
+  "buildArguments": [
+    "+stable",
+    "build",
+    "--manifest-path",
+    "hosts/registered/Cargo.toml",
+    "--locked",
+    "--offline",
+    "--profile",
+    "lean",
+    "--bin",
+    "leselang-agent-worker"
+  ],
+  "platform": "linux",
+  "arch": "x64",
+  "preparedAt": "2026-12-30T07:06:06.593Z"
+}

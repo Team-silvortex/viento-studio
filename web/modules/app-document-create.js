@@ -1,13 +1,20 @@
+import { bindTextControl, replaceTextDraft } from './app-keyboard.js';
+
 const preference = 'doc-site-create-type';
 
 // The host owns controls and preferences. Displaying a path never decides
 // whether a file can be created or publishes a write.
 export function createDocumentForm({ document, elements, storage, paths, labels }) {
-  const { createTypeSelectEl: select, createPathInputEl: input, editPathEl: caption,
-    editEditorEl: source, contentEl: reader, editSaveBtnEl: save } = elements;
+  const { createTypeSelectEl: select, createTypeNameEl: typeName, editPathEl: caption,
+    contentEl: reader, editSaveBtnEl: save } = elements;
+  let input = elements.createPathInputEl;
+  bindTextControl(input, next => { input = elements.createPathInputEl = next; });
 
   function showType(type) {
     if (select) select.value = type;
+    // The closed native select can clip the only distinguishing suffix.
+    // Show the accepted type, including when a pending choice is cancelled.
+    if (typeName) typeName.textContent = paths.getCreateTypeLabel(type);
   }
 
   function showCaption(type, value) {
@@ -28,9 +35,10 @@ export function createDocumentForm({ document, elements, storage, paths, labels 
     showType(type);
   }
 
-  function path(type, { value, isValid }) {
+  function path(type, { value, isValid }, { preserveInput = false, newDraft = false } = {}) {
     if (input) {
-      if (input.value !== value) input.value = value;
+      if (newDraft) replaceTextDraft(input, value);
+      else if (!preserveInput && input.value !== value) input.value = value;
       input.classList.toggle('is-invalid', !isValid);
       input.setAttribute('aria-invalid', String(!isValid));
     }
@@ -49,12 +57,15 @@ export function createDocumentForm({ document, elements, storage, paths, labels 
     },
     relabel(type, creating) {
       for (const option of select?.querySelectorAll('option') || []) option.textContent = paths.getCreateTypeLabel(option.value);
-      if (creating) showCaption(type, input?.value || '');
+      if (creating) {
+        showType(type);
+        showCaption(type, input?.value || '');
+      }
     },
     saveEnabled(enabled) { if (save) save.disabled = !enabled; },
     reset(type) {
       if (input) {
-        input.value = '';
+        replaceTextDraft(input);
         input.classList.remove('is-invalid');
         input.removeAttribute('aria-invalid');
       }
@@ -67,11 +78,13 @@ export function createDocumentForm({ document, elements, storage, paths, labels 
       reader.classList.remove('is-empty');
     },
     start() {
+      const source = elements.editEditorEl;
       if (!source) return;
       source.setSelectionRange?.(0, 0);
       source.scrollTop = 0;
     },
     focus() {
+      const source = elements.editEditorEl;
       if (!source || document.querySelector?.('dialog[open]')) return false;
       source.focus({ preventScroll: true });
       return true;

@@ -72,6 +72,31 @@ test('an accepted index restarts only an untouched pending template and keeps it
   assert.equal(h.runtime.getCurrentEditContent(), 'Edited');
 });
 
+test('live filename validation leaves spaces and separator keystrokes intact until blur or save', async () => {
+  const h = await editorHarness({ loadTemplateContent: () => template });
+  h.state.workspace = workspace();
+  await h.runtime.enterCreateMode();
+  const input = h.element('docCreatePathInput');
+  input.value = 'documents/notes/Chapter';
+  for (const part of [' ', 'One', '　', '到着']) {
+    const value = input.value + part;
+    input.value = value;
+    h.runtime.creation.pathChanged(true);
+    assert.equal(input.value, value);
+  }
+  const typed = 'documents/notes/Chapter One　到着';
+  assert.equal(h.runtime.captureEditorDraft().path, typed);
+  input.value = '  ' + typed.replaceAll('/', '\\') + ' ';
+  h.runtime.creation.pathChanged(true);
+  assert.equal(input.value, '  documents\\notes\\Chapter One　到着 ');
+  assert.equal(h.state.activeCreatePath, typed);
+  h.runtime.creation.pathChanged(false);
+  assert.equal(input.value, typed);
+  assert.equal(h.runtime.creation.validate(true, true).value, typed + '.md');
+  assert.equal(input.value, typed + '.md');
+  assert.equal(h.runtime.getCurrentEditContent(), template);
+});
+
 test('the path gate considers the implied suffix without appending it mid-keystroke', async () => {
   const h = await editorHarness();
   h.state.workspace = workspace();

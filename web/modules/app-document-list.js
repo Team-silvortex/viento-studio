@@ -10,9 +10,17 @@ export function createDocumentList(host) {
   const { listEl, leftTotalStatEl, leftVisibleStatEl, leftLegendBodyEl } = elements;
   const ui = text.list;
   let pending = null, generation = 0, summary = '', previousPermissions = null;
+  const renderedGroups = new Map();
+
+  function snapshot() {
+    const open = new Map();
+    for (const [key, node] of renderedGroups) open.set(key, node.open);
+    return { open, scroll: listEl?.scrollTop || 0 };
+  }
 
   function reset() {
     generation++;
+    renderedGroups.clear();
     if (pending !== null) cancelFrame(pending);
     pending = null;
     summary = '';
@@ -93,9 +101,13 @@ export function createDocumentList(host) {
     const order = new Map(categories.map((id, i) => [id, i]));
     const compare = (a, b) => a.localeCompare(b, host.language());
     const rank = key => order.get(key) ?? Number.MAX_SAFE_INTEGER;
-    let groupIndex = 0;
-    function group(label, count) {
-      return buttons.group(label, count, restore?.open[groupIndex++] ?? true);
+    function group(identity, label, count) {
+      // Locale affects both translated labels and ordering. Neither can
+      // identify a group when two categories share the same group name.
+      const key = JSON.stringify(identity);
+      const node = buttons.group(label, count, restore?.open.get(key) ?? true);
+      renderedGroups.set(key, node);
+      return node;
     }
     for (const key of [...groups.keys()].sort((a, b) => rank(a) - rank(b) || compare(a, b))) {
       const buckets = groups.get(key);
@@ -104,7 +116,7 @@ export function createDocumentList(host) {
         errors.append(listEl, title, new Error(text.runtimeContext.dataCategoryInvalid));
         continue;
       }
-      const category = group(title, total(buckets));
+      const category = group([key], title, total(buckets));
       listEl.appendChild(category);
       for (const name of [...buckets.keys()].sort(compare)) {
         const documents = buckets.get(name);
@@ -112,7 +124,7 @@ export function createDocumentList(host) {
           errors.append(category, ui.status.groupPrefix + ' ' + name, new Error(text.runtimeContext.dataGroupInvalid));
           continue;
         }
-        const node = group(name, documents.length);
+        const node = group([key, name], name || ui.ungrouped, documents.length);
         category.appendChild(node);
         for (const doc of documents) {
           try {
@@ -177,5 +189,5 @@ export function createDocumentList(host) {
     return count;
   }
 
-  return { reset, message, skeleton, permissions, render, stats, mark: buttons.mark, summary: () => summary };
+  return { reset, message, skeleton, permissions, render, stats, snapshot, mark: buttons.mark, summary: () => summary };
 }

@@ -82,6 +82,7 @@ export const domElements = {
   editFieldModeBtnEl: document.getElementById('docEditFieldModeBtn'),
   editFieldEditorEl: document.getElementById('docFieldEditor'),
   createTypeWrapEl: document.getElementById('docCreateTypeWrap'),
+  createTypeNameEl: document.getElementById('docCreateTypeName'),
   createTypeSelectEl: document.getElementById('docCreateTypeSelect'),
   createPathWrapEl: document.getElementById('docCreatePathWrap'),
   createPathInputEl: document.getElementById('docCreatePathInput'),
@@ -219,6 +220,7 @@ export const APP_RUNTIME_TEXTS = localize({
       countTemplate: (context, count) => t`${context}：${count}次`,
     },
     otherFallback: '其他',
+    ungrouped: '未归组',
   },
   create: {
     prefix: '新建',

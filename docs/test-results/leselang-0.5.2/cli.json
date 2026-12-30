@@ -1,0 +1,684 @@
+{
+  "runtime": {
+    "format": "viento-prepared-editor-check",
+    "schemaVersion": 1,
+    "files": 1494,
+    "bytes": 15579948,
+    "manifestSha256": "ad3fcff52b37e4335b8907299e942fde63cf8d2922c36d8e256c5f296d109361",
+    "nodeVersion": "v24.20.0",
+    "nodeSha256": "89af8424dd53e560b1933f87ba650d8bf57c83ca5a04600eefb31f416aabbae7",
+    "wasmSha256": "76b8fb46a5d047b4323acab2a6ad13321f66940394b6f78968ef49356ba3e424"
+  },
+  "fixture": "scripts/tests/fixtures/predecessor/v3.json",
+  "inputs": {
+    "workspace.json": "f71b33bcfa156a6233b59d923c9c797ba6b7e2ff3f9ecda71ce07be095d38a15",
+    ".viento/workspace.json": "1bce15b707707d32150e437dc542c405c2c9364e0e7dfab505fb6c4ac13e6808",
+    "assets/reference.svg": "bca3fa76d54a35d55738b725d44d37a7791b33499f876a75ebc8bebcecf80433",
+    "templates/story.md": "e03ad45b251ca23530f9d73d78445b8286d86d1332f0fedd04a7ad02df571cc2",
+    "templates/character.md": "e1b9c05235cf98857586f49874367b2484e2d7ff08d2331e86e469c933091de9",
+    "documents/stories/origin.md": "aad89a6b51f8eef9dee9b05d95bbb1dff3f37ec246fb886fad1d267f1029a38b",
+    "documents/characters/traveler.md": "482cac83dddfa2ed48c360bd6c5b2e5420a7f8ce9205e139bd9d7b2c68438c69",
+    "metadata/assets/cccccccc-cccc-4ccc-8ccc-cccccccccccc.json": "dab6b30722fa6cb913d3821f6450df47405d6048fa499bce3b96047e06591d59",
+    "metadata/documents/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb.json": "836aa8bc4f1901b7ec8a4a22ac81e7e91efed5ef15e982981b41991f6ec7a22a",
+    "metadata/documents/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa.json": "6ce2092d08bb050e0656cc090402a193f9c6ed89d3ca90001e438dc382f0de1a"
+  },
+  "checks": 9,
+  "authoredBytesUnchangedAfterEachCall": true,
+  "notes": [
+    "Absent and offset locate the invalid operation and argument after Unicode text. Custom selects the same executable explicitly, without an inferred source revision.",
+    "Stale is the initial invalid use of --expected-revision in the default scope. It was refused by option parsing. Only film-stale demonstrates the saved-World check."
+  ],
+  "responses": {
+    "catalog": {
+      "supported": true,
+      "available": true,
+      "runtime": {
+        "id": "native-worker",
+        "profile": "lese.operations",
+        "available": true,
+        "protocolVersion": 4,
+        "sdkVersion": "0.5.2"
+      },
+      "profile": "lese.operations",
+      "protocolVersion": 4,
+      "operations": [
+        {
+          "name": "studio.world.summary",
+          "parameters": {},
+          "result": "string",
+          "capability": "studio.world.read"
+        },
+        {
+          "name": "studio.world.valid",
+          "parameters": {},
+          "result": "boolean",
+          "capability": "studio.world.read"
+        },
+        {
+          "name": "studio.objects.page",
+          "parameters": {
+            "search": "string",
+            "type_ref": "string",
+            "offset": "integer"
+          },
+          "result": "string_list",
+          "capability": "studio.world.read"
+        },
+        {
+          "name": "studio.object.summary",
+          "parameters": {
+            "object_id": "string"
+          },
+          "result": "string",
+          "capability": "studio.world.read"
+        },
+        {
+          "name": "studio.properties.page",
+          "parameters": {
+            "object_id": "string",
+            "offset": "integer"
+          },
+          "result": "string_list",
+          "capability": "studio.world.read"
+        },
+        {
+          "name": "studio.property.read",
+          "parameters": {
+            "object_id": "string",
+            "property_path": "string"
+          },
+          "result": "optional_string",
+          "capability": "studio.world.read"
+        },
+        {
+          "name": "studio.property.propose_set",
+          "parameters": {
+            "object_id": "string",
+            "property_path": "string",
+            "value": "string"
+          },
+          "result": "string",
+          "capability": "studio.property.propose"
+        },
+        {
+          "name": "studio.animation.clips.page",
+          "parameters": {
+            "scene_object_id": "string",
+            "offset": "integer"
+          },
+          "result": "string_list",
+          "capability": "studio.world.read"
+        },
+        {
+          "name": "studio.animation.clip.summary",
+          "parameters": {
+            "scene_object_id": "string",
+            "clip_id": "string"
+          },
+          "result": "string",
+          "capability": "studio.world.read"
+        },
+        {
+          "name": "studio.behavior.creation.summary",
+          "parameters": {
+            "scene_object_id": "string"
+          },
+          "result": "string",
+          "capability": "studio.world.read"
+        },
+        {
+          "name": "studio.behavior.creation.instances.page",
+          "parameters": {
+            "scene_object_id": "string",
+            "offset": "integer"
+          },
+          "result": "string_list",
+          "capability": "studio.world.read"
+        },
+        {
+          "name": "studio.behavior.creation.instance.summary",
+          "parameters": {
+            "scene_object_id": "string",
+            "instance_id": "string"
+          },
+          "result": "string",
+          "capability": "studio.world.read"
+        },
+        {
+          "name": "studio.behavior.creation.sources.page",
+          "parameters": {
+            "scene_object_id": "string",
+            "offset": "integer"
+          },
+          "result": "string_list",
+          "capability": "studio.world.read"
+        },
+        {
+          "name": "studio.behavior.creation.source.summary",
+          "parameters": {
+            "scene_object_id": "string",
+            "source_object_id": "string"
+          },
+          "result": "string",
+          "capability": "studio.world.read"
+        },
+        {
+          "name": "studio.behavior.creation.animation.fill",
+          "parameters": {
+            "scene_object_id": "string",
+            "parameters": "string",
+            "parameter": "string",
+            "clip_id": "string"
+          },
+          "result": "string",
+          "capability": "studio.world.read"
+        },
+        {
+          "name": "studio.behavior.creation.menu.assemblies.page",
+          "parameters": {
+            "scene_object_id": "string",
+            "offset": "integer"
+          },
+          "result": "string_list",
+          "capability": "studio.world.read"
+        },
+        {
+          "name": "studio.behavior.creation.menu.assembly.summary",
+          "parameters": {
+            "scene_object_id": "string",
+            "assembly_object_id": "string"
+          },
+          "result": "string",
+          "capability": "studio.world.read"
+        },
+        {
+          "name": "studio.behavior.creation.menu.members.page",
+          "parameters": {
+            "scene_object_id": "string",
+            "assembly_object_id": "string",
+            "offset": "integer"
+          },
+          "result": "string_list",
+          "capability": "studio.world.read"
+        },
+        {
+          "name": "studio.behavior.creation.menu.member.summary",
+          "parameters": {
+            "scene_object_id": "string",
+            "assembly_object_id": "string",
+            "member_scene_id": "string"
+          },
+          "result": "string",
+          "capability": "studio.world.read"
+        },
+        {
+          "name": "studio.behavior.creation.menu.set_target",
+          "parameters": {
+            "scene_object_id": "string",
+            "assembly_object_id": "string",
+            "parameters": "string",
+            "item_id": "string",
+            "target_scene_id": "string"
+          },
+          "result": "string",
+          "capability": "studio.world.read"
+        },
+        {
+          "name": "studio.behavior.creation.menu.append",
+          "parameters": {
+            "scene_object_id": "string",
+            "assembly_object_id": "string",
+            "parameters": "string",
+            "item_id": "string",
+            "label": "string",
+            "command": "string",
+            "target_scene_id": "string"
+          },
+          "result": "string",
+          "capability": "studio.world.read"
+        },
+        {
+          "name": "studio.behavior.propose_create",
+          "parameters": {
+            "scene_object_id": "string",
+            "document_type": "string",
+            "source_path": "string",
+            "content": "string"
+          },
+          "result": "string",
+          "capability": "studio.behavior.propose"
+        },
+        {
+          "name": "studio.object.source_location",
+          "parameters": {
+            "object_id": "string",
+            "property_path": "string"
+          },
+          "result": "string",
+          "capability": "studio.world.read"
+        },
+        {
+          "name": "studio.project.capabilities.summary",
+          "parameters": {},
+          "result": "string",
+          "capability": "studio.world.read"
+        },
+        {
+          "name": "studio.project.capabilities.page",
+          "parameters": {
+            "offset": "integer"
+          },
+          "result": "string_list",
+          "capability": "studio.world.read"
+        },
+        {
+          "name": "studio.project.capability.summary",
+          "parameters": {
+            "capability": "string"
+          },
+          "result": "string",
+          "capability": "studio.world.read"
+        },
+        {
+          "name": "studio.behavior.creation.menu.set_values",
+          "parameters": {
+            "scene_object_id": "string",
+            "assembly_object_id": "string",
+            "parameters": "string",
+            "item_id": "string",
+            "values_json": "string"
+          },
+          "result": "string",
+          "capability": "studio.world.read"
+        },
+        {
+          "name": "studio.behavior.creation.parameters.set",
+          "parameters": {
+            "scene_object_id": "string",
+            "parameters": "string",
+            "parameter": "string",
+            "value_type": "string",
+            "value": "string"
+          },
+          "result": "string",
+          "capability": "studio.world.read"
+        },
+        {
+          "name": "studio.behavior.creation.parameters.remove",
+          "parameters": {
+            "scene_object_id": "string",
+            "parameters": "string",
+            "parameter": "string"
+          },
+          "result": "string",
+          "capability": "studio.world.read"
+        },
+        {
+          "name": "studio.physics2d.creation.summary",
+          "parameters": {
+            "scene_object_id": "string"
+          },
+          "result": "string",
+          "capability": "studio.world.read"
+        },
+        {
+          "name": "studio.physics2d.creation.targets.page",
+          "parameters": {
+            "scene_object_id": "string",
+            "offset": "integer"
+          },
+          "result": "string_list",
+          "capability": "studio.world.read"
+        },
+        {
+          "name": "studio.physics2d.propose_create",
+          "parameters": {
+            "scene_object_id": "string",
+            "document_type": "string",
+            "source_path": "string",
+            "content": "string"
+          },
+          "result": "string",
+          "capability": "studio.physics2d.propose"
+        }
+      ],
+      "control": {
+        "schemaVersion": 1,
+        "coverage": "incremental",
+        "snapshot": "saved-world",
+        "operations": [
+          {
+            "name": "studio.world.summary",
+            "effect": "read",
+            "available": true,
+            "unavailableReasons": []
+          },
+          {
+            "name": "studio.world.valid",
+            "effect": "read",
+            "available": true,
+            "unavailableReasons": []
+          },
+          {
+            "name": "studio.objects.page",
+            "effect": "read",
+            "available": true,
+            "unavailableReasons": []
+          },
+          {
+            "name": "studio.object.summary",
+            "effect": "read",
+            "available": true,
+            "unavailableReasons": []
+          },
+          {
+            "name": "studio.properties.page",
+            "effect": "read",
+            "available": true,
+            "unavailableReasons": []
+          },
+          {
+            "name": "studio.property.read",
+            "effect": "read",
+            "available": true,
+            "unavailableReasons": []
+          },
+          {
+            "name": "studio.property.propose_set",
+            "effect": "propose",
+            "command": "property.set",
+            "available": true,
+            "unavailableReasons": []
+          },
+          {
+            "name": "studio.animation.clips.page",
+            "effect": "read",
+            "available": true,
+            "unavailableReasons": []
+          },
+          {
+            "name": "studio.animation.clip.summary",
+            "effect": "read",
+            "available": true,
+            "unavailableReasons": []
+          },
+          {
+            "name": "studio.behavior.creation.summary",
+            "effect": "read",
+            "available": true,
+            "unavailableReasons": []
+          },
+          {
+            "name": "studio.behavior.creation.instances.page",
+            "effect": "read",
+            "available": true,
+            "unavailableReasons": []
+          },
+          {
+            "name": "studio.behavior.creation.instance.summary",
+            "effect": "read",
+            "available": true,
+            "unavailableReasons": []
+          },
+          {
+            "name": "studio.behavior.creation.sources.page",
+            "effect": "read",
+            "available": true,
+            "unavailableReasons": []
+          },
+          {
+            "name": "studio.behavior.creation.source.summary",
+            "effect": "read",
+            "available": true,
+            "unavailableReasons": []
+          },
+          {
+            "name": "studio.behavior.creation.animation.fill",
+            "effect": "pure",
+            "available": true,
+            "unavailableReasons": []
+          },
+          {
+            "name": "studio.behavior.creation.menu.assemblies.page",
+            "effect": "read",
+            "available": true,
+            "unavailableReasons": []
+          },
+          {
+            "name": "studio.behavior.creation.menu.assembly.summary",
+            "effect": "read",
+            "available": true,
+            "unavailableReasons": []
+          },
+          {
+            "name": "studio.behavior.creation.menu.members.page",
+            "effect": "read",
+            "available": true,
+            "unavailableReasons": []
+          },
+          {
+            "name": "studio.behavior.creation.menu.member.summary",
+            "effect": "read",
+            "available": true,
+            "unavailableReasons": []
+          },
+          {
+            "name": "studio.behavior.creation.menu.set_target",
+            "effect": "pure",
+            "available": true,
+            "unavailableReasons": []
+          },
+          {
+            "name": "studio.behavior.creation.menu.append",
+            "effect": "pure",
+            "available": true,
+            "unavailableReasons": []
+          },
+          {
+            "name": "studio.behavior.propose_create",
+            "effect": "propose",
+            "command": "behavior.create",
+            "available": true,
+            "unavailableReasons": []
+          },
+          {
+            "name": "studio.object.source_location",
+            "effect": "read",
+            "available": true,
+            "unavailableReasons": []
+          },
+          {
+            "name": "studio.project.capabilities.summary",
+            "effect": "read",
+            "available": true,
+            "unavailableReasons": []
+          },
+          {
+            "name": "studio.project.capabilities.page",
+            "effect": "read",
+            "available": true,
+            "unavailableReasons": []
+          },
+          {
+            "name": "studio.project.capability.summary",
+            "effect": "read",
+            "available": true,
+            "unavailableReasons": []
+          },
+          {
+            "name": "studio.behavior.creation.menu.set_values",
+            "effect": "pure",
+            "available": true,
+            "unavailableReasons": []
+          },
+          {
+            "name": "studio.behavior.creation.parameters.set",
+            "effect": "pure",
+            "available": true,
+            "unavailableReasons": []
+          },
+          {
+            "name": "studio.behavior.creation.parameters.remove",
+            "effect": "pure",
+            "available": true,
+            "unavailableReasons": []
+          },
+          {
+            "name": "studio.physics2d.creation.summary",
+            "effect": "read",
+            "available": true,
+            "unavailableReasons": []
+          },
+          {
+            "name": "studio.physics2d.creation.targets.page",
+            "effect": "read",
+            "available": true,
+            "unavailableReasons": []
+          },
+          {
+            "name": "studio.physics2d.propose_create",
+            "effect": "propose",
+            "command": "physics2d.create",
+            "available": true,
+            "unavailableReasons": []
+          }
+        ],
+        "proposals": {
+          "requestOptIn": true,
+          "maxPerRun": 1,
+          "programApply": false
+        },
+        "apply": {
+          "action": "apply",
+          "input": "proposalId",
+          "explicit": true,
+          "singleDispatch": true,
+          "unknownOutcome": "refresh-before-next-action"
+        }
+      },
+      "world": {
+        "id": "world:6f166b49254aab99c9229fef7baa440481a306f2cb2cf1ecadacbcfebebfc212",
+        "revision": "sha256:e5cb180c35b9a02957af019c5d44a16a2588ec284f200ca5516e2a6fbe9f01c7"
+      },
+      "canPropose": true,
+      "limits": {
+        "sourceBytes": 16384,
+        "argumentBytes": 4096,
+        "argumentTotalBytes": 16384,
+        "arguments": 8,
+        "page": 64,
+        "scalarBytes": 4096,
+        "proposals": 16,
+        "proposalTtlMs": 300000
+      }
+    },
+    "read": {
+      "status": "verified",
+      "world": {
+        "id": "world:6f166b49254aab99c9229fef7baa440481a306f2cb2cf1ecadacbcfebebfc212",
+        "revision": "sha256:e5cb180c35b9a02957af019c5d44a16a2588ec284f200ca5516e2a6fbe9f01c7"
+      },
+      "report": {
+        "effects": 1,
+        "fuel_remaining": 9998,
+        "kind": "operation_task_run",
+        "profile": "lese.operations",
+        "result": {
+          "type": "string",
+          "value": "{\"id\":\"world:6f166b49254aab99c9229fef7baa440481a306f2cb2cf1ecadacbcfebebfc212\",\"revision\":\"sha256:e5cb180c35b9a02957af019c5d44a16a2588ec284f200ca5516e2a6fbe9f01c7\",\"name\":\"Compatibility v3\",\"objectCount\":2,\"resourceCount\":1,\"diagnosticCount\":0}"
+        },
+        "schema_version": 1
+      },
+      "proposals": []
+    },
+    "absent": {
+      "ok": false,
+      "error": "Lese compilation failed.",
+      "errorCode": "leselang_execution_failed",
+      "diagnostics": [
+        {
+          "phase": "compile",
+          "code": "unknown_operation",
+          "operation": "studio.world.absent",
+          "span": {
+            "start": 40,
+            "end": 59
+          },
+          "utf16": {
+            "start": 36,
+            "end": 55
+          }
+        }
+      ]
+    },
+    "offset": {
+      "ok": false,
+      "error": "Lese compilation failed.",
+      "errorCode": "leselang_execution_failed",
+      "diagnostics": [
+        {
+          "phase": "compile",
+          "code": "argument_type_mismatch",
+          "operation": "studio.objects.page",
+          "span": {
+            "start": 73,
+            "end": 78
+          },
+          "parameter": "offset",
+          "expected": "integer",
+          "actual": "string",
+          "utf16": {
+            "start": 69,
+            "end": 74
+          }
+        }
+      ]
+    },
+    "custom": {
+      "ok": false,
+      "error": "Leselang did not complete and verify; no proposal was published.",
+      "errorCode": "leselang_execution_failed",
+      "diagnostics": [
+        {
+          "code": "leselang_worker_failed",
+          "message": "node_worker_failed: catalog expression operation signature rejected"
+        }
+      ]
+    },
+    "stale": {
+      "ok": false,
+      "error": "Use --root for World control, object-actions, menu-edit, behavior-state, input-map, input-map-create, input-map-action, input-map-bindings, assembly-input, progress-profile, animation-create, film or film-motion, or --scope game-progress --progress-profile <absolute profile.json> [--data-root <local data>] [--progress-transfer <absolute file>] for independent progress reads.",
+      "errorCode": "leselang_cli_failed"
+    },
+    "missing": {
+      "ok": false,
+      "error": "The trusted Leselang execution runtime is unavailable.",
+      "errorCode": "leselang_worker_unavailable"
+    },
+    "film-current": {
+      "status": "verified",
+      "scope": "film",
+      "world": {
+        "id": "world:6f166b49254aab99c9229fef7baa440481a306f2cb2cf1ecadacbcfebebfc212",
+        "revision": "sha256:e5cb180c35b9a02957af019c5d44a16a2588ec284f200ca5516e2a6fbe9f01c7"
+      },
+      "report": {
+        "effects": 1,
+        "fuel_remaining": 9997,
+        "kind": "operation_task_run",
+        "profile": "lese.operations",
+        "result": {
+          "type": "string_list",
+          "value": []
+        },
+        "schema_version": 1
+      },
+      "proposals": []
+    },
+    "film-stale": {
+      "ok": false,
+      "error": "Saved World changed; reload and run again.",
+      "errorCode": "leselang_world_changed"
+    }
+  }
+}

@@ -12,6 +12,7 @@ const conflicts = ['workspace_source_changed', 'workspace_review_changed', 'work
 export function setupSourceEditor({ reader, state, post, update, accept, errorText, haltReads, stopAndEdit, reviewAction, recoveryRequired, profile }) {
   const tabs = createDraftSet(), discard = el('discardDraft');
   const input = setupSourceInput(() => { capture(); update(); }, profile.tokens);
+  el('editPane').addEventListener('viento-edit-incomplete', event => notice(() => t(event.detail)));
   const review = setupEditReview({ publish, rebase, reviewAction, focus: input.focus });
   let active, work, unknown, afterDiscard, message, tabKey, undoFill;
   const current = () => tabs.get(active);
@@ -30,10 +31,14 @@ export function setupSourceEditor({ reader, state, post, update, accept, errorTe
     if (undoFill && undoFill.revision !== tabs.revision) undoFill = null;
   }
   function notice(text, code, retryCompare = false) {
-    message = text ? { text, code, retryCompare } : null;
+    message = text ? { text, code, retryCompare, revision: tabs.revision, offeredUndo: Boolean(undoFill) } : null;
     showMessage();
   }
   function showMessage() {
+    // A successful edit describes one set of drafts. Its old result must
+    // not follow a new edit or a discard. Outstanding problems stay visible.
+    if (message && !message.code && !message.retryCompare
+      && (message.revision !== tabs.revision || message.offeredUndo && !undoFill)) message = null;
     el('editNotice').hidden = !message;
     el('editMessage').textContent = message?.text() || '';
     el('editNotice').classList.toggle('warning', Boolean(message?.code));
@@ -56,6 +61,21 @@ export function setupSourceEditor({ reader, state, post, update, accept, errorTe
     };
     notice(describe, code, comparing && code !== 'workspace_recovery_required');
   }
+  const strip = el('draftTabs');
+  function revealTab() {
+    // Review all and window resizes can take space from the strip after
+    // the tab was selected. Scroll only this strip, not the whole editor.
+    const tab = strip.querySelector('.draft-tab:focus-within') || strip.querySelector('.current');
+    if (!strip.clientWidth) return;
+    // WebKitGTK's overlay scrollbar can intercept the middle of the tab
+    // and its close button even while the scrollbar is invisible.
+    strip.classList.toggle('overlay-scrollbar', strip.scrollWidth > strip.clientWidth && strip.offsetHeight === strip.clientHeight);
+    if (!tab) return;
+    const frame = strip.getBoundingClientRect(), item = tab.getBoundingClientRect();
+    if (item.left < frame.left) strip.scrollLeft -= frame.left - item.left;
+    else if (item.right > frame.right) strip.scrollLeft += item.right - frame.right;
+  }
+  new ResizeObserver(() => requestAnimationFrame(revealTab)).observe(strip);
   function renderTabs(files) {
     const key = JSON.stringify([active, files.map(f => [f.path, f.text !== f.content])]);
     if (key === tabKey) return;
@@ -81,11 +101,12 @@ export function setupSourceEditor({ reader, state, post, update, accept, errorTe
       tab.append(open, close);
       fragment.append(tab);
     });
-    el('draftTabs').replaceChildren(fragment);
-    el('draftTabs').querySelector('.current')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    strip.replaceChildren(fragment);
+    revealTab();
   }
   function render() {
     const host = state(), changes = tabs.changes(), changed = dirty(), editing = Boolean(current());
+    const changedHere = editing && current().text !== current().content;
     const busy = Boolean(work || host.recovering);
     renderTabs(tabs.entries());
     el('sourceEditor').setAttribute('aria-busy', String(busy));
@@ -93,7 +114,9 @@ export function setupSourceEditor({ reader, state, post, update, accept, errorTe
     el('sourcePane').hidden = editing;
     el('editState').classList.toggle('is-unsaved', changed);
     el('editState').textContent = work === 'save' ? t('正在保存…') : busy ? t('正在核对…')
-      : unknown ? t('保存待核对') : changes.length > 1 || changed && !editing ? t('未保存 ({0})', changes.length)
+      : unknown ? t('保存待核对')
+        : changes.length && editing && !changedHere && !input.composing ? t('其他标签未保存 ({0})', changes.length)
+        : changes.length > 1 || changed && !editing ? t('未保存 ({0})', changes.length)
         : changed ? t('未保存') : editing ? t('编辑中') : host.canEdit ? '' : t('只读');
     el('editState').hidden = !changed && !editing && !busy && host.canEdit;
     el('startEdit').hidden = editing || !host.canEdit;
@@ -103,8 +126,8 @@ export function setupSourceEditor({ reader, state, post, update, accept, errorTe
     el('stopEdit').hidden = el('reviewEdit').hidden = !editing;
     el('stopEdit').disabled = busy || Boolean(unknown);
     const locked = busy || input.composing || Boolean(unknown) || host.running || host.busy;
-    el('reviewEdit').disabled = locked || !editing || current().text === current().content;
-    el('reviewAll').hidden = !changes.length || changes.length === 1 && changes[0].path === active;
+    el('reviewEdit').disabled = locked || !changedHere;
+    el('reviewAll').hidden = !changes.length || changes.length === 1 && changedHere;
     el('reviewAll').textContent = t('审阅全部 ({0})', changes.length);
     el('reviewAll').disabled = locked;
     el('undoSave').hidden = editing || !host.canEdit || !host.undo || changed
@@ -119,9 +142,11 @@ export function setupSourceEditor({ reader, state, post, update, accept, errorTe
   function mount(file, line, hit) {
     reader.closeFind();
     active = file.path;
+    // A verified clean tab no longer owns an earlier restored version.
+    if (file.text === file.content && file.restored !== undefined) file = { ...file, restored: undefined };
     tabs.put(file);
     update();
-    input.load(file.content, file.text, line ?? file.line ?? 1);
+    input.load(file.restored ?? file.content, file.text, line ?? file.line ?? 1, file.position?.lineEnding);
     if (hit) input.highlightMatch(hit);
     else if (!line && file.position) input.restore(file.position);
     update();
@@ -136,7 +161,7 @@ export function setupSourceEditor({ reader, state, post, update, accept, errorTe
     } catch (error) { failure(error); return false; }
     haltReads();
     if (!dirty() && !undoFill) notice();
-    const selection = content === undefined && line === undefined ? reader.findHit : hit;
+    const selection = content === undefined && line === undefined ? reader.editHit : hit;
     mount({ ...file, text: content ?? file.content, reviewId: state().reviewId }, line, selection);
     return true;
   }
@@ -171,7 +196,7 @@ export function setupSourceEditor({ reader, state, post, update, accept, errorTe
   function closeTab(path) {
     if (blocked() || unknown) return;
     capture();
-    const file = tabs.get(path);
+    const file = tabs.get(path), trigger = document.activeElement;
     if (!file) return;
     ask(file.text === file.content ? [] : [file], () => {
       if (active === path) detach();
@@ -179,6 +204,12 @@ export function setupSourceEditor({ reader, state, post, update, accept, errorTe
       if (undoFill && (undoFill.previous.has(path) || undoFill.revision !== tabs.revision)) undoFill = null;
       if (message?.code === 'workspace_tab_limit' || !dirty() && !undoFill) notice();
       update();
+      // The close button has disappeared. Keep a keyboard path into
+      // whatever is displayed, unless the author already moved elsewhere.
+      if (document.activeElement !== document.body && document.activeElement !== trigger) return;
+      if (active) input.focus();
+      else if (!el('startEdit').disabled && !el('startEdit').hidden) el('startEdit').focus();
+      else (strip.querySelector('[data-path]') || el('showFiles')).focus();
     });
   }
   function clear() {
@@ -327,8 +358,11 @@ export function setupSourceEditor({ reader, state, post, update, accept, errorTe
     })) throw problem('workspace_search_expired');
     const retained = tabs.entries().filter(file => !previous.has(file.path));
     if (retained.length + edits.length > WORKSPACE_LIMITS.files) throw problem('workspace_tab_limit');
+    // Undo last save restores the earlier text as the local editing
+    // reference across tab switches. The disk revision still owns review.
     const next = edits.map(({ path, index, line, content, original }) => ({ path, index, snapshotId, reviewId, line,
-      content: checkSourceText(original), text: checkSourceText(content) }));
+      content: checkSourceText(original), text: checkSourceText(content),
+      restored: replacing ? previous.get(path)?.restored : content }));
     const previousPath = reader.selection()?.path;
     haltReads();
     detach();

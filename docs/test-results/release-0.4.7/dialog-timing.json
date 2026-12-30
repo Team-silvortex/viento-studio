@@ -1,0 +1,104 @@
+{
+  "version": "0.4.7",
+  "platform": "Linux x86_64, Node.js 24.21.0",
+  "earlierSource": "7e5574d13d7c6c800e15bb2e1e6ce9dd4bb05d7695b124e6feecbfce5b6d70b5",
+  "source": "550a7a170f21436260e8cdb61eb914d754983dc628bc869ad0c1f0089b025773",
+  "changes": {
+    "scripts/tests/dialog-harness.mjs": {
+      "before": "66ba3fe73ffa49d4788db2ec3964925c8cbc99fd8db5cab111cab427160a976f",
+      "after": "a64736faaaf4319203360456036044b4a185c750d6c419230f6880a13459f17d"
+    },
+    "scripts/tests/scene-behavior-create-animation-ui.test.mjs": {
+      "before": "c7c77692712d793802755274d9977638ba78feeb01b756e1c5603563b11c7614",
+      "after": "12adfbe78d3d937f5d92087010d3babbb10b827b270535c3b24a78a0a4a3832a"
+    },
+    "scripts/tests/scene-behavior-create-audio-ui.test.mjs": {
+      "before": "61a89e2e85fa5a66293ebf5ac29e25339a895944d08ea6a916757380d15529be",
+      "after": "8d9ec15318a09137b436e08517de7a9606759b4b69e341d8d7f70995012ac494"
+    },
+    "scripts/tests/scene-behavior-create-menu-ui.test.mjs": {
+      "before": "c752fc87bbd60415651f400bb10cb0fb88d8b0ba19b69c8bb55a40cd459f8f00",
+      "after": "00a1e85cc0e6dc99c11e257e9d5c2a97afc398824a00e896e324047a294f110b"
+    },
+    "scripts/tests/scene-behavior-create-parameters-ui.test.mjs": {
+      "before": "badf7f4e0cba8fbfe8d982174990d7c261c1d5433c774260d7a189af6a3ba58c",
+      "after": "b5cb29f74187dbfa553e8e72352043f01c9504349c6ccc6caf14161a5d26090e"
+    },
+    "scripts/tests/scene-behavior-create-references-ui.test.mjs": {
+      "before": "13dfe26c9fcfbc8884177df6402807e5000a0dc6db070a5717e2a4da32b9fcfc",
+      "after": "e623da10bad21bfc235bbbc6e3a4550496249816115b582da8ce53882440807d"
+    },
+    "scripts/tests/scene-behavior-create-ui.test.mjs": {
+      "before": "97634c0bb752ed62db395fc46441ee9e7cc25f38461e126b4080816114f893d8",
+      "after": "fba71dd9cec8c1393d1395b7123bf006ae5559bc1f8dc3ebffbdb79300b0539f"
+    },
+    "scripts/tests/scene-behavior-script-return-ui.test.mjs": {
+      "before": "ec809b3baa0ff7263a80ee78a229659d7f8602200edb4c66853913fbc7a3ff14",
+      "after": "65dcea762c2e43f37e10cd11503a6e70cf004f61dd36239d863b36da2d4affd3"
+    }
+  },
+  "firstApplication": {
+    "results": {
+      "tests": 12581,
+      "pass": 11893,
+      "fail": 4,
+      "cancelled": 0,
+      "skipped": 684,
+      "todo": 0
+    },
+    "errors": [
+      "first restart settings keep a prior review visible, block leaving a row and restore Save on discard",
+      "first retry uses only confirmed typed changes and preserves script, target, sibling and lexical source",
+      "an uncertain apply, including malformed success, remains locked after rereading and cannot repeat the write",
+      "unknown behavior profiles fail before command execution rather than falling back to Godot"
+    ],
+    "receiptIssued": false
+  },
+  "reproduction": {
+    "scope": "In each isolated source copy, one local Node test process ran all seven suites in the same order. A test preload waited an extra 50 ms before returning each real digest. It left the result bytes and product unchanged.",
+    "preload": "import { webcrypto } from 'node:crypto';\nimport { setTimeout as wait } from 'node:timers/promises';\nconst original = webcrypto.subtle.digest.bind(webcrypto.subtle);\nwebcrypto.subtle.digest = async (...args) => {\n  const result = await original(...args);\n  await wait(50);\n  return result;\n};\n",
+    "testFlags": [
+      "--test",
+      "--test-isolation=none",
+      "--test-reporter=tap",
+      "--test-concurrency=1"
+    ],
+    "files": [
+      "scripts/tests/scene-behavior-create-animation-ui.test.mjs",
+      "scripts/tests/scene-behavior-create-audio-ui.test.mjs",
+      "scripts/tests/scene-behavior-create-menu-ui.test.mjs",
+      "scripts/tests/scene-behavior-create-parameters-ui.test.mjs",
+      "scripts/tests/scene-behavior-create-references-ui.test.mjs",
+      "scripts/tests/scene-behavior-create-ui.test.mjs",
+      "scripts/tests/scene-behavior-script-return-ui.test.mjs"
+    ],
+    "fourOriginalFailuresReproduced": true,
+    "first": {
+      "tests": 188,
+      "pass": 118,
+      "fail": 70,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "failedByFile": {
+      "scripts/tests/scene-behavior-create-animation-ui.test.mjs": 7,
+      "scripts/tests/scene-behavior-create-audio-ui.test.mjs": 7,
+      "scripts/tests/scene-behavior-create-menu-ui.test.mjs": 8,
+      "scripts/tests/scene-behavior-create-parameters-ui.test.mjs": 10,
+      "scripts/tests/scene-behavior-create-references-ui.test.mjs": 7,
+      "scripts/tests/scene-behavior-create-ui.test.mjs": 28,
+      "scripts/tests/scene-behavior-script-return-ui.test.mjs": 3
+    },
+    "repeat": {
+      "tests": 188,
+      "pass": 188,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  },
+  "change": "The opt-in dialog fixture waits for the actual digest promises, then gives their continuations an event loop turn. The review helper expects exactly one new preview. Simulated host replies can still stay pending.",
+  "limit": "This is a timing probe of Node dialog tests. These waits do not affect Studio. It cannot determine the original duration of each individual digest or the frequency of failure on another machine."
+}

@@ -57,7 +57,9 @@ import vm from 'node:vm';
 import { Element } from './editor-harness.mjs';
 import { t, getLanguage, translateMessage, uiMessage, asUiMessage } from '../../web/i18n/index.js';
 import { diagnosticMessage, translateDiagnostic } from '../../web/i18n/diagnostics.js';
-import { isComposingInput } from '../../web/modules/app-keyboard.js';
+import { bindTextControl, isComposingInput, replaceTextDraft } from '../../web/modules/app-keyboard.js';
+import { resetHistoryTool } from '../../web/modules/app-editor-history.js';
+import { insertNativeText } from '../../web/modules/app-native-text.js';
 import { selectPackageEntries, PACKAGE_LIMITS } from '../../engine/resource-package.mjs';
 import { getProjectionTemplates, lockProjectionTemplate, deriveProjectionTemplate, renderProjectionRuntime } from '../../engine/object-projection-template.mjs';
 import { canonicalJson } from '../../engine/canonical-json.mjs';
@@ -144,6 +146,20 @@ class DialogElement extends Element {
     return child;
   }
   append(...children) { children.forEach((child) => this.appendChild(child)); }
+  cloneNode(deep) {
+    if (deep || this.tagName !== 'INPUT') throw new Error('Fixture only implements shallow text input clones');
+    const clone = new DialogElement('input', this.ownerDocument);
+    for (const key of ['id', 'type', 'maxlength', 'placeholder', 'pattern', 'required', 'readOnly', 'value']) {
+      if (key in this) clone[key] = this[key];
+    }
+    return clone;
+  }
+  replaceWith(next) {
+    const parent = this.parentElement;
+    parent.children[parent.children.indexOf(this)] = next;
+    next.parentElement = parent;
+    this.parentElement = null;
+  }
   replaceChildren(...children) { this.children = []; this.text = ''; this.append(...children); }
   remove() { this.parentElement.children = this.parentElement.children.filter((child) => child !== this); }
   contains(node) { return node === this || this.children.some((child) => child.contains(node)); }
@@ -167,6 +183,9 @@ class DialogElement extends Element {
   }
   focus() { this.ownerDocument.activeElement = this; }
   select() { this.focus(); this.selectionStart = 0; this.selectionEnd = this.value.length; }
+  setSelectionRange(start, end, direction = 'none') {
+    this.selectionStart = start; this.selectionEnd = end; this.selectionDirection = direction;
+  }
   setRangeText(text, start, end, selectionMode) {
     if (selectionMode !== 'end') throw new Error('This fixture only models selectionMode=end');
     this.value = this.value.slice(0, start) + text + this.value.slice(end);
@@ -181,8 +200,37 @@ class DialogElement extends Element {
 
 export const flushDialogs = () => new Promise(setImmediate);
 
+// Check and Save dispatch only after hashing the draft. Wait for real digests
+// and their continuations, leaving intentionally deferred host replies pending.
+export function dialogDigests(cryptoSubtle) {
+  const pending = new Set();
+  const subtle = {
+    digest(...args) {
+      const task = cryptoSubtle.digest(...args);
+      pending.add(task);
+      const done = () => pending.delete(task);
+      task.then(done, done);
+      return task;
+    },
+  };
+  async function settle() {
+    do {
+      await Promise.all(pending);
+      await flushDialogs();
+    } while (pending.size);
+  }
+  return { subtle, settle };
+}
+
 export async function dialogHarness(module, overrides = {}) {
   const document = {};
+  if (module === 'app-media-editor' || module === 'app-services') document.execCommand = (command, _ui, text) => {
+    const input = document.activeElement;
+    if (command !== 'insertText' || !input || input.readOnly || input.disabled || document.getElementById('docMediaDialog')?.open) return false;
+    input.setRangeText(text, input.selectionStart, input.selectionEnd, 'end');
+    input.dispatch('input', { bubbles: true });
+    return true;
+  };
   document.documentElement = new DialogElement('html', document);
   document.body = new DialogElement('body', document);
   document.createElement = (tag) => new DialogElement(tag, document);
@@ -232,7 +280,7 @@ export async function dialogHarness(module, overrides = {}) {
     summarizeRuntimeCaseSuite: value => summarizeRuntimeCaseSuite(JSON.parse(JSON.stringify(value))),
     validateRuntimeCaseReport, filterProjectProblems,
     location: { href: 'http://127.0.0.1/web/' },
-    t, getLanguage, translateMessage, uiMessage, asUiMessage, diagnosticMessage, translateDiagnostic, isComposingInput, translatePage() {}, onLanguageChange() {},
+    t, getLanguage, translateMessage, uiMessage, asUiMessage, diagnosticMessage, translateDiagnostic, bindTextControl, isComposingInput, replaceTextDraft, resetHistoryTool, insertNativeText, translatePage() {}, onLanguageChange() {},
     setTimeout: (callback) => { timers.set(++timerId, callback); return timerId; },
     clearTimeout: (id) => timers.delete(id),
     proposeSceneBehaviorBindingCopy: value => proposeSceneBehaviorBindingCopy(JSON.parse(JSON.stringify(value))),
@@ -341,6 +389,7 @@ export async function dialogHarness(module, overrides = {}) {
     const { createBuildReviewSession } = await import('../../engine/build-review-session.mjs');
     runtime.createBuildReviewSession = createBuildReviewSession;
     Object.assign(runtime, await import('../../engine/build-report-navigation.mjs'));
+    Object.assign(runtime, await import('../../engine/build-scene-review.mjs'), await import('../../engine/build-scene-changes.mjs'));
   }
   if (module === 'app-project-assembly') runtime.assemblyEditor = await import('../../engine/project-assembly-editor.mjs');
   if (module === 'app-project-build') runtime.buildObservations = await import('../../engine/project-build-observations.mjs');
@@ -427,6 +476,8 @@ export async function dialogHarness(module, overrides = {}) {
       ['setupProjectProgressPreview', 'progressMarkup']);
     await loadDialogModule(runtime, new URL('../../web/modules/app-project-playtest.js', import.meta.url),
       ['renderProjectPlaytest', 'playtestMarkup']);
+    await loadDialogModule(runtime, new URL('../../web/modules/app-project-scene-changes.js', import.meta.url),
+      ['setupProjectSceneChanges']);
     await loadDialogModule(runtime, new URL('../../web/modules/app-project-control.js', import.meta.url),
       ['setupProjectControl', 'controlEditorMarkup']);
     await loadDialogModule(runtime, new URL('../../web/modules/app-project-physics-replay.js', import.meta.url),

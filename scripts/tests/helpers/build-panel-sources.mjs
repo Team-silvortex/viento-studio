@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 
 export const buildPanelFiles = Object.freeze([
   'app-project-build', 'project-build-labels', 'app-project-progress', 'app-project-playtest',
+  'app-project-scene-changes',
   'app-project-run-inputs', 'app-project-control', 'app-project-runtime-case', 'app-project-physics-replay',
 ].map(name => 'web/modules/' + name + '.js'));
 

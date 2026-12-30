@@ -1,3 +1,4 @@
+import { LESELANG_VERSION } from '../lib/leselang-tool.mjs';
 import { consoleScopes, consoleHint, createConsoleDrafts } from '../../web/modules/leselang-console.js';
 import { describeLeseProposal } from '../../web/modules/leselang-proposal-review.js';
 import { createReadSlot } from '../../engine/editor-reads.mjs';
@@ -275,13 +276,13 @@ test('behavior proposal examples require explicit loading and keep all binding i
 
 test('operation directory displays runtime and control readiness as inert discovery data', async t => {
   const current = catalog();
-  current.runtime = { id: 'native-worker', profile: 'lese.operations', available: true, protocolVersion: 4, sdkVersion: '0.5.1' };
+  current.runtime = { id: 'native-worker', profile: 'lese.operations', available: true, protocolVersion: 4, sdkVersion: LESELANG_VERSION };
   current.control = { coverage: 'incremental', operations: [{ name: 'studio.behavior.propose_create', effect: 'propose',
     available: false, unavailableReasons: ['behavior_creation_unavailable'] }],
     apply: { singleDispatch: true, unknownOutcome: 'refresh-before-next-action' } };
   const h = await harness(t, { catalog: current }); await h.open();
   const displayed = JSON.parse(h.el('Operations').textContent);
-  assert.equal(h.el('Sdk').textContent, 'LeseLang SDK 0.5.1 · ');
+  assert.equal(h.el('Sdk').textContent, `LeseLang SDK ${LESELANG_VERSION} · `);
   assert.deepEqual(displayed.runtime, current.runtime); assert.deepEqual(displayed.control, current.control);
   assert.deepEqual(h.calls.map(call => call.payload), [{ action: 'catalog' }]);
   assert.equal(h.el('Apply').disabled, true);

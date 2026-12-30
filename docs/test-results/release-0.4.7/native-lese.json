@@ -1,0 +1,66 @@
+{
+  "status": "passed",
+  "platform": "Staged Linux debug desktop on a private X11 display",
+  "studioSha256": "347f84b38789e51f16f8bb3c7c112dfe232f258291d8ab3f740d06c20aa5b401",
+  "preparedEditor": {
+    "format": "viento-prepared-editor-check",
+    "schemaVersion": 1,
+    "files": 1494,
+    "bytes": 15579948,
+    "manifestSha256": "ad3fcff52b37e4335b8907299e942fde63cf8d2922c36d8e256c5f296d109361",
+    "nodeVersion": "v24.20.0",
+    "nodeSha256": "89af8424dd53e560b1933f87ba650d8bf57c83ca5a04600eefb31f416aabbae7",
+    "wasmSha256": "76b8fb46a5d047b4323acab2a6ad13321f66940394b6f78968ef49356ba3e424"
+  },
+  "workerSha256": "28f54856d76851e6ed4a9d04c60f79446b1f58b2e8af8a767fd76521637779cd",
+  "workerSource": "18e6d83c0eacebb96969839f1cd5e781ce6d22a5",
+  "workerOverride": false,
+  "fixture": "Sky Crossing - Second Chance",
+  "probeBase": "scripts/tests/helpers/desktop_player_ui.py",
+  "probeBaseSha256": "3c102866483e9b9656345b8f62bccc2e9b628aaafc22beb5a3fc4599e36d41ca",
+  "probeScope": "A temporary scenario used the library archive picker and the default read-only console example, read the run report through AT-SPI, closed the editor, checked archive bytes and checked release of the project lock.",
+  "receipt": {
+    "game": "crossing",
+    "object": "b7c3de5e-fffd-4946-a019-18b7871d0b69",
+    "archive": "0c1c66e77029c36ce2069ce9bd9e15ff1a91f17bcab586f8111b3fdb776b029c",
+    "actions": [
+      "import",
+      "Lese control",
+      "check default World summary",
+      "Run and review",
+      "Close console",
+      "check archive bytes",
+      "release"
+    ],
+    "emptySessionLock": true,
+    "authorFiles": 49,
+    "sdk": "0.5.2",
+    "studio": "0.4.7",
+    "statusInText": false,
+    "result": {
+      "effects": 1,
+      "fuel_remaining": 9998,
+      "kind": "operation_task_run",
+      "profile": "lese.operations",
+      "result": {
+        "type": "string",
+        "value": "{\"id\":\"world:53894878d561467836a8eb0f57c17c55fcb104600a7940911ed6e219f8b854a7\",\"revision\":\"sha256:3a3b6f5f2676429e73f7363dbc2a99fc7a3337f39c77b9a7f3a6cfd0c8dc90d9\",\"name\":\"Sky Crossing - Second Chance\",\"objectCount\":20,\"resourceCount\":3,\"diagnosticCount\":3}"
+      },
+      "schema_version": 1
+    },
+    "worldIdMatchedLabel": true,
+    "exit": 0
+  },
+  "screenshot": {
+    "file": "native-lese.png",
+    "visibleMessage": "Run complete. No change proposal was created and nothing was saved.",
+    "worldAndRevisionMatchReport": true
+  },
+  "archiveFilesRechecked": 49,
+  "earlierAttempt": {
+    "outcome": "observer timed out",
+    "reason": "The AT-SPI status bar supplied no text to this observer. The result section and the visible completion message were present. The repeat read the result itself and checked the message visually.",
+    "archiveFilesRechecked": 49
+  },
+  "limits": "The fixture reports three diagnostics. This check verifies the identity and contents of the readback. It does not assess those diagnostics, an installed upgrade, or screen reader output."
+}

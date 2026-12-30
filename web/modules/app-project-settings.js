@@ -1,9 +1,9 @@
-import { t, translatePage, onLanguageChange, translateMessage } from '../i18n/index.js';
+import { t, translatePage, onLanguageChange, translateMessage, asUiMessage } from '../i18n/index.js';
 import { diagnosticMessage, translateDiagnostic } from '../i18n/diagnostics.js';
 import { requestProject } from './app-doc-service.js';
 import { renderDocumentLayout } from './app-document-layout.js';
 import { serializeSourceDraft } from './app-editor-draft.js';
-import { isComposingInput } from './app-keyboard.js';
+import { isComposingInput, replaceTextDraft } from './app-keyboard.js';
 import { setupProjectCapabilities } from './app-project-capabilities.js';
 import { setupTemplateRules } from './project-template-rules.js';
 
@@ -40,6 +40,18 @@ export function setupProjectSettings({ getContext, applied, setBusy, ruleTransfe
   // Native close events are queued and may arrive after a new session opens.
   dialog.addEventListener('close', () => { if (!dialog.open) capabilities.closed(); });
   let configuration, selected = '', returnType = '', original = '', busy = false, changed = false;
+  let draftSuccess = false, templateSource = '';
+  const selectedEntry = () => configuration?.entries.find(entry => entry.type.id === selected);
+  // A failed read can supply an empty placeholder. A successfully read empty
+  // template and a visible template with a parse error remain ordinary edits.
+  const unread = entry => Boolean(entry?.problem && !entry.content);
+  function status(text = '', warning = false) {
+    const entry = selectedEntry();
+    message.classList.toggle('is-warning', warning || unread(entry));
+    if (!unread(entry)) { message.textContent = text; return; }
+    const problem = diagnosticMessage(entry.problemMessage, entry.problem);
+    message.textContent = text ? t('{0}\n{1}', problem, asUiMessage(text)) : t(problem);
+  }
   const rulePanel = el('projectTemplateRules');
   const rules = setupTemplateRules({ container: rulePanel, transfer: ruleTransfer, service: ruleTrial, t, changed: () => track(),
     snapshot: () => dialog.open && configuration && !busy ? { ...payload(), workspaceId: configuration.workspace.id } : null,
@@ -53,14 +65,14 @@ export function setupProjectSettings({ getContext, applied, setBusy, ruleTransfe
         // fields to repair the binding. Save checks the full declaration.
         delete value.type.fieldRules;
         slots = (await requestProject('preview', { ...value, includeRuleSlots: true })).ruleSlots;
-        message.textContent = slots ? '' : t('当前后端不支持模板联动。');
+        status(slots ? '' : t('当前后端不支持模板联动。'));
       });
       if (slots && dialog.open) done(slots);
     },
   });
   const lines = (id) => el(id).value.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
   const payload = () => {
-    const entry = configuration?.entries.find((entry) => entry.type.id === selected);
+    const entry = selectedEntry();
     const previous = entry?.type || {};
     const parserOptions = {
       allowedFieldKeys: lines('projectAllowedFields'), multilineFieldKeys: lines('projectMultilineFields'), boundaryFieldKeys: lines('projectBoundaryFields'),
@@ -71,7 +83,7 @@ export function setupProjectSettings({ getContext, applied, setBusy, ruleTransfe
       ...(previous.fieldRules || fieldRules.length ? { fieldRules } : {}),
       id: el('projectTypeId').value.trim(), label: el('projectTypeLabel').value.trim(), directory: el('projectTypeDirectory').value.trim(), parserProfile: el('projectTypeProfile').value,
       parserOptions, fieldGroups: [...el('projectFieldGroups').children].map((row) => ({ title: row.querySelector('input').value.trim(), fields: row.querySelector('textarea').value.split(/\r?\n/).map((line) => line.trim()).filter(Boolean) })),
-    }, format: el('projectTemplateFormat').value, content: serializeSourceDraft(entry?.content || '', el('projectTemplateContent').value) };
+    }, format: el('projectTemplateFormat').value, content: serializeSourceDraft(templateSource, el('projectTemplateContent').value) };
   };
   const dirty = () => configuration && JSON.stringify(payload()) !== original;
   function updateActions() {
@@ -89,6 +101,7 @@ export function setupProjectSettings({ getContext, applied, setBusy, ruleTransfe
     rules.stopTrial();
     if (event && !rulePanel.contains(event.target)) rules.invalidate();
     updateActions(); el('projectTemplatePreviewPanel').hidden = true;
+    if (draftSuccess) { status(); draftSuccess = false; }
   };
   const canDiscard = () => !dirty() || window.confirm(t('类型或模板有未保存的修改，确定丢弃？'));
   function addGroup(group = { title: '', fields: [] }) {
@@ -97,28 +110,66 @@ export function setupProjectSettings({ getContext, applied, setBusy, ruleTransfe
     name.dataset.i18nPlaceholder = '分组名称'; name.dataset.i18nAriaLabel = '分组名称';
     const fields = document.createElement('textarea'); fields.rows = 3; fields.value = group.fields.join('\n'); fields.placeholder = t('每行一个字段名'); fields.setAttribute('aria-label', t('每行一个字段名'));
     fields.dataset.i18nPlaceholder = '每行一个字段名'; fields.dataset.i18nAriaLabel = '每行一个字段名';
-    const remove = document.createElement('button'); remove.type = 'button'; remove.textContent = t('移除分组'); remove.addEventListener('click', () => { row.remove(); rules.invalidate(); track(); });
+    const remove = document.createElement('button'); remove.type = 'button'; remove.textContent = t('移除分组');
+    remove.addEventListener('click', () => {
+      const next = row.nextElementSibling?.querySelector('input') || el('projectGroupAdd');
+      row.remove(); rules.invalidate(); track();
+      next.focus();
+    });
     remove.dataset.i18n = '移除分组';
     row.append(name, fields, remove); el('projectFieldGroups').appendChild(row);
+    return name;
   }
-  function choose(id) {
+  function showGroups(groups, saved) {
+    const list = el('projectFieldGroups'), rows = list.children;
+    // Replacing even an identical row drops the caret and the control's
+    // native history. A type switch or a normalized definition starts fresh.
+    if (saved && rows.length === groups.length && groups.every((group, index) =>
+      rows[index].querySelector('input').value === group.title
+      && rows[index].querySelector('textarea').value === group.fields.join('\n'))) return;
+    list.replaceChildren();
+    groups.forEach(addGroup);
+  }
+  function choose(id, { saved = false } = {}) {
+    draftSuccess = false;
     selected = id;
-    const entry = configuration.entries.find((entry) => entry.type.id === id);
+    const entry = selectedEntry();
     if (entry) returnType = id;
     const type = entry?.type || { id: '', label: '', directory: '', parserProfile: 'structured' };
-    el('projectTypeId').value = type.id; el('projectTypeId').readOnly = !!entry;
-    el('projectTypeLabel').value = type.label; el('projectTypeDirectory').value = type.directory;
+    const loadText = (field, value) => {
+      const input = el(field);
+      if (saved && entry && input.value === value) return;
+      // Single-line properties and multiline text share the same boundary.
+      replaceTextDraft(input, value);
+    };
+    loadText('projectTypeId', type.id); el('projectTypeId').readOnly = !!entry;
+    loadText('projectTypeLabel', type.label); loadText('projectTypeDirectory', type.directory);
     el('projectTypeProfile').value = type.parserProfile; el('projectTemplateFormat').value = entry?.format || 'md';
-    el('projectTemplateContent').value = entry?.content ?? '# 新建文档\n\n## 内容\n\n';
-    el('projectTitleField').value = type.parserOptions?.titleField || '';
-    for (const [field, key] of [['projectAllowedFields', 'allowedFieldKeys'], ['projectMultilineFields', 'multilineFieldKeys'], ['projectBoundaryFields', 'boundaryFieldKeys']]) el(field).value = (type.parserOptions?.[key] || (key === 'allowedFieldKeys' ? ['_header'] : [])).join('\n');
-    el('projectFieldGroups').replaceChildren(); (type.fieldGroups || []).forEach(addGroup);
+    const editor = el('projectTemplateContent');
+    // A verified save updates the project revision. The textarea still
+    // owns an undo history whose line endings come from its initial text.
+    if (!saved || !entry || (!unread(entry) && serializeSourceDraft(templateSource, editor.value) !== entry.content)) {
+      templateSource = entry?.content ?? '# 新建文档\n\n## 内容\n\n';
+      replaceTextDraft(editor, templateSource);
+    }
+    loadText('projectTitleField', type.parserOptions?.titleField || '');
+    for (const [field, key] of [['projectAllowedFields', 'allowedFieldKeys'], ['projectMultilineFields', 'multilineFieldKeys'], ['projectBoundaryFields', 'boundaryFieldKeys']]) {
+      loadText(field, (type.parserOptions?.[key] || (key === 'allowedFieldKeys' ? ['_header'] : [])).join('\n'));
+    }
+    showGroups(type.fieldGroups || [], saved && entry);
     rules.load(configuration.workspace.id, type, configuration.entries);
-    el('projectTypeList').value = id;
-    original = JSON.stringify(payload()); updateActions();
-    dialog.querySelector('.project-settings-body').scrollTop = 0;
+    const typeList = el('projectTypeList');
+    typeList.value = id;
+    // An unreadable save supplies no verified baseline, even if the author
+    // later clears the body and it looks just like the empty placeholder.
+    original = saved && unread(entry) ? null : JSON.stringify(payload());
+    updateActions();
     el('projectTemplatePreviewPanel').hidden = true;
-    message.textContent = translateDiagnostic(entry?.problemMessage, entry?.problem || '');
+    status(unread(entry) ? '' : translateDiagnostic(entry?.problemMessage, entry?.problem || ''), Boolean(entry?.problem));
+    // Keep keyboard navigation in the list. Snapping the outer pane to
+    // its intro can put the newly selected name behind the action bar.
+    if (document.activeElement === typeList) typeList.scrollIntoView({ block: 'nearest' });
+    else dialog.querySelector('.project-settings-body').scrollTop = 0;
   }
   function list() {
     el('projectTypeList').replaceChildren();
@@ -129,13 +180,14 @@ export function setupProjectSettings({ getContext, applied, setBusy, ruleTransfe
   }
   async function run(action) {
     if (busy) return;
+    draftSuccess = false;
     rules.stopTrial();
     busy = true; setBusy(true); dialog.setAttribute('aria-busy', 'true');
     el('projectTemplatePreview').disabled = true; el('projectTemplateSave').disabled = true;
     el('projectTypeFields').disabled = true; el('projectTypeList').disabled = true; el('projectSettingsClose').disabled = true; updateActions();
-    message.textContent = t('正在处理项目配置…');
+    status(t('正在处理项目配置…'));
     try { await action(); }
-    catch (error) { message.textContent = error.message || String(error); }
+    catch (error) { status(error.message || String(error), true); }
     finally {
       busy = false; setBusy(false); dialog.setAttribute('aria-busy', 'false');
       el('projectTypeFields').disabled = !configuration; el('projectTypeList').disabled = !configuration;
@@ -149,11 +201,20 @@ export function setupProjectSettings({ getContext, applied, setBusy, ruleTransfe
     const context = getContext();
     if (!context.editable || !context.workspace?.configurable) { window.alert(t('请在已登记项目的编辑模式下管理模板。')); return; }
     if (context.dirty || context.creating || context.busy) { window.alert(t('请先保存或结束当前文档草稿，再调整项目模板。')); return; }
-    configuration = undefined; selected = ''; returnType = ''; changed = false; updateActions(); dialog.showModal(); capabilities.opened(context.workspace);
+    configuration = undefined; selected = ''; returnType = ''; changed = false; updateActions();
+    // A slow or failed read must not present the previous session's draft.
+    el('projectSettingsName').textContent = '';
+    el('projectTypeList').replaceChildren();
+    el('projectTypeForm').hidden = true;
+    el('projectTemplatePreviewPanel').hidden = true;
+    dialog.showModal(); capabilities.opened(context.workspace);
     await run(async () => {
       configuration = await requestProject(); changed = false; list(); choose(configuration.entries[0]?.type.id || '');
-      const warnings = configuration.warnings.map((warning, index) => diagnosticMessage(configuration.warningMessages?.[index], warning));
-      message.textContent = t(warnings.map((_, index) => `{${index}}`).join('\n'), ...warnings);
+      el('projectTypeForm').hidden = false;
+      const entry = selectedEntry();
+      const warnings = configuration.warnings.flatMap((warning, index) => unread(entry) && warning === entry.problem
+        ? [] : [diagnosticMessage(configuration.warningMessages?.[index], warning)]);
+      status(t(warnings.map((_, index) => `{${index}}`).join('\n'), ...warnings), warnings.length > 0);
     });
   }
   async function close() {
@@ -186,22 +247,78 @@ export function setupProjectSettings({ getContext, applied, setBusy, ruleTransfe
   });
   el('projectTypeList').addEventListener('change', () => { if (busy || !configuration) return; if (canDiscard()) choose(el('projectTypeList').value); else el('projectTypeList').value = selected; });
   el('projectTypeAdd').addEventListener('click', () => { if (busy || !configuration || !selected) return; if (canDiscard()) { choose(''); el('projectTypeLabel').focus(); } });
-  el('projectGroupAdd').addEventListener('click', () => { addGroup(); rules.invalidate(); track(); });
+  el('projectGroupAdd').addEventListener('click', () => {
+    const name = addGroup();
+    rules.invalidate(); track(); name.focus();
+  });
   el('projectTypeForm').addEventListener('input', track);
+  el('projectTypeForm').addEventListener('viento-edit-incomplete', event => status(t(event.detail), true));
   el('projectTypeForm').addEventListener('change', track);
   el('projectTemplatePreview').addEventListener('click', () => void run(async () => {
     const value = payload();
-    showPreview(await requestProject('preview', value));
-    message.textContent = value.type.fieldRules?.length ? t('字段路径和类型匹配。Lese 源码将在开启本地预览时检查。') : t('解析通过，可以保存模板。');
+    const preview = await requestProject('preview', value);
+    if (JSON.stringify(value) !== JSON.stringify(payload())) { status(); return; }
+    showPreview(preview);
+    draftSuccess = true;
+    if (value.type.fieldRules?.length) status(t('字段路径和类型匹配。Lese 源码将在开启本地预览时检查。'));
+    else if (unread(selectedEntry())) status(value.content.trim()
+      ? t('当前草稿解析通过。保存将替换原模板。') : t('空白草稿解析通过。保存将用空白模板替换原模板。'));
+    else status(t('模板解析通过。'));
   }));
-  el('projectTypeForm').addEventListener('submit', (event) => {
+  function rememberTextPosition() {
+    const editor = document.activeElement, form = el('projectTypeForm');
+    if (!['INPUT', 'TEXTAREA'].includes(editor?.tagName) || !form.contains(editor)
+      || rulePanel.contains(editor) || editor.selectionStart == null) return;
+    const body = dialog.querySelector('.project-settings-body');
+    const { value, selectionStart, selectionEnd, selectionDirection, scrollTop, scrollLeft } = editor;
+    // A short window moves the scrollable area from the form to the
+    // entire dialog. Revealing the saved preview can move either viewport.
+    const top = body.scrollTop, outerTop = dialog.scrollTop;
+    // Disabling the fieldset for a keyboard save blurs its active control.
+    // Rebuilt rows, changed text and later focus choices take precedence.
+    return () => {
+      if (!dialog.open || !form.contains(editor) || editor.value !== value
+        || ![document.body, dialog, editor].includes(document.activeElement)) return;
+      editor.focus({ preventScroll: true });
+      if (document.activeElement !== editor || editor.value !== value) return;
+      editor.setSelectionRange?.(selectionStart, selectionEnd, selectionDirection);
+      editor.scrollTop = scrollTop; editor.scrollLeft = scrollLeft;
+      body.scrollTop = top; dialog.scrollTop = outerTop;
+      editor.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    };
+  }
+  el('projectTypeForm').addEventListener('submit', async (event) => {
     event.preventDefault();
-    void run(async () => {
-      const value = payload();
+    if (busy || !configuration || !dialog.open) return;
+    const restore = rememberTextPosition();
+    const entry = selectedEntry();
+    let approved;
+    if (unread(entry)) {
+      // Ask before disabling the form so cancelling preserves the preview.
+      // One decision covers only the selected type and this exact draft.
+      approved = payload();
+      const reviewed = JSON.stringify(approved);
+      const question = approved.content.trim()
+        ? t`确定用当前正文替换类型“${entry.type.id}”的原模板并保存吗？`
+        : t`当前正文为空。确定用空白模板替换类型“${entry.type.id}”的原模板并保存吗？`;
+      const control = document.activeElement;
+      const accepted = window.confirm(translateDiagnostic(entry.problemMessage, entry.problem) + '\n' + question);
+      if (busy || !dialog.open || entry !== selectedEntry() || approved.type.id !== selected || reviewed !== JSON.stringify(payload())) return;
+      if (accepted !== true) {
+        if (restore) restore();
+        else if (dialog.contains(control) && [document.body, dialog].includes(document.activeElement)) control.focus({ preventScroll: true });
+        return;
+      }
+    }
+    await run(async () => {
+      const value = approved || payload();
       configuration = await requestProject('save', value); changed = true; rules.saved();
-      list(); choose(value.type.id); showPreview(configuration.preview); capabilities.refresh();
-      message.textContent = configuration.indexWarning ? translateDiagnostic(configuration.indexWarningMessage, configuration.indexWarning) : t('已保存。新建文档将使用这份模板。');
+      list(); choose(value.type.id, { saved: true }); showPreview(configuration.preview); capabilities.refresh();
+      draftSuccess = !configuration.indexWarning && !unread(selectedEntry());
+      status(configuration.indexWarning ? translateDiagnostic(configuration.indexWarningMessage, configuration.indexWarning)
+        : draftSuccess ? t('已保存。新建文档将使用这份模板。') : '', Boolean(configuration.indexWarning));
     });
+    restore?.();
   });
   onLanguageChange(() => {
     rules.relabel();

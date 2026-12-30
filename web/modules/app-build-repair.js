@@ -3,6 +3,7 @@ import { WORLD_API_PATH } from '../../engine/world-query.mjs';
 import { diagnosticShortcut } from '../../engine/build-diagnostic-navigation.mjs';
 import { createBuildRepairSession } from '../../engine/build-repair-session.mjs';
 import { fetchJsonApiRequest } from './app-services.js';
+import { bindTextControl } from './app-keyboard.js';
 
 // A transient return to a diagnostic's original build target. The editor owns
 // source and Save, the Build panel owns the plan and cancellation.
@@ -35,6 +36,7 @@ export function setupBuildRepair({ container, textarea, getContext, openReview, 
     expired: '原文或问题列表已变化，请重新审查。', reportFailed: '无法核对问题列表，请稍后重试。',
     unavailable: '原构建目标已不可用。请从世界与对象重新选择。', incomplete: '审查未完整结束，请重新检查。',
     busy: '构建面板正忙，请稍后重试。', conflict: '原目标或修复文件已变化。请核对原文并从世界与对象重新选择。',
+    memberConflict: '组装或场景已变化。请核对原文并从世界与对象重新选择组装。',
     reviewFailed: '无法核对原构建目标。请检查工程后重试。',
   };
   function renderFileSteps(files, blocked) {
@@ -102,7 +104,7 @@ export function setupBuildRepair({ container, textarea, getContext, openReview, 
     const direction = diagnosticShortcut(event);
     if (direction && session.step(direction)) event.preventDefault();
   }
-  textarea.addEventListener('keydown', shortcut);
+  bindTextControl(textarea, next => { textarea = next; }, { keydown: shortcut });
   panel.addEventListener('keydown', shortcut);
   previous.addEventListener('click', () => session.step(-1));
   next.addEventListener('click', () => session.step(1));

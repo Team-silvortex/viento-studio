@@ -37,7 +37,7 @@ export async function withDesktopGame(name, fixture, verify) {
     const dirs = ['home', 'home/Downloads', 'home/Documents', 'home/Desktop', 'cache', 'data', 'config', 'state', 'runtime', 'tmp'];
     for (const dir of dirs) await fs.mkdir(at(dir), { mode: 0o700 });
     const { archive, object, mode, env = {} } = await fixture({ name, at, result });
-    assert.ok(['progress', 'player', 'playtest', 'recovery'].includes(mode));
+    assert.ok(['progress', 'player', 'playtest', 'recovery', 'scene-review'].includes(mode));
     assert.match(object, /^[a-f0-9-]{36}$/);
     result.archive = 'sha256:' + buildHash(archive);
     const file = await desktop({ at, archive, name, mode, app, object, env, godot, root, result, scratch });
@@ -91,11 +91,13 @@ async function desktop({ at, archive, name, mode, app, object, env, godot, root,
     progress: ['profile', 'review-import', 'import-slot', 'cancelled', 'exported'],
     playtest: ['playtest', 'playing', 'finished'],
     recovery: ['profile', 'deferred', 'rechecked', 'recovered', 'loaded', 'ordinary'],
+    'scene-review': ['compare', 'source', 'draft', 'save', 'recheck', 'reopen',
+      ...(env.VIENTO_TEST_SCENE_WINDOW === '1' ? ['unchanged', 'build', 'preview'] : [])],
   };
   assert.deepEqual(report.actions, ['import', 'return-to-previous', name === 'crossing' ? 'enter' : 'click',
-    'select', 'review', 'build', ...expected[mode], 'release']);
+    'select', 'review', ...(mode === 'scene-review' ? [] : ['build']), ...expected[mode], 'release']);
   result.desktop = report;
-  if (mode === 'playtest' || mode === 'recovery') {
+  if (mode === 'playtest' || mode === 'recovery' || mode === 'scene-review') {
     assert.equal(report.delivery, undefined);
     assert.deepEqual(await fs.readdir(at('home/Downloads')), []);
     return;

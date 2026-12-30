@@ -46,7 +46,8 @@ export function sourceReviewFormat(before, after) {
 
 // Text areas use LF and omit a leading signature. Keep the exact file in the
 // draft. Reapply only the edited lines, keeping both untouched runs intact.
-export const displaySource = text => withoutBom(text).replace(/\r\n?/g, '\n');
+const visibleText = text => text.replace(/\r\n?/g, '\n');
+export const displaySource = text => visibleText(withoutBom(text));
 
 // Each part ends at a complete character or newline. If an edit leaves a
 // CR next to an independent LF, encode the two breaks as CR followed by CRLF.
@@ -69,15 +70,74 @@ function ranges(before, after) {
   return { old, next, start, end, stop };
 }
 
+// A single paste, or a field serialized against its initial value, can
+// change both ends of a passage. Recover runs bounded by two distinct,
+// unique lines with the same displacement, including repeats in between.
+function shiftedRows({ old, next, start, end, stop }) {
+  if (end - start < 2 || stop - start < 2) return;
+  const anchors = new Map(), rows = [];
+  for (let i = start; i < end; i++) {
+    const line = old[i];
+    if (line) anchors.set(line, anchors.has(line) ? null : { from: i });
+  }
+  for (let i = start; i < stop; i++) {
+    const match = anchors.get(next[i]);
+    if (match) match.to = match.to === undefined ? i : -1;
+  }
+  let left, offset;
+  for (let i = start; i < stop; i++) {
+    const match = anchors.get(next[i]);
+    if (match?.to === i) {
+      const delta = match.from - i;
+      if (delta && left !== undefined && delta === offset) {
+        for (let j = left; j <= i; j++) rows[j - start] = j + offset;
+      }
+      left = i;
+      offset = delta;
+    } else if (left !== undefined && next[i] !== old[i + offset]) left = undefined;
+  }
+  return rows;
+}
+
+// Removing the only LF from a mixed file can leave a uniform CRLF draft.
+// A later undo restores the missing breaks only for an exact run bounded
+// by two unambiguous lines. Keep the current draft everywhere else.
+function restoredBreaks(baseline, { old, next, start, end, stop }) {
+  if (start !== end || stop <= start || !old[start - 1] || !old[start]) return null;
+  const saved = visibleText(baseline).split('\n');
+  // A separate edit above the passage can shift both anchors together.
+  const left = saved.indexOf(next[start - 1]);
+  if (left < 0) return null;
+  const offset = left + 1 - start;
+  for (const i of [start - 1, stop]) {
+    const line = next[i];
+    if (line !== saved[i + offset] || saved.indexOf(line) !== saved.lastIndexOf(line)
+      || next.indexOf(line) !== next.lastIndexOf(line)) return null;
+  }
+  for (let i = start; i < stop; i++) if (saved[i + offset] !== next[i]) return null;
+  return baseline.match(separators).slice(start + offset, stop + offset);
+}
+
 export function sourceFromInput(current, input, baseline = current) {
+  const prefix = current.startsWith(bom) ? bom : '';
+  return prefix + restoreInputBreaks(withoutBom(current), input, withoutBom(baseline));
+}
+
+// A decoded field may itself start with U+FEFF. Only a file editor treats
+// that character as a signature outside the visible text.
+export function restoreInputBreaks(current, input, baseline = current) {
   const format = sourceFormat(current);
-  const prefix = format.bom ? bom : '';
-  const text = input.replace(/\r\n?/g, '\n');
-  if (!format.mixed) return prefix + (format.first === '\n' ? text : text.replace(/\n/g, format.first));
-  const previous = displaySource(current);
+  const text = visibleText(input);
+  if (!format.mixed && (current === baseline || !sourceFormat(baseline).mixed)) {
+    return format.first === '\n' ? text : text.replace(/\n/g, format.first);
+  }
+  const previous = visibleText(current);
   if (previous === text) return current;
-  const { old, next, start, end, stop } = ranges(previous, text);
-  let endings = current.match(separators);
+  const change = ranges(previous, text);
+  const { old, next, start, end, stop } = change;
+  const moved = shiftedRows(change);
+  const restored = current !== baseline && restoredBreaks(baseline, change);
+  let endings = current.match(separators) || [];
   // A draft can temporarily need CR + CRLF to represent an empty row.
   // Reuse the saved LF when filling it, only if every break still aligns
   // and the only differences are these protected empty rows.
@@ -87,8 +147,10 @@ export function sourceFromInput(current, input, baseline = current) {
       || old[i] === '' && saved[i - 1] === '\r' && ending === '\n' && endings[i] === '\r\n')) endings = saved;
   }
   const fallback = endings[start] ?? endings[start - 1] ?? format.first;
-  return prefix + joinSourceParts(next.map((line, i) => {
+  return joinSourceParts(next.map((line, i) => {
     if (i === next.length - 1) return line;
+    if (restored && i >= start && i < stop) return line + restored[i - start];
+    if (moved?.[i - start] !== undefined) return line + (endings[moved[i - start]] ?? fallback);
     const original = i < start ? i : i >= stop ? end + i - stop : i === stop - 1 && end > start ? end - 1 : i < end ? i : -1;
     return line + (endings[original] ?? fallback);
   }));

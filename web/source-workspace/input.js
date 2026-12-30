@@ -1,7 +1,11 @@
+import { bindEditorHistory } from '../modules/app-editor-history.js';
+import { trackInputComposition } from '../modules/app-keyboard.js';
 import { renderLine } from './syntax.js';
+import { insertNativeText, protectTextHistory } from '../modules/app-native-text.js';
 import { t } from '/i18n/index.js';
 import { displaySource, sourceFormat, sourceFromInput } from '../../engine/source-text.mjs';
 import { findSourceOffsets } from '../../engine/source-workspace.mjs';
+import { planSourceIndentation } from '../../engine/source-indentation.mjs';
 
 const el = id => document.getElementById(id);
 const height = 22;
@@ -9,11 +13,18 @@ const height = 22;
 // Keep the disk representation separate from the LF text used by the
 // textarea. Draw only visible rows, with native text during IME composition.
 export function setupSourceInput(changed, tokens) {
-  const area = el('sourceInput'), numbers = el('lineNumbers');
+  trackInputComposition(document);
+  bindEditorHistory(document, {
+    drafts: '#sourceInput', tools: '#query, #filter, #searchText, #searchPath, #replacement',
+  });
+  protectTextHistory(document, '#sourceInput');
+  let area = el('sourceInput');
+  const numbers = el('lineNumbers');
   const highlight = el('editHighlight');
   let content = '', original = '', baseline = '', reference = '', composing = false;
+  let loaded = '', loadedView = '', lineEnding;
   let text = '', starts = [0], active = 0, drawn = '';
-  let matches = [], at = 0;
+  let matches = [], at = 0, findSelection;
   function indexAt(offset) {
     let left = 0, right = starts.length;
     while (right - left > 1) {
@@ -55,9 +66,10 @@ export function setupSourceInput(changed, tokens) {
     el('caret').textContent = t('第 {0} 行，第 {1} 列', line, column);
     return line;
   }
-  function select(line, offset, length = 0) {
-    area.setSelectionRange(offset, offset + length);
-    area.scrollTop = Math.max(0, (line - 1) * height - area.clientHeight * .35);
+  function select(line, offset, length = 0, direction) {
+    area.setSelectionRange(offset, offset + length, direction);
+    const row = direction === 'forward' ? indexAt(offset + length) : line - 1;
+    area.scrollTop = Math.max(0, row * height - area.clientHeight * .35);
     area.scrollLeft = 0;
     cursor(); gutter();
   }
@@ -71,6 +83,16 @@ export function setupSourceInput(changed, tokens) {
     if (matches.length) {
       const row = indexAt(matches[at]);
       highlightMatch({ line: row + 1, offset: matches[at] - starts[row], length: query.length });
+      findSelection = { start: area.selectionStart, end: area.selectionEnd };
+    } else if (findSelection) {
+      // Do not let typing after a miss replace an obsolete match. An
+      // author selection made in the editor belongs to the author.
+      if (area.selectionStart === findSelection.start && area.selectionEnd === findSelection.end
+        && area.selectionDirection !== 'backward') {
+        area.setSelectionRange(findSelection.end, findSelection.end);
+        cursor();
+      }
+      findSelection = null;
     }
   }
   function render() {
@@ -78,11 +100,15 @@ export function setupSourceInput(changed, tokens) {
     starts = [0];
     for (let i = text.indexOf('\n'); i >= 0; i = text.indexOf('\n', i + 1)) starts.push(i + 1);
     drawn = '';
-    el('encoding').textContent = sourceFormat(content).label;
+    el('encoding').textContent = sourceFormat(lineEnding && !text.includes('\n') ? content + lineEnding : content).label;
     cursor(); gutter();
   }
   function input() {
-    content = area.value === baseline ? original : sourceFromInput(reference ?? content, area.value, original);
+    findSelection = null;
+    // Undo returns to the draft mounted in this control. A restored draft
+    // and the file can look identical while their BOM or line endings differ.
+    const value = area.value;
+    content = value === loadedView ? loaded : value === baseline ? original : sourceFromInput(reference ?? content, value, original);
     if (!el('finder').hidden) {
       el('finder').hidden = true;
       el('findButton').setAttribute('aria-expanded', 'false');
@@ -90,12 +116,17 @@ export function setupSourceInput(changed, tokens) {
     render();
     changed();
   }
-  function load(base, text, line) {
+  function load(base, draft, line, savedEnding) {
+    findSelection = null;
     original = base; baseline = displaySource(base);
-    content = text;
-    // A select-all deletion must not turn the next CRLF paste into LF.
-    reference = sourceFormat(text).mixed ? null : text;
-    area.value = displaySource(text);
+    loaded = content = draft;
+    loadedView = draft === base ? baseline : displaySource(draft);
+    // A single-line draft no longer carries an example of its separator.
+    // Retain the tab's preference, including when all text was deleted.
+    const format = sourceFormat(draft), hasBreaks = /[\r\n]/.test(draft);
+    lineEnding = format.mixed ? undefined : hasBreaks ? format.first : savedEnding ?? sourceFormat(base).first;
+    reference = format.mixed ? null : hasBreaks ? draft : draft + lineEnding;
+    area.value = loadedView;
     composing = false;
     render();
     area.focus();
@@ -110,7 +141,7 @@ export function setupSourceInput(changed, tokens) {
   }
   function position() {
     return { line: active + 1, start: area.selectionStart, end: area.selectionEnd, direction: area.selectionDirection,
-      top: area.scrollTop, left: area.scrollLeft };
+      top: area.scrollTop, left: area.scrollLeft, lineEnding };
   }
   function restore(saved) {
     area.setSelectionRange(saved.start, saved.end, saved.direction);
@@ -121,57 +152,93 @@ export function setupSourceInput(changed, tokens) {
   function highlightMatch(hit) {
     const start = starts[hit.line - 1] + hit.offset;
     if (!Number.isSafeInteger(start) || hit.text !== undefined && !text.startsWith(hit.text, start)) return;
-    select(hit.line, start, hit.text?.length ?? hit.length);
-    // Let the native caret scroll horizontally to long, unwrapped matches.
+    select(hit.line, start, hit.text?.length ?? hit.length, hit.direction);
+    // Manual ranges can span multiple rows. Use the same active end on
+    // both axes. A Find result still reveals the start of its match.
     if (area.scrollWidth > area.clientWidth) {
       const measure = document.createElement('span');
       measure.className = 'measure-match';
-      measure.textContent = text.slice(starts[hit.line - 1], start);
+      const target = hit.direction === 'forward' ? area.selectionEnd : start;
+      measure.textContent = text.slice(starts[indexAt(target)], target);
       area.parentElement.append(measure);
       area.scrollLeft = Math.max(0, measure.offsetWidth - area.clientWidth * .35);
       measure.remove();
       gutter();
     }
   }
-  function insert(text) {
-    // Keep browser undo/redo for inserted indentation where supported.
-    if (document.execCommand?.('insertText', false, text)) return;
-    area.setRangeText(text, area.selectionStart, area.selectionEnd, 'end');
-    input();
+  function insert(replacement) {
+    const owner = area, before = area.value, { selectionStart: start, selectionEnd: end } = area;
+    const owns = () => owner === area && !area.readOnly && !composing && document.activeElement === owner;
+    if (!owns()) return false;
+    // Some hosts deliver input but report false. Never insert twice, or
+    // follow a synchronous change of tab into the new control.
+    const applied = insertNativeText(document, owner, replacement);
+    if (!owns()) return false;
+    if (!applied && area.value === before && area.selectionStart === start && area.selectionEnd === end) {
+      area.setRangeText(replacement, start, end, 'end');
+    }
+    if (text !== area.value) input();
+    return owns() && area.value === before.slice(0, start) + replacement + before.slice(end);
   }
-  area.onkeydown = event => {
-    if (composing || event.isComposing || event.keyCode === 229 || area.readOnly || event.altKey || event.ctrlKey || event.metaKey) return;
+  function keydown(event) {
+    if (event.defaultPrevented || composing || event.isComposing || event.keyCode === 229
+      || area.readOnly || event.altKey || event.ctrlKey || event.metaKey || document.activeElement !== area) return;
     const start = area.selectionStart, end = area.selectionEnd;
     if (event.key === 'Tab') {
       event.preventDefault();
-      const text = area.value;
-      const indent = /^\t/m.test(text) || !/^ +\S/m.test(text) ? '\t' : '    ';
-      if (!event.shiftKey && !text.slice(start, end).includes('\n')) return insert(indent);
-      const first = text.slice(0, start).lastIndexOf('\n') + 1;
-      const last = end > start && text[end - 1] === '\n' ? end - 1 : end;
-      const segment = text.slice(first, last);
-      const adjusted = event.shiftKey ? segment.replace(/^(?:\t| {1,4})/gm, '') : segment.replace(/^/gm, indent);
-      if (adjusted === segment) return;
-      area.setSelectionRange(first, last);
-      insert(adjusted);
-      area.setSelectionRange(first, first + adjusted.length);
+      const before = area.value, tabs = /^\t/m.test(before) || !/^ +\S/m.test(before);
+      if (!event.shiftKey && start === end) return insert(tabs ? '\t' : '    ');
+      // Opening a file selects a whole line. Indent it like any other
+      // selection, even when it contains no line break.
+      const owner = area, direction = area.selectionDirection;
+      let plan;
+      try {
+        plan = planSourceIndentation({ text: before, selectionStart: start, selectionEnd: end, selectionDirection: direction,
+          action: event.shiftKey ? 'outdent' : 'indent', indent: tabs ? 'tab' : 'spaces-4' });
+      } catch (error) {
+        if (error.errorCode === 'source_indentation_invalid') return;
+        throw error;
+      }
+      if (!plan.changed) return;
+      owner.setSelectionRange(plan.start, plan.end);
+      if (owner !== area || area.value !== before || area.selectionStart !== plan.start || area.selectionEnd !== plan.end) return;
+      if (insert(plan.replacement)) {
+        owner.setSelectionRange(plan.selectionStart, plan.selectionEnd, plan.selectionDirection);
+        cursor();
+      } else if (owner === area && area.value === before) owner.setSelectionRange(start, end, direction);
     } else if (event.key === 'Enter' && !event.shiftKey) {
       const prefix = area.value.slice(0, start);
       const indent = /^[\t ]*/.exec(prefix.slice(prefix.lastIndexOf('\n') + 1))[0];
       if (indent) { event.preventDefault(); insert('\n' + indent); }
     }
-  };
-  area.addEventListener('compositionstart', () => { composing = true; gutter(); changed(); });
-  area.addEventListener('compositionend', () => { composing = false; input(); });
-  area.oninput = input;
-  area.onscroll = gutter;
-  area.onselect = area.onkeyup = area.onclick = cursor;
-  new ResizeObserver(gutter).observe(area);
+  }
+  const resize = new ResizeObserver(gutter);
+  let handlers;
+  function attach() {
+    handlers = new AbortController();
+    const events = { keydown, input, scroll: gutter, select: cursor, keyup: cursor, click: cursor,
+      focus() { findSelection = null; },
+      compositionstart() { composing = true; gutter(); changed(); },
+      compositionend() { composing = false; input(); },
+    };
+    for (const [type, handler] of Object.entries(events)) area.addEventListener(type, handler, { signal: handlers.signal });
+    resize.observe(area);
+  }
+  attach();
   return { load, find, cursor, caret, render, position, restore, highlightMatch, focus: () => area.focus(), lock: busy => { area.readOnly = busy; },
     reset() {
-      original = baseline = content = text = reference = drawn = area.value = '';
-      composing = false; matches = []; starts = [0]; active = 0;
+      // WebKit can replay a detached control's history if we reinsert it.
+      // A different file gets its own control, even for identical text.
+      handlers.abort();
+      resize.unobserve(area);
+      const next = area.cloneNode(false);
+      original = baseline = content = text = reference = loaded = loadedView = drawn = next.value = '';
+      lineEnding = undefined;
+      area.replaceWith(next);
+      area = next;
+      composing = false; matches = []; findSelection = null; starts = [0]; active = 0;
       highlight.replaceChildren();
+      attach();
     },
     get content() { return content; }, get composing() { return composing; } };
 }

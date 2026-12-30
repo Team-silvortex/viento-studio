@@ -10,7 +10,7 @@ const request = () => ({ scope: 'game-progress', expectedIdentity: identity(), e
 
 test('progress retains four reads and adds two transfer plans separate from World and task scopes', () => {
   assert.equal(LESELANG_PROGRESS_SCOPE, 'game-progress'); assert.equal(LESELANG_PROGRESS_READ_CAPABILITY, 'studio.progress.read');
-  assert.equal(LESELANG_OPERATIONS.length, 32); assert.equal(LESELANG_TASK_OPERATIONS.length, 11);
+  assert.equal(LESELANG_OPERATIONS.length, 32); assert.equal(LESELANG_TASK_OPERATIONS.length, 12);
   assert.equal(LESELANG_TASK_OPERATIONS.find(op => op.name === 'studio.task.progress')?.capability, 'studio.task.read');
   assert.ok(LESELANG_TASK_OPERATIONS.every(op => op.name.startsWith('studio.task.') && op.capability === 'studio.task.read'));
   assert.deepEqual(LESELANG_PROGRESS_OPERATIONS.map(op => [op.name, op.parameters, op.result, op.capability]), [

@@ -66,6 +66,46 @@ test('clearing a source row between CR and LF keeps two breaks in the textarea a
   }
 });
 
+test('a single paste moving an intact passage preserves the line endings of that passage', () => {
+  const disk = '\ufeff先\n左\r\n同一行\r同一行\n右\r\n终';
+  assert.equal(sourceFromInput(disk, '前\n先\n左\n同一行\n同一行\n右'), '\ufeff前\n先\n左\r\n同一行\r同一行\n右');
+  assert.equal(sourceFromInput(disk, '左\n同一行\n同一行\n右\n终\n后'), '\ufeff左\r\n同一行\r同一行\n右\r\n终\n后');
+  // An isolated repeated label cannot establish which original row moved.
+  const repeat = '先\n甲\r\n乙\n甲\r尾';
+  assert.equal(sourceFromInput(repeat, '前\n先改\n甲\n末尾\n终'), '前\n先改\r\n甲\n末尾\r终');
+});
+
+test('restoring whole rows between unique neighbors repairs their line endings without losing another edit', () => {
+  for (const middle of ['乙\n', '乙\r', '乙\n第二行\r']) {
+    const disk = '\ufeff甲\r\n' + middle + '丙\r\n尾';
+    const edited = sourceFromInput(disk, displaySource(disk).replace('尾', '尾改'), disk);
+    const removed = sourceFromInput(edited, '甲\n丙\n尾改', disk);
+    assert.equal(removed, '\ufeff甲\r\n丙\r\n尾改');
+    assert.equal(sourceFromInput(removed, displaySource(edited), disk), edited);
+  }
+  const mixed = '甲\r\n乙\n丙\r\n尾\r完';
+  const removed = '甲\r\n丙\r\n尾改\r完';
+  assert.equal(sourceFromInput(removed, '甲\n乙\n丙\n尾改\n完', mixed), mixed.replace('尾', '尾改'));
+  assert.equal(sourceFromInput(removed, '甲\n新行\n丙\n尾改\n完', mixed), '甲\r\n新行\r\n丙\r\n尾改\r完');
+  // Similar lines alone do not identify the deleted passage.
+  assert.equal(sourceFromInput('甲\r\n丙\r\n甲', '甲\n乙\n丙\n甲', '甲\r\n乙\n丙\r\n甲'), '甲\r\n乙\r\n丙\r\n甲');
+});
+
+test('restoring whole rows can follow a passage shifted by a separate edit', () => {
+  const original = '\ufeff头\r\n左\r\n乙\n丁\r右\r\n尾';
+  for (const editedText of ['前言\n头\n左\n乙\n丁\n右\n尾', '左\n乙\n丁\n右\n尾', '头\n左\n乙\n丁\n右']) {
+    const edited = sourceFromInput(original, editedText, original);
+    const removed = sourceFromInput(edited, editedText.replace('乙\n丁\n', ''), original);
+    assert.equal(sourceFromInput(removed, editedText, original), edited);
+  }
+  // Only the exact text and its two unique neighbors are evidence.
+  const current = '前言\r\n头\r\n左\r\n右\r\n尾';
+  const attempted = '前言\n头\n左\n乙\n丁\n右\n尾';
+  for (const disk of ['左\r\n乙\n丁\r间隔\n右', '左\r\n乙\n丁\r右\n左', '新左\r\n乙\n丁\r右', '左\r\n新乙\n丁\r右']) {
+    assert.equal(sourceFromInput(current, attempted, disk), attempted.replaceAll('\n', '\r\n'));
+  }
+});
+
 test('refilling an empty source row restores only an LF protected by a matching disk baseline', () => {
   const original = '\ufeff甲\r🚉\n乙\r\n';
   const blank = sourceFromInput(original, '甲\n\n乙\n');

@@ -26,6 +26,12 @@ await withDesktopGame(name, async () => ({
 }), async ({ at, result }) => {
   const trial = result.desktop.playtest;
   assert.equal(trial.snapshotId, game.plan.snapshotId);
+  const build = result.desktop.build;
+  assert.equal(build.snapshotId, trial.snapshotId);
+  assert.equal(build.buildId, trial.buildId);
+  assert.ok(build.scripts > 0);
+  assert.deepEqual(build.phases.map(p => p.phase), ['import', 'script-check']);
+  assert.ok(build.phases.every(p => p.status === 'succeeded' && p.durationMs >= 0));
   assert.equal(trial.seconds, seconds);
   if (courtyard) {
     const pause = result.desktop.pause;

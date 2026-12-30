@@ -1,0 +1,49 @@
+{
+  "previous": {
+    "sdk": "0.5.1",
+    "studio": "0.4.7",
+    "testSource": "5363d60523edb564b065c4ea2ba0fe3c8452caf6b215059da1647cd28abc5ddd",
+    "caseReportSha256": "8875a5b02ef24cad730faafc4cfeae62697865d1b854ed6951b9ff62c81aaf18",
+    "tests": 12530,
+    "passed": 11819,
+    "skipped": 711,
+    "failed": 0,
+    "files": 1122
+  },
+  "upgrade": {
+    "sdk": "0.5.2",
+    "studio": "0.4.7",
+    "testSource": "b197885798ad0c6c21db7dc10408017812aa92b53ffd04e53087fb57c49c6fa0",
+    "caseReportSha256": "b92a50e3dadb2738be2dfc72d27c2f6a588d9525dcfef2d100cf2ca30710e1b2",
+    "tests": 12531,
+    "passed": 11820,
+    "skipped": 711,
+    "failed": 0,
+    "files": 1122
+  },
+  "criterion": "One-to-one comparison as multisets of entry, file, nesting, parent, name and status. Line numbers may change. All shared case outcomes match, including repeated names. The new assertion checks the SDK version in prompts. Each run used its corresponding worker and the same optional tool selection.",
+  "shared": 12530,
+  "sharedOutcomeSha256": "c2ec3ddd53ff411cfa928cf23c66504b427fc6f27f4e8b6d67fe8bd77d87e321",
+  "changed": 0,
+  "added": {
+    "entry": "scripts/tests/desktop-assistant.test.mjs",
+    "name": "discussion, property and template prompts target the bundled language without naming the external VM version",
+    "status": "passed"
+  },
+  "scope": "These two application runs preceded the three viewport test corrections. Only the final run includes extra language and archive tools. Counts from different runs overlap.",
+  "laterTestChanges": {
+    "scripts/tests/helpers/leselang-assistant-browser.mjs": {
+      "before": "7a1b3057afd8b48fdcf651cbd41c5dae91498344fb40f3d56c701b8df4539e05",
+      "after": "dac905c3e8adbfe1318bc59c485911f1cedeb2dad854b5a9e30649c612199040"
+    },
+    "scripts/tests/leselang-field-rule-smoke.mjs": {
+      "before": "07de2dc13ddeed6f62160da02417a57addb3cdfeaf86011c48d96165159c7540",
+      "after": "754954da7ba897b8ac3cc2024316aace8b99805ec9d6b70370059aeceaa1f053"
+    },
+    "scripts/tests/leselang-template-rules-smoke.mjs": {
+      "before": "05dd699d3e0eb94cd2d46ce4c683f2681466e3997c5b292a3b8cc5df0d46f67c",
+      "after": "93a600dcd4a3dc68609252604e5ea0e55136fc82cbff749e1d59413a34168e03"
+    }
+  },
+  "finalSource": "7e5574d13d7c6c800e15bb2e1e6ce9dd4bb05d7695b124e6feecbfce5b6d70b5"
+}

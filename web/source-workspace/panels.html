@@ -42,24 +42,26 @@
       <div id="files"></div>
       </div>
       <section id="projectSearch" hidden data-i18n-aria-label="跨文件查找">
-        <form id="searchForm">
-          <div class="search-line">
-            <input type="search" id="searchText" maxlength="256" spellcheck="false" autocomplete="off" dir="ltr"
-              data-i18n-placeholder="查找文本" data-i18n-aria-label="查找文本">
-            <button id="searchSubmit" type="submit" data-i18n="查找"></button>
-            <button id="cancelSearch" type="button" class="stop" hidden data-i18n="取消"></button>
-          </div>
-          <div class="search-line">
-            <button type="button" id="matchCase" aria-pressed="false" data-i18n-title="区分大小写" data-i18n-aria-label="区分大小写">Aa</button>
-            <button type="button" id="wholeWord" aria-pressed="false" data-i18n-title="全词匹配" data-i18n-aria-label="全词匹配">ab</button>
-            <input id="searchPath" maxlength="256" spellcheck="false" autocomplete="off" dir="ltr"
-              data-i18n-placeholder="路径包含" data-i18n-aria-label="路径包含">
-          </div>
+        <div class="search-controls">
+          <form id="searchForm">
+            <div class="search-line">
+              <input type="search" id="searchText" maxlength="256" spellcheck="false" autocomplete="off" dir="ltr"
+                data-i18n-placeholder="查找文本" data-i18n-aria-label="查找文本">
+              <button id="searchSubmit" type="submit" data-i18n="查找"></button>
+              <button id="cancelSearch" type="button" class="stop" hidden data-i18n="取消"></button>
+            </div>
+            <div class="search-line">
+              <button type="button" id="matchCase" aria-pressed="false" data-i18n-title="区分大小写" data-i18n-aria-label="区分大小写">Aa</button>
+              <button type="button" id="wholeWord" aria-pressed="false" data-i18n-title="全词匹配" data-i18n-aria-label="全词匹配">ab</button>
+              <input id="searchPath" maxlength="256" spellcheck="false" autocomplete="off" dir="ltr"
+                data-i18n-placeholder="路径包含" data-i18n-aria-label="路径包含">
+            </div>
+          </form>
           <div class="search-line" id="replaceLine">
             <input id="replacement" maxlength="4096" spellcheck="false" autocomplete="off" dir="ltr"
               data-i18n-placeholder="替换为，留空删除" data-i18n-aria-label="替换内容">
           </div>
-        </form>
+        </div>
         <div class="search-line" id="searchSummary">
           <input id="allHits" type="checkbox" hidden data-i18n-aria-label="全选当前结果">
           <output id="searchCount" aria-live="polite"></output>

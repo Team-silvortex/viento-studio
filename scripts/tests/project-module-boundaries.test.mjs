@@ -71,7 +71,7 @@ test('artifact management and Lese task inspection cannot reach the build dispat
 test('the Lese task bridge selects only reads, limits output and never forwards host commands', () => {
   const calls = [];
   const reads = Object.fromEntries(['currentTask', 'readOutput', 'readPlayer', 'readPlaytest', 'readDiagnostic', 'readDiagnosticChanges',
-    'readDiagnosticSources', 'readDiagnosticIndices'].map(key => [key, (...args) => calls.push([key, ...args])]));
+    'readDiagnosticSources', 'readSceneChanges', 'readDiagnosticIndices'].map(key => [key, (...args) => calls.push([key, ...args])]));
   const read = createProjectTaskReader({ ...reads, get command() { assert.fail('Execution port was requested'); } });
   read({ type: 'current' });
   read({ type: 'summary', jobId: 'A', eventLimit: 100 });
@@ -81,6 +81,7 @@ test('the Lese task bridge selects only reads, limits output and never forwards 
   read({ type: 'diagnostic', jobId: 'A', index: 4 });
   read({ type: 'diagnosticChanges', jobId: 'A', previousJobId: 'B' });
   read({ type: 'diagnosticSources', jobId: 'A', previousJobId: 'B' });
+  read({ type: 'sceneChanges', jobId: 'A', previousJobId: 'B', action: 'build' });
   const filters = { previousJobId: 'B', change: 'added', severity: 'warning', sourcePath: 'a.json' };
   read({ type: 'diagnosticIndices', jobId: 'A', ...filters, action: 'cancel' });
   for (const type of ['cancel', 'build', 'run', 'assembly-save', 'select-project']) assert.throws(() => read({ type }), TypeError);
@@ -89,7 +90,7 @@ test('the Lese task bridge selects only reads, limits output and never forwards 
     ['readOutput', { jobId: 'A', logAfter: 0, eventAfter: 0, logLimit: 0, eventLimit: 0 }],
     ['readOutput', { jobId: 'A', logAfter: 23, eventAfter: 0, logLimit: 256, eventLimit: 0 }],
     ['readPlayer', 'A'], ['readPlaytest', 'A'], ['readDiagnostic', 'A', 4], ['readDiagnosticChanges', 'A', 'B'], ['readDiagnosticSources', 'A', 'B'],
-    ['readDiagnosticIndices', 'A', filters],
+    ['readSceneChanges', 'A', 'B'], ['readDiagnosticIndices', 'A', filters],
   ]);
 });
 

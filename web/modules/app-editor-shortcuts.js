@@ -4,7 +4,7 @@ import { isComposingInput } from './app-keyboard.js';
 // save, validation or conflict choice as the corresponding visible control.
 export function createEditorShortcuts(document, elements, actions) {
   const {
-    editEditorEl: source, editBlockEditorEl: blocks, editFieldEditorEl: fields, saveConflictDialogEl: conflict,
+    editBlockEditorEl: blocks, editFieldEditorEl: fields, saveConflictDialogEl: conflict,
   } = elements;
   const conflictOpen = () => conflict && !conflict.classList.contains('is-hidden');
 
@@ -17,7 +17,7 @@ export function createEditorShortcuts(document, elements, actions) {
       return;
     }
     const target = event.target;
-    const inEditor = target === source || blocks?.contains?.(target)
+    const inEditor = target === elements.editEditorEl || blocks?.contains?.(target)
       || (fields?.contains?.(target) && target.classList?.contains('doc-field-input'));
     if (key !== 's' && !(key === 'enter' && inEditor)) return;
     event.preventDefault();
@@ -33,9 +33,10 @@ export function createEditorShortcuts(document, elements, actions) {
   function keydown(event) {
     if (event.defaultPrevented || isComposingInput(event)) return;
     save(event);
-    if (event.defaultPrevented || event.repeat || !conflictOpen() || document.querySelector?.('dialog[open]')
+    if (event.defaultPrevented || event.repeat || !conflictOpen() || document.querySelector?.('dialog[open]:not(#docSaveConflictDialog)')
       || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
     if (['1', '2', '3'].includes(event.key)) {
+      if (conflict.classList.contains('doc-conflict-force') && event.key !== '3') return;
       event.preventDefault();
       actions.resolve(event.key);
     } else if (event.key === 'Escape' && actions.pending()) {

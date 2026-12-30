@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createDocumentSession, editorBaseline, editorActivity, observeEditorDraft, editorRecoveryDraft, readEditorRecovery } from '../../engine/editor-session.mjs';
+import { createSourceLineIndex } from '../../engine/source-position.mjs';
 import { editorHarness, deferred } from './editor-harness.mjs';
 import { exclude } from './helpers/module-boundaries.mjs';
 
@@ -128,6 +129,24 @@ for (const creating of [false, true]) {
     assert.ok(h.state.editHasUnsavedChanges);
   });
 }
+
+test('draft metrics agree with the editable line count in an empty file and after clearing text', () => {
+  let content = '', summary;
+  const session = createDocumentSession({
+    read: () => ({ ...input(), content }),
+    present(value) { summary = value; },
+  });
+  session.accept('', version);
+  for (const value of ['', '\uFEFF', '   ', '\n', '甲\r\n\r\n', '乙\n\r丙\r', '😀', '']) {
+    content = value;
+    session.publish();
+    const expected = createSourceLineIndex(content.replace(/\r\n?/g, '\n')).lineCount;
+    assert.equal(summary.lines, expected, JSON.stringify(content));
+    assert.equal(summary.dirty, content !== '');
+  }
+  assert.equal(summary.characters, 0);
+  assert.equal(session.capture(), null);
+});
 
 test('repainting draft metrics neither exposes text to the view nor rewrites recovery storage', () => {
   const summaries = [], stored = [];

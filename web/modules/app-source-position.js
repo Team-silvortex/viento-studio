@@ -1,4 +1,6 @@
 import { revealSourceOffset } from './app-source-reveal.js';
+import { bindTextControl } from './app-keyboard.js';
+import { resetHistoryTool } from './app-editor-history.js';
 import { createSourceLineIndex } from '../../engine/source-position.mjs';
 import { t, onLanguageChange } from '../i18n/index.js';
 
@@ -20,10 +22,11 @@ export function setupSourcePosition({ textarea, container, getContext = () => ({
   dialog.setAttribute('aria-labelledby', 'sourcePositionTitle');
   dialog.innerHTML = '<form id="sourcePositionForm" novalidate><h2 id="sourcePositionTitle"></h2><label for="sourcePositionLine" id="sourcePositionLabel"></label><input id="sourcePositionLine" type="number" min="1" step="1" inputmode="numeric" aria-describedby="sourcePositionHint sourcePositionStatus" required><p id="sourcePositionHint"></p><p id="sourcePositionStatus" role="status" aria-live="polite"></p><div class="source-position-actions"><button id="sourcePositionCancel" type="button" class="doc-btn doc-btn-ghost"></button><button id="sourcePositionGo" type="submit" class="doc-btn"></button></div></form>';
   document.body.append(dialog);
-  const form = dialog.querySelector('#sourcePositionForm'), lineInput = dialog.querySelector('#sourcePositionLine');
+  const form = dialog.querySelector('#sourcePositionForm');
+  let lineInput = dialog.querySelector('#sourcePositionLine');
   const go = dialog.querySelector('#sourcePositionGo'), cancel = dialog.querySelector('#sourcePositionCancel');
   const status = dialog.querySelector('#sourcePositionStatus');
-  let disposed = false, composing = false, inputComposing = false, session = null;
+  let disposed = false, compositionToken = null, inputComposing = false, session = null;
   let cachedText, cachedIndex, message = '';
   const context = () => { try { return getContext() || {}; } catch { return {}; } };
   const foreignModal = () => [...document.querySelectorAll('dialog[open]')].some(node => node !== dialog);
@@ -38,7 +41,12 @@ export function setupSourcePosition({ textarea, container, getContext = () => ({
     }
     return cachedIndex;
   }
-  const activeOffset = () => textarea.selectionDirection === 'backward' ? textarea.selectionStart : textarea.selectionEnd;
+  function activeOffset() {
+    // During native history replay the host can report the old caret
+    // after the value has shortened. Clamp the display, not the selection.
+    const offset = textarea.selectionDirection === 'backward' ? textarea.selectionStart : textarea.selectionEnd;
+    return Math.min(textarea.value.length, Math.max(0, offset));
+  }
   const owns = saved => {
     const current = context();
     return saved && !saved.stale && available(current) && current.sourceToken === saved.token && textarea.value === saved.text;
@@ -46,10 +54,11 @@ export function setupSourcePosition({ textarea, container, getContext = () => ({
   function refresh() {
     if (disposed) return;
     const current = context(), sourceIndex = index();
+    if (compositionToken !== current.sourceToken) compositionToken = null;
     bar.hidden = current.editable !== true;
     bar.setAttribute('aria-label', t('原文位置'));
     openButton.textContent = t('跳转到行'); openButton.title = t('跳转到行（Ctrl / ⌘ + G）');
-    openButton.disabled = !available(current) || composing || Boolean(session) || !sourceIndex;
+    openButton.disabled = !available(current) || Boolean(compositionToken || session) || !sourceIndex;
     if (sourceIndex) {
       const position = sourceIndex.position(activeOffset());
       textLabel.textContent = t('第 {0} 行，第 {1} 列 · 共 {2} 行', position.line, position.column, sourceIndex.lineCount);
@@ -60,18 +69,19 @@ export function setupSourcePosition({ textarea, container, getContext = () => ({
     if (session && !owns(session)) session.stale = true;
     dialog.querySelector('#sourcePositionHint').textContent = session
       ? t('请输入 1 到 {0} 之间的整数行号。', session.index.lineCount) : '';
-    go.disabled = !session || session.stale || composing || inputComposing;
+    go.disabled = !session || session.stale || Boolean(compositionToken) || inputComposing;
     status.textContent = t(session?.stale ? '原文或编辑会话已变化，请关闭后重新跳转。' : message);
   }
   function open(event) {
-    if (event?.isComposing || event?.keyCode === 229 || composing || session) return false;
+    if (event?.isComposing || event?.keyCode === 229 || compositionToken || session) return false;
     const current = context(), sourceIndex = index();
     if (!available(current) || !sourceIndex) { refresh(); return false; }
     session = { token: current.sourceToken, text: textarea.value, index: sourceIndex,
       start: textarea.selectionStart, end: textarea.selectionEnd, direction: textarea.selectionDirection,
       top: textarea.scrollTop, left: textarea.scrollLeft, stale: false };
     message = ''; inputComposing = false;
-    lineInput.value = String(sourceIndex.position(activeOffset()).line);
+    const line = String(sourceIndex.position(activeOffset()).line);
+    resetHistoryTool(lineInput, line);
     lineInput.max = String(sourceIndex.lineCount);
     refresh();
     try { dialog.showModal(); } catch { session = null; refresh(); return false; }
@@ -103,7 +113,7 @@ export function setupSourcePosition({ textarea, container, getContext = () => ({
   }
   function submit(event) {
     event?.preventDefault(); event?.stopPropagation();
-    if (disposed || !session || composing || inputComposing || event?.isComposing || event?.keyCode === 229 || event?.repeat) return;
+    if (disposed || !session || compositionToken || inputComposing || event?.isComposing || event?.keyCode === 229 || event?.repeat) return;
     const value = lineInput.value, line = Number(value);
     if (!/^[1-9]\d*$/.test(value) || !Number.isSafeInteger(line) || line > session.index.lineCount) {
       message = '请输入范围内的整数行号。'; refresh(); return;
@@ -112,10 +122,10 @@ export function setupSourcePosition({ textarea, container, getContext = () => ({
   }
   const cancelSession = event => { event?.preventDefault(); finish(); };
   const closed = () => { if (!dialog.open && session) finish(); };
-  const keepSelection = event => { if (!composing && event.button === 0) event.preventDefault(); };
+  const keepSelection = event => { if (!compositionToken && event.button === 0) event.preventDefault(); };
   const keydown = event => {
     if (event.target !== textarea || event.defaultPrevented || event.isComposing || event.keyCode === 229
-      || composing || event.repeat || event.altKey || event.shiftKey || !(event.ctrlKey || event.metaKey)
+      || compositionToken || event.repeat || event.altKey || event.shiftKey || !(event.ctrlKey || event.metaKey)
       || event.key?.toLowerCase() !== 'g' || !available(context()) || !index()) return;
     event.preventDefault(); event.stopPropagation(); open(event);
   };
@@ -131,8 +141,8 @@ export function setupSourcePosition({ textarea, container, getContext = () => ({
     event.preventDefault(); event.stopPropagation();
     if (!prevented) submit(event);
   };
-  const compositionStart = () => { composing = true; refresh(); };
-  const compositionEnd = () => { composing = false; refresh(); };
+  const compositionStart = () => { compositionToken = context().sourceToken; refresh(); };
+  const compositionEnd = () => { compositionToken = null; refresh(); };
   const inputCompositionStart = () => { inputComposing = true; refresh(); };
   const inputCompositionEnd = () => { inputComposing = false; refresh(); };
   const input = () => { message = ''; refresh(); };
@@ -140,9 +150,13 @@ export function setupSourcePosition({ textarea, container, getContext = () => ({
   openButton.addEventListener('pointerdown', keepSelection); openButton.addEventListener('click', open);
   cancel.addEventListener('click', cancelSession); form.addEventListener('submit', submit);
   dialog.addEventListener('cancel', cancelSession); dialog.addEventListener('close', closed); dialog.addEventListener('keydown', dialogKey);
-  lineInput.addEventListener('input', input); lineInput.addEventListener('compositionstart', inputCompositionStart); lineInput.addEventListener('compositionend', inputCompositionEnd);
-  textarea.addEventListener('keydown', keydown); textarea.addEventListener('compositionstart', compositionStart); textarea.addEventListener('compositionend', compositionEnd);
-  for (const type of ['input', 'select', 'keyup', 'click', 'focus']) textarea.addEventListener(type, refresh);
+  const unbindLine = bindTextControl(lineInput, next => { lineInput = next; inputComposing = false; }, {
+    input, compositionstart: inputCompositionStart, compositionend: inputCompositionEnd,
+  });
+  const unbindSource = bindTextControl(textarea, next => { textarea = next; compositionToken = null; }, {
+    keydown, compositionstart: compositionStart, compositionend: compositionEnd,
+    input: refresh, select: refresh, keyup: refresh, click: refresh, focus: refresh,
+  });
   document.addEventListener?.('selectionchange', selectionChanged, true); document.addEventListener?.('close', refresh, true);
   const unsubscribe = onLanguageChange(refresh);
   refresh();
@@ -153,9 +167,7 @@ export function setupSourcePosition({ textarea, container, getContext = () => ({
     openButton.removeEventListener('pointerdown', keepSelection); openButton.removeEventListener('click', open);
     cancel.removeEventListener('click', cancelSession); form.removeEventListener('submit', submit);
     dialog.removeEventListener('cancel', cancelSession); dialog.removeEventListener('close', closed); dialog.removeEventListener('keydown', dialogKey);
-    lineInput.removeEventListener('input', input); lineInput.removeEventListener('compositionstart', inputCompositionStart); lineInput.removeEventListener('compositionend', inputCompositionEnd);
-    textarea.removeEventListener('keydown', keydown); textarea.removeEventListener('compositionstart', compositionStart); textarea.removeEventListener('compositionend', compositionEnd);
-    for (const type of ['input', 'select', 'keyup', 'click', 'focus']) textarea.removeEventListener(type, refresh);
+    unbindLine(); unbindSource();
     document.removeEventListener?.('selectionchange', selectionChanged, true); document.removeEventListener?.('close', refresh, true);
     dialog.close(); dialog.remove(); bar.remove(); container.classList.remove('source-position-container');
   } });

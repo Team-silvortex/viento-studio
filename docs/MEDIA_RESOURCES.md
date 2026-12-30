@@ -20,6 +20,14 @@ Import protects the insertion location and temporarily blocks conflicting save/n
 
 ## Draft behavior and syntax
 
+**Source 0.4.7.** In Markdown or plain text, select a word in **Source** or **Blocks**, insert an asset, then press `Ctrl/Cmd+Z` to restore the word. The same action works in a text field. Undo affects the reference in the draft. An imported asset remains in the project. This shortcut relies on the current text control's native history.
+
+When you choose an existing asset in JSON or YAML, **Cancel insertion** or Esc stops the pending change. The picker stays open. In **Source**, Studio keeps the comma and the new list entry together as one undoable edit when the control can reproduce the exact prepared text. In **Blocks**, or if the original line endings cannot be represented exactly, Studio reloads the prepared text to preserve its formatting. A reload can clear the control's undo history.
+
+The picker refreshes its list on every open. If a field is numeric, a switch, filtered out or folded away, you can still browse assets and export originals. Close the picker and select a visible text field to enable insertion. A changed document or selection requires a new insertion point.
+
+In **Fields**, changing a media object's `type` to `audio` makes the picker for that object's `src` show audio files immediately. Resetting `type` switches the picker back. This works for editable, unique string keys in the same JSON or YAML object, including objects in a list. The author still chooses the replacement asset.
+
 Markdown/text inserts markers at the caret; JSON/YAML appends `{type,src,caption}` to a suitable media list (or root array). A conflicting non-list field is retained and an unused name is chosen. Text fields insert escaped markers; an existing media object's src can be replaced by a same-kind asset. Edits preserve unrelated values/comments/BOM/line endings. Invalid structure retains the draft and requests correction.
 
 ```md

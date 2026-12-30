@@ -34,8 +34,10 @@ export async function checkFindHandoff(f, { reload, click, ready, text, evaluate
   assert.equal(await text('#matches'), '1/4');
   await key('Enter', 'Enter');
   assert.equal(await text('#matches'), '2/4');
-  assert.equal(await evaluate('window.getSelection().toString()'), 'CUE');
+  assert.equal(await evaluate('document.activeElement.id'), 'query');
+  assert.equal(await evaluate('document.getElementById("query").value'), 'cue');
   await key('Escape', 'Escape');
+  assert.equal(await evaluate('window.getSelection().toString()'), 'CUE');
   await click('#startEdit');
   assert.deepEqual(await selected(), [7, 'CUE']);
   await click('#findButton');

@@ -18,6 +18,9 @@ function repairIndex(job, previousJobId, repaired) {
 // task transport, cancellation, the visible window and its pending requests.
 export function createBuildReviewSession({ captureFilters }) {
   let active = null, baseline = null, changes = null, transfer = null, completion = null;
+  // An intervening host review may have a different predecessor than the
+  // author's source. Keep that requirement through report return and handoff.
+  let sourcePair = null;
 
   // Only a forced catalog read carries a selection verdict. A later cached
   // poll cannot undo a rejection, even after closing the review. A new task
@@ -65,7 +68,11 @@ export function createBuildReviewSession({ captureFilters }) {
       || !active.jobId && (status.job.id === active.priorTaskId || status.job.id === active.previousJobId)) {
       throw Object.assign(new Error('Review target or task changed.'), { errorCode: 'build_review_replaced' });
     }
-    if (!active.jobId) active = Object.freeze({ ...active, jobId: status.job.id, backend: status.backend });
+    if (!active.jobId) {
+      active = Object.freeze({ ...active, jobId: status.job.id, backend: status.backend });
+      sourcePair = active.fromSource && active.kind === 'project' && active.previousJobId
+        ? { jobId: active.jobId, previousJobId: active.previousJobId } : null;
+    }
   }
 
   function owns(job) {
@@ -83,6 +90,7 @@ export function createBuildReviewSession({ captureFilters }) {
   }
 
   function observe(job, backendId, invalidated) {
+    if (sourcePair && job?.id !== sourcePair.jobId) sourcePair = null;
     if (job?.kind !== 'plan' || job.backendId !== backendId || invalidated) { resetHistory(); return; }
     if (job.status === 'running') { changes = null; return; }
     if (isRetired(job.id)) {
@@ -125,6 +133,7 @@ export function createBuildReviewSession({ captureFilters }) {
   return Object.freeze({
     start, resume, accept, owns, canContinue, observe, resetHistory, takeTransfer, end,
     retirePlan, isRetired, checkSelection,
+    expectedScenePredecessor(jobId) { return sourcePair?.jobId === jobId ? sourcePair?.previousJobId : undefined; },
     interact() { if (transfer?.repairedIndex !== undefined) transfer.interacted = true; },
     get active() { return active; },
     get changes() { return changes; },

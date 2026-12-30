@@ -127,8 +127,13 @@ test('all five source tools receive the same live text context and no persistenc
     mounted.set(name, ports);
   }])));
   assert.equal(mounted.size, names.length);
-  for (const ports of mounted.values()) {
-    assert.deepEqual(Object.keys(ports).sort(), ['container', 'getContext', 'textarea']);
+  for (const [name, ports] of mounted) {
+    const expected = ['container', 'getContext', 'textarea'];
+    if (name === 'History') {
+      expected.push('historyPanel');
+      assert.equal(ports.historyPanel, h.element('docEditPanel'));
+    }
+    assert.deepEqual(Object.keys(ports).sort(), expected.sort());
     assert.equal(ports.textarea, h.source);
     assert.equal(ports.container, mounted.get('History').container);
     assert.equal(ports.getContext().editable, false);

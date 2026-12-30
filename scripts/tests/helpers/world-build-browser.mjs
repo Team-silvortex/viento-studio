@@ -122,7 +122,8 @@ async function openEditor(base, profile, fixture, output, report, checkIndexStar
   }
   const duringAppliedReply = (submit, check) => duringReply('/api/leselang/apply', submit, check);
   const duringIndexReply = (submit, check) => duringReply('/web/data/index.json*', submit, check);
-  return { call, evaluate, ready, click, capture, duringAppliedReply, duringIndexReply };
+  const duringMemberReply = (id, submit, check) => duringReply('/api/world?command=object.actions&objectId=' + id + '&*', submit, check);
+  return { call, evaluate, ready, click, capture, duringAppliedReply, duringIndexReply, duringMemberReply };
 }
 
 // Both tests use the ordinary HTTP editor and compare its actual requests with

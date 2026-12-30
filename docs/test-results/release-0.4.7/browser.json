@@ -1,0 +1,3654 @@
+{
+  "document-catalog": {
+    "startedAt": "2026-12-30T07:13:05.203Z",
+    "node": "v24.21.0",
+    "steps": [
+      "The legacy hero retained exactly one authored skill card row.",
+      "The v3 hero type used the project label and displayed prose without legacy skills, attribute chips or metrics.",
+      "The Props tab showed only the independent item. Its price field did not trigger the legacy item renderer.",
+      "A nested field in a typed layout matched the search and rendered as an authored value even for a type named hero.",
+      "Search matched plain content and child paragraph text with mixed case. One declared link supported both the child and return routes.",
+      "An empty result list and clearing the filter preserved the dirty source, its exact selection and the active marker.",
+      "Tab skipped the invisible Clear button, then reached it with a query. Enter returned to search without touching the draft.",
+      "Changing language reordered the groups while the active document and selection stayed visible. Only the original category kept its same-named group folded.",
+      "The two-line draft, save button and dirty state remained reachable in narrow and short windows.",
+      "All fixture source bytes stayed unchanged. The editor made no POST requests and raised no uncaught exception."
+    ],
+    "errors": [],
+    "writes": [],
+    "sources": {
+      "scripts/tests/document-catalog-smoke.mjs": "sha256:43343710ac94dea1fcfa4fb343f40dc451255050df19bb44a364b070f07c10e8",
+      "scripts/tests/helpers.mjs": "sha256:0badaa27dfb7599388339c493e9917beb1c59328b1e5fa377f77bb6f0b7ea69b",
+      "scripts/tests/helpers/world-build-browser.mjs": "sha256:5640cb375c49cb39110602a44e5ee4e2b1a6bec2fd3e95c38021152833560881",
+      "web/index.html": "sha256:ceb07664e7b1632b7efdd750d68387614d3c37cfe0e6974f275dbd0e93a2a15f",
+      "web/app.js": "sha256:86efae0238ffd259a39acce8ca2731a68ed5473bb5573128b0f4d192d48eb410",
+      "web/styles.css": "sha256:7b4da0f163d28ff24e711ab53cfb947ecf75126b6c318df41d3c18bd372664f2",
+      "web/editor-layout.css": "sha256:b6e1dddd873c55acee6c438655047938c4c917d94e197f9e8597317e5a7eccd5",
+      "web/modules/app-keyboard.js": "sha256:1df6c3835ecf79315863da963e5b673dacd4be964e9adde3e448154837e89693",
+      "web/modules/app-document-create.js": "sha256:98aafc6b7c736ab2996a003208c290f6af3496201edcfe12e820d1cf6be41c06",
+      "web/modules/app-document-directory.js": "sha256:3879559d7a5ef0009199a9c1fb863f439945962f9ea2576742fb172f48ee8b50",
+      "web/modules/app-document-layout.js": "sha256:763d4125fc8925e73d6def7b67b922590c3feb8d516378e73055b440d3ac3cc5",
+      "web/modules/app-document-list-errors.js": "sha256:958d1b96de7416e0bfb59c6d0736ad7925df1f8fcc9c31132df46f12a68be610",
+      "web/modules/app-document-list.js": "sha256:ad3648ed650e72c7b37fc196b419bd21d2198fa24eafef7120e7f7660e78957d",
+      "web/modules/app-document-view.js": "sha256:79efe47a4477f12b6834108ff58cf987cf11a977d92882610cf60a574078b0c9",
+      "web/modules/app-editor-diagnostics.js": "sha256:ee70ccaa8c4f066d3853fb96b58ab8a920b3300277ec7f8c6a1cc155aac3b071",
+      "web/modules/app-editor-draft.js": "sha256:df1634a910b8b231b7ed44067c41138c23bbd2bbb7936fefb5cc9d977a147316",
+      "web/modules/app-editor-events.js": "sha256:573d7f7ab5c47e4adba448329a0aa5b9439215838031cd6f294d65b0d88dd901",
+      "web/modules/app-editor-feedback.js": "sha256:ec8c85301e7901c3506c10b3a51e89be68b3e163072c314b4f0010ec09f9ca7b",
+      "web/modules/app-editor-history.js": "sha256:f6df5496924d4057ec3cf1335cc5b1ca3b7601382fb3a67aaf0b0b878d00b2ae",
+      "web/modules/app-editor-input.js": "sha256:325bc96fa281b453975cb4bc658388a606dc7ccf6a2b4c933c15c27087d04a26",
+      "web/modules/app-editor-labels.js": "sha256:1dfc754d1e1d1338d4223b141cc7ab9282a3e6272a6b9e86d9baaefcf5f748ea",
+      "web/modules/app-editor-mode.js": "sha256:82afa408285c7915f9552f0d666e2a1ff63a75c94f94c3d27c726a3b4784a01d",
+      "web/modules/app-editor-navigation.js": "sha256:fb5a6acbc891abe3c821f0ff4d4067973bd4fca97c71921b9777b23e61f46249",
+      "web/modules/app-editor-save-feedback.js": "sha256:62027dfd1afeee02ef28d18ecfde276ef5c9cb9aff5bf0fbd2248eca03faf2e6",
+      "web/modules/app-editor-scene.js": "sha256:2998b2f5bb6a76f22ea3aeb272103905af9314653b7b0a11e4f0d2c1759593d6",
+      "web/modules/app-editor-shortcuts.js": "sha256:893c9069ad3eb018c61dd7b3059ff0439c7685d47e885e7c3768e9d90a271490",
+      "web/modules/app-editor-source-tools.js": "sha256:6408638e1d36ee3264f9501b4cda767050aa7feb70c17e9972f814ba74fbe1d8",
+      "web/modules/app-editor-source.js": "sha256:86936378fee26064b20c44e059def350d406d7adde3f7fcbcfdcb3c6e501cd29",
+      "web/modules/app-editor-view.js": "sha256:5955f7c266f19fa0e88ab60853bab1726edb106a3b30a28c20470e71e361291a",
+      "web/modules/app-helpers.js": "sha256:1c9e680e73024ed1ce0b46ebf0e053dc3ee1dccd7f07b2cb06ff3949278bcfba",
+      "web/modules/app-render.js": "sha256:9fb6a3244a28ae18932d05d887a1d61eb156d6b6775ac3d8ffe0a23c31ddb8b5",
+      "web/modules/app-runtime.js": "sha256:487ecf41ca9378ed6f8177de7b529645f9d12d3ecf72bff8aa166f06a5a9cc32",
+      "web/modules/app-state.js": "sha256:c7b661789ef3fc817ded8144d9c3886f9dc3bc9b084c22326c4288694269d967",
+      "web/modules/app-structured.js": "sha256:1d47ceb549d536f911ba7ad75c9fb9e27b9ec9ea821930a9dc5d80227fe948f3",
+      "web/modules/app-viento-presentation.js": "sha256:ef2c56874b13ff4acc2a83115eff3f35f61ed8465c0f995dab366dbc7b0b09a1",
+      "web/modules/document-type-choices.js": "sha256:2073d7f9e9c0720e5b0f5221c3536039fb7b6c5b7e4a48c2b924a23c95a3940c",
+      "engine/document-catalog.mjs": "sha256:ca9558246ed85c3c22a285238c4c9b9a7940b9059f62710d158dc7a5338ed339",
+      "engine/document-contract.mjs": "sha256:53cabbf6d51966a07934cdb7154e5c27b39e1653483661f994f43f797e8a5d48",
+      "engine/document-display-values.mjs": "sha256:2226e6a5e12f187aa7898bb858defe7be5fdb5b2f5d6eac8f9fd4a9d148f2781",
+      "engine/document-media-dependencies.mjs": "sha256:db6c59957eb51c048f0e54eab7c0da21c947e270a56245fd54cbb404014a83d9",
+      "engine/document-model.mjs": "sha256:ccdd05ff614086ad038dae4dccfca438eee99aefca69ce85a05c9f1b5c93b0ef",
+      "engine/document-presentation.mjs": "sha256:1f0ca68e3306f4d86640b61d376a48b43a2d027fc26a43dee3fdd93f7cf61508",
+      "engine/document-store.mjs": "sha256:b67d62b4f94e2fb48fa7e3546108a56776df57eb7dc65811aff4e53b5939dd46",
+      "engine/document-values.mjs": "sha256:e261e797e6131195e4b7a18d561dd0cbd9d8dca3659e9a15c8fbe3e2d3b8168b",
+      "engine/editor-control-context.mjs": "sha256:72ceafda7a7127cdc97a5f96d54554707edd5a146b04d72035633dfedebf67eb",
+      "engine/editor-creation-paths.mjs": "sha256:fb4c4b7599cf3130f629998cf3533cf0f939654cc490ea5c1fb08b7334a5fa06",
+      "engine/editor-creation.mjs": "sha256:af8ca15e46ce2cd485108cddd35de52e383f9dac309e586375da6813ec1f89cc",
+      "engine/editor-diagnostics.mjs": "sha256:a44ebd5318017ebbd11ff6e88b9f8bb3cd41b5887f5dbd2d2c4a153fe3638870",
+      "engine/editor-input-map.mjs": "sha256:10a58ec7765966e68f2f08d3e82b7eacb3f135f835c70fc9df2dd8ff323e1c3e",
+      "engine/editor-input.mjs": "sha256:15ad5e3477b33a0246ae4b6c610beed82592a451b2be420cdc7b2b41e283f7b3",
+      "engine/editor-lifecycle.mjs": "sha256:d7f468ca3b77c7ea67aa04cf6eaf0685febc4034eaca08cd4bfb91dd2d572ead",
+      "engine/editor-mode.mjs": "sha256:7d691268c027e320010ad134ae6582f31eed7d0af2ca523abbde54283148dd24",
+      "engine/editor-module-ports.mjs": "sha256:4254ddce850c39ea036011a372fa2cc8c6eb453a357631b11ef2d80c434ce6c2",
+      "engine/editor-navigation-session.mjs": "sha256:7f1d679f09e746d1690d1d841537abd60e2238f604de0362177cd2666d85b6a9",
+      "engine/editor-navigation.mjs": "sha256:a7499ba4d212422e1466acb64a116ac42e495fff106f8b9e6b723d9c07ffc96b",
+      "engine/editor-preview.mjs": "sha256:ada358cbda4ccc1d1dd9eeab750443dba8794a24d678748f39cc91ba68c01498",
+      "engine/editor-reads.mjs": "sha256:d34c6c3321ab516e4c40a060a0b0ec6b466bb2ec694a554144cc349a0a9ab719",
+      "engine/editor-repair-apply.mjs": "sha256:d9edd9e7353c8dcdf63ec0229ec2d0b87c3601d05ff78782e7b3427ad0179721",
+      "engine/editor-request-errors.mjs": "sha256:b56eb4d363fcdfefb4bbecdef892201bb5acd51b6b62505aba1cf2f8abaa04d5",
+      "engine/editor-save.mjs": "sha256:20f33eeff6e999d683d68a9978f5bfe47434ab926c4a77ac31dadc42842965eb",
+      "engine/editor-scene-creation.mjs": "sha256:e1131f7518a581cfb11666169e1b575100c6cae779569403dfe117464f6bb78b",
+      "engine/editor-scene-navigation.mjs": "sha256:06ad3d943f232003815f5fb7b72447701465093fb64b88b71211f26af9a93913",
+      "engine/editor-scene-operations.mjs": "sha256:05a6170730be1558db1dd0935a53cb169a89b9608a82549b53a73a917d6890fa",
+      "engine/editor-scene-script.mjs": "sha256:d9978c747c6106bab2fb3f61f2a316bc70dcd1c1863450eac140206471f4ee11",
+      "engine/editor-scene-source.mjs": "sha256:86fc1f40c3df50738594839e8b453c9446554249beac059e68714c40e1375d47",
+      "engine/editor-session.mjs": "sha256:7fd5f86bbb35bb0ed087104185850be7b5d943af958e630223c9437a63db78b7",
+      "engine/editor-source-cache.mjs": "sha256:bff8db82edb45d8bbcc96dbb4d187248a830575134c07169c6820e1517dcb5d2",
+      "engine/editor-source-ports.mjs": "sha256:3d1b118664698f65d23cb323ebe1418d2119a37ef1100a65befa4dfd05d7346a",
+      "engine/editor-source.mjs": "sha256:0d662f6d3c8bc82cb97db8d637e19573df9e6fe1b82b4673684e81081842b49b",
+      "engine/editor-templates.mjs": "sha256:a088ad478767227226443f997e0e8b8becad204861a0cb3544ab611d23af1766",
+      "engine/editor-view.mjs": "sha256:802047773bd4d213a63e587834299b14140c6aaa2184fee607085e015b042997",
+      "engine/editor-workspace.mjs": "sha256:23fa32a901484cb11bec0a6ba2872add95c6ed4062cbaf20ce87d22bff1a7507",
+      "engine/viento-catalog.mjs": "sha256:ca065b6c70f1d7d343a32fcf567dfc36debe78679b3ed33e8bb58991039764fa",
+      "engine/viento-display.mjs": "sha256:e554f3e7f1e66c4c2268846d3a68d66d5ef247c25d5a580f3d144737afe8d0cd",
+      "engine/viento-skills.mjs": "sha256:a8c9a754bf073152895de524d238d2ea39c774998f5c43c07b821b8973883306"
+    },
+    "browser": "Chrome/159.0.8154.112",
+    "viewports": [
+      {
+        "width": 320,
+        "height": 480,
+        "lines": 4,
+        "save": true,
+        "draft": true,
+        "source": true,
+        "overflow": false
+      },
+      {
+        "width": 360,
+        "height": 640,
+        "lines": 4,
+        "save": true,
+        "draft": true,
+        "source": true,
+        "overflow": false
+      },
+      {
+        "width": 667,
+        "height": 350,
+        "lines": 4,
+        "save": true,
+        "draft": true,
+        "source": true,
+        "overflow": false
+      },
+      {
+        "width": 768,
+        "height": 500,
+        "lines": 4,
+        "save": true,
+        "draft": true,
+        "source": true,
+        "overflow": false
+      },
+      {
+        "width": 1024,
+        "height": 480,
+        "lines": 4,
+        "save": true,
+        "draft": true,
+        "source": true,
+        "overflow": false
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "lines": 9,
+        "save": true,
+        "draft": true,
+        "source": true,
+        "overflow": false
+      }
+    ],
+    "sourceSnapshotUnchanged": true,
+    "finishedAt": "2026-12-30T07:13:20.087Z",
+    "ok": true
+  },
+  "source-text-input": {
+    "startedAt": "2026-12-30T07:13:20.396Z",
+    "steps": [
+      "Replacing through the final CRLF retained every line and the file signature across two Undo and Redo cycles.",
+      "Clearing and typing were separate native steps. Redo restored both lines and stayed out of the next blank document.",
+      "Single-line and multiline undo and redo stayed in their own draft for matching text.",
+      "Single-line and multiline undo and redo stayed in their own draft for empty files.",
+      "Single-line and multiline undo and redo stayed in their own draft for a BOM-only file.",
+      "Single-line and multiline undo and redo stayed in their own draft for an empty file and a paragraph.",
+      "Switching away from a pending multiline draft isolated Undo on the second file and preserved the captured draft on return.",
+      "Restoring a shifted passage recovered its original CR and LF while retaining the new preface until a second undo.",
+      "Replacing both ends in one native text edit kept all the untouched line endings in the middle.",
+      "Tab indented the initially selected row and a backward single-line selection without replacing words.",
+      "Shift+Tab removed one whole indent at a line start, within spaces and within text, leaving a caret, with native undo and redo.",
+      "The final line of a partial selection lost one complete indent. A selection ending at its start excluded it.",
+      "Continuing a single-line or cleared draft after a tab switch retained CRLF, CR or LF and the file signature.",
+      "Native undo returned to the exact loaded draft when its only difference from the file was encoding or line endings.",
+      "The restored format-only change still required a discard decision after an edit and undo. Keep editing retained focus and the draft.",
+      "Indenting or adding a word, switching files and reversing the text edit retained the pending signature and CRLF.",
+      "Review compared the current LF file with the proposed BOM and CRLF draft. Returning to editing did not publish anything.",
+      "A clean foreground tab identified unsaved changes elsewhere and offered Review all in all three languages.",
+      "Background status, the review action and the editor were visible with the shipped styles in three languages and six window sizes.",
+      "Returning via a real tab kept the restored CRLF preference even when the single remaining line and the disk file supplied no CRLF.",
+      "Discarding a background draft retired its old notice. A synthetic conflict notice survived further edits. No writes were requested.",
+      "Undo in an empty query left the draft and the focus alone.",
+      "Undo and Redo in the draft kept the query text intact.",
+      "A second query session left the next draft Undo intact.",
+      "Undo in an empty filter left the draft and the focus alone.",
+      "Undo and Redo in the draft kept the filter text intact.",
+      "A second filter session left the next draft Undo intact.",
+      "Composing Enter and Escape stayed in the Find box for explicit composition, isComposing and key code 229.",
+      "Line 4041 passed the second match to Edit. A miss retired the Find selection, preserved manual selection and kept Undo exact.",
+      "Line 1 passed the second match to Edit. A miss retired the Find selection, preserved manual selection and kept Undo exact.",
+      "Space closed clean and edited tabs. Escape restored the trigger, Keep editing returned to text and discarding another draft kept the selection.",
+      "Closing a clean background tab left focus in the active draft. Closing the last tab returned to Edit.",
+      "drag-4 used the author’s current selection after Find, and Undo restored the original.",
+      "back-4 used the author’s current selection after Find, and Undo restored the original.",
+      "word-4 used the author’s current selection after Find, and Undo restored the original.",
+      "syntax-4 used the author’s current selection after Find, and Undo restored the original.",
+      "caret-4 used the author’s current selection after Find, and Undo restored the original.",
+      "top-4 used the author’s current selection after Find, and Undo restored the original.",
+      "bottom-4 used the author’s current selection after Find, and Undo restored the original.",
+      "An unsuccessful or cleared reader query left an insertion point after the previous match in 日出.txt",
+      "drag-5 used the author’s current selection after Find, and Undo restored the original.",
+      "back-5 used the author’s current selection after Find, and Undo restored the original.",
+      "word-5 used the author’s current selection after Find, and Undo restored the original.",
+      "syntax-5 used the author’s current selection after Find, and Undo restored the original.",
+      "caret-5 used the author’s current selection after Find, and Undo restored the original.",
+      "top-5 used the author’s current selection after Find, and Undo restored the original.",
+      "bottom-5 used the author’s current selection after Find, and Undo restored the original.",
+      "An unsuccessful or cleared reader query left an insertion point after the previous match in 远航.txt",
+      "forward selection in file 2 followed the active end across lines.",
+      "backward selection in file 2 followed the active end across lines.",
+      "forward selection in file 3 followed the active end across lines.",
+      "backward selection in file 3 followed the active end across lines.",
+      "Find accepted individual keystrokes and Backspace in file 4. Copy and Edit reached the second match.",
+      "Find accepted individual keystrokes and Backspace in file 5. Copy and Edit reached the second match.",
+      "Escape on previous closed Find and returned to the reader.",
+      "Escape on next closed Find and returned to the reader.",
+      "Escape on hideFind closed Find and returned to the reader.",
+      "Escape on previous closed Find and returned to the draft.",
+      "Escape on next closed Find and returned to the draft.",
+      "Escape on hideFind closed Find and returned to the draft.",
+      "Enter in the replacement box preserved the unchecked file and issued no new search.",
+      "Both hit excerpts fit beside or below their line numbers at 320, 540 and 980 pixels.",
+      "After Undo in the draft, all three search fields retained their text. A new path still cleared stale results."
+    ],
+    "errors": [],
+    "sources": {
+      "scripts/tests/source-text-input-smoke.mjs": "e3b84c78dc2457a4bce1284a1152702536cf8d7de233be6971275d65005a63e5",
+      "scripts/tests/helpers/source-text-reader.mjs": "e58a714c766532fdc01be8ef77d742ea97358ab038a1099843d87c281325519a",
+      "scripts/tests/helpers/source-text-ownership.mjs": "b18586c5989c02bc95f698a3e6a03fbfc42d956ba023cba79603875ea87f6d47",
+      "scripts/tests/helpers/editor-browser.mjs": "aadc88d9432b7e1487cc8623b62f6c1310d50fb3e96fb4dfec9b794ab819fe13",
+      "web/source-workspace/panels.html": "53b9c357bb883f760dcaa3077007f0b18cac8261406893a3bc5a152559c442f7",
+      "web/source-workspace/index.html": "0c5c28839a098d25709a377905e91c7f929dc121f88fb5a9916e9039346730dc",
+      "web/source-workspace/dialogs.html": "34a21fb85c0d6c052749b6fc9942722f31f1184499fd639f4ddaa1bca110fbea",
+      "web/modules/app-native-text.js": "04f52aacc8b1811b19de13b657eb168f3a88c3865f8a885929a7ea6b78f98c14",
+      "web/modules/app-keyboard.js": "1df6c3835ecf79315863da963e5b673dacd4be964e9adde3e448154837e89693",
+      "web/modules/app-editor-history.js": "f6df5496924d4057ec3cf1335cc5b1ca3b7601382fb3a67aaf0b0b878d00b2ae",
+      "web/source-workspace/input.js": "ab69fb4507f6546e3cd6d9c56bc0c8e5adce84db48f9bc6d6f5f5ab82fe73f81",
+      "web/source-workspace/syntax.js": "b747ea23bfc125cbf5dd63cdfd2198f34ee259f5ebddd7181ef48204b19756c0",
+      "web/source-workspace/edit.js": "3e9ebc7c989d52d2cfcdd40cd5575b0e01a51d4614536fec1a441b8d2a229807",
+      "web/source-workspace/review.js": "33d55f4e2babffc4a470f592ed002ed52bf218eb6571db7b6027a23dfe1da8e7",
+      "web/source-workspace/view.js": "4e05b07f92ec165c3f0672b1ed5bb9281e45bc6aecfc666becedf1962f9a168d",
+      "web/source-workspace/search.js": "edaed7d94fb4a63f52067bebe48ebd4015e481abe222faade7d0fb086926153b",
+      "engine/source-position.mjs": "767eb633746f2977160992c11d738e783c4d09267c378f2c27ae94d80e4c5fc2",
+      "web/source-workspace/preview.css": "c0894aa3062011757f94df153fa08621f92f4b3dc5e777a06aa35d2a9985c94b",
+      "web/source-workspace/edit.css": "16172731b6a749f5d830188f0f6d16e2afb14891f8f05ae31d782808a7e0ad40",
+      "web/source-workspace/workspace.css": "df78be445ac7174eef31cfb977d84c1175bc08abb5598d1ee5928f7c1d1f36c4",
+      "web/i18n/settings.css": "eaec8576d9969de98a31a084e2d82c6d9dca366d295ef768a3cb03677658d02b",
+      "web/i18n/index.js": "74c86ed56017e915280972d1bceb0e06574b9dadaad73e92b4bb09a3c7017567",
+      "web/i18n/messages.js": "6a74f52a4bc16f35337e581db9163e03e09825939f8e81782ccea22d8e490b4a",
+      "web/i18n/languages.js": "1cf096da0cc71e09bfca0a9aca16f3de27ab195a4412ea0c7ba6c2d518f2e4de",
+      "web/i18n/en.js": "627b58bfb6e39d4388c7297514fcd84f2cb41af4637ab6b458212c997ccea5f8",
+      "web/i18n/ja.js": "b62beba88f9c8db24ac7b2ea2f7de4772c9cc0a7bb4ef7cdfc1d985578f8d293",
+      "engine/source-limits.mjs": "c6c1973fbf1c4ca755d88ff4a4efc69929add1bb513a29ec4dbb4712b9f50065",
+      "engine/source-workspace.mjs": "a08dd9cd1b746e0327a7beb12fdd8899277a7452282758528650c21a93c07685",
+      "engine/source-text.mjs": "1a7b8aecdb410e3bc7c11fa603cf792aa18d70e0d5fdb9e03e419b869b10f078",
+      "engine/source-indentation.mjs": "a712e496a6504649064254d48ae98ce13b455de2964d2582790e5f2f9aabd8b5",
+      "engine/source-contract.mjs": "cd841c29e9e0fb9bff5e4e65364169882c2c708bbd8c7beb05d562a2f390c156"
+    },
+    "browser": "Chrome/159.0.8154.112",
+    "viewports": [
+      {
+        "width": 960,
+        "height": 540,
+        "language": "zh-CN",
+        "badge": {
+          "w": 123.03125,
+          "h": 20.5,
+          "visible": true,
+          "overflow": 0
+        },
+        "review": {
+          "w": 87.46875,
+          "h": 28,
+          "visible": true,
+          "overflow": 0
+        },
+        "text": {
+          "w": 660,
+          "h": 329.5,
+          "visible": true,
+          "overflow": 0
+        },
+        "tab": {
+          "w": 52.90625,
+          "h": 36,
+          "visible": true,
+          "overflow": 0
+        },
+        "close": {
+          "w": 24.015625,
+          "h": 26,
+          "visible": true,
+          "overflow": 0
+        },
+        "page": 0
+      },
+      {
+        "width": 681,
+        "height": 480,
+        "language": "zh-CN",
+        "badge": {
+          "w": 123.03125,
+          "h": 20.5,
+          "visible": true,
+          "overflow": 0
+        },
+        "review": {
+          "w": 87.46875,
+          "h": 28,
+          "visible": true,
+          "overflow": 0
+        },
+        "text": {
+          "w": 401,
+          "h": 260.5,
+          "visible": true,
+          "overflow": 0
+        },
+        "tab": {
+          "w": 52.90625,
+          "h": 36,
+          "visible": true,
+          "overflow": 0
+        },
+        "close": {
+          "w": 24.015625,
+          "h": 26,
+          "visible": true,
+          "overflow": 0
+        },
+        "page": 0
+      },
+      {
+        "width": 680,
+        "height": 480,
+        "language": "zh-CN",
+        "badge": {
+          "w": 123.03125,
+          "h": 20.5,
+          "visible": true,
+          "overflow": 0
+        },
+        "review": {
+          "w": 72.015625,
+          "h": 26.5,
+          "visible": true,
+          "overflow": 0
+        },
+        "text": {
+          "w": 408.40625,
+          "h": 229.5,
+          "visible": true,
+          "overflow": 0
+        },
+        "tab": {
+          "w": 52.90625,
+          "h": 36,
+          "visible": true,
+          "overflow": 0
+        },
+        "close": {
+          "w": 24.015625,
+          "h": 26,
+          "visible": true,
+          "overflow": 0
+        },
+        "page": 0
+      },
+      {
+        "width": 480,
+        "height": 460,
+        "language": "zh-CN",
+        "badge": {
+          "w": 123.03125,
+          "h": 20.5,
+          "visible": true,
+          "overflow": 0
+        },
+        "review": {
+          "w": 72.015625,
+          "h": 26.5,
+          "visible": true,
+          "overflow": 0
+        },
+        "text": {
+          "w": 272,
+          "h": 209.5,
+          "visible": true,
+          "overflow": 0
+        },
+        "tab": {
+          "w": 52.90625,
+          "h": 36,
+          "visible": true,
+          "overflow": 0
+        },
+        "close": {
+          "w": 24.015625,
+          "h": 26,
+          "visible": true,
+          "overflow": 0
+        },
+        "page": 0
+      },
+      {
+        "width": 360,
+        "height": 560,
+        "language": "zh-CN",
+        "badge": {
+          "w": 123.03125,
+          "h": 20.5,
+          "visible": true,
+          "overflow": 0
+        },
+        "review": {
+          "w": 72.015625,
+          "h": 26.5,
+          "visible": true,
+          "overflow": 0
+        },
+        "text": {
+          "w": 152,
+          "h": 266.5,
+          "visible": true,
+          "overflow": 0
+        },
+        "tab": {
+          "w": 52.90625,
+          "h": 36,
+          "visible": true,
+          "overflow": 0
+        },
+        "close": {
+          "w": 24.015625,
+          "h": 26,
+          "visible": true,
+          "overflow": 0
+        },
+        "page": 0
+      },
+      {
+        "width": 320,
+        "height": 480,
+        "language": "zh-CN",
+        "badge": {
+          "w": 123.03125,
+          "h": 20.5,
+          "visible": true,
+          "overflow": 0
+        },
+        "review": {
+          "w": 72.015625,
+          "h": 26.5,
+          "visible": true,
+          "overflow": 0
+        },
+        "text": {
+          "w": 112,
+          "h": 146.5,
+          "visible": true,
+          "overflow": 0
+        },
+        "tab": {
+          "w": 49.96875,
+          "h": 36,
+          "visible": true,
+          "overflow": 3
+        },
+        "close": {
+          "w": 24.015625,
+          "h": 26,
+          "visible": true,
+          "overflow": 0
+        },
+        "page": 0
+      },
+      {
+        "width": 960,
+        "height": 540,
+        "language": "en",
+        "badge": {
+          "w": 157.40625,
+          "h": 20.5,
+          "visible": true,
+          "overflow": 0
+        },
+        "review": {
+          "w": 95.8125,
+          "h": 28,
+          "visible": true,
+          "overflow": 0
+        },
+        "text": {
+          "w": 660,
+          "h": 329.5,
+          "visible": true,
+          "overflow": 0
+        },
+        "tab": {
+          "w": 52.90625,
+          "h": 36,
+          "visible": true,
+          "overflow": 0
+        },
+        "close": {
+          "w": 24.015625,
+          "h": 26,
+          "visible": true,
+          "overflow": 0
+        },
+        "page": 0
+      },
+      {
+        "width": 681,
+        "height": 480,
+        "language": "en",
+        "badge": {
+          "w": 157.40625,
+          "h": 20.5,
+          "visible": true,
+          "overflow": 0
+        },
+        "review": {
+          "w": 95.8125,
+          "h": 28,
+          "visible": true,
+          "overflow": 0
+        },
+        "text": {
+          "w": 401,
+          "h": 260.5,
+          "visible": true,
+          "overflow": 0
+        },
+        "tab": {
+          "w": 52.90625,
+          "h": 36,
+          "visible": true,
+          "overflow": 0
+        },
+        "close": {
+          "w": 24.015625,
+          "h": 26,
+          "visible": true,
+          "overflow": 0
+        },
+        "page": 0
+      },
+      {
+        "width": 680,
+        "height": 480,
+        "language": "en",
+        "badge": {
+          "w": 157.40625,
+          "h": 20.5,
+          "visible": true,
+          "overflow": 0
+        },
+        "review": {
+          "w": 79.65625,
+          "h": 26.5,
+          "visible": true,
+          "overflow": 0
+        },
+        "text": {
+          "w": 408.40625,
+          "h": 229.5,
+          "visible": true,
+          "overflow": 0
+        },
+        "tab": {
+          "w": 52.90625,
+          "h": 36,
+          "visible": true,
+          "overflow": 0
+        },
+        "close": {
+          "w": 24.015625,
+          "h": 26,
+          "visible": true,
+          "overflow": 0
+        },
+        "page": 0
+      },
+      {
+        "width": 480,
+        "height": 460,
+        "language": "en",
+        "badge": {
+          "w": 157.40625,
+          "h": 20.5,
+          "visible": true,
+          "overflow": 0
+        },
+        "review": {
+          "w": 79.65625,
+          "h": 26.5,
+          "visible": true,
+          "overflow": 0
+        },
+        "text": {
+          "w": 272,
+          "h": 176.5,
+          "visible": true,
+          "overflow": 0
+        },
+        "tab": {
+          "w": 52.90625,
+          "h": 36,
+          "visible": true,
+          "overflow": 0
+        },
+        "close": {
+          "w": 24.015625,
+          "h": 26,
+          "visible": true,
+          "overflow": 0
+        },
+        "page": 0
+      },
+      {
+        "width": 360,
+        "height": 560,
+        "language": "en",
+        "badge": {
+          "w": 157.40625,
+          "h": 20.5,
+          "visible": true,
+          "overflow": 0
+        },
+        "review": {
+          "w": 79.65625,
+          "h": 26.5,
+          "visible": true,
+          "overflow": 0
+        },
+        "text": {
+          "w": 152,
+          "h": 243,
+          "visible": true,
+          "overflow": 0
+        },
+        "tab": {
+          "w": 52.90625,
+          "h": 36,
+          "visible": true,
+          "overflow": 0
+        },
+        "close": {
+          "w": 24.015625,
+          "h": 26,
+          "visible": true,
+          "overflow": 0
+        },
+        "page": 0
+      },
+      {
+        "width": 320,
+        "height": 480,
+        "language": "en",
+        "badge": {
+          "w": 157.40625,
+          "h": 20.5,
+          "visible": true,
+          "overflow": 0
+        },
+        "review": {
+          "w": 79.65625,
+          "h": 26.5,
+          "visible": true,
+          "overflow": 0
+        },
+        "text": {
+          "w": 112,
+          "h": 146.5,
+          "visible": true,
+          "overflow": 0
+        },
+        "tab": {
+          "w": 42.328125,
+          "h": 36,
+          "visible": true,
+          "overflow": 11
+        },
+        "close": {
+          "w": 24.015625,
+          "h": 26,
+          "visible": true,
+          "overflow": 0
+        },
+        "page": 0
+      },
+      {
+        "width": 960,
+        "height": 540,
+        "language": "ja",
+        "badge": {
+          "w": 134.03125,
+          "h": 20.5,
+          "visible": true,
+          "overflow": 0
+        },
+        "review": {
+          "w": 98.140625,
+          "h": 28,
+          "visible": true,
+          "overflow": 0
+        },
+        "text": {
+          "w": 660,
+          "h": 329.5,
+          "visible": true,
+          "overflow": 0
+        },
+        "tab": {
+          "w": 52.90625,
+          "h": 36,
+          "visible": true,
+          "overflow": 0
+        },
+        "close": {
+          "w": 24.015625,
+          "h": 26,
+          "visible": true,
+          "overflow": 0
+        },
+        "page": 0
+      },
+      {
+        "width": 681,
+        "height": 480,
+        "language": "ja",
+        "badge": {
+          "w": 134.03125,
+          "h": 20.5,
+          "visible": true,
+          "overflow": 0
+        },
+        "review": {
+          "w": 98.140625,
+          "h": 28,
+          "visible": true,
+          "overflow": 0
+        },
+        "text": {
+          "w": 401,
+          "h": 260.5,
+          "visible": true,
+          "overflow": 0
+        },
+        "tab": {
+          "w": 52.90625,
+          "h": 36,
+          "visible": true,
+          "overflow": 0
+        },
+        "close": {
+          "w": 24.015625,
+          "h": 26,
+          "visible": true,
+          "overflow": 0
+        },
+        "page": 0
+      },
+      {
+        "width": 680,
+        "height": 480,
+        "language": "ja",
+        "badge": {
+          "w": 134.03125,
+          "h": 20.5,
+          "visible": true,
+          "overflow": 0
+        },
+        "review": {
+          "w": 81.796875,
+          "h": 26.5,
+          "visible": true,
+          "overflow": 0
+        },
+        "text": {
+          "w": 408.40625,
+          "h": 229.5,
+          "visible": true,
+          "overflow": 0
+        },
+        "tab": {
+          "w": 52.90625,
+          "h": 36,
+          "visible": true,
+          "overflow": 0
+        },
+        "close": {
+          "w": 24.015625,
+          "h": 26,
+          "visible": true,
+          "overflow": 0
+        },
+        "page": 0
+      },
+      {
+        "width": 480,
+        "height": 460,
+        "language": "ja",
+        "badge": {
+          "w": 134.03125,
+          "h": 20.5,
+          "visible": true,
+          "overflow": 0
+        },
+        "review": {
+          "w": 81.796875,
+          "h": 26.5,
+          "visible": true,
+          "overflow": 0
+        },
+        "text": {
+          "w": 272,
+          "h": 176.5,
+          "visible": true,
+          "overflow": 0
+        },
+        "tab": {
+          "w": 52.90625,
+          "h": 36,
+          "visible": true,
+          "overflow": 0
+        },
+        "close": {
+          "w": 24.015625,
+          "h": 26,
+          "visible": true,
+          "overflow": 0
+        },
+        "page": 0
+      },
+      {
+        "width": 360,
+        "height": 560,
+        "language": "ja",
+        "badge": {
+          "w": 134.03125,
+          "h": 20.5,
+          "visible": true,
+          "overflow": 0
+        },
+        "review": {
+          "w": 81.796875,
+          "h": 26.5,
+          "visible": true,
+          "overflow": 0
+        },
+        "text": {
+          "w": 152,
+          "h": 233.5,
+          "visible": true,
+          "overflow": 0
+        },
+        "tab": {
+          "w": 52.90625,
+          "h": 36,
+          "visible": true,
+          "overflow": 0
+        },
+        "close": {
+          "w": 24.015625,
+          "h": 26,
+          "visible": true,
+          "overflow": 0
+        },
+        "page": 0
+      },
+      {
+        "width": 320,
+        "height": 480,
+        "language": "ja",
+        "badge": {
+          "w": 134.03125,
+          "h": 20.5,
+          "visible": true,
+          "overflow": 0
+        },
+        "review": {
+          "w": 81.796875,
+          "h": 26.5,
+          "visible": true,
+          "overflow": 0
+        },
+        "text": {
+          "w": 112,
+          "h": 163,
+          "visible": true,
+          "overflow": 0
+        },
+        "tab": {
+          "w": 40.1875,
+          "h": 36,
+          "visible": true,
+          "overflow": 13
+        },
+        "close": {
+          "w": 24.015625,
+          "h": 26,
+          "visible": true,
+          "overflow": 0
+        },
+        "page": 0
+      }
+    ],
+    "authorSelections": [
+      {
+        "tag": "drag-4",
+        "seen": [
+          "帆船",
+          3
+        ]
+      },
+      {
+        "tag": "back-4",
+        "seen": [
+          "塔在左\n帆",
+          1
+        ]
+      },
+      {
+        "tag": "syntax-4",
+        "seen": [
+          "中 12",
+          4
+        ]
+      },
+      {
+        "tag": "caret-4",
+        "seen": [
+          "",
+          3
+        ]
+      },
+      {
+        "tag": "top-4",
+        "seen": [
+          "txt\n查找\n编辑源码\n﻿🌅灯塔在左\n",
+          1
+        ]
+      },
+      {
+        "tag": "bottom-4",
+        "seen": [
+          "帆船在右\n前 boat 中 12 boat 后\n",
+          3
+        ]
+      },
+      {
+        "tag": "drag-5",
+        "seen": [
+          "帆船",
+          4033
+        ]
+      },
+      {
+        "tag": "back-5",
+        "seen": [
+          "塔在左\n\n帆",
+          4031
+        ]
+      },
+      {
+        "tag": "syntax-5",
+        "seen": [
+          "中 12",
+          4034
+        ]
+      },
+      {
+        "tag": "caret-5",
+        "seen": [
+          "",
+          4033
+        ]
+      },
+      {
+        "tag": "top-5",
+        "seen": [
+          "txt\n查找\n编辑源码\n小路\n小路\n小路\n小路\n小路\n小路\n小路\n小路\n小路\n小路\n小路\n小路\n小路\n小路\n小路\n小路\n小路\n小",
+          1
+        ]
+      },
+      {
+        "tag": "bottom-5",
+        "seen": [
+          "帆船在右\n前 boat 中 12 boat 后\n",
+          4033
+        ]
+      }
+    ],
+    "hitsAfterEnter": [
+      false,
+      true
+    ],
+    "searches": [
+      [
+        "search",
+        "灯塔",
+        "景"
+      ]
+    ],
+    "finishedAt": "2026-12-30T07:13:43.226Z",
+    "ok": true
+  },
+  "editor-workflow": {
+    "startedAt": "2026-12-30T07:13:44.306Z",
+    "node": "v24.21.0",
+    "steps": [
+      "Edit replaced an older preview with the verified script and its clean revision before the first focus event.",
+      "A registered script opened clean with BOM, CRLF, Chinese, Japanese and non-BMP characters.",
+      "Declining the file switch and Return confirmations preserved the active draft and all author bytes.",
+      "Left, Right, End and Home moved one keyboard stop among empty categories and kept the active draft and revision.",
+      "With an empty result list Ctrl+S wrote one script and preserved BOM and CRLF. Index refresh retained its selection.",
+      "The completed refresh followed all three languages. Native undo cleared it and marked the draft unsaved. Redo kept the saved bytes without a write.",
+      "Clearing the filter restored the active marker. Switching away and reopening the script recovered its exact revision.",
+      "Keep preserved the draft. Undo to the old local baseline still reported the external edit in all three languages. Redo needed no write.",
+      "The 340 × 210 confirmation kept Cancel focused, exposed the warning to keyboard scrolling and restored the wide directory. Escape kept both versions.",
+      "Reload showed the external bytes after leaving the editor. Reopening kept their clean revision without an extra write.",
+      "The next explicit save used the external revision. All other author files stayed byte-identical.",
+      "Reloading the page and reopening the script recovered the final document as a clean draft.",
+      "Undo returned the original name. Redo in a subsequent draft did not recover a name from the cancelled draft.",
+      "A filename-only change prompted on Cancel. Restoring the name made Cancel prompt-free and returned to the original document.",
+      "An incomplete filename blocked toolbar and keyboard saves without sending a request.",
+      "Enter applied the template suffix, created one script and registered it once. Index refresh selected the new script.",
+      "Visiting Blocks and Fields left native Source undo able to recover the exact clean mixed-ending draft.",
+      "Fields kept both breaks after clearing a section between CR and LF. Saving its neighbor and reopening preserved the title, empty row and exact file.",
+      "Enter selected a match, Escape closed search at that match. Saving a replacement cleared its reminder and kept shifted mixed endings.",
+      "Browse presented the last verified source without another write. Returning to Edit reopened the same bytes.",
+      "Reading after an external change showed the text just read by Edit, without another save or manual rebuild.",
+      "Refresh preview restored the current cards and retired the temporary source view without writing the document.",
+      "Native undo across Save restored the exact mixed file on the next explicit Save. Redo kept the confirmed version clean.",
+      "Holding Enter through Find and Go to left the selection intact. A fresh Enter could still repeat and be undone in Source.",
+      "A failed preview after saving A and a successful save of B retained the text and revision of A in reading and editing.",
+      "Refreshing a document under its old search term kept its new cards visible even with no matching rows. Clearing search restored the active marker without writing.",
+      "Undone Find, Replace and Go to values could be redone locally but did not return in another document.",
+      "Field filtering reopened with no Redo entry from the previous session.",
+      "Keep and cancelling overwrite returned the selection to the visible last row of a filtered field at 792 × 480. The edited value, query, warning and external file survived.",
+      "A declined reload kept the field edit, version and last selection visible in three languages at three window sizes. No second read or write.",
+      "Reload showed the newly read text and the source filename across all three modes. The old heading, range and filter were retired.",
+      "One source character changed before an LF blank line. Save, Undo, Redo and reopen kept the exact surrounding bytes.",
+      "Browse stayed selected across a delayed startup probe. A new Edit click updated the page and preference without a write."
+    ],
+    "requests": [
+      {
+        "path": "docs-standard/documents/scripts/checkpoint.txt",
+        "expectedVersion": "sha256:bd9e5ebfedb0da561667bc2534708f654ce90b297f3366112870e21b478bdee6",
+        "force": false,
+        "create": false,
+        "status": 200
+      },
+      {
+        "path": "docs-standard/documents/scripts/checkpoint.txt",
+        "expectedVersion": "sha256:ab4501cc83e9f7437933e2bedd77578b0a8aee9a09b555d8330d41b2dc421ba4",
+        "force": false,
+        "create": false,
+        "status": 409
+      },
+      {
+        "path": "docs-standard/documents/scripts/checkpoint.txt",
+        "expectedVersion": "sha256:ab4501cc83e9f7437933e2bedd77578b0a8aee9a09b555d8330d41b2dc421ba4",
+        "force": false,
+        "create": false,
+        "status": 409
+      },
+      {
+        "path": "docs-standard/documents/scripts/checkpoint.txt",
+        "expectedVersion": "sha256:ab4501cc83e9f7437933e2bedd77578b0a8aee9a09b555d8330d41b2dc421ba4",
+        "force": false,
+        "create": false,
+        "status": 409
+      },
+      {
+        "path": "docs-standard/documents/scripts/checkpoint.txt",
+        "expectedVersion": "sha256:1b9b8bd2718958590ca0c3b0b18d6f8d5fb70f90e39ef7ee4323ab4368c489e2",
+        "force": false,
+        "create": false,
+        "status": 200
+      },
+      {
+        "path": "documents/scripts/session-roundtrip 第一幕.txt",
+        "force": false,
+        "create": true,
+        "documentType": "script",
+        "status": 200
+      },
+      {
+        "path": "docs-standard/documents/characters/traveler.md",
+        "expectedVersion": "sha256:709be2f700f1f06e20d8788e3cf5ed8587f0ac9b7a80e87dfb54f0ef162908f0",
+        "force": false,
+        "create": false,
+        "status": 200
+      },
+      {
+        "path": "docs-standard/documents/characters/traveler.md",
+        "expectedVersion": "sha256:8465950505aa161900ae7e88707b05a6852eb2cc04b4e5a2436ca65ed53d329d",
+        "force": false,
+        "create": false,
+        "status": 200
+      },
+      {
+        "path": "docs-standard/documents/characters/traveler.md",
+        "expectedVersion": "sha256:f24f9a078508849d1f5dfd7231b698d1e9414837c2303ba20d6dec1932d7f02e",
+        "force": false,
+        "create": false,
+        "status": 200
+      },
+      {
+        "path": "docs-standard/documents/characters/traveler.md",
+        "expectedVersion": "sha256:d0412e32762658a1c6d8d62550f9202b15ef6b1a3386b8519e0b60c9344f586c",
+        "force": false,
+        "create": false,
+        "status": 200
+      },
+      {
+        "path": "docs-standard/documents/characters/traveler.md",
+        "expectedVersion": "sha256:f24f9a078508849d1f5dfd7231b698d1e9414837c2303ba20d6dec1932d7f02e",
+        "force": false,
+        "create": false,
+        "status": 200
+      },
+      {
+        "path": "docs-standard/documents/scripts/checkpoint.txt",
+        "expectedVersion": "sha256:09f7e02c73feab1514eb4ff84dca896c742d42d2bc82da9f39b036a8f723204c",
+        "force": false,
+        "create": false,
+        "status": 200
+      },
+      {
+        "path": "docs-standard/documents/characters/traveler.md",
+        "expectedVersion": "sha256:e73f7ed22ce372d5a9aa42b72b6ab99a8d2405c0c7d600c45d8035f6c878f1c3",
+        "force": false,
+        "create": false,
+        "status": 409
+      },
+      {
+        "path": "docs-standard/documents/characters/traveler.md",
+        "expectedVersion": "sha256:e73f7ed22ce372d5a9aa42b72b6ab99a8d2405c0c7d600c45d8035f6c878f1c3",
+        "force": false,
+        "create": false,
+        "status": 409
+      },
+      {
+        "path": "docs-standard/documents/characters/traveler.md",
+        "expectedVersion": "sha256:e73f7ed22ce372d5a9aa42b72b6ab99a8d2405c0c7d600c45d8035f6c878f1c3",
+        "force": false,
+        "create": false,
+        "status": 409
+      },
+      {
+        "path": "docs-standard/documents/characters/traveler.md",
+        "expectedVersion": "sha256:e73f7ed22ce372d5a9aa42b72b6ab99a8d2405c0c7d600c45d8035f6c878f1c3",
+        "force": false,
+        "create": false,
+        "status": 409
+      },
+      {
+        "path": "docs-standard/documents/characters/traveler.md",
+        "expectedVersion": "sha256:a662919ee4b75985e188cd8d2b591c06f16b63e015a7f70a55c11709a83f41ce",
+        "force": false,
+        "create": false,
+        "status": 200
+      }
+    ],
+    "dialogs": [
+      "confirm",
+      "confirm",
+      "confirm"
+    ],
+    "errors": [],
+    "sources": {
+      "engine/assistant-models.mjs": "sha256:1e3e9400cfc3bda895bd6ead0c4eddfbc91542131eaa72d256bddb4dc4cba166",
+      "engine/document-catalog.mjs": "sha256:ca9558246ed85c3c22a285238c4c9b9a7940b9059f62710d158dc7a5338ed339",
+      "engine/document-contract.mjs": "sha256:53cabbf6d51966a07934cdb7154e5c27b39e1653483661f994f43f797e8a5d48",
+      "engine/document-presentation.mjs": "sha256:1f0ca68e3306f4d86640b61d376a48b43a2d027fc26a43dee3fdd93f7cf61508",
+      "engine/editor-control-context.mjs": "sha256:72ceafda7a7127cdc97a5f96d54554707edd5a146b04d72035633dfedebf67eb",
+      "engine/editor-creation-paths.mjs": "sha256:fb4c4b7599cf3130f629998cf3533cf0f939654cc490ea5c1fb08b7334a5fa06",
+      "engine/editor-creation.mjs": "sha256:af8ca15e46ce2cd485108cddd35de52e383f9dac309e586375da6813ec1f89cc",
+      "engine/editor-diagnostics.mjs": "sha256:a44ebd5318017ebbd11ff6e88b9f8bb3cd41b5887f5dbd2d2c4a153fe3638870",
+      "engine/editor-input-map.mjs": "sha256:10a58ec7765966e68f2f08d3e82b7eacb3f135f835c70fc9df2dd8ff323e1c3e",
+      "engine/editor-input.mjs": "sha256:15ad5e3477b33a0246ae4b6c610beed82592a451b2be420cdc7b2b41e283f7b3",
+      "engine/editor-lifecycle.mjs": "sha256:d7f468ca3b77c7ea67aa04cf6eaf0685febc4034eaca08cd4bfb91dd2d572ead",
+      "engine/editor-mode.mjs": "sha256:7d691268c027e320010ad134ae6582f31eed7d0af2ca523abbde54283148dd24",
+      "engine/editor-module-ports.mjs": "sha256:4254ddce850c39ea036011a372fa2cc8c6eb453a357631b11ef2d80c434ce6c2",
+      "engine/editor-navigation-session.mjs": "sha256:7f1d679f09e746d1690d1d841537abd60e2238f604de0362177cd2666d85b6a9",
+      "engine/editor-navigation.mjs": "sha256:a7499ba4d212422e1466acb64a116ac42e495fff106f8b9e6b723d9c07ffc96b",
+      "engine/editor-preview.mjs": "sha256:ada358cbda4ccc1d1dd9eeab750443dba8794a24d678748f39cc91ba68c01498",
+      "engine/editor-reads.mjs": "sha256:d34c6c3321ab516e4c40a060a0b0ec6b466bb2ec694a554144cc349a0a9ab719",
+      "engine/editor-repair-apply.mjs": "sha256:d9edd9e7353c8dcdf63ec0229ec2d0b87c3601d05ff78782e7b3427ad0179721",
+      "engine/editor-request-errors.mjs": "sha256:b56eb4d363fcdfefb4bbecdef892201bb5acd51b6b62505aba1cf2f8abaa04d5",
+      "engine/editor-save.mjs": "sha256:20f33eeff6e999d683d68a9978f5bfe47434ab926c4a77ac31dadc42842965eb",
+      "engine/editor-scene-creation.mjs": "sha256:e1131f7518a581cfb11666169e1b575100c6cae779569403dfe117464f6bb78b",
+      "engine/editor-scene-navigation.mjs": "sha256:06ad3d943f232003815f5fb7b72447701465093fb64b88b71211f26af9a93913",
+      "engine/editor-scene-operations.mjs": "sha256:05a6170730be1558db1dd0935a53cb169a89b9608a82549b53a73a917d6890fa",
+      "engine/editor-scene-script.mjs": "sha256:d9978c747c6106bab2fb3f61f2a316bc70dcd1c1863450eac140206471f4ee11",
+      "engine/editor-scene-source.mjs": "sha256:86fc1f40c3df50738594839e8b453c9446554249beac059e68714c40e1375d47",
+      "engine/editor-session.mjs": "sha256:7fd5f86bbb35bb0ed087104185850be7b5d943af958e630223c9437a63db78b7",
+      "engine/editor-source-cache.mjs": "sha256:bff8db82edb45d8bbcc96dbb4d187248a830575134c07169c6820e1517dcb5d2",
+      "engine/editor-source-ports.mjs": "sha256:3d1b118664698f65d23cb323ebe1418d2119a37ef1100a65befa4dfd05d7346a",
+      "engine/editor-source.mjs": "sha256:0d662f6d3c8bc82cb97db8d637e19573df9e6fe1b82b4673684e81081842b49b",
+      "engine/editor-templates.mjs": "sha256:a088ad478767227226443f997e0e8b8becad204861a0cb3544ab611d23af1766",
+      "engine/editor-view.mjs": "sha256:802047773bd4d213a63e587834299b14140c6aaa2184fee607085e015b042997",
+      "engine/editor-workspace.mjs": "sha256:23fa32a901484cb11bec0a6ba2872add95c6ed4062cbaf20ce87d22bff1a7507",
+      "engine/field-changes.mjs": "sha256:71a7233bde0a712b6e5a7e0ed5e67f1bf1c11ca771d541a901794349159bd3d9",
+      "engine/fields.mjs": "sha256:8e7d4e7bdeff7d32516bcdc5a7edf6eb9ed7e61ad6adc12e2f2331478bc595f2",
+      "engine/leselang-control.mjs": "sha256:8d6c11da2c9e95c84881f916a384aa2c72c890fe71376cc0ffe6db23d6a4c036",
+      "engine/leselang-progress-control.mjs": "sha256:ed4c7e03f5cae99cc9b4b603140187144dbd8a2e72c704097a1da69ef2100b7b",
+      "engine/project-build-contract.mjs": "sha256:dc6935b2a24c5a1b365bcc8b29bb7000dcec2ff502045173a10ff85a5a5716c2",
+      "engine/resource-package.mjs": "sha256:fe7eee206331ec6d5dd16c90e76474b1483742e1796921392529b9521db4ac92",
+      "engine/scene-animation-creation-contract.mjs": "sha256:19e2f945e931efae0ae7fae5196666bb8f33cc1aaf8dac407476e73813653a45",
+      "engine/scene-animation-directory.mjs": "sha256:eb91c83d690fbf0076e47a7c9444d793f060e4ee15ecc7d8b340f6dd49ceb82c",
+      "engine/scene-animation-targets.mjs": "sha256:5985b21e2bdc181c663c81d1a538fd6a759409e9cd506e4724ee0bd587ca2cd3",
+      "engine/scene-animation-usage.mjs": "sha256:0eeca76ea7a3b3742ba35609c2bd960f52bb8ef300bc8dbe8bda017b130ec4b6",
+      "engine/scene-audio-creation-contract.mjs": "sha256:c520144e9025982685046d7d7679d2ed7796bd7d57cef840ab3a97903317abf1",
+      "engine/scene-audio-directory.mjs": "sha256:7c41d2c60f1d5cfa6e652a4168f9f33b3271c26c91de5432dfde308bfcfbacff",
+      "engine/scene-audio-usage.mjs": "sha256:68319a354a74e850620d77b12f98db297f6d4ed0feda148b4ec77d53794aad00",
+      "engine/scene-author-document-contract.mjs": "sha256:3fb0867d9624bb3705c475c31cd805e9508f76c8a63afcb5a2eedfea89ed26a6",
+      "engine/scene-behavior-authoring-contract.mjs": "sha256:328e9d5fa29a8257ed333c871d6ac34dbe54f579e13884b359a22c76c9d9cb6b",
+      "engine/scene-behavior-creation-contract.mjs": "sha256:c2ae49d7ba16d33a67af6faea23c44bf42a5108dc86297504e2badb24d4a8d65",
+      "engine/scene-behavior-directory.mjs": "sha256:51ce505e317ee114ec8d7531b63a25842a3ee01eab42dbac85132df4540edce0",
+      "engine/scene-behavior-reference-directory.mjs": "sha256:040ae7f2b03ef11321efc934781ab95c2033ee40b7669262e295bf35b7313faf",
+      "engine/scene-physics2d-creation-contract.mjs": "sha256:06b792d093cc48d47011f49950dbe855cec61a8ecf67d8aed73dff7f4b50a7a9",
+      "engine/scene-physics2d-space.mjs": "sha256:2acb5de0fffcd6b4496dd4e3da092afa7c8355cf1e257edb14646687a5df2bc2",
+      "engine/scene-physics2d-targets.mjs": "sha256:6cbb847621ccc7ff4bce65d68676d54fa487d859feee58408a5f9e2143830534",
+      "engine/script-usage.mjs": "sha256:61f74b8a3aaa06c4b672faa5db88aa36efd930d2d3fb247338a7ce60adfee03e",
+      "engine/section-fields.mjs": "sha256:1df644f2dfd0aaef12b4f513c0e61a26742fd3543aacd7fe5008b1b740d6b700",
+      "engine/source-draft.mjs": "sha256:3b1097b88bc1094caad87d292b3827121959832ec343afa5bcec8df955049042",
+      "engine/source-path.mjs": "sha256:afe1c03b335a6c8d9e3cd3ee8df5519b45541524ff453f8f882ae6144de1c1d2",
+      "engine/source-position.mjs": "sha256:767eb633746f2977160992c11d738e783c4d09267c378f2c27ae94d80e4c5fc2",
+      "engine/source-search.mjs": "sha256:6ae79219b7dfcf5d1bb4248933159151ad1e11b2b307c9f105aa728cb11dd1a9",
+      "engine/source-text.mjs": "sha256:1a7b8aecdb410e3bc7c11fa603cf792aa18d70e0d5fdb9e03e419b869b10f078",
+      "engine/studio-core.mjs": "sha256:f252efb7c3efce9923150214456e4b0d93e84e9d6c07b0305a29e0fa93149bee",
+      "engine/world-command-contract.mjs": "sha256:2df60945ed6dfd07cb75f5a738628aeeb5ac6124d9aa390f1396051f11482571",
+      "scripts/adapters/node-world-projection.mjs": "sha256:b10f8b80e3e11592d108c53d8285e6b7340888162ae924ce45792b11c0be8ffd",
+      "scripts/adapters/node-world-snapshot.mjs": "sha256:14fb891bf4e83a2557fe91f5df217ef5810eeba246fa6a972860e65e4a16f938",
+      "scripts/lib/doc-api-contract.mjs": "sha256:fb0333e2d1523f7d3c8eaff8858e895feacd74e61bd6924fa6f1a80910896b1c",
+      "scripts/lib/doc-api-service.mjs": "sha256:9d632b79cd365bc55842ac4b40da8133ad2fbb1556776fde83a8f0d412216528",
+      "scripts/lib/doc-server-routes.mjs": "sha256:8902f7a81bc4f45d752bb1422800a338d349f2c0b857000afa82cd0b536f1fd5",
+      "scripts/lib/editor-inspection-host.mjs": "sha256:20e52c5fa40dab0c064fc47e8b0d1dec8502396a0121c8fe64e5ec68789b7a67",
+      "scripts/lib/film-http-routes.mjs": "sha256:5fdb991dac5f4a77e02252b29643c1ea4d839447b1ace51e736b55af7ef082f2",
+      "scripts/lib/http-files.mjs": "sha256:2dca2081cdfe10d529eea3c554fbfc6ba21c7c0809bfca53e87eabec1d6a6078",
+      "scripts/lib/http-json.mjs": "sha256:49686c639320d6fc8a75422822032bc63e3369e91e2cbcad641d7517606441bd",
+      "scripts/lib/http-response.mjs": "sha256:a509feb69cb1da46ad58ce58a8bf1e11f2059e733701e7d4611a290339726ff1",
+      "scripts/lib/http-route-table.mjs": "sha256:9561c74721f075f11e9298401b0d9b8bb5b622404fc5e426cd50a7eb6d4e11a4",
+      "scripts/lib/leselang-http-routes.mjs": "sha256:207bab2921181e78a2aa408cb62ce474c70cc8d13b25cbb853990a0ae6533526",
+      "scripts/lib/local-editor-request.mjs": "sha256:7d4585cde681bdc31781335821c3c6a4d6000023a704cd31165b37617ee3421d",
+      "scripts/lib/project-build-http.mjs": "sha256:46b70902bf295bdfb68f1cf1e6748357a5b74c2551ccbadf6661d45501347676",
+      "scripts/lib/scene-editor-http.mjs": "sha256:4b82856dcfd34b5ac186376cafeae1edbe99cc0ae4ff0b5c2076af3c23a938f3",
+      "scripts/lib/scene-inspection-http.mjs": "sha256:64f16c921373d91309b7ce4085f7edfc04a78a68cd8ef944e12c388997d1d6cf",
+      "scripts/lib/studio-world-read-services.mjs": "sha256:333a1f9838587e685cfbd685348bbdaf50e38c1a0352acce0754d74268fe1618",
+      "scripts/lib/world-http-routes.mjs": "sha256:f51987d8acf0df1ca342b0c234b25107d284a6db7c0826277b341e4d56e35bd6",
+      "scripts/lib/world-snapshot-reader.mjs": "sha256:2a1dbcd4c1c75d4140b862f471b8221fb23f14193fb2a0b77e7923894602b61f",
+      "scripts/tests/editor-workflow-smoke.mjs": "sha256:ab8160111f90df4fa5fa3dee2f4c05bc20a8ebac9f16431dbb3bae97f5256aa8",
+      "scripts/tests/helpers.mjs": "sha256:0badaa27dfb7599388339c493e9917beb1c59328b1e5fa377f77bb6f0b7ea69b",
+      "scripts/tests/helpers/browser-module-inputs.mjs": "sha256:8acd88c8306fe680e4a8ac944e41c69b43693803599f39eded9c677b7aa3294d",
+      "scripts/tests/helpers/build-panel-sources.mjs": "sha256:1ec6f9d79470abbf52ebb9240f24ddbeb0ab00e0a264b7cd3521c263f9aafde0",
+      "scripts/tests/helpers/editor-browser.mjs": "sha256:aadc88d9432b7e1487cc8623b62f6c1310d50fb3e96fb4dfec9b794ab819fe13",
+      "scripts/tests/helpers/editor-host-inputs.mjs": "sha256:11a0cd9a95a29e6d4ec19a08b64d233d0029ac3793f5f0775502e0dce8c9771e",
+      "scripts/tests/helpers/module-boundaries.mjs": "sha256:221aa64c45e77cd6a6b3b7674c43162527775b936291e5738341eec006c23e65",
+      "scripts/tests/helpers/platformer-editor.mjs": "sha256:3291a81d8b0de24d8e5d803767f619375d1ccec95fa04475da66a0286adb4178",
+      "scripts/tests/helpers/source-references.mjs": "sha256:c5084efac3040511133df18e267dd46599f5c4358a88afd88dfe9e0b91b028e7",
+      "scripts/tests/helpers/world-behavior-create-fixture.mjs": "sha256:d456347f7c16d2d60a0d2ee59ea68328a4f7ec65550ea8d31dbb005c3422e033",
+      "scripts/tests/helpers/world-build-browser.mjs": "sha256:5640cb375c49cb39110602a44e5ee4e2b1a6bec2fd3e95c38021152833560881",
+      "web/editor-layout.css": "sha256:b6e1dddd873c55acee6c438655047938c4c917d94e197f9e8597317e5a7eccd5",
+      "web/i18n/diagnostics.js": "sha256:7e36abec6da52886c3bd844b40653323a79b6f045a43a562c965011944423f44",
+      "web/i18n/en.js": "sha256:627b58bfb6e39d4388c7297514fcd84f2cb41af4637ab6b458212c997ccea5f8",
+      "web/i18n/index.js": "sha256:74c86ed56017e915280972d1bceb0e06574b9dadaad73e92b4bb09a3c7017567",
+      "web/i18n/ja.js": "sha256:b62beba88f9c8db24ac7b2ea2f7de4772c9cc0a7bb4ef7cdfc1d985578f8d293",
+      "web/index.html": "sha256:ceb07664e7b1632b7efdd750d68387614d3c37cfe0e6974f275dbd0e93a2a15f",
+      "web/modules/app-animation-state-script-source.js": "sha256:8f991023f59183edf24ad8565c8383fccc78973820b55d060b0da51b9073d62e",
+      "web/modules/app-api-auth.js": "sha256:c479fd6bf3c7fda8d7fd2df9b9f06f3cc92e385afc366f48926823ed0603a0e6",
+      "web/modules/app-behavior-source.js": "sha256:a96a1b1d63898f6de3228d611bb7e72be6e2fbe48a021de7b0284742f64e0863",
+      "web/modules/app-build-repair.js": "sha256:f17b2f06f48b4bb48e7c2f7b8cd488ab0a32019a46b2f8060acc0f7541a90bb7",
+      "web/modules/app-doc-service.js": "sha256:aa98a137dc81265ece9f692ba070972a62bd34e8722c983ece1f97407f79d368",
+      "web/modules/app-document-create.js": "sha256:98aafc6b7c736ab2996a003208c290f6af3496201edcfe12e820d1cf6be41c06",
+      "web/modules/app-document-directory.js": "sha256:3879559d7a5ef0009199a9c1fb863f439945962f9ea2576742fb172f48ee8b50",
+      "web/modules/app-document-list.js": "sha256:ad3648ed650e72c7b37fc196b419bd21d2198fa24eafef7120e7f7660e78957d",
+      "web/modules/app-document-view.js": "sha256:79efe47a4477f12b6834108ff58cf987cf11a977d92882610cf60a574078b0c9",
+      "web/modules/app-editor-diagnostics.js": "sha256:ee70ccaa8c4f066d3853fb96b58ab8a920b3300277ec7f8c6a1cc155aac3b071",
+      "web/modules/app-editor-draft.js": "sha256:df1634a910b8b231b7ed44067c41138c23bbd2bbb7936fefb5cc9d977a147316",
+      "web/modules/app-editor-events.js": "sha256:573d7f7ab5c47e4adba448329a0aa5b9439215838031cd6f294d65b0d88dd901",
+      "web/modules/app-editor-feedback.js": "sha256:ec8c85301e7901c3506c10b3a51e89be68b3e163072c314b4f0010ec09f9ca7b",
+      "web/modules/app-editor-history.js": "sha256:f6df5496924d4057ec3cf1335cc5b1ca3b7601382fb3a67aaf0b0b878d00b2ae",
+      "web/modules/app-editor-input.js": "sha256:325bc96fa281b453975cb4bc658388a606dc7ccf6a2b4c933c15c27087d04a26",
+      "web/modules/app-editor-labels.js": "sha256:1dfc754d1e1d1338d4223b141cc7ab9282a3e6272a6b9e86d9baaefcf5f748ea",
+      "web/modules/app-editor-mode.js": "sha256:82afa408285c7915f9552f0d666e2a1ff63a75c94f94c3d27c726a3b4784a01d",
+      "web/modules/app-editor-navigation.js": "sha256:fb5a6acbc891abe3c821f0ff4d4067973bd4fca97c71921b9777b23e61f46249",
+      "web/modules/app-editor-save-feedback.js": "sha256:62027dfd1afeee02ef28d18ecfde276ef5c9cb9aff5bf0fbd2248eca03faf2e6",
+      "web/modules/app-editor-scene.js": "sha256:2998b2f5bb6a76f22ea3aeb272103905af9314653b7b0a11e4f0d2c1759593d6",
+      "web/modules/app-editor-shortcuts.js": "sha256:893c9069ad3eb018c61dd7b3059ff0439c7685d47e885e7c3768e9d90a271490",
+      "web/modules/app-editor-source-tools.js": "sha256:6408638e1d36ee3264f9501b4cda767050aa7feb70c17e9972f814ba74fbe1d8",
+      "web/modules/app-editor-source.js": "sha256:86936378fee26064b20c44e059def350d406d7adde3f7fcbcfdcb3c6e501cd29",
+      "web/modules/app-editor-view.js": "sha256:5955f7c266f19fa0e88ab60853bab1726edb106a3b30a28c20470e71e361291a",
+      "web/modules/app-field-editor.js": "sha256:d3f28961611d9ae08b430b41fd68ae4e9fe92d48144426cd8b2edbcedcc0e849",
+      "web/modules/app-film-episode.js": "sha256:75e734f39a40ee9b77deaa618edddd03112294233c0497debd33cf9260cf5437",
+      "web/modules/app-helpers.js": "sha256:1c9e680e73024ed1ce0b46ebf0e053dc3ee1dccd7f07b2cb06ff3949278bcfba",
+      "web/modules/app-index-load.js": "sha256:3cdc7a38f2baf91d23f3c1c2b8b609353945390f908081270cda7f6d0ea9f8af",
+      "web/modules/app-keyboard.js": "sha256:1df6c3835ecf79315863da963e5b673dacd4be964e9adde3e448154837e89693",
+      "web/modules/app-native-text.js": "sha256:04f52aacc8b1811b19de13b657eb168f3a88c3865f8a885929a7ea6b78f98c14",
+      "web/modules/app-render.js": "sha256:9fb6a3244a28ae18932d05d887a1d61eb156d6b6775ac3d8ffe0a23c31ddb8b5",
+      "web/modules/app-request-labels.js": "sha256:1c85c6b0e47f9c11ccaae4ae12145098eb58f486691092722babe5f9111956fd",
+      "web/modules/app-runtime.js": "sha256:487ecf41ca9378ed6f8177de7b529645f9d12d3ecf72bff8aa166f06a5a9cc32",
+      "web/modules/app-scene-animation-source.js": "sha256:4db6bee2f660422240bb6833449ad0e00b54c99a1c79b42636f87c2e61233c06",
+      "web/modules/app-scene-audio-media.js": "sha256:6648b6145a0fc9f2470e96f59283856448557ea87e36a8b3e53df1c893e25c88",
+      "web/modules/app-scene-audio-source.js": "sha256:6510dd042290e942ff86a3b7fe4c7c0df9b7683f11e98e47b3c6c9b8bc7257af",
+      "web/modules/app-scene-inspection.js": "sha256:439fdb6d7854ae404a4cddb116cd7d1ea0e870678973145c2cb6fec2e028026c",
+      "web/modules/app-scene-physics2d-source.js": "sha256:d5ebde8d42763b664321083f80bdf9cd7665967aa385f4a3d0583f8be2b67213",
+      "web/modules/app-scene-script-return-host.js": "sha256:701d1f9958a12b53d005451377f08af19ea27d6866609d1e917154e34473a0cb",
+      "web/modules/app-scene-source-tools.js": "sha256:2b9a0235574a1f4b3ed1c359666f80494d863f9cd2646012ba5778a51e80c00d",
+      "web/modules/app-script-usage-source.js": "sha256:9846c4734068af0643789ff446af1374783f6fcfcbb999c8be77aaed15128203",
+      "web/modules/app-services.js": "sha256:cbfabb927bd92e31f951d90df302a6e5aedd7a1cb86916c56e527ca44b6fe188",
+      "web/modules/app-source-diagnostic.js": "sha256:cdc4591683d33801f1ef0ccd84c59412d8a2769a954a9db40f772dd5982834f6",
+      "web/modules/app-source-history.js": "sha256:ce46e83c0dc3fbcc03fdee1bae2006926311a61bc650e679ba65705719378fc4",
+      "web/modules/app-source-indentation.js": "sha256:51bcb2a1e7cc0762fbf62cfd872682f505d46db5795aeaf390066d21dce68e89",
+      "web/modules/app-source-position.js": "sha256:230057b2bf7ceee4ab110b27bbe9869ab4bd653e966d8e6877b32e579ee34682",
+      "web/modules/app-source-reveal.js": "sha256:200f2eb2043748fd722c570e90dacbaab03b7b1fa915d8cd80744ecd6c84edde",
+      "web/modules/app-source-search.js": "sha256:22af1f16218d66f6580f7f9ba021fa7811e2013dd00d93fd7deb18ba7481e2f4",
+      "web/modules/app-state.js": "sha256:c7b661789ef3fc817ded8144d9c3886f9dc3bc9b084c22326c4288694269d967",
+      "web/modules/app-structured.js": "sha256:1d47ceb549d536f911ba7ad75c9fb9e27b9ec9ea821930a9dc5d80227fe948f3",
+      "web/modules/app-studio-system.js": "sha256:d69368763474af8e4a4e37839da7e33ab31e636c431e160bf3d1bb26f9f10d70",
+      "web/modules/app-type-templates.js": "sha256:3d9c97c4f68d341d418118e96a69a6f3b31f3eb8fc6a2aa86a0e6ee4b6922e9b",
+      "web/modules/scene-source-tasks.js": "sha256:dbd60721aeb8b794dcd40850e5b442ebc26806617e9f406d25cc94a1b703ede4",
+      "web/styles.css": "sha256:7b4da0f163d28ff24e711ab53cfb947ecf75126b6c318df41d3c18bd372664f2"
+    },
+    "browser": "Chrome/159.0.8154.112",
+    "originalAuthorFiles": 17,
+    "navigationEnter": [
+      {
+        "from": "find",
+        "kept": true,
+        "range": [
+          24,
+          29
+        ]
+      },
+      {
+        "from": "go to",
+        "kept": true,
+        "range": [
+          6,
+          6
+        ]
+      }
+    ],
+    "blankRow": {
+      "before": "﻿# 江边\r天色渐暗。\n\n等船。\r\n",
+      "expected": "﻿# 江边\r天色渐亮。\n\n等船。\r\n",
+      "saved": "﻿# 江边\r天色渐亮。\n\n等船。\r\n"
+    },
+    "sourceSnapshotUnchanged": true,
+    "finishedAt": "2026-12-30T07:14:27.055Z",
+    "ok": true
+  },
+  "editor-creation": {
+    "startedAt": "2026-12-30T07:14:27.334Z",
+    "node": "v24.21.0",
+    "steps": [
+      "New inherited the script type, directory and file extension from the selected document.",
+      "A clean type switch loaded the project Markdown template and replaced the suggested path.",
+      "Redo in the filename after switching types did not restore the previous suggestion or mark a fresh template dirty.",
+      "An invalid path blocked toolbar and keyboard saves. A valid filename restored Save and marked the draft dirty.",
+      "Declining a second type switch preserved the path and field draft. Source showed only the changed value.",
+      "Save appended the template suffix, created one file and one registration and selected its exact revision.",
+      "Editing the filename last retained the source caret. After creation Undo and Redo changed the draft without changing the hidden name or recreating the file.",
+      "The visible and accessible types followed heading and prose edits, a visit to Source and native undo in both blocks.",
+      "After reload, replacing the first block retained the BOM. Paragraph and field edits reached the same source without an implicit write.",
+      "The guarded update preserved the BOM, CRLF endings, whitespace and all other files.",
+      "A field found by value could be restored by pointer and by Tab then Space after its value stopped matching the query.",
+      "An unchanged Source visit preserved a field query, backward selection and native undo and redo without writing.",
+      "Returning from Blocks focused the second field. Undo in that field returned to the saved draft.",
+      "Save revealed two invalid numbers hidden by a filter. Correcting the first kept focus, correcting the second cleared the warning without writing.",
+      "Ctrl+S removed the saved rows from Modified only. Space on the focused filter brought the saved fields back.",
+      "Keyboard save from a switch preserved focus on the visible choice and returned to the filter when the row disappeared.",
+      "Reverting the last filtered switch with the keyboard returned to Modified only without writing.",
+      "Reset of a text or numeric field was one undoable edit. Redo returned to the saved values without another write.",
+      "Source returned focus to the edited selection. Undo and redo restored the selected words and the media reference without saving.",
+      "Block returned focus to the edited selection. Undo and redo restored the selected words and the media reference without saving.",
+      "A number field kept the asset catalogue visible with export available and insertion disabled. No other field was selected.",
+      "Field returned focus to the edited selection. Undo and redo restored the selected words and the media reference without saving.",
+      "The current input, Save and the draft marker remained accessible in each writing mode, including with Find and media preview in Source.",
+      "Switching between types with identical text separated the native history for the template body, title field and multiline boundary keys.",
+      "Keyboard save in a type label kept its caret. Undo then Save restored the label without changing the template text.",
+      "A keyboard save kept the field group selection. Undo and redo changed only the draft. Removing the group and saving restored the original group list.",
+      "Arrow Down and End revealed the full selected type name and matched its label in the form at three sizes.",
+      "Template edits retired stale feedback. Save kept the caret. Undo and redo changed only the draft until the next save restored the original mixed endings.",
+      "Built-in labels and long project type names with a shared prefix fitted the native list at six sizes.",
+      "The template warning, type list, new type, first line, cancel, preview, save and exit stayed reachable across six window sizes.",
+      "An oversized template kept its read warning after preview. Declining replacement kept the label, focus and all files without a save request.",
+      "A mixed JSON file retained its BOM and the CRLF after the new comma through native undo, redo, one explicit save and reopen.",
+      "The picker followed an edited reference type. Title and type could both be reset after visiting Source without another write.",
+      "Two identical media insertions and a separate edit survived three undos, three redos and one save. Reopening confirmed the different endings on identical rows.",
+      "Source, Blocks and Fields ignored save shortcuts during composition, including simulated unmarked keydowns. No provisional text was saved.",
+      "Undo and Redo in both other views left the Source edit intact. Undo back in the original view returned to the file.",
+      "Undo and Redo in both other views left the Block edit intact. Undo back in the original view returned to the file.",
+      "Undo and Redo in both other views left the Field edit intact. Undo back in the original view returned to the file.",
+      "Escape after a missing query released only the old Find hit. Typing preserved the word and a single Undo restored the document.",
+      "Reopening Find from a selection started with the selected text. Undo and Redo could not append a discarded term.",
+      "After new typing in Source, Blocks and Fields, extra Redos kept the new wording. The next Undo still worked.",
+      "A query and a replacement between two edits stayed intact. Each Undo or Redo in Source moved exactly one document edit.",
+      "After filtering the directory, Source, Blocks and Fields each kept focus and undid the draft. Search and field filters were still editable.",
+      "Typing across a delayed Fields response kept both characters in the directory filter and did not replace the old field selection.",
+      "Identical words in different fields kept their own meaning after a block edit. Returning to a duplicate field name focused the filter instead of either value.",
+      "Undo stayed out of hidden controls. Find, Go to line and the field filter kept their own text edits without taking an Undo from the body.",
+      "Typing through the final newline kept the first line, repeated breaks and a composition commit on two native Undo and Redo cycles.",
+      "After clearing and typing, repeated words kept their intermediate edit. A new decision retired the abandoned Redo without writing the file.",
+      "Two keyboard cycles retained the earlier preface, the committed composition and the following line as separate steps. No preview or Redo saved it.",
+      "One save followed by Undo, Redo and a full page reload reopened both lines with CRLF and the exact saved revision.",
+      "Alternating text edits kept their order across two rows. Filtering hid the next Redo without writing into it or skipping ahead.",
+      "Both edited rows survived one explicit save and reload with the original JSON spacing and CRLF.",
+      "source showed the caret after the image preview narrowed the text on insertion and redo.",
+      "source kept a backward selection visible across the drawer breakpoint. Replacement and undo used the same draft.",
+      "field showed the caret after the image preview narrowed the text on insertion and redo.",
+      "field kept a backward selection visible across the drawer breakpoint. Replacement and undo used the same draft.",
+      "Ctrl+Home showed the first field line below the translated filters with the unsaved marker still visible.",
+      "A preview rewrapped a long block without clipping it or overlapping the next block. Typing after Ctrl+End stayed in view.",
+      "Scrolling back to read survived resize. Moving the caret resumed following the last paragraph.",
+      "The backward selection in a 79-line block returned to its active row. Editing there and at the start kept both rows reachable without a save.",
+      "A read-only Source visit kept the middle block’s leading and trailing blank lines, selection and keyboard history.",
+      "Visiting Fields from Blocks returned to the same selected character and surrounding blank lines. Undo and redo did not write.",
+      "Saving the seven-line document once retained native block undo and redo. Reopening confirmed every CRLF and the revision.",
+      "After the cover acquired an image, two identically named sections still showed their changes and reset separately.",
+      "One explicit save and reopen kept both original paragraphs, their spaces, BOM, CRLF and the new cover reference.",
+      "The full selected type remained visible in the New document heading, including its distinguishing suffix, at all six sizes in three languages.",
+      "A two-part filename retained its interior space. The blank draft, warning and actions stayed reachable at six sizes in all three languages.",
+      "An existing filename kept its collision warning in Fields and Source. Renaming revealed the missing template again. One rejected request and no retries.",
+      "Declining discard preserved text and name. Undo restored the occupied name first, then cleared the body. Restoring the suggested name allowed a clean exit.",
+      "With the example template temporarily absent, fixing the filename restored the blank-draft warning in all three languages without writing.",
+      "Metrics agreed with the current line and total for an empty file, two terminal breaks and Undo. Both original files remained empty.",
+      "An abandoned edit on an empty document could not be redone on another empty document.",
+      "json syntax errors kept the incomplete text intact through dismissal and correction.",
+      "Keyboard Reset to an empty field preserved a multiline draft with a blank line through two undos and redos.",
+      "Editing the JSON string kept its decoded CRLF, CR and LF.",
+      "json Modified only retained the edited field across modes and Reset restored its original spelling.",
+      "json source undo kept the unsaved draft. Redo restored the full reference in one edit.",
+      "yaml syntax errors kept the incomplete text intact through dismissal and correction.",
+      "Editing the YAML block retained its header comment and following key.",
+      "yaml Modified only retained the edited field across modes and Reset restored its original spelling.",
+      "yaml source undo kept the unsaved draft. Redo restored the full reference in one edit.",
+      "After a real template save with a simulated readback failure, declining both exits kept an empty draft. Undo returned the text without a second write."
+    ],
+    "writes": [
+      {
+        "path": "documents/characters/draft-journey.md",
+        "force": false,
+        "create": true,
+        "documentType": "character",
+        "status": 200
+      },
+      {
+        "path": "docs-standard/documents/characters/draft-journey.md",
+        "expectedVersion": "sha256:764d5d951a720d9f510c586befebbee3a6673f2747d0b7a259f6abcdf324cbab",
+        "force": false,
+        "create": false,
+        "status": 200
+      },
+      {
+        "path": "docs-standard/documents/characters/draft-journey.md",
+        "expectedVersion": "sha256:ce3d1466fc154f3893fee42a44e5d3ee6a7d782bb57b6fb1ced492b6b66cc058",
+        "force": false,
+        "create": false,
+        "status": 200
+      },
+      {
+        "path": "docs-standard/documents/characters/draft-journey.md",
+        "expectedVersion": "sha256:e023f2beb9c8c86a040915a0f56b06586508ba45630537f6b1e23d81d47b6f21",
+        "force": false,
+        "create": false,
+        "status": 200
+      },
+      {
+        "path": "docs-standard/documents/characters/draft-journey.md",
+        "expectedVersion": "sha256:0f6261e6955550ec063ee86270d7e32280922e301dc031e25ea5fa432fb65812",
+        "force": false,
+        "create": false,
+        "status": 200
+      },
+      {
+        "path": "docs-standard/documents/characters/dawn-mixed.json",
+        "expectedVersion": "sha256:4aaf82d2c494cbc0e81b8e36cf06fb6081c5bb258c04fb10e0f8c0ac957c9958",
+        "force": false,
+        "create": false,
+        "status": 200
+      },
+      {
+        "path": "docs-standard/documents/characters/dawn-rows.json",
+        "expectedVersion": "sha256:9eb774d17d7db9d884ef42c22895d1bff74670f615091b061442f2e4042c2436",
+        "force": false,
+        "create": false,
+        "status": 200
+      },
+      {
+        "path": "docs-standard/documents/characters/evening-message.md",
+        "expectedVersion": "sha256:a428b90264505398bcd86ff71f1e18d1c156cbade9d69b3730b2655ef1b6f262",
+        "force": false,
+        "create": false,
+        "status": 200
+      },
+      {
+        "path": "docs-standard/documents/characters/two-lines.json",
+        "expectedVersion": "sha256:539dcebd18fc457357139cb9fb5d88ceb18ca1e7bede512777757cd608582aaf",
+        "force": false,
+        "create": false,
+        "status": 200
+      },
+      {
+        "path": "docs-standard/documents/characters/three-blocks.md",
+        "expectedVersion": "sha256:f3437f35e97228d921509987ff2bda3d611bd1b70ce378409a7abee76aa94a3f",
+        "force": false,
+        "create": false,
+        "status": 200
+      },
+      {
+        "path": "docs-standard/documents/characters/evening-album.md",
+        "expectedVersion": "sha256:4813b5539f0e8c7e4866be0f70cc1bec6dd67c4c21f8491fb07d474b287577da",
+        "force": false,
+        "create": false,
+        "status": 200
+      },
+      {
+        "path": "documents/scripts/checkpoint.txt",
+        "force": false,
+        "create": true,
+        "documentType": "script",
+        "status": 409
+      }
+    ],
+    "projectWrites": 7,
+    "dialogs": [
+      "confirm",
+      "confirm",
+      "confirm",
+      "confirm",
+      "confirm"
+    ],
+    "templates": [
+      "/templates/script.txt",
+      "/templates/character.md",
+      "/templates/types/script/431579f926186cde6e9ac0976e151c0b4cedbcdbf6dc0084a32fccc2a01a8e99.txt",
+      "/templates/types/character/b312c63009b395355c613da4900b57083099af23f7c77eff15e1427f71f174b0.md"
+    ],
+    "fields": [
+      {
+        "sourcePath": "documents/characters/draft-journey.md",
+        "documentType": "character"
+      },
+      {
+        "sourcePath": "documents/characters/draft-journey.md",
+        "documentType": "character"
+      },
+      {
+        "sourcePath": "documents/characters/draft-journey.md",
+        "documentType": "character"
+      },
+      {
+        "sourcePath": "documents/characters/draft-journey.md",
+        "documentType": "character"
+      },
+      {
+        "sourcePath": "documents/characters/draft-journey.md",
+        "documentType": "character"
+      },
+      {
+        "sourcePath": "documents/characters/draft-journey.md",
+        "documentType": "character"
+      },
+      {
+        "sourcePath": "documents/characters/dawn-mixed.json",
+        "documentType": "character"
+      },
+      {
+        "sourcePath": "documents/characters/dawn-mixed.json",
+        "documentType": "character"
+      },
+      {
+        "sourcePath": "documents/characters/three-blocks.md",
+        "documentType": "character"
+      },
+      {
+        "sourcePath": "documents/characters/three-blocks.md",
+        "documentType": "character"
+      },
+      {
+        "sourcePath": "documents/characters/three-blocks.md",
+        "documentType": "character"
+      },
+      {
+        "sourcePath": "documents/characters/three-blocks.md",
+        "documentType": "character"
+      },
+      {
+        "sourcePath": "documents/characters/three-blocks.md",
+        "documentType": "character"
+      },
+      {
+        "sourcePath": "documents/characters/three-blocks.md",
+        "documentType": "character"
+      },
+      {
+        "sourcePath": "documents/characters/three-blocks.md",
+        "documentType": "character"
+      },
+      {
+        "sourcePath": "documents/characters/three-blocks.md",
+        "documentType": "character"
+      },
+      {
+        "sourcePath": "documents/characters/three-blocks.md",
+        "documentType": "character"
+      },
+      {
+        "sourcePath": "documents/characters/three-blocks.md",
+        "documentType": "character"
+      },
+      {
+        "sourcePath": "documents/characters/three-blocks.md",
+        "documentType": "character"
+      },
+      {
+        "sourcePath": "documents/characters/three-blocks.md",
+        "documentType": "character"
+      },
+      {
+        "sourcePath": "documents/characters/three-blocks.md",
+        "documentType": "character"
+      },
+      {
+        "sourcePath": "documents/characters/three-blocks.md",
+        "documentType": "character"
+      },
+      {
+        "sourcePath": "documents/characters/three-blocks.md",
+        "documentType": "character"
+      },
+      {
+        "sourcePath": "documents/characters/three-blocks.md",
+        "documentType": "character"
+      },
+      {
+        "sourcePath": "documents/characters/two-lines.json",
+        "documentType": "character"
+      },
+      {
+        "sourcePath": "documents/characters/two-lines.json",
+        "documentType": "character"
+      },
+      {
+        "sourcePath": "documents/characters/three-blocks.md",
+        "documentType": "character"
+      },
+      {
+        "sourcePath": "documents/characters/three-blocks.md",
+        "documentType": "character"
+      },
+      {
+        "sourcePath": "documents/characters/evening-album.md",
+        "documentType": "character"
+      },
+      {
+        "sourcePath": "documents/characters/evening-album.md",
+        "documentType": "character"
+      },
+      {
+        "sourcePath": "documents/scripts/checkpoint.txt",
+        "documentType": "script"
+      },
+      {
+        "sourcePath": "documents/characters/draft-journey-notes.json",
+        "documentType": "character"
+      },
+      {
+        "sourcePath": "documents/characters/draft-journey-notes.json",
+        "documentType": "character"
+      },
+      {
+        "sourcePath": "documents/characters/draft-journey-notes.json",
+        "documentType": "character"
+      },
+      {
+        "sourcePath": "documents/characters/draft-journey-notes.yaml",
+        "documentType": "character"
+      },
+      {
+        "sourcePath": "documents/characters/draft-journey-notes.yaml",
+        "documentType": "character"
+      },
+      {
+        "sourcePath": "documents/characters/draft-journey-notes.yaml",
+        "documentType": "character"
+      }
+    ],
+    "errors": [],
+    "sources": {
+      "engine/assistant-models.mjs": "sha256:1e3e9400cfc3bda895bd6ead0c4eddfbc91542131eaa72d256bddb4dc4cba166",
+      "engine/document-contract.mjs": "sha256:53cabbf6d51966a07934cdb7154e5c27b39e1653483661f994f43f797e8a5d48",
+      "engine/document-presentation.mjs": "sha256:1f0ca68e3306f4d86640b61d376a48b43a2d027fc26a43dee3fdd93f7cf61508",
+      "engine/editor-control-context.mjs": "sha256:72ceafda7a7127cdc97a5f96d54554707edd5a146b04d72035633dfedebf67eb",
+      "engine/editor-creation-paths.mjs": "sha256:fb4c4b7599cf3130f629998cf3533cf0f939654cc490ea5c1fb08b7334a5fa06",
+      "engine/editor-creation.mjs": "sha256:af8ca15e46ce2cd485108cddd35de52e383f9dac309e586375da6813ec1f89cc",
+      "engine/editor-diagnostics.mjs": "sha256:a44ebd5318017ebbd11ff6e88b9f8bb3cd41b5887f5dbd2d2c4a153fe3638870",
+      "engine/editor-input-map.mjs": "sha256:10a58ec7765966e68f2f08d3e82b7eacb3f135f835c70fc9df2dd8ff323e1c3e",
+      "engine/editor-input.mjs": "sha256:15ad5e3477b33a0246ae4b6c610beed82592a451b2be420cdc7b2b41e283f7b3",
+      "engine/editor-lifecycle.mjs": "sha256:d7f468ca3b77c7ea67aa04cf6eaf0685febc4034eaca08cd4bfb91dd2d572ead",
+      "engine/editor-mode.mjs": "sha256:7d691268c027e320010ad134ae6582f31eed7d0af2ca523abbde54283148dd24",
+      "engine/editor-module-ports.mjs": "sha256:4254ddce850c39ea036011a372fa2cc8c6eb453a357631b11ef2d80c434ce6c2",
+      "engine/editor-navigation-session.mjs": "sha256:7f1d679f09e746d1690d1d841537abd60e2238f604de0362177cd2666d85b6a9",
+      "engine/editor-navigation.mjs": "sha256:a7499ba4d212422e1466acb64a116ac42e495fff106f8b9e6b723d9c07ffc96b",
+      "engine/editor-preview.mjs": "sha256:ada358cbda4ccc1d1dd9eeab750443dba8794a24d678748f39cc91ba68c01498",
+      "engine/editor-reads.mjs": "sha256:d34c6c3321ab516e4c40a060a0b0ec6b466bb2ec694a554144cc349a0a9ab719",
+      "engine/editor-repair-apply.mjs": "sha256:d9edd9e7353c8dcdf63ec0229ec2d0b87c3601d05ff78782e7b3427ad0179721",
+      "engine/editor-request-errors.mjs": "sha256:b56eb4d363fcdfefb4bbecdef892201bb5acd51b6b62505aba1cf2f8abaa04d5",
+      "engine/editor-save.mjs": "sha256:20f33eeff6e999d683d68a9978f5bfe47434ab926c4a77ac31dadc42842965eb",
+      "engine/editor-scene-creation.mjs": "sha256:e1131f7518a581cfb11666169e1b575100c6cae779569403dfe117464f6bb78b",
+      "engine/editor-scene-navigation.mjs": "sha256:06ad3d943f232003815f5fb7b72447701465093fb64b88b71211f26af9a93913",
+      "engine/editor-scene-operations.mjs": "sha256:05a6170730be1558db1dd0935a53cb169a89b9608a82549b53a73a917d6890fa",
+      "engine/editor-scene-script.mjs": "sha256:d9978c747c6106bab2fb3f61f2a316bc70dcd1c1863450eac140206471f4ee11",
+      "engine/editor-scene-source.mjs": "sha256:86fc1f40c3df50738594839e8b453c9446554249beac059e68714c40e1375d47",
+      "engine/editor-session.mjs": "sha256:7fd5f86bbb35bb0ed087104185850be7b5d943af958e630223c9437a63db78b7",
+      "engine/editor-source-cache.mjs": "sha256:bff8db82edb45d8bbcc96dbb4d187248a830575134c07169c6820e1517dcb5d2",
+      "engine/editor-source-ports.mjs": "sha256:3d1b118664698f65d23cb323ebe1418d2119a37ef1100a65befa4dfd05d7346a",
+      "engine/editor-source.mjs": "sha256:0d662f6d3c8bc82cb97db8d637e19573df9e6fe1b82b4673684e81081842b49b",
+      "engine/editor-templates.mjs": "sha256:a088ad478767227226443f997e0e8b8becad204861a0cb3544ab611d23af1766",
+      "engine/editor-view.mjs": "sha256:802047773bd4d213a63e587834299b14140c6aaa2184fee607085e015b042997",
+      "engine/editor-workspace.mjs": "sha256:23fa32a901484cb11bec0a6ba2872add95c6ed4062cbaf20ce87d22bff1a7507",
+      "engine/field-changes.mjs": "sha256:71a7233bde0a712b6e5a7e0ed5e67f1bf1c11ca771d541a901794349159bd3d9",
+      "engine/fields.mjs": "sha256:8e7d4e7bdeff7d32516bcdc5a7edf6eb9ed7e61ad6adc12e2f2331478bc595f2",
+      "engine/leselang-control.mjs": "sha256:8d6c11da2c9e95c84881f916a384aa2c72c890fe71376cc0ffe6db23d6a4c036",
+      "engine/leselang-progress-control.mjs": "sha256:ed4c7e03f5cae99cc9b4b603140187144dbd8a2e72c704097a1da69ef2100b7b",
+      "engine/media-format.mjs": "sha256:74eecd0131bd9ca5b167bdf373eb183712287241d27b8dfe8b9cda0d8ed415d2",
+      "engine/media-insertion.mjs": "sha256:40426262aaa62a43caa5c6f771a6b16de5c80aeb2c543351f1288d01388d6d04",
+      "engine/project-build-contract.mjs": "sha256:dc6935b2a24c5a1b365bcc8b29bb7000dcec2ff502045173a10ff85a5a5716c2",
+      "engine/resource-package.mjs": "sha256:fe7eee206331ec6d5dd16c90e76474b1483742e1796921392529b9521db4ac92",
+      "engine/scene-animation-creation-contract.mjs": "sha256:19e2f945e931efae0ae7fae5196666bb8f33cc1aaf8dac407476e73813653a45",
+      "engine/scene-animation-directory.mjs": "sha256:eb91c83d690fbf0076e47a7c9444d793f060e4ee15ecc7d8b340f6dd49ceb82c",
+      "engine/scene-animation-targets.mjs": "sha256:5985b21e2bdc181c663c81d1a538fd6a759409e9cd506e4724ee0bd587ca2cd3",
+      "engine/scene-animation-usage.mjs": "sha256:0eeca76ea7a3b3742ba35609c2bd960f52bb8ef300bc8dbe8bda017b130ec4b6",
+      "engine/scene-audio-creation-contract.mjs": "sha256:c520144e9025982685046d7d7679d2ed7796bd7d57cef840ab3a97903317abf1",
+      "engine/scene-audio-directory.mjs": "sha256:7c41d2c60f1d5cfa6e652a4168f9f33b3271c26c91de5432dfde308bfcfbacff",
+      "engine/scene-audio-usage.mjs": "sha256:68319a354a74e850620d77b12f98db297f6d4ed0feda148b4ec77d53794aad00",
+      "engine/scene-author-document-contract.mjs": "sha256:3fb0867d9624bb3705c475c31cd805e9508f76c8a63afcb5a2eedfea89ed26a6",
+      "engine/scene-behavior-authoring-contract.mjs": "sha256:328e9d5fa29a8257ed333c871d6ac34dbe54f579e13884b359a22c76c9d9cb6b",
+      "engine/scene-behavior-creation-contract.mjs": "sha256:c2ae49d7ba16d33a67af6faea23c44bf42a5108dc86297504e2badb24d4a8d65",
+      "engine/scene-behavior-directory.mjs": "sha256:51ce505e317ee114ec8d7531b63a25842a3ee01eab42dbac85132df4540edce0",
+      "engine/scene-behavior-reference-directory.mjs": "sha256:040ae7f2b03ef11321efc934781ab95c2033ee40b7669262e295bf35b7313faf",
+      "engine/scene-physics2d-creation-contract.mjs": "sha256:06b792d093cc48d47011f49950dbe855cec61a8ecf67d8aed73dff7f4b50a7a9",
+      "engine/scene-physics2d-space.mjs": "sha256:2acb5de0fffcd6b4496dd4e3da092afa7c8355cf1e257edb14646687a5df2bc2",
+      "engine/scene-physics2d-targets.mjs": "sha256:6cbb847621ccc7ff4bce65d68676d54fa487d859feee58408a5f9e2143830534",
+      "engine/script-usage.mjs": "sha256:61f74b8a3aaa06c4b672faa5db88aa36efd930d2d3fb247338a7ce60adfee03e",
+      "engine/source-draft.mjs": "sha256:3b1097b88bc1094caad87d292b3827121959832ec343afa5bcec8df955049042",
+      "engine/source-path.mjs": "sha256:afe1c03b335a6c8d9e3cd3ee8df5519b45541524ff453f8f882ae6144de1c1d2",
+      "engine/source-text.mjs": "sha256:1a7b8aecdb410e3bc7c11fa603cf792aa18d70e0d5fdb9e03e419b869b10f078",
+      "engine/studio-core.mjs": "sha256:f252efb7c3efce9923150214456e4b0d93e84e9d6c07b0305a29e0fa93149bee",
+      "engine/world-command-contract.mjs": "sha256:2df60945ed6dfd07cb75f5a738628aeeb5ac6124d9aa390f1396051f11482571",
+      "examples/scene-behaviors/templates/script.txt": "sha256:fb87d8684a6c23058575d1d0b5032dbfb3f610d6e489024d52fddb1e0dbd2f42",
+      "examples/scene-behaviors/workspace.json": "sha256:1268fec78b604ff9c5e647ef192076263752d8ef3eb45c7f25284ccd03c8aff1",
+      "scripts/adapters/node-world-projection.mjs": "sha256:b10f8b80e3e11592d108c53d8285e6b7340888162ae924ce45792b11c0be8ffd",
+      "scripts/adapters/node-world-snapshot.mjs": "sha256:14fb891bf4e83a2557fe91f5df217ef5810eeba246fa6a972860e65e4a16f938",
+      "scripts/lib/doc-api-contract.mjs": "sha256:fb0333e2d1523f7d3c8eaff8858e895feacd74e61bd6924fa6f1a80910896b1c",
+      "scripts/lib/doc-api-service.mjs": "sha256:9d632b79cd365bc55842ac4b40da8133ad2fbb1556776fde83a8f0d412216528",
+      "scripts/lib/doc-server-routes.mjs": "sha256:8902f7a81bc4f45d752bb1422800a338d349f2c0b857000afa82cd0b536f1fd5",
+      "scripts/lib/editor-inspection-host.mjs": "sha256:20e52c5fa40dab0c064fc47e8b0d1dec8502396a0121c8fe64e5ec68789b7a67",
+      "scripts/lib/film-http-routes.mjs": "sha256:5fdb991dac5f4a77e02252b29643c1ea4d839447b1ace51e736b55af7ef082f2",
+      "scripts/lib/http-files.mjs": "sha256:2dca2081cdfe10d529eea3c554fbfc6ba21c7c0809bfca53e87eabec1d6a6078",
+      "scripts/lib/http-json.mjs": "sha256:49686c639320d6fc8a75422822032bc63e3369e91e2cbcad641d7517606441bd",
+      "scripts/lib/http-response.mjs": "sha256:a509feb69cb1da46ad58ce58a8bf1e11f2059e733701e7d4611a290339726ff1",
+      "scripts/lib/http-route-table.mjs": "sha256:9561c74721f075f11e9298401b0d9b8bb5b622404fc5e426cd50a7eb6d4e11a4",
+      "scripts/lib/leselang-http-routes.mjs": "sha256:207bab2921181e78a2aa408cb62ce474c70cc8d13b25cbb853990a0ae6533526",
+      "scripts/lib/local-editor-request.mjs": "sha256:7d4585cde681bdc31781335821c3c6a4d6000023a704cd31165b37617ee3421d",
+      "scripts/lib/media-assets.mjs": "sha256:a511e04450e434a16cfb7a96140c08f2021b04e358b226f7fa71c04285497602",
+      "scripts/lib/media-insertion.mjs": "sha256:27ffea2efc1564656b003a08e4cd7a3f87ef9c77858cfbea19f3ff8cb5ff42c9",
+      "scripts/lib/project-build-http.mjs": "sha256:46b70902bf295bdfb68f1cf1e6748357a5b74c2551ccbadf6661d45501347676",
+      "scripts/lib/project-service.mjs": "sha256:9dbde992d6030c2bb5b0e108e5bef410e0d1cbb423503616f55a76bbbee12e67",
+      "scripts/lib/scene-editor-http.mjs": "sha256:4b82856dcfd34b5ac186376cafeae1edbe99cc0ae4ff0b5c2076af3c23a938f3",
+      "scripts/lib/scene-inspection-http.mjs": "sha256:64f16c921373d91309b7ce4085f7edfc04a78a68cd8ef944e12c388997d1d6cf",
+      "scripts/lib/studio-world-read-services.mjs": "sha256:333a1f9838587e685cfbd685348bbdaf50e38c1a0352acce0754d74268fe1618",
+      "scripts/lib/world-http-routes.mjs": "sha256:f51987d8acf0df1ca342b0c234b25107d284a6db7c0826277b341e4d56e35bd6",
+      "scripts/lib/world-snapshot-reader.mjs": "sha256:2a1dbcd4c1c75d4140b862f471b8221fb23f14193fb2a0b77e7923894602b61f",
+      "scripts/tests/editor-creation-smoke.mjs": "sha256:ed5e4e0e7cea4fe5802282d53aee54690d35dbe01b4e202c5ccfed3056dd04c0",
+      "scripts/tests/helpers.mjs": "sha256:0badaa27dfb7599388339c493e9917beb1c59328b1e5fa377f77bb6f0b7ea69b",
+      "scripts/tests/helpers/browser-module-inputs.mjs": "sha256:8acd88c8306fe680e4a8ac944e41c69b43693803599f39eded9c677b7aa3294d",
+      "scripts/tests/helpers/build-panel-sources.mjs": "sha256:1ec6f9d79470abbf52ebb9240f24ddbeb0ab00e0a264b7cd3521c263f9aafde0",
+      "scripts/tests/helpers/editor-browser.mjs": "sha256:aadc88d9432b7e1487cc8623b62f6c1310d50fb3e96fb4dfec9b794ab819fe13",
+      "scripts/tests/helpers/editor-creation-history.mjs": "sha256:31db5b47a304e6d78d5f9ac0d5a652ad00aa5ade9bdfcc2d3cb2cb16a66c2bfa",
+      "scripts/tests/helpers/editor-creation-input.mjs": "sha256:4c15dd61b73a19281cba21b945da12e5febbdc94add4df45f6dfe0d6ec42e59c",
+      "scripts/tests/helpers/editor-creation-media.mjs": "sha256:806ba1d653c573334c6ad4d1b59f48509979d92416ce030b9bb42e523d24592f",
+      "scripts/tests/helpers/editor-creation-templates.mjs": "sha256:fe748669332089a062f5d0792a4507c5db9fe6891044acc5247ef076b34f1a96",
+      "scripts/tests/helpers/editor-host-inputs.mjs": "sha256:11a0cd9a95a29e6d4ec19a08b64d233d0029ac3793f5f0775502e0dce8c9771e",
+      "scripts/tests/helpers/module-boundaries.mjs": "sha256:221aa64c45e77cd6a6b3b7674c43162527775b936291e5738341eec006c23e65",
+      "scripts/tests/helpers/source-references.mjs": "sha256:c5084efac3040511133df18e267dd46599f5c4358a88afd88dfe9e0b91b028e7",
+      "scripts/tests/helpers/world-behavior-create-fixture.mjs": "sha256:d456347f7c16d2d60a0d2ee59ea68328a4f7ec65550ea8d31dbb005c3422e033",
+      "scripts/tests/helpers/world-build-browser.mjs": "sha256:5640cb375c49cb39110602a44e5ee4e2b1a6bec2fd3e95c38021152833560881",
+      "web/editor-layout.css": "sha256:b6e1dddd873c55acee6c438655047938c4c917d94e197f9e8597317e5a7eccd5",
+      "web/i18n/diagnostics.js": "sha256:7e36abec6da52886c3bd844b40653323a79b6f045a43a562c965011944423f44",
+      "web/i18n/en.js": "sha256:627b58bfb6e39d4388c7297514fcd84f2cb41af4637ab6b458212c997ccea5f8",
+      "web/i18n/index.js": "sha256:74c86ed56017e915280972d1bceb0e06574b9dadaad73e92b4bb09a3c7017567",
+      "web/i18n/ja.js": "sha256:b62beba88f9c8db24ac7b2ea2f7de4772c9cc0a7bb4ef7cdfc1d985578f8d293",
+      "web/index.html": "sha256:ceb07664e7b1632b7efdd750d68387614d3c37cfe0e6974f275dbd0e93a2a15f",
+      "web/modules/app-animation-state-script-source.js": "sha256:8f991023f59183edf24ad8565c8383fccc78973820b55d060b0da51b9073d62e",
+      "web/modules/app-api-auth.js": "sha256:c479fd6bf3c7fda8d7fd2df9b9f06f3cc92e385afc366f48926823ed0603a0e6",
+      "web/modules/app-behavior-source.js": "sha256:a96a1b1d63898f6de3228d611bb7e72be6e2fbe48a021de7b0284742f64e0863",
+      "web/modules/app-build-repair.js": "sha256:f17b2f06f48b4bb48e7c2f7b8cd488ab0a32019a46b2f8060acc0f7541a90bb7",
+      "web/modules/app-doc-service.js": "sha256:aa98a137dc81265ece9f692ba070972a62bd34e8722c983ece1f97407f79d368",
+      "web/modules/app-document-create.js": "sha256:98aafc6b7c736ab2996a003208c290f6af3496201edcfe12e820d1cf6be41c06",
+      "web/modules/app-document-directory.js": "sha256:3879559d7a5ef0009199a9c1fb863f439945962f9ea2576742fb172f48ee8b50",
+      "web/modules/app-document-list.js": "sha256:ad3648ed650e72c7b37fc196b419bd21d2198fa24eafef7120e7f7660e78957d",
+      "web/modules/app-document-view.js": "sha256:79efe47a4477f12b6834108ff58cf987cf11a977d92882610cf60a574078b0c9",
+      "web/modules/app-editor-diagnostics.js": "sha256:ee70ccaa8c4f066d3853fb96b58ab8a920b3300277ec7f8c6a1cc155aac3b071",
+      "web/modules/app-editor-draft.js": "sha256:df1634a910b8b231b7ed44067c41138c23bbd2bbb7936fefb5cc9d977a147316",
+      "web/modules/app-editor-events.js": "sha256:573d7f7ab5c47e4adba448329a0aa5b9439215838031cd6f294d65b0d88dd901",
+      "web/modules/app-editor-feedback.js": "sha256:ec8c85301e7901c3506c10b3a51e89be68b3e163072c314b4f0010ec09f9ca7b",
+      "web/modules/app-editor-history.js": "sha256:f6df5496924d4057ec3cf1335cc5b1ca3b7601382fb3a67aaf0b0b878d00b2ae",
+      "web/modules/app-editor-input.js": "sha256:325bc96fa281b453975cb4bc658388a606dc7ccf6a2b4c933c15c27087d04a26",
+      "web/modules/app-editor-labels.js": "sha256:1dfc754d1e1d1338d4223b141cc7ab9282a3e6272a6b9e86d9baaefcf5f748ea",
+      "web/modules/app-editor-mode.js": "sha256:82afa408285c7915f9552f0d666e2a1ff63a75c94f94c3d27c726a3b4784a01d",
+      "web/modules/app-editor-navigation.js": "sha256:fb5a6acbc891abe3c821f0ff4d4067973bd4fca97c71921b9777b23e61f46249",
+      "web/modules/app-editor-save-feedback.js": "sha256:62027dfd1afeee02ef28d18ecfde276ef5c9cb9aff5bf0fbd2248eca03faf2e6",
+      "web/modules/app-editor-scene.js": "sha256:2998b2f5bb6a76f22ea3aeb272103905af9314653b7b0a11e4f0d2c1759593d6",
+      "web/modules/app-editor-shortcuts.js": "sha256:893c9069ad3eb018c61dd7b3059ff0439c7685d47e885e7c3768e9d90a271490",
+      "web/modules/app-editor-source-tools.js": "sha256:6408638e1d36ee3264f9501b4cda767050aa7feb70c17e9972f814ba74fbe1d8",
+      "web/modules/app-editor-source.js": "sha256:86936378fee26064b20c44e059def350d406d7adde3f7fcbcfdcb3c6e501cd29",
+      "web/modules/app-editor-view.js": "sha256:5955f7c266f19fa0e88ab60853bab1726edb106a3b30a28c20470e71e361291a",
+      "web/modules/app-field-draft.js": "sha256:8c751778cd8d0d8853bc2348f3c95e17fc8f24034ded818db24f0ad8bce1e3bb",
+      "web/modules/app-field-editor.js": "sha256:d3f28961611d9ae08b430b41fd68ae4e9fe92d48144426cd8b2edbcedcc0e849",
+      "web/modules/app-film-episode.js": "sha256:75e734f39a40ee9b77deaa618edddd03112294233c0497debd33cf9260cf5437",
+      "web/modules/app-helpers.js": "sha256:1c9e680e73024ed1ce0b46ebf0e053dc3ee1dccd7f07b2cb06ff3949278bcfba",
+      "web/modules/app-index-load.js": "sha256:3cdc7a38f2baf91d23f3c1c2b8b609353945390f908081270cda7f6d0ea9f8af",
+      "web/modules/app-keyboard.js": "sha256:1df6c3835ecf79315863da963e5b673dacd4be964e9adde3e448154837e89693",
+      "web/modules/app-media-editor.js": "sha256:0b0e18f1ceca44c8dafd8064d18298766b1b37d33eb5c16e5204623818e0ed3a",
+      "web/modules/app-native-text.js": "sha256:04f52aacc8b1811b19de13b657eb168f3a88c3865f8a885929a7ea6b78f98c14",
+      "web/modules/app-project-settings.js": "sha256:cfcc69066bfca7fed7e5b99ba8420b19b9ea16c1cf83c9381036be08f2d05a88",
+      "web/modules/app-render.js": "sha256:9fb6a3244a28ae18932d05d887a1d61eb156d6b6775ac3d8ffe0a23c31ddb8b5",
+      "web/modules/app-request-labels.js": "sha256:1c85c6b0e47f9c11ccaae4ae12145098eb58f486691092722babe5f9111956fd",
+      "web/modules/app-runtime.js": "sha256:487ecf41ca9378ed6f8177de7b529645f9d12d3ecf72bff8aa166f06a5a9cc32",
+      "web/modules/app-scene-animation-source.js": "sha256:4db6bee2f660422240bb6833449ad0e00b54c99a1c79b42636f87c2e61233c06",
+      "web/modules/app-scene-audio-media.js": "sha256:6648b6145a0fc9f2470e96f59283856448557ea87e36a8b3e53df1c893e25c88",
+      "web/modules/app-scene-audio-source.js": "sha256:6510dd042290e942ff86a3b7fe4c7c0df9b7683f11e98e47b3c6c9b8bc7257af",
+      "web/modules/app-scene-inspection.js": "sha256:439fdb6d7854ae404a4cddb116cd7d1ea0e870678973145c2cb6fec2e028026c",
+      "web/modules/app-scene-physics2d-source.js": "sha256:d5ebde8d42763b664321083f80bdf9cd7665967aa385f4a3d0583f8be2b67213",
+      "web/modules/app-scene-script-return-host.js": "sha256:701d1f9958a12b53d005451377f08af19ea27d6866609d1e917154e34473a0cb",
+      "web/modules/app-scene-source-tools.js": "sha256:2b9a0235574a1f4b3ed1c359666f80494d863f9cd2646012ba5778a51e80c00d",
+      "web/modules/app-script-usage-source.js": "sha256:9846c4734068af0643789ff446af1374783f6fcfcbb999c8be77aaed15128203",
+      "web/modules/app-services.js": "sha256:cbfabb927bd92e31f951d90df302a6e5aedd7a1cb86916c56e527ca44b6fe188",
+      "web/modules/app-source-diagnostic.js": "sha256:cdc4591683d33801f1ef0ccd84c59412d8a2769a954a9db40f772dd5982834f6",
+      "web/modules/app-source-history.js": "sha256:ce46e83c0dc3fbcc03fdee1bae2006926311a61bc650e679ba65705719378fc4",
+      "web/modules/app-source-indentation.js": "sha256:51bcb2a1e7cc0762fbf62cfd872682f505d46db5795aeaf390066d21dce68e89",
+      "web/modules/app-source-position.js": "sha256:230057b2bf7ceee4ab110b27bbe9869ab4bd653e966d8e6877b32e579ee34682",
+      "web/modules/app-source-reveal.js": "sha256:200f2eb2043748fd722c570e90dacbaab03b7b1fa915d8cd80744ecd6c84edde",
+      "web/modules/app-source-search.js": "sha256:22af1f16218d66f6580f7f9ba021fa7811e2013dd00d93fd7deb18ba7481e2f4",
+      "web/modules/app-state.js": "sha256:c7b661789ef3fc817ded8144d9c3886f9dc3bc9b084c22326c4288694269d967",
+      "web/modules/app-structured.js": "sha256:1d47ceb549d536f911ba7ad75c9fb9e27b9ec9ea821930a9dc5d80227fe948f3",
+      "web/modules/app-studio-system.js": "sha256:d69368763474af8e4a4e37839da7e33ab31e636c431e160bf3d1bb26f9f10d70",
+      "web/modules/app-type-templates.js": "sha256:3d9c97c4f68d341d418118e96a69a6f3b31f3eb8fc6a2aa86a0e6ee4b6922e9b",
+      "web/modules/scene-source-tasks.js": "sha256:dbd60721aeb8b794dcd40850e5b442ebc26806617e9f406d25cc94a1b703ede4",
+      "web/source-indentation.css": "sha256:ca24d4adc974587d3204dc10ffe7d7dc0a9c7da6914916998cabcb8539de6f94",
+      "web/source-position.css": "sha256:ae0327cf02712f42bb1c95ee1ecc04e2788b3288cf098a01134b31f274ce01a0",
+      "web/source-search.css": "sha256:23bf315ff971e0a21caa3ba677123c93f371becaf2167a9605b5c54048bfa615",
+      "web/styles.css": "sha256:7b4da0f163d28ff24e711ab53cfb947ecf75126b6c318df41d3c18bd372664f2"
+    },
+    "browser": "Chrome/159.0.8154.112",
+    "mediaViewports": [
+      {
+        "mode": "Source",
+        "width": 1280,
+        "height": 720,
+        "lines": 5,
+        "fieldOverflow": 0,
+        "query": true,
+        "asset": true,
+        "save": true,
+        "dirty": true,
+        "text": true,
+        "surfaceOverflow": 0,
+        "clipped": false,
+        "ok": true
+      },
+      {
+        "mode": "Source",
+        "width": 1280,
+        "height": 420,
+        "lines": 4,
+        "fieldOverflow": 0,
+        "query": true,
+        "asset": true,
+        "save": true,
+        "dirty": true,
+        "text": true,
+        "surfaceOverflow": 0,
+        "clipped": false,
+        "ok": true
+      },
+      {
+        "mode": "Source",
+        "width": 1101,
+        "height": 551,
+        "lines": 4,
+        "fieldOverflow": 0,
+        "query": true,
+        "asset": true,
+        "save": true,
+        "dirty": true,
+        "text": true,
+        "surfaceOverflow": 0,
+        "clipped": false,
+        "ok": true
+      },
+      {
+        "mode": "Source",
+        "width": 1101,
+        "height": 480,
+        "lines": 4,
+        "fieldOverflow": 0,
+        "query": true,
+        "asset": true,
+        "save": true,
+        "dirty": true,
+        "text": true,
+        "surfaceOverflow": 0,
+        "clipped": false,
+        "ok": true
+      },
+      {
+        "mode": "Source",
+        "width": 1100,
+        "height": 480,
+        "lines": 5,
+        "fieldOverflow": 0,
+        "query": true,
+        "asset": true,
+        "save": true,
+        "dirty": true,
+        "text": true,
+        "surfaceOverflow": 0,
+        "clipped": false,
+        "ok": true
+      },
+      {
+        "mode": "Source",
+        "width": 768,
+        "height": 500,
+        "lines": 5,
+        "fieldOverflow": 0,
+        "query": true,
+        "asset": true,
+        "save": true,
+        "dirty": true,
+        "text": true,
+        "surfaceOverflow": 0,
+        "clipped": false,
+        "ok": true
+      },
+      {
+        "mode": "Source",
+        "width": 667,
+        "height": 350,
+        "lines": 5,
+        "fieldOverflow": 0,
+        "query": true,
+        "asset": true,
+        "save": true,
+        "dirty": true,
+        "text": true,
+        "surfaceOverflow": 0,
+        "clipped": false,
+        "ok": true
+      },
+      {
+        "mode": "Source",
+        "width": 360,
+        "height": 640,
+        "lines": 5,
+        "fieldOverflow": 0,
+        "query": true,
+        "asset": true,
+        "save": true,
+        "dirty": true,
+        "text": true,
+        "surfaceOverflow": 0,
+        "clipped": false,
+        "ok": true
+      },
+      {
+        "mode": "Source",
+        "width": 320,
+        "height": 480,
+        "lines": 5,
+        "fieldOverflow": 0,
+        "query": true,
+        "asset": true,
+        "save": true,
+        "dirty": true,
+        "text": true,
+        "surfaceOverflow": 0,
+        "clipped": false,
+        "ok": true
+      },
+      {
+        "mode": "Block",
+        "width": 1280,
+        "height": 720,
+        "lines": 5,
+        "fieldOverflow": 0,
+        "query": true,
+        "asset": true,
+        "save": true,
+        "dirty": true,
+        "text": true,
+        "surfaceOverflow": 0,
+        "clipped": false,
+        "ok": true
+      },
+      {
+        "mode": "Block",
+        "width": 1280,
+        "height": 420,
+        "lines": 5,
+        "fieldOverflow": 0,
+        "query": true,
+        "asset": true,
+        "save": true,
+        "dirty": true,
+        "text": true,
+        "surfaceOverflow": 0,
+        "clipped": false,
+        "ok": true
+      },
+      {
+        "mode": "Block",
+        "width": 1101,
+        "height": 551,
+        "lines": 6,
+        "fieldOverflow": 0,
+        "query": true,
+        "asset": true,
+        "save": true,
+        "dirty": true,
+        "text": true,
+        "surfaceOverflow": 0,
+        "clipped": false,
+        "ok": true
+      },
+      {
+        "mode": "Block",
+        "width": 1101,
+        "height": 480,
+        "lines": 6,
+        "fieldOverflow": 0,
+        "query": true,
+        "asset": true,
+        "save": true,
+        "dirty": true,
+        "text": true,
+        "surfaceOverflow": 0,
+        "clipped": false,
+        "ok": true
+      },
+      {
+        "mode": "Block",
+        "width": 1100,
+        "height": 480,
+        "lines": 5,
+        "fieldOverflow": 0,
+        "query": true,
+        "asset": true,
+        "save": true,
+        "dirty": true,
+        "text": true,
+        "surfaceOverflow": 0,
+        "clipped": false,
+        "ok": true
+      },
+      {
+        "mode": "Block",
+        "width": 768,
+        "height": 500,
+        "lines": 6,
+        "fieldOverflow": 0,
+        "query": true,
+        "asset": true,
+        "save": true,
+        "dirty": true,
+        "text": true,
+        "surfaceOverflow": 0,
+        "clipped": false,
+        "ok": true
+      },
+      {
+        "mode": "Block",
+        "width": 667,
+        "height": 350,
+        "lines": 5,
+        "fieldOverflow": 0,
+        "query": true,
+        "asset": true,
+        "save": true,
+        "dirty": true,
+        "text": true,
+        "surfaceOverflow": 0,
+        "clipped": false,
+        "ok": true
+      },
+      {
+        "mode": "Block",
+        "width": 360,
+        "height": 640,
+        "lines": 6,
+        "fieldOverflow": 0,
+        "query": true,
+        "asset": true,
+        "save": true,
+        "dirty": true,
+        "text": true,
+        "surfaceOverflow": 0,
+        "clipped": false,
+        "ok": true
+      },
+      {
+        "mode": "Block",
+        "width": 320,
+        "height": 480,
+        "lines": 6,
+        "fieldOverflow": 0,
+        "query": true,
+        "asset": true,
+        "save": true,
+        "dirty": true,
+        "text": true,
+        "surfaceOverflow": 0,
+        "clipped": false,
+        "ok": true
+      },
+      {
+        "mode": "Field",
+        "width": 1280,
+        "height": 720,
+        "lines": 2,
+        "fieldOverflow": 0,
+        "query": true,
+        "asset": true,
+        "save": true,
+        "dirty": true,
+        "text": true,
+        "surfaceOverflow": 0,
+        "clipped": false,
+        "ok": true
+      },
+      {
+        "mode": "Field",
+        "width": 1280,
+        "height": 420,
+        "lines": 2,
+        "fieldOverflow": 0,
+        "query": true,
+        "asset": true,
+        "save": true,
+        "dirty": true,
+        "text": true,
+        "surfaceOverflow": 0,
+        "clipped": false,
+        "ok": true
+      },
+      {
+        "mode": "Field",
+        "width": 1101,
+        "height": 551,
+        "lines": 2,
+        "fieldOverflow": 0,
+        "query": true,
+        "asset": true,
+        "save": true,
+        "dirty": true,
+        "text": true,
+        "surfaceOverflow": 0,
+        "clipped": false,
+        "ok": true
+      },
+      {
+        "mode": "Field",
+        "width": 1101,
+        "height": 480,
+        "lines": 2,
+        "fieldOverflow": 0,
+        "query": true,
+        "asset": true,
+        "save": true,
+        "dirty": true,
+        "text": true,
+        "surfaceOverflow": 0,
+        "clipped": false,
+        "ok": true
+      },
+      {
+        "mode": "Field",
+        "width": 1100,
+        "height": 480,
+        "lines": 0,
+        "fieldOverflow": 0,
+        "query": true,
+        "asset": true,
+        "save": true,
+        "dirty": true,
+        "text": true,
+        "surfaceOverflow": 0,
+        "clipped": false,
+        "ok": true
+      },
+      {
+        "mode": "Field",
+        "width": 768,
+        "height": 500,
+        "lines": 2,
+        "fieldOverflow": 0,
+        "query": true,
+        "asset": true,
+        "save": true,
+        "dirty": true,
+        "text": true,
+        "surfaceOverflow": 0,
+        "clipped": false,
+        "ok": true
+      },
+      {
+        "mode": "Field",
+        "width": 667,
+        "height": 350,
+        "lines": 0,
+        "fieldOverflow": 0,
+        "query": true,
+        "asset": true,
+        "save": true,
+        "dirty": true,
+        "text": true,
+        "surfaceOverflow": 0,
+        "clipped": false,
+        "ok": true
+      },
+      {
+        "mode": "Field",
+        "width": 360,
+        "height": 640,
+        "lines": 2,
+        "fieldOverflow": 0,
+        "query": true,
+        "asset": true,
+        "save": true,
+        "dirty": true,
+        "text": true,
+        "surfaceOverflow": 0,
+        "clipped": false,
+        "ok": true
+      },
+      {
+        "mode": "Field",
+        "width": 320,
+        "height": 480,
+        "lines": 4,
+        "fieldOverflow": 0,
+        "query": true,
+        "asset": true,
+        "save": true,
+        "dirty": true,
+        "text": true,
+        "surfaceOverflow": 0,
+        "clipped": false,
+        "ok": true
+      }
+    ],
+    "labelPosition": {
+      "before": {
+        "y": 424.1875,
+        "top": 174,
+        "visible": true
+      },
+      "after": {
+        "y": 423.984375,
+        "top": 195,
+        "visible": true
+      }
+    },
+    "typeSelections": [
+      {
+        "width": 960,
+        "action": "ArrowDown",
+        "id": "scene",
+        "label": "同一段旅程的章节记录 · 雨中车站",
+        "field": "同一段旅程的章节记录 · 雨中车站",
+        "focused": true,
+        "visible": true
+      },
+      {
+        "width": 960,
+        "action": "End",
+        "id": "script",
+        "label": "同一段旅程的章节记录 · 归来的信 / NotesForAllTheEveningChapters",
+        "field": "同一段旅程的章节记录 · 归来的信 / NotesForAllTheEveningChapters",
+        "focused": true,
+        "visible": true
+      },
+      {
+        "width": 320,
+        "action": "ArrowDown",
+        "id": "scene",
+        "label": "同一段旅程的章节记录 · 雨中车站",
+        "field": "同一段旅程的章节记录 · 雨中车站",
+        "focused": true,
+        "visible": true
+      },
+      {
+        "width": 320,
+        "action": "End",
+        "id": "script",
+        "label": "同一段旅程的章节记录 · 归来的信 / NotesForAllTheEveningChapters",
+        "field": "同一段旅程的章节记录 · 归来的信 / NotesForAllTheEveningChapters",
+        "focused": true,
+        "visible": true
+      },
+      {
+        "width": 1100,
+        "action": "ArrowDown",
+        "id": "scene",
+        "label": "同一段旅程的章节记录 · 雨中车站",
+        "field": "同一段旅程的章节记录 · 雨中车站",
+        "focused": true,
+        "visible": true
+      },
+      {
+        "width": 1100,
+        "action": "End",
+        "id": "script",
+        "label": "同一段旅程的章节记录 · 归来的信 / NotesForAllTheEveningChapters",
+        "field": "同一段旅程的章节记录 · 归来的信 / NotesForAllTheEveningChapters",
+        "focused": true,
+        "visible": true
+      }
+    ],
+    "templateViewports": [
+      {
+        "width": 1100,
+        "height": 540,
+        "hidden": [],
+        "listHeight": 126,
+        "body": 248,
+        "horizontal": 0,
+        "clipped": false
+      },
+      {
+        "width": 960,
+        "height": 380,
+        "hidden": [],
+        "listHeight": 126,
+        "body": 1628,
+        "horizontal": 0,
+        "clipped": false
+      },
+      {
+        "width": 667,
+        "height": 350,
+        "hidden": [],
+        "listHeight": 118,
+        "body": 2170,
+        "horizontal": 0,
+        "clipped": false
+      },
+      {
+        "width": 360,
+        "height": 640,
+        "hidden": [],
+        "listHeight": 118,
+        "body": 2274,
+        "horizontal": 0,
+        "clipped": false
+      },
+      {
+        "width": 320,
+        "height": 480,
+        "hidden": [],
+        "listHeight": 118,
+        "body": 2315,
+        "horizontal": 0,
+        "clipped": false
+      },
+      {
+        "width": 340,
+        "height": 220,
+        "hidden": [],
+        "listHeight": 118,
+        "body": 2295,
+        "horizontal": 0,
+        "clipped": false
+      }
+    ],
+    "templateNames": [
+      {
+        "width": 1100,
+        "labels": [
+          {
+            "text": "角色 / Actor",
+            "width": 183,
+            "height": 30,
+            "overflow": 0
+          },
+          {
+            "text": "同一段旅程的章节记录 · 雨中车站",
+            "width": 183,
+            "height": 54,
+            "overflow": 0
+          },
+          {
+            "text": "行为绑定 / Behavior",
+            "width": 183,
+            "height": 30,
+            "overflow": 0
+          },
+          {
+            "text": "同一段旅程的章节记录 · 归来的信 / NotesForAllTheEveningChapters",
+            "width": 183,
+            "height": 90,
+            "overflow": 0
+          }
+        ]
+      },
+      {
+        "width": 960,
+        "labels": [
+          {
+            "text": "角色 / Actor",
+            "width": 165,
+            "height": 30,
+            "overflow": 0
+          },
+          {
+            "text": "同一段旅程的章节记录 · 雨中车站",
+            "width": 165,
+            "height": 54,
+            "overflow": 0
+          },
+          {
+            "text": "行为绑定 / Behavior",
+            "width": 165,
+            "height": 30,
+            "overflow": 0
+          },
+          {
+            "text": "同一段旅程的章节记录 · 归来的信 / NotesForAllTheEveningChapters",
+            "width": 165,
+            "height": 90,
+            "overflow": 0
+          }
+        ]
+      },
+      {
+        "width": 667,
+        "labels": [
+          {
+            "text": "角色 / Actor",
+            "width": 549,
+            "height": 30,
+            "overflow": 0
+          },
+          {
+            "text": "同一段旅程的章节记录 · 雨中车站",
+            "width": 549,
+            "height": 30,
+            "overflow": 0
+          },
+          {
+            "text": "行为绑定 / Behavior",
+            "width": 549,
+            "height": 30,
+            "overflow": 0
+          },
+          {
+            "text": "同一段旅程的章节记录 · 归来的信 / NotesForAllTheEveningChapters",
+            "width": 549,
+            "height": 30,
+            "overflow": 0
+          }
+        ]
+      },
+      {
+        "width": 360,
+        "labels": [
+          {
+            "text": "角色 / Actor",
+            "width": 242,
+            "height": 30,
+            "overflow": 0
+          },
+          {
+            "text": "同一段旅程的章节记录 · 雨中车站",
+            "width": 242,
+            "height": 54,
+            "overflow": 0
+          },
+          {
+            "text": "行为绑定 / Behavior",
+            "width": 242,
+            "height": 30,
+            "overflow": 0
+          },
+          {
+            "text": "同一段旅程的章节记录 · 归来的信 / NotesForAllTheEveningChapters",
+            "width": 242,
+            "height": 72,
+            "overflow": 0
+          }
+        ]
+      },
+      {
+        "width": 320,
+        "labels": [
+          {
+            "text": "角色 / Actor",
+            "width": 202,
+            "height": 30,
+            "overflow": 0
+          },
+          {
+            "text": "同一段旅程的章节记录 · 雨中车站",
+            "width": 202,
+            "height": 54,
+            "overflow": 0
+          },
+          {
+            "text": "行为绑定 / Behavior",
+            "width": 202,
+            "height": 30,
+            "overflow": 0
+          },
+          {
+            "text": "同一段旅程的章节记录 · 归来的信 / NotesForAllTheEveningChapters",
+            "width": 202,
+            "height": 90,
+            "overflow": 0
+          }
+        ]
+      },
+      {
+        "width": 340,
+        "labels": [
+          {
+            "text": "角色 / Actor",
+            "width": 222,
+            "height": 30,
+            "overflow": 0
+          },
+          {
+            "text": "同一段旅程的章节记录 · 雨中车站",
+            "width": 222,
+            "height": 54,
+            "overflow": 0
+          },
+          {
+            "text": "行为绑定 / Behavior",
+            "width": 222,
+            "height": 30,
+            "overflow": 0
+          },
+          {
+            "text": "同一段旅程的章节记录 · 归来的信 / NotesForAllTheEveningChapters",
+            "width": 222,
+            "height": 90,
+            "overflow": 0
+          }
+        ]
+      }
+    ],
+    "writingViewports": [
+      {
+        "label": "resize-source-390",
+        "active": "docSourceEditor",
+        "selection": [
+          1690,
+          1692,
+          "backward"
+        ],
+        "y": 381.9875000000002,
+        "visible": true,
+        "status": false
+      },
+      {
+        "label": "resize-source-775",
+        "active": "docSourceEditor",
+        "selection": [
+          1690,
+          1692,
+          "backward"
+        ],
+        "y": 474.140625,
+        "visible": true,
+        "status": false
+      },
+      {
+        "label": "resize-source-720",
+        "active": "docSourceEditor",
+        "selection": [
+          1690,
+          1692,
+          "backward"
+        ],
+        "y": 250.98749999999995,
+        "visible": true,
+        "status": false
+      },
+      {
+        "label": "resize-source-976",
+        "active": "docSourceEditor",
+        "selection": [
+          1690,
+          1692,
+          "backward"
+        ],
+        "y": 398.140625,
+        "visible": true,
+        "status": true
+      },
+      {
+        "label": "resize-source-insert",
+        "active": "docSourceEditor",
+        "selection": [
+          1751,
+          1751,
+          "forward"
+        ],
+        "y": 720.140625,
+        "visible": true,
+        "status": true
+      },
+      {
+        "label": "resize-source-redo",
+        "active": "docSourceEditor",
+        "selection": [
+          1751,
+          1751,
+          "forward"
+        ],
+        "y": 720.140625,
+        "visible": true,
+        "status": true
+      },
+      {
+        "label": "resize-field-390",
+        "active": "docFieldValue-0",
+        "selection": [
+          1690,
+          1692,
+          "backward"
+        ],
+        "y": 335.3781250000002,
+        "visible": true,
+        "status": true
+      },
+      {
+        "label": "resize-field-775",
+        "active": "docFieldValue-0",
+        "selection": [
+          1690,
+          1692,
+          "backward"
+        ],
+        "y": 474.0562500000001,
+        "visible": true,
+        "status": true
+      },
+      {
+        "label": "resize-field-720",
+        "active": "docFieldValue-0",
+        "selection": [
+          1690,
+          1692,
+          "backward"
+        ],
+        "y": 223.37812499999995,
+        "visible": true,
+        "status": true
+      },
+      {
+        "label": "resize-field-976",
+        "active": "docFieldValue-0",
+        "selection": [
+          1690,
+          1692,
+          "backward"
+        ],
+        "y": 411.0562500000001,
+        "visible": true,
+        "status": true
+      },
+      {
+        "label": "resize-field-insert",
+        "active": "docFieldValue-0",
+        "selection": [
+          1747,
+          1747,
+          "forward"
+        ],
+        "y": 511.0562500000001,
+        "visible": true,
+        "status": true
+      },
+      {
+        "label": "resize-field-redo",
+        "active": "docFieldValue-0",
+        "selection": [
+          1747,
+          1747,
+          "forward"
+        ],
+        "y": 511.0562500000001,
+        "visible": true,
+        "status": true
+      },
+      {
+        "label": "resize-home-en",
+        "active": "docFieldValue-0",
+        "selection": [
+          0,
+          0,
+          "forward"
+        ],
+        "y": 408.50625,
+        "visible": true,
+        "status": true
+      },
+      {
+        "label": "resize-home-ja",
+        "active": "docFieldValue-0",
+        "selection": [
+          0,
+          0,
+          "forward"
+        ],
+        "y": 409.896875,
+        "visible": true,
+        "status": true
+      },
+      {
+        "label": "resize-home-zh-CN",
+        "active": "docFieldValue-0",
+        "selection": [
+          0,
+          0,
+          "forward"
+        ],
+        "y": 408.50625,
+        "visible": true,
+        "status": true
+      }
+    ],
+    "blockViewports": [
+      {
+        "label": "long-preview",
+        "top": 224.390625,
+        "bottom": 896,
+        "y": 871.515625,
+        "extra": 0,
+        "active": true,
+        "selection": [
+          683,
+          683,
+          "forward"
+        ],
+        "length": 683,
+        "ownsRow": true,
+        "hit": true
+      },
+      {
+        "label": "long-1280",
+        "top": 224.390625,
+        "bottom": 489,
+        "y": 469.515625,
+        "extra": 0,
+        "active": true,
+        "selection": [
+          683,
+          683,
+          "forward"
+        ],
+        "length": 683,
+        "ownsRow": true,
+        "hit": true
+      },
+      {
+        "label": "long-360",
+        "top": 379.1875,
+        "bottom": 571.1875,
+        "y": 550.3875,
+        "extra": 0,
+        "active": true,
+        "selection": [
+          683,
+          683,
+          "forward"
+        ],
+        "length": 683,
+        "ownsRow": true,
+        "hit": true
+      },
+      {
+        "label": "long-792",
+        "top": 267.390625,
+        "bottom": 459.390625,
+        "y": 434.515625,
+        "extra": 0,
+        "active": true,
+        "selection": [
+          683,
+          683,
+          "forward"
+        ],
+        "length": 683,
+        "ownsRow": true,
+        "hit": true
+      },
+      {
+        "label": "long-tail-792",
+        "top": 267.390625,
+        "bottom": 459.390625,
+        "y": 434.515625,
+        "extra": 0,
+        "active": true,
+        "selection": [
+          688,
+          688,
+          "forward"
+        ],
+        "length": 688,
+        "ownsRow": true,
+        "hit": true
+      },
+      {
+        "label": "long-before-reading",
+        "top": 224.390625,
+        "bottom": 799,
+        "y": 774.515625,
+        "extra": 0,
+        "active": true,
+        "selection": [
+          463,
+          463,
+          "forward"
+        ],
+        "length": 463,
+        "ownsRow": true,
+        "hit": true
+      },
+      {
+        "label": "long-after-reading",
+        "top": 267.390625,
+        "bottom": 459.390625,
+        "y": 444.765625,
+        "extra": 0,
+        "active": true,
+        "selection": [
+          462,
+          462,
+          "forward"
+        ],
+        "length": 463,
+        "ownsRow": true,
+        "hit": true
+      },
+      {
+        "label": "long-mid",
+        "top": 258.390625,
+        "bottom": 450.390625,
+        "y": 273.265625,
+        "extra": 0,
+        "active": true,
+        "selection": [
+          182,
+          330,
+          "backward"
+        ],
+        "length": 463,
+        "ownsRow": true,
+        "hit": true
+      },
+      {
+        "label": "long-mid-narrow",
+        "top": 379.1875,
+        "bottom": 583,
+        "y": 457.1875,
+        "extra": 0,
+        "active": true,
+        "selection": [
+          182,
+          330,
+          "backward"
+        ],
+        "length": 463,
+        "ownsRow": true,
+        "hit": true
+      },
+      {
+        "label": "long-type-mid",
+        "top": 379.1875,
+        "bottom": 583,
+        "y": 457.1875,
+        "extra": 0,
+        "active": true,
+        "selection": [
+          183,
+          183,
+          "forward"
+        ],
+        "length": 316,
+        "ownsRow": true,
+        "hit": true
+      },
+      {
+        "label": "long-type-start",
+        "top": 379.1875,
+        "bottom": 583,
+        "y": 393.9875,
+        "extra": 0,
+        "active": true,
+        "selection": [
+          1,
+          1,
+          "forward"
+        ],
+        "length": 317,
+        "ownsRow": true,
+        "hit": true
+      }
+    ],
+    "blankDraftLayouts": [
+      {
+        "language": "en",
+        "width": 320,
+        "height": 480,
+        "covered": [],
+        "lines": 4,
+        "overflow": 0,
+        "label": "同一段旅程的章节记录 · 归来的信 / NotesForAllTheEveningChapters",
+        "labelWidth": 485,
+        "selectWidth": 253,
+        "visibleType": true,
+        "messageOverflow": 0,
+        "dirty": true,
+        "ok": true
+      },
+      {
+        "language": "en",
+        "width": 340,
+        "height": 220,
+        "covered": [],
+        "lines": 4,
+        "overflow": 0,
+        "label": "同一段旅程的章节记录 · 归来的信 / NotesForAllTheEveningChapters",
+        "labelWidth": 485,
+        "selectWidth": 273,
+        "visibleType": true,
+        "messageOverflow": 0,
+        "dirty": true,
+        "ok": true
+      },
+      {
+        "language": "en",
+        "width": 667,
+        "height": 350,
+        "covered": [],
+        "lines": 4,
+        "overflow": 0,
+        "label": "同一段旅程的章节记录 · 归来的信 / NotesForAllTheEveningChapters",
+        "labelWidth": 485,
+        "selectWidth": 600,
+        "visibleType": true,
+        "messageOverflow": 0,
+        "dirty": true,
+        "ok": true
+      },
+      {
+        "language": "en",
+        "width": 768,
+        "height": 500,
+        "covered": [],
+        "lines": 4,
+        "overflow": 0,
+        "label": "同一段旅程的章节记录 · 归来的信 / NotesForAllTheEveningChapters",
+        "labelWidth": 394,
+        "selectWidth": 148,
+        "visibleType": true,
+        "messageOverflow": 0,
+        "dirty": true,
+        "ok": true
+      },
+      {
+        "language": "en",
+        "width": 1101,
+        "height": 480,
+        "covered": [],
+        "lines": 4,
+        "overflow": 0,
+        "label": "同一段旅程的章节记录 · 归来的信 / NotesForAllTheEveningChapters",
+        "labelWidth": 394,
+        "selectWidth": 148,
+        "visibleType": true,
+        "messageOverflow": 0,
+        "dirty": true,
+        "ok": true
+      },
+      {
+        "language": "en",
+        "width": 1280,
+        "height": 720,
+        "covered": [],
+        "lines": 7,
+        "overflow": 0,
+        "label": "同一段旅程的章节记录 · 归来的信 / NotesForAllTheEveningChapters",
+        "labelWidth": 394,
+        "selectWidth": 148,
+        "visibleType": true,
+        "messageOverflow": 0,
+        "dirty": true,
+        "ok": true
+      },
+      {
+        "language": "ja",
+        "width": 320,
+        "height": 480,
+        "covered": [],
+        "lines": 4,
+        "overflow": 0,
+        "label": "同一段旅程的章节记录 · 归来的信 / NotesForAllTheEveningChapters",
+        "labelWidth": 494,
+        "selectWidth": 253,
+        "visibleType": true,
+        "messageOverflow": 0,
+        "dirty": true,
+        "ok": true
+      },
+      {
+        "language": "ja",
+        "width": 340,
+        "height": 220,
+        "covered": [],
+        "lines": 4,
+        "overflow": 0,
+        "label": "同一段旅程的章节记录 · 归来的信 / NotesForAllTheEveningChapters",
+        "labelWidth": 494,
+        "selectWidth": 273,
+        "visibleType": true,
+        "messageOverflow": 0,
+        "dirty": true,
+        "ok": true
+      },
+      {
+        "language": "ja",
+        "width": 667,
+        "height": 350,
+        "covered": [],
+        "lines": 4,
+        "overflow": 0,
+        "label": "同一段旅程的章节记录 · 归来的信 / NotesForAllTheEveningChapters",
+        "labelWidth": 494,
+        "selectWidth": 600,
+        "visibleType": true,
+        "messageOverflow": 0,
+        "dirty": true,
+        "ok": true
+      },
+      {
+        "language": "ja",
+        "width": 768,
+        "height": 500,
+        "covered": [],
+        "lines": 4,
+        "overflow": 0,
+        "label": "同一段旅程的章节记录 · 归来的信 / NotesForAllTheEveningChapters",
+        "labelWidth": 401,
+        "selectWidth": 148,
+        "visibleType": true,
+        "messageOverflow": 0,
+        "dirty": true,
+        "ok": true
+      },
+      {
+        "language": "ja",
+        "width": 1101,
+        "height": 480,
+        "covered": [],
+        "lines": 4,
+        "overflow": 0,
+        "label": "同一段旅程的章节记录 · 归来的信 / NotesForAllTheEveningChapters",
+        "labelWidth": 401,
+        "selectWidth": 148,
+        "visibleType": true,
+        "messageOverflow": 0,
+        "dirty": true,
+        "ok": true
+      },
+      {
+        "language": "ja",
+        "width": 1280,
+        "height": 720,
+        "covered": [],
+        "lines": 4,
+        "overflow": 0,
+        "label": "同一段旅程的章节记录 · 归来的信 / NotesForAllTheEveningChapters",
+        "labelWidth": 401,
+        "selectWidth": 148,
+        "visibleType": true,
+        "messageOverflow": 0,
+        "dirty": true,
+        "ok": true
+      },
+      {
+        "language": "zh-CN",
+        "width": 320,
+        "height": 480,
+        "covered": [],
+        "lines": 4,
+        "overflow": 0,
+        "label": "同一段旅程的章节记录 · 归来的信 / NotesForAllTheEveningChapters",
+        "labelWidth": 485,
+        "selectWidth": 253,
+        "visibleType": true,
+        "messageOverflow": 0,
+        "dirty": true,
+        "ok": true
+      },
+      {
+        "language": "zh-CN",
+        "width": 340,
+        "height": 220,
+        "covered": [],
+        "lines": 4,
+        "overflow": 0,
+        "label": "同一段旅程的章节记录 · 归来的信 / NotesForAllTheEveningChapters",
+        "labelWidth": 485,
+        "selectWidth": 273,
+        "visibleType": true,
+        "messageOverflow": 0,
+        "dirty": true,
+        "ok": true
+      },
+      {
+        "language": "zh-CN",
+        "width": 667,
+        "height": 350,
+        "covered": [],
+        "lines": 4,
+        "overflow": 0,
+        "label": "同一段旅程的章节记录 · 归来的信 / NotesForAllTheEveningChapters",
+        "labelWidth": 485,
+        "selectWidth": 600,
+        "visibleType": true,
+        "messageOverflow": 0,
+        "dirty": true,
+        "ok": true
+      },
+      {
+        "language": "zh-CN",
+        "width": 768,
+        "height": 500,
+        "covered": [],
+        "lines": 4,
+        "overflow": 0,
+        "label": "同一段旅程的章节记录 · 归来的信 / NotesForAllTheEveningChapters",
+        "labelWidth": 394,
+        "selectWidth": 148,
+        "visibleType": true,
+        "messageOverflow": 0,
+        "dirty": true,
+        "ok": true
+      },
+      {
+        "language": "zh-CN",
+        "width": 1101,
+        "height": 480,
+        "covered": [],
+        "lines": 4,
+        "overflow": 0,
+        "label": "同一段旅程的章节记录 · 归来的信 / NotesForAllTheEveningChapters",
+        "labelWidth": 394,
+        "selectWidth": 148,
+        "visibleType": true,
+        "messageOverflow": 0,
+        "dirty": true,
+        "ok": true
+      },
+      {
+        "language": "zh-CN",
+        "width": 1280,
+        "height": 720,
+        "covered": [],
+        "lines": 6,
+        "overflow": 0,
+        "label": "同一段旅程的章节记录 · 归来的信 / NotesForAllTheEveningChapters",
+        "labelWidth": 394,
+        "selectWidth": 148,
+        "visibleType": true,
+        "messageOverflow": 0,
+        "dirty": true,
+        "ok": true
+      }
+    ],
+    "blankNotices": {
+      "en": "Template not found (404). This draft uses a blank template. You can keep writing.",
+      "ja": "テンプレートが見つかりません（404）。空のテンプレートで編集を続けられます。",
+      "zh-CN": "模板加载失败（404），当前草稿使用空模板，可继续编辑。"
+    },
+    "structuredMedia": [
+      {
+        "suffix": "json",
+        "focused": true,
+        "undone": true,
+        "dirty": true,
+        "stale": false
+      },
+      {
+        "suffix": "yaml",
+        "focused": true,
+        "undone": true,
+        "dirty": true,
+        "stale": false
+      }
+    ],
+    "sourceSnapshotUnchanged": true,
+    "finishedAt": "2026-12-30T07:16:12.692Z",
+    "ok": true
+  },
+  "scene-comparison": {
+    "startedAt": "2026-12-30T07:08:24.580Z",
+    "status": "passed",
+    "node": "v24.20.0",
+    "checks": [
+      "The assembly move and a later source-only edit had distinct labels, unchanged members and matching VM replies.",
+      "A clean assembly review detected an edit to a non-entry member. DOM, task and native VM matched.",
+      "All three languages fit a 390 px Chrome viewport. The visible button and section title changed with the locale.",
+      "Enter opened the scene at the verified revision. One guarded save changed only that scene. Recheck kept the assembly target and entry without a fake diagnostic.",
+      "Keyboard disclosure selected the unchanged entry scene. A second handback submitted one clean review and no save.",
+      "An external shared-character edit blocked the old jump. The source stayed selected and a fresh review identified both scenes.",
+      "A later writer replaced the scene after the World action lookup. The pending jump left the current editor and newer bytes intact."
+    ],
+    "errors": [],
+    "posts": [
+      {
+        "requestId": "2921783.681",
+        "payload": {
+          "action": "plan",
+          "targetId": "12345678-1234-4234-8234-123456789abc",
+          "selection": {
+            "worldId": "world:6b0e6c1aff4a06827f854d13b2a8db687296be1188dd626b066a873f15339cfe",
+            "revision": "sha256:bacf129183a32e5d6ee053ee27779e44bec76e9d017e50ef785826701555f288",
+            "objectId": "12345678-1234-4234-8234-123456789abc",
+            "sourceRevision": "sha256:a519d18e745aaf752284045bcdf8dbecaaac058bf88b9118d4999204a828c95d"
+          }
+        },
+        "status": 200,
+        "finished": true
+      },
+      {
+        "requestId": "2921783.686",
+        "payload": {
+          "action": "plan",
+          "targetId": "12345678-1234-4234-8234-123456789abc",
+          "selection": {
+            "worldId": "world:6b0e6c1aff4a06827f854d13b2a8db687296be1188dd626b066a873f15339cfe",
+            "revision": "sha256:ad0c19438d2736d0ba8e10d164ee3cf652df31967727b6440b429314d59fd7d2",
+            "objectId": "12345678-1234-4234-8234-123456789abc",
+            "sourceRevision": "sha256:a519d18e745aaf752284045bcdf8dbecaaac058bf88b9118d4999204a828c95d"
+          }
+        },
+        "status": 200,
+        "finished": true
+      },
+      {
+        "requestId": "2921783.694",
+        "payload": {
+          "action": "plan",
+          "targetId": "12345678-1234-4234-8234-123456789abc",
+          "selection": {
+            "worldId": "world:6b0e6c1aff4a06827f854d13b2a8db687296be1188dd626b066a873f15339cfe",
+            "revision": "sha256:5735a0e3c46c1bf054433f37b05751eaf5c7e116d2414465b543d1304d229459",
+            "objectId": "12345678-1234-4234-8234-123456789abc",
+            "sourceRevision": "sha256:e571c241a909a3ad6ad627493273adf03645991c7a731250d3cbea1913bbc5ef"
+          }
+        },
+        "status": 200,
+        "finished": true
+      },
+      {
+        "requestId": "2921783.700",
+        "payload": {
+          "action": "plan",
+          "targetId": "12345678-1234-4234-8234-123456789abc",
+          "selection": {
+            "worldId": "world:6b0e6c1aff4a06827f854d13b2a8db687296be1188dd626b066a873f15339cfe",
+            "revision": "sha256:2cd0a959ca138abe14ede8993a2a36724c7f6cf2ad978332261022a903dcd5bc",
+            "objectId": "12345678-1234-4234-8234-123456789abc",
+            "sourceRevision": "sha256:e571c241a909a3ad6ad627493273adf03645991c7a731250d3cbea1913bbc5ef"
+          }
+        },
+        "status": 200,
+        "finished": true
+      },
+      {
+        "requestId": "2921783.721",
+        "payload": {
+          "action": "plan",
+          "targetId": "12345678-1234-4234-8234-123456789abc",
+          "selection": {
+            "worldId": "world:6b0e6c1aff4a06827f854d13b2a8db687296be1188dd626b066a873f15339cfe",
+            "revision": "sha256:8418b0d529030dde3185e05f14f15e8f48516d1d1e74b813e690da768f0bbc4d",
+            "objectId": "12345678-1234-4234-8234-123456789abc",
+            "sourceRevision": "sha256:e571c241a909a3ad6ad627493273adf03645991c7a731250d3cbea1913bbc5ef"
+          }
+        },
+        "status": 200,
+        "finished": true
+      },
+      {
+        "requestId": "2921783.731",
+        "payload": {
+          "action": "plan",
+          "targetId": "12345678-1234-4234-8234-123456789abc",
+          "selection": {
+            "worldId": "world:6b0e6c1aff4a06827f854d13b2a8db687296be1188dd626b066a873f15339cfe",
+            "revision": "sha256:8418b0d529030dde3185e05f14f15e8f48516d1d1e74b813e690da768f0bbc4d",
+            "objectId": "12345678-1234-4234-8234-123456789abc",
+            "sourceRevision": "sha256:e571c241a909a3ad6ad627493273adf03645991c7a731250d3cbea1913bbc5ef"
+          }
+        },
+        "status": 200,
+        "finished": true
+      },
+      {
+        "requestId": "2921783.738",
+        "payload": {
+          "action": "plan",
+          "targetId": "12345678-1234-4234-8234-123456789abc",
+          "selection": {
+            "worldId": "world:6b0e6c1aff4a06827f854d13b2a8db687296be1188dd626b066a873f15339cfe",
+            "revision": "sha256:475703a018d84ab9826b53146ec0513956b17f545308bb16ff39226ea2053f4a",
+            "objectId": "12345678-1234-4234-8234-123456789abc",
+            "sourceRevision": "sha256:e571c241a909a3ad6ad627493273adf03645991c7a731250d3cbea1913bbc5ef"
+          }
+        },
+        "status": 200,
+        "finished": true
+      }
+    ],
+    "saves": [
+      {
+        "source": "docs-standard/documents/scenes/demo.json",
+        "guarded": true,
+        "forced": false,
+        "status": 200,
+        "finished": true
+      }
+    ],
+    "screenshots": [
+      "assembly-move.png",
+      "assembly-source.png",
+      "member-review.png",
+      "member-en-390.png",
+      "member-ja-390.png",
+      "member-zh-CN-390.png",
+      "source-return.png",
+      "shared-inputs.png",
+      "stale-member.png"
+    ],
+    "reviews": [
+      {
+        "id": "e900e629-ac6b-4856-a97b-825893da8b0f",
+        "snapshotId": "sha256:ad67a816783c27124ba9e5a04b6b56b17df4cb6678564ff9c9af1eca0767f801"
+      },
+      {
+        "id": "962346d5-de2a-4e77-acc2-a6a744c8bd74",
+        "snapshotId": "sha256:e76750d80e929ba6d54689e1245d9f9198444fa2d87d8f86a6f3771c0196e70d",
+        "comparison": {
+          "jobId": "962346d5-de2a-4e77-acc2-a6a744c8bd74",
+          "previousJobId": "e900e629-ac6b-4856-a97b-825893da8b0f",
+          "backendId": "org.viento.godot4",
+          "targetId": "12345678-1234-4234-8234-123456789abc",
+          "targetKind": "project",
+          "assemblyChanged": false,
+          "assemblyMoved": true,
+          "previousEntrySceneId": "12345678-1234-4234-8234-123456789abd",
+          "previousEntryTitle": "Second scene with shared actors and audio",
+          "entrySceneId": "12345678-1234-4234-8234-123456789abd",
+          "orderChanged": false,
+          "inputMapChange": "unchanged",
+          "scenes": [
+            {
+              "sceneId": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+              "title": "Independent GDScript Behaviors",
+              "change": "unchanged",
+              "previousIndex": 0,
+              "changedInputs": []
+            },
+            {
+              "sceneId": "12345678-1234-4234-8234-123456789abd",
+              "title": "Second scene with shared actors and audio",
+              "change": "unchanged",
+              "previousIndex": 1,
+              "changedInputs": []
+            }
+          ]
+        }
+      },
+      {
+        "id": "43b3d2df-ad8f-47a0-870d-6bc3098f85cc",
+        "snapshotId": "sha256:88ae423b65e59f062be88e1c745ca4bc94e57777f4a824752303d85df851b5c6",
+        "comparison": {
+          "jobId": "43b3d2df-ad8f-47a0-870d-6bc3098f85cc",
+          "previousJobId": "962346d5-de2a-4e77-acc2-a6a744c8bd74",
+          "backendId": "org.viento.godot4",
+          "targetId": "12345678-1234-4234-8234-123456789abc",
+          "targetKind": "project",
+          "assemblyChanged": true,
+          "assemblyMoved": false,
+          "previousEntrySceneId": "12345678-1234-4234-8234-123456789abd",
+          "previousEntryTitle": "Second scene with shared actors and audio",
+          "entrySceneId": "12345678-1234-4234-8234-123456789abd",
+          "orderChanged": false,
+          "inputMapChange": "unchanged",
+          "scenes": [
+            {
+              "sceneId": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+              "title": "Independent GDScript Behaviors",
+              "change": "unchanged",
+              "previousIndex": 0,
+              "changedInputs": []
+            },
+            {
+              "sceneId": "12345678-1234-4234-8234-123456789abd",
+              "title": "Second scene with shared actors and audio",
+              "change": "unchanged",
+              "previousIndex": 1,
+              "changedInputs": []
+            }
+          ]
+        }
+      },
+      {
+        "id": "e3ccd659-f2fa-4c0a-942b-325be0aa25e3",
+        "snapshotId": "sha256:7a630d3fc9609779c00001927397fe43f65e91becda119ad8bcfb049a8cb8464",
+        "comparison": {
+          "jobId": "e3ccd659-f2fa-4c0a-942b-325be0aa25e3",
+          "previousJobId": "43b3d2df-ad8f-47a0-870d-6bc3098f85cc",
+          "backendId": "org.viento.godot4",
+          "targetId": "12345678-1234-4234-8234-123456789abc",
+          "targetKind": "project",
+          "assemblyChanged": false,
+          "assemblyMoved": false,
+          "previousEntrySceneId": "12345678-1234-4234-8234-123456789abd",
+          "previousEntryTitle": "Second scene with shared actors and audio",
+          "entrySceneId": "12345678-1234-4234-8234-123456789abd",
+          "orderChanged": false,
+          "inputMapChange": "unchanged",
+          "scenes": [
+            {
+              "sceneId": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+              "title": "Independent GDScript Behaviors",
+              "change": "source",
+              "previousIndex": 0,
+              "changedInputs": [
+                "actors"
+              ]
+            },
+            {
+              "sceneId": "12345678-1234-4234-8234-123456789abd",
+              "title": "Second scene with shared actors and audio",
+              "change": "unchanged",
+              "previousIndex": 1,
+              "changedInputs": []
+            }
+          ]
+        }
+      },
+      {
+        "id": "2010a9a7-0d6a-41cb-b6ce-3f953d82e1c6",
+        "snapshotId": "sha256:c0078b689975ff0d99d96cfe7a3050bcc351498f50ba87314a63fb7b3370bb5a",
+        "comparison": {
+          "jobId": "2010a9a7-0d6a-41cb-b6ce-3f953d82e1c6",
+          "previousJobId": "e3ccd659-f2fa-4c0a-942b-325be0aa25e3",
+          "backendId": "org.viento.godot4",
+          "targetId": "12345678-1234-4234-8234-123456789abc",
+          "targetKind": "project",
+          "assemblyChanged": false,
+          "assemblyMoved": false,
+          "previousEntrySceneId": "12345678-1234-4234-8234-123456789abd",
+          "previousEntryTitle": "Second scene with shared actors and audio",
+          "entrySceneId": "12345678-1234-4234-8234-123456789abd",
+          "orderChanged": false,
+          "inputMapChange": "unchanged",
+          "scenes": [
+            {
+              "sceneId": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+              "title": "Independent GDScript Behaviors",
+              "change": "source",
+              "previousIndex": 0,
+              "changedInputs": [
+                "actors"
+              ]
+            },
+            {
+              "sceneId": "12345678-1234-4234-8234-123456789abd",
+              "title": "Second scene with shared actors and audio",
+              "change": "unchanged",
+              "previousIndex": 1,
+              "changedInputs": []
+            }
+          ]
+        }
+      },
+      {
+        "id": "e742a768-18ef-4418-bcad-9ee6831b6f75",
+        "snapshotId": "sha256:c0078b689975ff0d99d96cfe7a3050bcc351498f50ba87314a63fb7b3370bb5a",
+        "comparison": {
+          "jobId": "e742a768-18ef-4418-bcad-9ee6831b6f75",
+          "previousJobId": "2010a9a7-0d6a-41cb-b6ce-3f953d82e1c6",
+          "backendId": "org.viento.godot4",
+          "targetId": "12345678-1234-4234-8234-123456789abc",
+          "targetKind": "project",
+          "assemblyChanged": false,
+          "assemblyMoved": false,
+          "previousEntrySceneId": "12345678-1234-4234-8234-123456789abd",
+          "previousEntryTitle": "Second scene with shared actors and audio",
+          "entrySceneId": "12345678-1234-4234-8234-123456789abd",
+          "orderChanged": false,
+          "inputMapChange": "unchanged",
+          "scenes": [
+            {
+              "sceneId": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+              "title": "Independent GDScript Behaviors",
+              "change": "unchanged",
+              "previousIndex": 0,
+              "changedInputs": []
+            },
+            {
+              "sceneId": "12345678-1234-4234-8234-123456789abd",
+              "title": "Second scene with shared actors and audio",
+              "change": "unchanged",
+              "previousIndex": 1,
+              "changedInputs": []
+            }
+          ]
+        }
+      },
+      {
+        "id": "c215a25a-d530-46c6-a819-12086774df3f",
+        "snapshotId": "sha256:0f1bdd015c4f4ba5adf7a77126bd30a908758d23073bc3d7beea35e838e2fa77",
+        "comparison": {
+          "jobId": "c215a25a-d530-46c6-a819-12086774df3f",
+          "previousJobId": "e742a768-18ef-4418-bcad-9ee6831b6f75",
+          "backendId": "org.viento.godot4",
+          "targetId": "12345678-1234-4234-8234-123456789abc",
+          "targetKind": "project",
+          "assemblyChanged": false,
+          "assemblyMoved": false,
+          "previousEntrySceneId": "12345678-1234-4234-8234-123456789abd",
+          "previousEntryTitle": "Second scene with shared actors and audio",
+          "entrySceneId": "12345678-1234-4234-8234-123456789abd",
+          "orderChanged": false,
+          "inputMapChange": "unchanged",
+          "scenes": [
+            {
+              "sceneId": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+              "title": "Independent GDScript Behaviors",
+              "change": "inputs",
+              "previousIndex": 0,
+              "changedInputs": [
+                "actors"
+              ]
+            },
+            {
+              "sceneId": "12345678-1234-4234-8234-123456789abd",
+              "title": "Second scene with shared actors and audio",
+              "change": "inputs",
+              "previousIndex": 1,
+              "changedInputs": [
+                "actors"
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "layouts": {
+      "en": {
+        "heading": "Since the previous review",
+        "label": "Open scene source",
+        "width": 335,
+        "content": 335,
+        "viewport": 390,
+        "fits": true
+      },
+      "ja": {
+        "heading": "前回のレビューとの差分",
+        "label": "シーンのソースを開く",
+        "width": 335,
+        "content": 335,
+        "viewport": 390,
+        "fits": true
+      },
+      "zh-CN": {
+        "heading": "与上次审查相比",
+        "label": "打开场景原文",
+        "width": 335,
+        "content": 335,
+        "viewport": 390,
+        "fits": true
+      }
+    },
+    "preparedEditor": {
+      "format": "viento-prepared-editor-check",
+      "schemaVersion": 1,
+      "files": 1494,
+      "bytes": 15579948,
+      "manifestSha256": "ad3fcff52b37e4335b8907299e942fde63cf8d2922c36d8e256c5f296d109361",
+      "nodeVersion": "v24.20.0",
+      "nodeSha256": "89af8424dd53e560b1933f87ba650d8bf57c83ca5a04600eefb31f416aabbae7",
+      "wasmSha256": "76b8fb46a5d047b4323acab2a6ad13321f66940394b6f78968ef49356ba3e424"
+    },
+    "workerSha256": "28f54856d76851e6ed4a9d04c60f79446b1f58b2e8af8a767fd76521637779cd",
+    "before": {
+      "README.md": "sha256:d7bbcc101c7faf60468f59181f117c8e1e2d6c1c960c0a4268cee72da85498f2",
+      "README.zh-CN.md": "sha256:c5ea6070ac320eb9341b9365636aa7559fbb620549102fa31be157a891610bcd",
+      "workspace.json": "sha256:85ea3eab9ae4ab76d0ae198633ce9c50541ebe4ed2ea467c6001e2ab00c73646",
+      "templates/assembly.json": "sha256:a519d18e745aaf752284045bcdf8dbecaaac058bf88b9118d4999204a828c95d",
+      "templates/audio.json": "sha256:cdecfcf6cd599745fbfea28c3370bd4615964f7c1be890e1b2c79402248e759f",
+      "templates/behavior.json": "sha256:291c29d3099cdad0bddc6d9376f3e6b01e3fdc13f72a78ffc5ccfc20c5d36df2",
+      "templates/character.md": "sha256:688754732d2cef7773f693aa9349496a2da3f53d02b0facbd4f2aa700b4c3074",
+      "templates/scene.json": "sha256:1643082827e6e44cfa9cd3350633c6c2274cf493ddb0fb91c49d422718009402",
+      "templates/script.txt": "sha256:fb87d8684a6c23058575d1d0b5032dbfb3f610d6e489024d52fddb1e0dbd2f42",
+      "metadata/documents/12345678-1234-4234-8234-123456789abc.json": "sha256:c7b54f99267ea5ef6d420ed0a945f205c74cdc64fbf48dc1d4ff0683aaa6b032",
+      "metadata/documents/12345678-1234-4234-8234-123456789abd.json": "sha256:b9a7d6198db56189b2be695a377a6c086a1b81824b4410c5beba84f474f0302e",
+      "metadata/documents/88888888-8888-4888-8888-888888888888.json": "sha256:0e208c28a3e5d0c03940a87e77ff988d1cec3334897308d4ac21bf7be4dfdede",
+      "metadata/documents/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa.json": "sha256:d204105c7c3a72eae50b476c59dea955441847d00dfd75c2bce4d6a4b6c3ca27",
+      "metadata/documents/dddddddd-dddd-4ddd-8ddd-dddddddddddd.json": "sha256:b321646873f978def85f061b03f97b0dda509d7659079dee8288ee41460487cb",
+      "metadata/documents/eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee.json": "sha256:4f6192e84dde6c393ec7215432aae60e5aae70e40aa0e1bb5dd14d21ec183962",
+      "metadata/documents/ffffffff-ffff-4fff-8fff-ffffffffffff.json": "sha256:922e09faa6b78a195408358b1d4e8fbab75bfbed128ddb471d27d4b9e23c15f8",
+      "metadata/assets/99999999-9999-4999-8999-999999999999.json": "sha256:16d25196d7a7c0947624c21ab9358fef4ce2483508e630971e9c624510bca2e9",
+      "metadata/assets/cccccccc-cccc-4ccc-8ccc-cccccccccccc.json": "sha256:d9d94ea50584e615dad54dde5392f0f00d0ac5d3273737f653a5abed3335f62f",
+      "documents/scripts/checkpoint.txt": "sha256:fb87d8684a6c23058575d1d0b5032dbfb3f610d6e489024d52fddb1e0dbd2f42",
+      "documents/scenes/audio.json": "sha256:038b28dd8e561b1759f3937746b5ffae4f29794d19072c022dbe35c7557a8265",
+      "documents/scenes/demo.json": "sha256:f897aedd886a029111a981f308077cb602546538d02e1b547ed6bec9bd379dfd",
+      "documents/projects/demo.json": "sha256:a519d18e745aaf752284045bcdf8dbecaaac058bf88b9118d4999204a828c95d",
+      "documents/characters/traveler.md": "sha256:ba1b72d654937744bfa48ac6142fa4ae89decf76cf1a908785a4c2d019f83f20",
+      "documents/behaviors/demo.json": "sha256:291c29d3099cdad0bddc6d9376f3e6b01e3fdc13f72a78ffc5ccfc20c5d36df2",
+      "documents/audio/demo.json": "sha256:0e985525d2fc4e51ef08cca53091bf787a89644ea23f3875114b642e7ae12729",
+      "assets/tone.wav": "sha256:efaf1c71d4d00716156ccfd0b68fd890e88a5fa8ce00b7dd73b29f51905ba0af",
+      "assets/traveler.svg": "sha256:f31e1bdc5b117c5eb051a7cc02f198832269c58dfd609286a761d14841c95e99"
+    },
+    "browser": "Chrome/159.0.8154.112",
+    "finishedAt": "2026-12-30T07:09:04.400Z"
+  }
+}

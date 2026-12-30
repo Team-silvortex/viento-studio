@@ -57,12 +57,9 @@ test('real Rust VM and the ordinary reader inspect the exact same owned Node tas
   assert.equal(build.currentTask().jobId, head.jobId); assert.equal(build.currentTask().status, 'succeeded');
 });
 
-test('native diagnostic and a fresh review preserve an assembly when a non-entry member is repaired', native, async t => {
-  const { temporary, author, assemblyId, entrySceneId } = await projectAssemblyAuthor(t, { entry: 'audio' });
-  const member = 'documents/scenes/demo.json', file = path.join(author, member);
-  const original = await fs.readFile(file, 'utf8'), before = await hashes(author);
-  const broken = original.replace('"speed": 0', '"speed": -5');
-  assert.notEqual(broken, original); await fs.writeFile(file, broken);
+async function assemblyReview(t) {
+  const fixture = await projectAssemblyAuthor(t, { entry: 'audio' });
+  const { temporary, author } = fixture;
   const queryWorld = createWorldQueryService(author, { actionHost: { enabled: true } });
   const build = createProjectBuildService(author, { enabled: true, tool: '', cacheRoot: path.join(temporary, 'cache') });
   const service = createLeselangService({ queryWorld, canReadTasks: () => true,
@@ -83,6 +80,89 @@ test('native diagnostic and a fresh review preserve an assembly when a non-entry
     for (let i = 0; i < 1000 && build.currentTask().status === 'running'; i++) await delay(5);
     return (await build.status()).job;
   }
+  return { ...fixture, build, service, review, plan };
+}
+
+const sceneRequest = (job, previousJobId, offset = 0) => ({
+  scope: 'host-task', expectedJobId: job.id, arguments: { job: job.id, previous: previousJobId },
+  source: 'fn main(job: string, previous: string) = studio.task.scene_changes(job_id: job, previous_job_id: previous, offset: ' + offset + ')',
+});
+const noSceneComparison = error => error.payload?.diagnostics?.some(row => row.code === 'leselang_task_scene_changes_unavailable');
+
+test('native scene changes distinguish a handwritten position from shared inputs across clean assembly reviews', native, async t => {
+  const { author, assemblyId, entrySceneId, sceneIds, build, service, review, plan } = await assemblyReview(t);
+  const member = 'documents/scenes/demo.json', source = path.join(author, member);
+  const shared = 'documents/characters/traveler.md', before = await hashes(author);
+  const first = await review(assemblyId), baseline = await plan(first);
+  assert.equal(baseline.status, 'succeeded'); assert.equal(baseline.plan.sceneChanges, undefined);
+  assert.equal(baseline.plan.entrySceneId, sceneIds[1]);
+
+  async function compare(job, previous, changes, offset = 0, assemblyMoved = false) {
+    assert.equal(job.status, 'succeeded'); assert.deepEqual(job.diagnostics, []);
+    assert.equal(job.previousPlanJobId, previous.id);
+    const result = await service.run(sceneRequest(job, previous.id, offset));
+    assert.equal(result.status, 'verified'); assert.equal(result.report.effects, 1); assert.deepEqual(result.proposals, []);
+    const receipt = build.readSceneChanges(job.id, previous.id);
+    assert.deepEqual(receipt, job.plan.sceneChanges);
+    assert.deepEqual(receipt, { jobId: job.id, previousJobId: previous.id, backendId: job.backendId,
+      targetId: assemblyId, targetKind: 'project', entrySceneId, previousEntrySceneId: entrySceneId, previousEntryTitle: 'Second scene with shared actors and audio',
+      assemblyChanged: false, assemblyMoved, orderChanged: false, inputMapChange: 'unchanged', scenes: sceneIds.map((sceneId, index) => ({
+        sceneId, title: ['Independent GDScript Behaviors', 'Second scene with shared actors and audio'][index],
+        change: changes[index], previousIndex: index,
+        changedInputs: changes[index] === 'unchanged' ? [] : ['actors'],
+      })) });
+    assert.deepEqual(JSON.parse(result.report.result.value), { ...receipt, offset, total: 2,
+      nextOffset: null, scenes: receipt.scenes.slice(offset) });
+    assert.equal(build.currentTask().jobId, job.id);
+  }
+
+  // Only the fixture edits these files. A read cannot revive the earlier World selection.
+  const original = await fs.readFile(source, 'utf8'), moved = original.replace('200,', '216,');
+  const expected = JSON.parse(original);
+  assert.equal(expected.actors[0].position[0], 200);
+  expected.actors[0].position[0] = 216;
+  assert.deepEqual(JSON.parse(moved), expected); await fs.writeFile(source, moved);
+  const edited = await hashes(author);
+  assert.deepEqual(Object.keys(before).filter(name => edited[name] !== before[name]), [member]);
+  await assert.rejects(build.command(first), { errorCode: 'build_selection_conflict' });
+  const fresh = await review(assemblyId);
+  assert.notEqual(fresh.selection.revision, first.selection.revision);
+  assert.equal(fresh.selection.sourceRevision, first.selection.sourceRevision);
+  const local = await plan(fresh);
+  const offline = author + '-offline';
+  await fs.rename(author, offline);
+  try { await compare(local, baseline, ['source', 'unchanged']); }
+  finally { await fs.rename(offline, author); }
+  assert.deepEqual(await hashes(author), edited);
+
+  await fs.appendFile(path.join(author, shared), '\n旅人带着一盏灯。\n');
+  const revised = await hashes(author), latest = await plan(await review(assemblyId));
+  assert.deepEqual(Object.keys(edited).filter(name => revised[name] !== edited[name]), [shared]);
+  await compare(latest, local, ['inputs', 'inputs']);
+  await compare(latest, local, ['inputs', 'inputs'], 1);
+  await assert.rejects(service.run(sceneRequest(local, baseline.id)), { errorCode: 'leselang_task_changed' });
+  await assert.rejects(service.run(sceneRequest(latest, baseline.id)), noSceneComparison);
+  assert.deepEqual((await build.status()).job, latest);
+  assert.deepEqual(await hashes(author), revised);
+
+  const registry = path.join(author, 'metadata', 'documents', assemblyId + '.json');
+  const registration = JSON.parse(await fs.readFile(registry, 'utf8'));
+  const renamed = 'documents/projects/harbor.json';
+  await fs.rename(path.join(author, registration.sourcePath), path.join(author, renamed));
+  registration.sourcePath = renamed;
+  await fs.writeFile(registry, JSON.stringify(registration, null, 2) + '\n');
+  const relocated = await hashes(author);
+  const next = await plan(await review(assemblyId));
+  await compare(next, latest, ['unchanged', 'unchanged'], 0, true);
+  assert.deepEqual(await hashes(author), relocated);
+});
+
+test('native diagnostic and a fresh review preserve an assembly when a non-entry member is repaired', native, async t => {
+  const { author, assemblyId, entrySceneId, build, service, review, plan } = await assemblyReview(t);
+  const member = 'documents/scenes/demo.json', file = path.join(author, member);
+  const original = await fs.readFile(file, 'utf8'), before = await hashes(author);
+  const broken = original.replace('"speed": 0', '"speed": -5');
+  assert.notEqual(broken, original); await fs.writeFile(file, broken);
   async function sources(job, previousJobId, offset = 0) {
     const result = await service.run({ scope: 'host-task', expectedJobId: job.id,
       source: 'fn main(job: string, previous: string) = studio.task.diagnostic_sources(job_id: job, previous_job_id: previous, offset: ' + offset + ')',
@@ -239,6 +319,7 @@ test('native diagnostic and a fresh review preserve an assembly when a non-entry
   await assert.rejects(diagnostic(failed, index), { errorCode: 'leselang_task_changed' });
   assert.throws(() => build.readDiagnostic(failed.id, index), { errorCode: 'build_job_missing' });
   assert.equal(checked.previousPlanJobId, failed.id);
+  await assert.rejects(service.run(sceneRequest(checked, failed.id)), noSceneComparison);
   const compare = { scope: 'host-task', expectedJobId: checked.id, arguments: { job: checked.id, previous: failed.id },
     source: 'fn main(job: string, previous: string) = studio.task.diagnostic_changes(job_id: job, previous_job_id: previous)' };
   const result = await service.run(compare);

@@ -6,6 +6,7 @@ import { validatePlaytestTask } from '../../engine/project-playtest-task.mjs';
 import { isDeepStrictEqual } from 'node:util';
 import { createOperationRegistry } from '../vendor/leselang/operations/index.js';
 import { diagnosticSourcesPage, validateDiagnosticChanges } from '../../engine/build-diagnostic-changes.mjs';
+import { SCENE_CHANGE_LIMIT, sceneChangesPage } from '../../engine/build-scene-changes.mjs';
 import { isDiagnosticSourcePath, validateDiagnosticIndices } from '../../engine/build-diagnostic-navigation.mjs';
 import { BUILD_DIAGNOSTIC_LIMIT, validateBuildDiagnostic } from '../../engine/build-diagnostic.mjs';
 import { captureProjectJobTask, validateProjectJobOutput } from '../../engine/project-job-output.mjs';
@@ -28,7 +29,11 @@ export function createLeselangTaskService({ queryTaskOutput, canReadTasks, runti
   const taskIdentity = value => value === null ? null : Object.fromEntries(
     ['jobId', 'backendId', 'buildId', 'snapshotId', 'kind'].map(key => [key, value[key]]));
   const taskChanged = () => leselangError('leselang_task_changed', 'The host-owned task changed; read its current identity again.', 409);
-  const sameTask = (value, origin) => { if (!isDeepStrictEqual(taskIdentity(value), taskIdentity(origin))) throw taskChanged(); };
+  const sameTask = (value, origin) => {
+    if (!isDeepStrictEqual(taskIdentity(value), taskIdentity(origin))) throw taskChanged();
+    // A running plan can finish while observed. A completed review cannot change outcome under the same ID.
+    if (origin?.kind === 'plan' && origin.status !== 'running' && value.status !== origin.status) throw taskChanged();
+  };
   const assertTaskRead = signal => {
     checkSignal(signal);
     if (typeof queryTaskOutput !== 'function') throw leselangError('leselang_task_unavailable', 'This host does not expose owned task output.', 422);
@@ -92,25 +97,29 @@ export function createLeselangTaskService({ queryTaskOutput, canReadTasks, runti
         sameTask(value, origin);
         return value;
       };
-      const diagnosticComparison = type => async ({ job_id, previous_job_id, offset }, context) => {
+      const planComparison = (type, validate, limit) => async ({ job_id, previous_job_id, offset }, context) => {
         if (!origin || job_id !== origin.jobId) throw taskChanged();
-        const unavailable = () => leselangError('leselang_task_diagnostic_changes_unavailable',
-          'Choose consecutive completed plans for the same target.', 422);
-        if (origin.kind !== 'plan' || !['succeeded', 'failed'].includes(origin.status)
-          || !uuid(previous_job_id) || previous_job_id === job_id) throw unavailable();
-        const bySource = type === 'diagnosticSources';
-        const invalidOffset = () => leselangError('leselang_task_diagnostic_offset_invalid', 'Invalid diagnostic source offset.', 400);
-        if (bySource && (typeof offset !== 'bigint' || offset < 0n || offset > BigInt(2 * BUILD_DIAGNOSTIC_LIMIT))) throw invalidOffset();
+        // Failed plans can still supply diagnostics, but never resolved scene inputs.
+        const scenes = type === 'sceneChanges';
+        const unavailable = () => scenes
+          ? leselangError('leselang_task_scene_changes_unavailable', 'Choose consecutive successful plans for the same assembly.', 422)
+          : leselangError('leselang_task_diagnostic_changes_unavailable', 'Choose consecutive completed plans for the same target.', 422);
+        const completed = origin.status === 'succeeded' || !scenes && origin.status === 'failed';
+        if (origin.kind !== 'plan' || !completed || !uuid(previous_job_id) || previous_job_id === job_id) throw unavailable();
+        const invalidOffset = () => scenes
+          ? leselangError('leselang_task_scene_offset_invalid', 'Invalid scene comparison offset.', 400)
+          : leselangError('leselang_task_diagnostic_offset_invalid', 'Invalid diagnostic source offset.', 400);
+        if (limit !== undefined && (typeof offset !== 'bigint' || offset < 0n || offset > BigInt(limit))) throw invalidOffset();
         let changes;
         try {
           const result = await taskQuery({ type, jobId: job_id, previousJobId: previous_job_id }, context.signal);
-          changes = bySource ? diagnosticSourcesPage(result, Number(offset)) : validateDiagnosticChanges(result);
+          changes = limit === undefined ? validate(result) : validate(result, Number(offset));
         } catch (error) {
           if (error?.errorCode === 'build_job_missing') throw taskChanged();
-          if (error?.errorCode === 'build_diagnostic_changes_unavailable') throw unavailable();
-          if (bySource && error?.errorCode === 'build_diagnostic_offset_invalid') throw invalidOffset();
+          if (error?.errorCode === (scenes ? 'build_scene_changes_unavailable' : 'build_diagnostic_changes_unavailable')) throw unavailable();
+          if (limit !== undefined && error?.errorCode === (scenes ? 'build_scene_offset_invalid' : 'build_diagnostic_offset_invalid')) throw invalidOffset();
           if (error?.errorCode?.startsWith('leselang_')) throw error;
-          throw leselangError('leselang_task_invalid', 'The diagnostic comparison is invalid.', 422);
+          throw leselangError('leselang_task_invalid', scenes ? 'The scene comparison is invalid.' : 'The diagnostic comparison is invalid.', 422);
         }
         if (changes.jobId !== job_id || changes.previousJobId !== previous_job_id || changes.backendId !== origin.backendId) throw taskChanged();
         if (!uuid(changes.targetId)) throw leselangError('leselang_task_invalid', 'The comparison target is invalid.', 422);
@@ -232,10 +241,11 @@ export function createLeselangTaskService({ queryTaskOutput, canReadTasks, runti
           }
           return leselangJson(row);
         },
-        'studio.task.diagnostic_changes': diagnosticComparison('diagnosticChanges'),
+        'studio.task.diagnostic_changes': planComparison('diagnosticChanges', validateDiagnosticChanges),
         'studio.task.diagnostic_indices': diagnosticIndices(false),
         'studio.task.source_diagnostic_indices': diagnosticIndices(true),
-        'studio.task.diagnostic_sources': diagnosticComparison('diagnosticSources'),
+        'studio.task.diagnostic_sources': planComparison('diagnosticSources', diagnosticSourcesPage, 2 * BUILD_DIAGNOSTIC_LIMIT),
+        'studio.task.scene_changes': planComparison('sceneChanges', sceneChangesPage, SCENE_CHANGE_LIMIT),
       };
       const registry = createOperationRegistry(operations.map(schema => ({ ...schema,
         async handle(args, context) {

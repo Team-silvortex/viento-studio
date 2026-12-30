@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { createHash, webcrypto } from 'node:crypto';
 import '../adapters/node-studio-core.mjs';
-import { dialogHarness, flushDialogs } from './dialog-harness.mjs';
+import { dialogHarness, dialogDigests } from './dialog-harness.mjs';
 import { setupSceneBehaviorCreateAudio } from '../../web/modules/app-scene-behavior-create-audio.js';
 import { createSceneBehaviorCreationDraft } from '../../engine/scene-behavior-create-plan.mjs';
 import { applySceneBehaviorCreateParameterSources } from '../../engine/scene-behavior-create-parameters.mjs';
@@ -22,7 +22,7 @@ const audio = () => ({ format: 'viento-scene-audio', schemaVersion: 1, sceneObje
 const directory = () => ({ format: 'viento-scene-audio-directory', schemaVersion: 1, status: 'ready', worldId, revision: revision('world'), scene: scene(),
   manifest: { objectId: id(2), sourcePath: 'documents/audio/level.json', sourceRevision: revision('audio'), content: JSON.stringify(audio()) } });
 const deferred = () => { let resolve, reject; const promise = new Promise((yes, no) => { resolve = yes; reject = no; }); return { promise, resolve, reject }; };
-const settle = async () => { for (let index = 0; index < 3; index++) { await flushDialogs(); await new Promise(resolve => setTimeout(resolve, 2)); } };
+const { subtle, settle } = dialogDigests(webcrypto.subtle);
 async function helperFixture(t, options = {}) {
   const h = await dialogHarness('app-scene-behavior-create-audio'), container = h.document.createElement('section'); h.document.body.append(container);
   const state = { available: true, current: true, pending: false, session: {}, catalog: {}, source: {}, bindingId: id(40), instanceId: id(8),
@@ -194,7 +194,7 @@ async function parentFixture(t, options = {}) {
   let serial = 50; const data = creationCatalog(), reads = [], commands = [], intents = [], context = { editable: true, dirty: false, creating: false, busy: false, visible: true, session: 'build:1', sceneId: id(1), sourceToken: 'scene:1', audioTracksAvailable: options.available ?? true };
   const h = await dialogHarness('app-scene-behavior-create', { SCENE_BEHAVIOR_LIMITS,
     createSceneBehaviorCreationDraft: input => createSceneBehaviorCreationDraft(transport(input)), applySceneBehaviorCreateParameterSources: input => applySceneBehaviorCreateParameterSources(transport(input)),
-    crypto: { subtle: webcrypto.subtle, randomUUID: () => id(++serial) }, t: (key, ...args) => key.replace(/\{(\d+)\}/g, (_, n) => String(args[n] ?? '')) });
+    crypto: { subtle, randomUUID: () => id(++serial) }, t: (key, ...args) => key.replace(/\{(\d+)\}/g, (_, n) => String(args[n] ?? '')) });
   const controller = h.runtime.setupSceneBehaviorCreate({ getContext: () => context, inspect: async () => copy(data), command: async request => { commands.push(copy(request)); return receipt(request, data); },
     requestScriptCreation: async intent => { intents.push(intent); return false; }, ...(options.noPort ? {} : { getAudioTracks: async request => { reads.push(copy(request)); return options.read ? options.read(request, reads.length) : directory(); } }) });
   controller.setAvailable(true, ['behavior.create']); t.after(() => controller.dispose());

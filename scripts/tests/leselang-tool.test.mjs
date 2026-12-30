@@ -87,7 +87,11 @@ test('vendored official SDK runtime matches its fixed-revision provenance and pu
   assert.equal(provenance.packageVersion, LESELANG_VERSION);
   assert.match(provenance.registration.revision, /^[a-f0-9]{40}$/);
   assert.equal(provenance.registration.path, 'project/version.json');
-  assert.match(provenance.registration.sha256, /^[a-f0-9]{64}$/);
+  assert.notEqual(provenance.registration.revision, LESELANG_SOURCE_REVISION);
+  const registered = JSON.stringify({
+    schema_version: 1, project_version: LESELANG_VERSION, source_revision: LESELANG_SOURCE_REVISION,
+  }, null, 2) + '\n';
+  assert.equal(provenance.registration.sha256, createHash('sha256').update(registered).digest('hex'));
   assert.equal(provenance.generatedBy.typescript, '5.9.3');
   assert.ok(Object.keys(provenance.inputSha256).includes('packages/javascript/package-lock.json'));
   const modules = (await fs.readdir(directory, { recursive: true }))
