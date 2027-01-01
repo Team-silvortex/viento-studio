@@ -1,0 +1,91 @@
+{
+  "result": {
+    "name": "crossing",
+    "status": "succeeded",
+    "preparedEditor": {
+      "format": "viento-prepared-editor-check",
+      "schemaVersion": 1,
+      "files": 1504,
+      "bytes": 15808214,
+      "manifestSha256": "046d93c1ff1ae67d60e2005bc44742a07edfde8d5d08816cc0d4be5f22b6bbca",
+      "nodeVersion": "v24.20.0",
+      "nodeSha256": "89af8424dd53e560b1933f87ba650d8bf57c83ca5a04600eefb31f416aabbae7",
+      "wasmSha256": "459d6faa6e29e16d33e96daf8652680f36060a36c10eb956c0045aa5cc48fbfd"
+    },
+    "studioSha256": "c45784925cf19c4a04c264e785929967d698250586128d556e0c9488bc66d86a",
+    "archive": "sha256:0c1c66e77029c36ce2069ce9bd9e15ff1a91f17bcab586f8111b3fdb776b029c",
+    "desktop": {
+      "game": "crossing",
+      "object": "b7c3de5e-fffd-4946-a019-18b7871d0b69",
+      "archive": "0c1c66e77029c36ce2069ce9bd9e15ff1a91f17bcab586f8111b3fdb776b029c",
+      "actions": [
+        "import",
+        "return-to-previous",
+        "enter",
+        "select",
+        "review",
+        "compare",
+        "source",
+        "draft",
+        "save",
+        "recheck",
+        "reopen",
+        "unchanged",
+        "build",
+        "preview",
+        "release"
+      ],
+      "emptySessionLock": true,
+      "authorFiles": 49,
+      "memberMoves": [
+        {
+          "path": "documents/scenes/harbor.json",
+          "snapshot": "sha256:2c53b982d41c5fee4ee72cc69028391a2dd13565df656d39e1901cace5a75eda"
+        },
+        {
+          "path": "documents/scenes/retry.json",
+          "snapshot": "sha256:316db887e28d8d72191c3b5a7b6092b72aa8ba6b80635d925bf1892352c67559"
+        }
+      ],
+      "comparison": {
+        "snapshots": [
+          "sha256:316db887e28d8d72191c3b5a7b6092b72aa8ba6b80635d925bf1892352c67559",
+          "sha256:0b75408aa0f3d369841f1053ab31d0d249a822e849567a5b54d226c23ff1a243",
+          "sha256:57ac677d18e19a10588f28216a30366dda7a8536094878403e2d9bfa09093209"
+        ],
+        "member": "documents/scenes/retry.json",
+        "sourceDigests": [
+          "b7f31e3dd67648642311dd320881c2ce29793309fdb63e1a5687b4ffaaf81aab",
+          "fc8c5843205d60adaca04ff9e5ec1c40f39f9a88c85e61216fcad50dceb6392b",
+          "781aa0959ff5ab156b0a61658282efd763b151b3a74959d99a0596d79ee0c380"
+        ],
+        "draftBlocked": true,
+        "reopened": true
+      },
+      "preview": {
+        "memberId": "ce99f00d-5992-4d17-86da-8a0ebe2ce24c",
+        "instanceId": "92e39a76-83eb-4074-932e-57a256c4a467",
+        "buildId": "d4393ea7-34ce-4e25-bfff-a8a34cc3e9af",
+        "receipt": "3a373f5c0274583a26072d251ebeb474364920bde7eb82a9fc2bbfd7f54be261",
+        "health": [
+          2,
+          1,
+          0
+        ]
+      },
+      "exit": 0
+    }
+  },
+  "reportSha256": "75badfc70a97ce526aa1db2ed6a398f6bcc2d4f9d609b8e424108eb0669aebc7",
+  "screenshotsSha256": {
+    "member-recheck.png": "c383194b7d4ce2ce11d64b83b14611eb233f39cf8e1bb469d710c45e51ec707f",
+    "edited-scene.png": "12993951d3f2ec4a43d9cf22ca33a023b89c5d43c6008046b1d25feb41c06e90",
+    "entry.png": "fc371327711903d0a3d751ead370e20d502540a7c7c7399d6d8f24305846aaae",
+    "returned.png": "b57d85e4a190e8dc1b91847968c5cee61ed7e05ce356dce288ee54c3d3c8f128"
+  },
+  "observedAt": "2027-01-01T02:14:14.947Z",
+  "notes": [
+    "A separate copy of the same archive exercised scene moves, manual source editing, review and Godot window play.",
+    "This checks continuity of the older review workflow. It did not play the speed change from desktop.json."
+  ]
+}

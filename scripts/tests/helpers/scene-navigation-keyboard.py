@@ -57,6 +57,12 @@ try:
     assert d, 'cannot open isolated display'
     root = x.XDefaultRootWindow(d); window = 0
     for _ in range(120):
+        if p.poll() is not None: raise AssertionError('Godot exited before window\n'+'\n'.join(lines))
+        # Wait for the running scene before reading titles. Startup windows
+        # can disappear between XQueryTree and XFetchName.
+        if not samples:
+            time.sleep(.05)
+            continue
         r=c.c_ulong(); parent=c.c_ulong(); children=c.POINTER(c.c_ulong)(); count=c.c_uint()
         assert x.XQueryTree(d,root,c.byref(r),c.byref(parent),c.byref(children),c.byref(count))
         for i in range(count.value):
@@ -66,7 +72,6 @@ try:
                 if assembly['assembly']['title'] in title: window=children[i]; break
         if children: x.XFree(children)
         if window and samples: break
-        if p.poll() is not None: raise AssertionError('Godot exited before window\n'+'\n'.join(lines))
         time.sleep(.05)
     assert window and samples, 'no Godot window/sample\n'+'\n'.join(lines)
     x.XSetInputFocus(d,window,1,0); x.XSync(d,0)

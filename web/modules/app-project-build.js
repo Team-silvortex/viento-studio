@@ -42,7 +42,7 @@ import { setupRuntimeCaseReport } from './app-runtime-case-report.js';
 import { setupBackendProjectDelivery } from './app-backend-project-delivery.js';
 import { setupBackendProject } from './app-backend-project.js';
 
-export function setupProjectBuild({ sceneAuthorTools, connectRepair, getContext = () => ({}), getSceneDraft = async () => null, applySceneDraft = async () => ({ applied: false }), getCompositionSource = async () => null, applyCompositionDraft = async () => ({ applied: false }), applyCompositionBatchDraft = async () => ({ applied: false }), applyCompositionFragmentDraft = async () => ({ applied: false }), applyCompositionPlacementDraft = async () => ({ applied: false }), applyCompositionStructureDraft = async () => ({ applied: false }), applyCompositionPlacementsDraft = async () => ({ applied: false }), applyCompositionGroupsDraft = async () => ({ applied: false }), applyCompositionDefinitionsDraft = async () => ({ applied: false }), openSource = () => false, openAuthorSource = () => false, requestScriptCreation, requestInputMapCreation, getReferences, getAudioTracks, getAnimationClips, setBusy = () => {}, applied = async () => {} } = {}) {
+export function setupProjectBuild({ sceneFieldVisit, sceneAuthorTools, connectRepair, getContext = () => ({}), getSceneDraft = async () => null, applySceneDraft = async () => ({ applied: false }), getCompositionSource = async () => null, applyCompositionDraft = async () => ({ applied: false }), applyCompositionBatchDraft = async () => ({ applied: false }), applyCompositionFragmentDraft = async () => ({ applied: false }), applyCompositionPlacementDraft = async () => ({ applied: false }), applyCompositionStructureDraft = async () => ({ applied: false }), applyCompositionPlacementsDraft = async () => ({ applied: false }), applyCompositionGroupsDraft = async () => ({ applied: false }), applyCompositionDefinitionsDraft = async () => ({ applied: false }), openSource = () => false, openAuthorSource = () => false, requestScriptCreation, requestInputMapCreation, getReferences, getAudioTracks, getAnimationClips, setBusy = () => {}, applied = async () => {} } = {}) {
   const button = document.getElementById('projectBuildBtn');
   if (!button) return { setAvailable() {} };
   const dialog = document.createElement('dialog');
@@ -386,6 +386,27 @@ ${runInputMarkup}
   });
   const scenePreview = setupScenePreview({
     container: el('projectBuildPreviewPanel'),
+    fieldVisit: sceneFieldVisit && (input => {
+      const session = dialogSession, sceneId = selected;
+      const owns = () => dialog.open && session === dialogSession && activeTab === 'preview' && previewSupported
+        && selected === sceneId && liveScene() && !requestBusy && !running() && !reviews.active
+        && input.model.scene.objectId === sceneId && selectedScene()?.sourcePath === input.model.scene.sourcePath;
+      if (!owns() || !ready()) return null;
+      const visit = sceneFieldVisit(input);
+      if (!visit) return null;
+      return { preview: visit.preview, apply(receipt, options) {
+        const epoch = ++sourceNavigationEpoch;
+        const current = () => epoch === sourceNavigationEpoch && owns() && options.isCurrent();
+        return visit.apply(receipt, { ...options, isCurrent: current, closeForHandoff() {
+          if (!current() || !ready() || !options.closeForHandoff() || !owns() || !ready() || epoch !== sourceNavigationEpoch) return false;
+          // The native text edit immediately takes focus after both modal
+          // dialogs close. Do not move focus back to the build launcher.
+          pendingSourceFocus = { session, epoch, focus() {} };
+          dialog.close();
+          return !dialog.open && dialogSession === session;
+        } });
+      } };
+    }),
     getContext: () => {
       const context = getContext(), scene = selectedDocument();
       return { ...context, previewKind: scene?.kind, canEditScene: Boolean(updateSupported && liveScene() && !requestBusy && !running() && ready()),
@@ -776,14 +797,21 @@ ${runInputMarkup}
       const origin = prepared.bind(payload);
       if (!origin) throw new Error('Scene changed');
       const { sourcePath, sourceRevision } = origin.member;
-      const opened = await navigateOwnedSource([sourcePath, { sourceRevision, verifyBeforeSelect: true }], owns, openAuthorSource, true);
+      const lookup = async signal => {
+        const query = { ...prepared.query, command: 'object.inspect' };
+        const reply = await fetchJsonApiRequest(WORLD_API_PATH + '?' + new URLSearchParams(query),
+          { signal, cache: 'no-store' }, 45000, t('读取世界'));
+        return owns() ? origin.registration(reply.payload) : null;
+      };
+      const opened = await navigateOwnedSource([sourcePath, { sourceRevision, verifyBeforeSelect: true,
+        objectId: sceneId, lookup }], owns, openAuthorSource, true);
       if (typeof opened?.focus === 'function') repair.begin(origin);
       else if (!opened && owns()) throw new Error('Source not opened');
     } catch {
       if (owns()) {
         reviews.retirePlan(jobId);
         plan = null; planScene = '';
-        errorMessage = t('无法确认场景原文，请刷新后重新审查组装。');
+        errorMessage = t('无法确认场景原文，请刷新后重新审查组装。若目录仍显示旧路径，请在编辑模式下选择“刷新预览”。');
       }
     } finally {
       if (memberRead === controller) {
@@ -862,9 +890,12 @@ ${runInputMarkup}
       });
     } catch { problems.setSnapshot(null, { invalid: true }); }
   }
+  const editorAccess = ({ editable, busy, creating, dirty }) => JSON.stringify([editable, busy, creating, dirty]);
+  let renderedAccess;
   function render() {
     translatePage(dialog);
     const context = getContext(), job = data?.job, review = reviews.active;
+    renderedAccess = editorAccess(context);
     const active = running();
     el('projectBuildTabs').hidden = !previewSupported || projectTarget();
     el('projectBuildTabs').setAttribute('aria-label', t('场景与构建选项卡'));
@@ -976,7 +1007,8 @@ ${runInputMarkup}
     el('projectBuildCancel').disabled = !mayCancel();
     const staleTarget = retired && job.sceneId === selected;
     el('projectBuildStatus').textContent = review && errorMessage || staleTarget && !active ? '' : requestBusy ? t('正在读取构建状态…') : job
-      ? `${t(job.mode === 'progress' ? '带存档试玩' : job.mode === 'playtest' ? '持续试玩' : kindLabels[job.kind] || '构建任务')} · ${t(statusLabels[job.status] || '进行中')}${active ? ` · ${t(phaseLabels[job.phase] || '任务正在运行…')}` : ''}` : t('请选择场景并检查计划。');
+      ? `${t(job.mode === 'progress' ? '带存档试玩' : job.mode === 'playtest' ? '持续试玩' : kindLabels[job.kind] || '构建任务')} · ${t(statusLabels[job.status] || '进行中')}${active ? ` · ${t(phaseLabels[job.phase] || '任务正在运行…')}` : ''}`
+      : t(!selected ? '请选择构建目标。' : projectTarget() ? '构建项目前，请先检查组装工程的计划。' : '构建场景前，请先检查场景计划。');
     const warning = errorMessage || (staleTarget
       ? friendly(review && !review.fromSource ? 'build_selection_conflict' : 'build_input_changed') : '');
     el('projectBuildError').hidden = !warning; el('projectBuildError').textContent = warning;
@@ -1338,6 +1370,12 @@ ${runInputMarkup}
   });
   return { openReview, suspendBehaviorCreation, resumeBehaviorCreation, discardBehaviorCreation, suspendAssemblyForInputMap: assemblyReturn.suspend,
     resumeAssemblyFromInputMap: assemblyReturn.resume, discardAssemblyInputMap: assemblyReturn.discard,
+    // A confirmed save clears dirty before reindexing finishes. The author
+    // can reopen the panel in that interval. Refresh access without fetching
+    // a new build, changing the selection or replacing a pinned review.
+    refreshEditorAccess() {
+      if (dialog.open && !reviews.active && renderedAccess !== editorAccess(getContext())) render();
+    },
     setAvailable(value, commands = [], capabilities = {}) {
     creationSupported = commands.includes('scene.create'); updateSupported = commands.includes('scene.update');
     audioCreationSupported = value === true && commands.includes('audio.create');

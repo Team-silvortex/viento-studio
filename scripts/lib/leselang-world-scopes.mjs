@@ -119,12 +119,12 @@ export function createLeselangWorldScopes({ allowed, queryWorld, assemblyReader,
     const canPropose = () => profile.access !== 'read' && available && binding.proposalReady === true && allowed();
     return {
       profile, canPropose,
-      catalog(execution) {
+      catalog(execution, { sceneFieldsAvailable, sceneFieldEditAvailable } = {}) {
         const granted = canPropose();
         return { supported: true, ...(scope ? { scope } : {}), available: execution.available && available,
           runtime: execution, profile: op.LESELANG_PROFILE, protocolVersion: execution.protocolVersion ?? null,
           operations: copy(profile.operations),
-          control: binding.describe({ runtimeAvailable: execution.available, available, canPropose: granted }),
+          control: binding.describe({ runtimeAvailable: execution.available, available, canPropose: granted, sceneFieldsAvailable, sceneFieldEditAvailable }),
           world: { id: view.worldId, revision: view.revision }, canPropose: granted, limits: limitsFor(profile) };
       },
       handlers(context) {

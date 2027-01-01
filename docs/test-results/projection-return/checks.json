@@ -1,0 +1,93 @@
+{
+  "date": "2027-01-01",
+  "source": "b5005cfe1af355a6f924f72a0417f42903488e7aa7c0d0c26de5a7e16a45a617",
+  "scope": "Linux x86_64 working tree after 0.4.7. App input fingerprint, including uncommitted work and tests. No installed application change.",
+  "base": "970986ecc5b1596d5d22d25e6013cf5035609f1b",
+  "focused": {
+    "tests": 752,
+    "passed": 752,
+    "skipped": 0,
+    "files": {
+      "scripts/tests/browser-module-graph.test.mjs": 1,
+      "scripts/tests/editor-control-context.test.mjs": 9,
+      "scripts/tests/editor-dialogs.test.mjs": 37,
+      "scripts/tests/editor-draft.test.mjs": 25,
+      "scripts/tests/editor-host-inputs.test.mjs": 2,
+      "scripts/tests/editor-index-refresh.test.mjs": 27,
+      "scripts/tests/editor-keyboard.test.mjs": 14,
+      "scripts/tests/editor-lifecycle.test.mjs": 14,
+      "scripts/tests/editor-mode.test.mjs": 11,
+      "scripts/tests/editor-navigation.test.mjs": 8,
+      "scripts/tests/editor-projection-return.test.mjs": 8,
+      "scripts/tests/editor-save.test.mjs": 32,
+      "scripts/tests/editor-scene-field.test.mjs": 21,
+      "scripts/tests/editor-scene-operations.test.mjs": 5,
+      "scripts/tests/editor-scene-script.test.mjs": 7,
+      "scripts/tests/editor-session.test.mjs": 12,
+      "scripts/tests/editor-source-lifecycle.test.mjs": 12,
+      "scripts/tests/editor-source-ports.test.mjs": 2,
+      "scripts/tests/editor-text-history.test.mjs": 10,
+      "scripts/tests/editor-workspace.test.mjs": 19,
+      "scripts/tests/i18n-coverage.test.mjs": 3,
+      "scripts/tests/i18n-diagnostics.test.mjs": 4,
+      "scripts/tests/i18n.test.mjs": 4,
+      "scripts/tests/leselang-object-actions.test.mjs": 29,
+      "scripts/tests/object-actions.test.mjs": 7,
+      "scripts/tests/object-projection-ui.test.mjs": 47,
+      "scripts/tests/project-build-ui.test.mjs": 96,
+      "scripts/tests/scene-field-editor-ui.test.mjs": 10,
+      "scripts/tests/scene-model.test.mjs": 16,
+      "scripts/tests/scene-preview-ui.test.mjs": 28,
+      "scripts/tests/studio-core.test.mjs": 19,
+      "scripts/tests/studio-modules-composition.test.mjs": 8,
+      "scripts/tests/studio-system-ui.test.mjs": 40,
+      "scripts/tests/world-browser.test.mjs": 38,
+      "scripts/tests/world-commands.test.mjs": 14,
+      "scripts/tests/world-object-projection.test.mjs": 29,
+      "scripts/tests/world-projection-update.test.mjs": 26,
+      "scripts/tests/world-projection-uses.test.mjs": 10,
+      "scripts/tests/world-projection.test.mjs": 10,
+      "scripts/tests/world-property-author.test.mjs": 13,
+      "scripts/tests/world-property-readability.test.mjs": 11,
+      "scripts/tests/world-read-services.test.mjs": 8,
+      "scripts/tests/world-scene-field.test.mjs": 6
+    },
+    "reportSha256": "14fd25d690a51ec828467e485e184208c9c3a35ee7e57884d1e284fc4d11c2fe",
+    "coverage": "Includes the Rust worker, read grant, revision changes, cancellation, CLI comparisons, scene source fidelity, conflict choices, native save ownership and dialog regressions. This selection overlaps the application run."
+  },
+  "worker": "LeseLang 0.5.2 Rust VM",
+  "tools": {
+    "VIENTO_STUDIO_CORE_BIN": "3d874680d69346739d32471c7bf2806b5b2941b59fffa379258e0cc4c2183a00",
+    "VIENTO_LESELANG_TEST_WORKER": "28f54856d76851e6ed4a9d04c60f79446b1f58b2e8af8a767fd76521637779cd",
+    "VIENTO_GODOT_BIN": "d0214fafa4af018589761b772f38be02b421cd021ed69c45c1d7a4bcd2acbb04"
+  },
+  "preparedEditor": {
+    "format": "viento-prepared-editor-check",
+    "schemaVersion": 1,
+    "files": 1506,
+    "bytes": 15841040,
+    "manifestSha256": "938b46be5787cd9ecb54059c2609cf9f3e681522b05fc864359d440f381daaaa",
+    "nodeVersion": "v24.20.0",
+    "nodeSha256": "89af8424dd53e560b1933f87ba650d8bf57c83ca5a04600eefb31f416aabbae7",
+    "wasmSha256": "459d6faa6e29e16d33e96daf8652680f36060a36c10eb956c0045aa5cc48fbfd"
+  },
+  "linuxHostSha256": "c45784925cf19c4a04c264e785929967d698250586128d556e0c9488bc66d86a",
+  "prior": {
+    "fixtureFix": "The first combined check reported one missing editor factory in the test harness. All 139 failed cases reported that ReferenceError. The focused report below uses the injected engine and capability getter.",
+    "modal": "A grant withdrawal originally closed the instance input and a recovery shortcut could reopen a parked projection. Both new checks failed before their fixes and passed after them.",
+    "partial": "Two initial application runs were interrupted for corrections. A subsequent run was stopped after a Godot build timed out. None of these partial runs contributes passed cases.",
+    "build": {
+      "outcome": "failed",
+      "reason": "build_process_timeout",
+      "test": "v1→conditional v2 BOM/CRLF source survives independent ZIP delivery and executes guards after original files are removed",
+      "logSha256": "70c0d2604a57e85cfca0fa0fece6d87158c7a0e7731bc7fc8ef1a16cf063564a",
+      "separateRetry": {
+        "tests": 1,
+        "passed": 1,
+        "reportSha256": "7a94fc756a51015654ada01af31896db027032000ff744ab4fd5d14f45d08bef",
+        "note": "Same source and timeout, rerun by itself before the full selection."
+      }
+    }
+  },
+  "limits": "The UI tests simulate access changes. The Chrome and staged desktop visits are separate observations. No model provider or remote project."
+}

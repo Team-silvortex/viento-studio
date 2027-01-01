@@ -1,0 +1,69 @@
+{
+  "date": "2027-01-01",
+  "source": "b5005cfe1af355a6f924f72a0417f42903488e7aa7c0d0c26de5a7e16a45a617",
+  "command": "npm run check -- --app-only --case-report <baseline>",
+  "primary": {
+    "files": 1127,
+    "tests": 12807,
+    "passed": 12776,
+    "skipped": 31,
+    "failed": 0,
+    "cancelled": 0,
+    "todo": 0,
+    "durationMs": 4768716.587594,
+    "source": "b5005cfe1af355a6f924f72a0417f42903488e7aa7c0d0c26de5a7e16a45a617",
+    "reportSha256": "9211d584ff978ce110992f0c645301e0c941c04d880c28aeac1d3f9daaa9552d",
+    "logSha256": "43109c13b49046e68ed8a3d57ef08ab0d60cd5f073eaf895272770d9d091c8c6"
+  },
+  "supplements": {
+    "window": {
+      "files": 11,
+      "tests": 18,
+      "passed": 18,
+      "skipped": 0,
+      "failed": 0,
+      "cancelled": 0,
+      "todo": 0,
+      "durationMs": 568615.907193,
+      "source": "b5005cfe1af355a6f924f72a0417f42903488e7aa7c0d0c26de5a7e16a45a617",
+      "reportSha256": "2cafde48e5f9a8a1bec325425cefe04d85769e994826ae1708bcf6bd4525e41b",
+      "logSha256": "c5fcb155638bffd039fb8239811d96af0040b227b8c1e1fced976a61326d0444"
+    },
+    "capture": {
+      "files": 11,
+      "tests": 11,
+      "passed": 11,
+      "skipped": 0,
+      "failed": 0,
+      "cancelled": 0,
+      "todo": 0,
+      "durationMs": 72358.73725,
+      "source": "b5005cfe1af355a6f924f72a0417f42903488e7aa7c0d0c26de5a7e16a45a617",
+      "reportSha256": "b92c3699f9255b155c68e9d9305a16820f4140df6179826dc3262322f62e9657",
+      "logSha256": "65989042ed4c2f651cf27145c28cfc4521a66a8c9a821d0e917c232df3b4c61b"
+    },
+    "cargo": {
+      "files": 2,
+      "tests": 17,
+      "passed": 17,
+      "skipped": 0,
+      "failed": 0,
+      "cancelled": 0,
+      "todo": 0,
+      "durationMs": 72366.144591,
+      "source": "b5005cfe1af355a6f924f72a0417f42903488e7aa7c0d0c26de5a7e16a45a617",
+      "reportSha256": "ba4968717bdad2f90c716bebd53118381ada88ccd3de6bbbf4c4854481d45e43",
+      "logSha256": "8d0cedea71b40d37a6d457b1b2787dd21463c3040373165685a5a5cae4eb6d34"
+    }
+  },
+  "coveredBy": {
+    "window": 18,
+    "capture": 11,
+    "cargo": 2
+  },
+  "covered": 31,
+  "remaining": 0,
+  "matcher": "node scripts/tests/remaining.mjs --require-complete --json <baseline> <window> <capture> <cargo>",
+  "scope": "Linux, synthetic test projects. Window and capture checks ran in private Xvfb sessions. Offline Cargo also reports nested cases. Compare the skipped identities rather than adding totals. The focused checks, interactive visits and atlas checks are separate.",
+  "limits": "No personal workspace validation, cross-platform packaging, installation or release. The earlier timed-out run is in checks.json."
+}

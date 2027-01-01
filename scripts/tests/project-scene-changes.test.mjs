@@ -37,18 +37,22 @@ async function fixture(t) {
     assert.equal(job.status, 'succeeded', JSON.stringify(job.diagnostics));
     return job;
   }
-  return { ...f, service, review, settled, run, file };
+  async function relocate(id, name) {
+    const registry = path.join(f.author, 'metadata', 'documents', id + '.json');
+    const registration = JSON.parse(await fs.readFile(registry, 'utf8'));
+    assert.equal(registration.id, id);
+    await fs.rename(path.join(f.author, registration.sourcePath), file(name));
+    registration.sourcePath = 'documents/' + name;
+    await fs.writeFile(registry, JSON.stringify(registration, null, 2) + '\n');
+  }
+  return { ...f, service, review, settled, run, file, relocate };
 }
 
 test('renaming the registered assembly file preserves its saved content and identifies the move only', linux, async t => {
-  const { author, assemblyId, service, file, review, run } = await fixture(t);
+  const { assemblyId, service, file, review, run, relocate } = await fixture(t);
   const first = await run(await review());
-  const registry = path.join(author, 'metadata', 'documents', assemblyId + '.json');
-  const registration = JSON.parse(await fs.readFile(registry, 'utf8'));
   const renamed = 'projects/relocated.json';
-  await fs.rename(path.join(author, registration.sourcePath), file(renamed));
-  registration.sourcePath = 'documents/' + renamed;
-  await fs.writeFile(registry, JSON.stringify(registration, null, 2) + '\n');
+  await relocate(assemblyId, renamed);
   const moved = await run(await review());
   assert.equal(first.selection.sourceRevision, moved.selection.sourceRevision);
   assert.deepEqual(kinds(moved), ['unchanged', 'unchanged']);
@@ -61,6 +65,45 @@ test('renaming the registered assembly file preserves its saved content and iden
   assert.equal(currentPlan(edited).assemblyChanged, true);
   assert.equal(currentPlan(edited).assemblyMoved, false);
 });
+
+const moveActor = text => text.replace('200,', '216,');
+for (const [edit, revise, change, changedInputs] of [
+  ['with identical bytes', text => text, 'inputs', ['scenePath']],
+  ['with only a line ending change', text => text.replaceAll('\n', '\r\n'), 'source', ['scenePath']],
+  ['with an actor edit', moveActor, 'source', ['scenePath', 'actors']],
+  ['with scene and actor edits', text => moveActor(text).replace('#0d1829', '#102030'), 'source', ['scenePath', 'scene', 'actors']],
+]) {
+  test('moving a registered member ' + edit + ' keeps path and resolved inputs distinct', linux, async t => {
+    const { sceneIds, service, file, review, run, relocate } = await fixture(t);
+    const selection = await review(), member = await review(sceneIds[0]);
+    const first = await run(selection);
+    const original = await fs.readFile(file('scenes/demo.json'), 'utf8'), expected = revise(original);
+    const moved = 'scenes/旅人.json';
+    await relocate(sceneIds[0], moved);
+    if (change === 'source') {
+      assert.notEqual(expected, original);
+      await fs.writeFile(file(moved), expected);
+    }
+    if (changedInputs.length === 1) assert.deepEqual(JSON.parse(expected), JSON.parse(original));
+    await assert.rejects(service.command(member), { errorCode: 'build_selection_conflict' });
+    await assert.rejects(service.command(selection), { errorCode: 'build_selection_conflict' });
+    assert.equal((await service.status()).job.id, first.id);
+    const fresh = await review(sceneIds[0]);
+    assert.equal(fresh.selection.sourceRevision === member.selection.sourceRevision, change === 'inputs');
+    const next = await run(await review());
+    assert.equal(next.selection.sourceRevision, first.selection.sourceRevision);
+    assert.notEqual(next.plan.snapshotId, first.plan.snapshotId);
+    const changes = service.readSceneChanges(next.id, first.id);
+    assert.equal(changes.assemblyMoved, false);
+    assert.equal(changes.assemblyChanged, false);
+    assert.equal(changes.orderChanged, false);
+    assert.deepEqual(changes.scenes.map(row => [row.sceneId, row.change, row.changedInputs]), [
+      [sceneIds[0], change, changedInputs], [sceneIds[1], 'unchanged', []],
+    ]);
+    assert.deepEqual(await fs.readFile(file(moved)), Buffer.from(expected));
+    assert.doesNotMatch(JSON.stringify(changes), /旅人|documents\/scenes/);
+  });
+}
 
 test('successful reviews follow the affected scene, shared character, unrelated document and input map independently', linux, async t => {
   const { author, assemblyId, sceneIds, service, file, review, run } = await fixture(t);

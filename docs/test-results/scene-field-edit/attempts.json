@@ -1,0 +1,123 @@
+{
+  "date": "2026-12-30",
+  "versionScope": "Local source and a staged Linux debug build after 0.4.7",
+  "interruptedApplication": {
+    "logSha256": "3679cbb7ac447d4d2da3f65289ef6ef07005624534b3e1cb321a7a8f77243a6f",
+    "exit": 143,
+    "lastCase": 3280,
+    "failuresPrinted": 0,
+    "reportCreated": false,
+    "reason": "The first application run ended by signal before the report was written. The cause is unknown. No counts were carried forward."
+  },
+  "cliImport": {
+    "logSha256": "2a4dd4e953974cdb4b635e55c7b022e88538dc3783b04fb31fa40da50dc7a81f",
+    "snapshot": "sha256:9237cd1b94b01d537cfb30131048268a109d89453070597feed664ec0dd5433c",
+    "reason": "The first isolated Godot import reported a socket creation error. The process returned zero but Studio rejected the engine errors.",
+    "change": "Fresh directories with local socket access. Both new builds passed and each ran in headless and window mode."
+  },
+  "atlasDriver": {
+    "first": "Timed out: binding route b1077",
+    "reason": "The temporary driver expected the selected flag to contain a binding ID. It is a boolean flag.",
+    "change": "Read the ID in the actual details and validate the scores and evidence links at 1280, 390 and 320 CSS pixels.",
+    "htmlSha256": "e66331f8d9e71ebd8d97328b438e3a78dc505228d7caa8d96823600f53c28833",
+    "checks": 12,
+    "reportSha256": "0a98612d5e79ded34f812699c927a22f2334d23f01e8cca473ebc9295bbd3f9b"
+  },
+  "notes": "Earlier local attempts include tool, environment, fixture and source changes. They do not contribute counts to the final reports.",
+  "tests": [
+    {
+      "name": "world-base",
+      "tests": 4,
+      "pass": 1,
+      "fail": 3,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "duration_ms": 2139.107079,
+      "logSha256": "39ccf26c29cb325e6acbb28e0b27c43de47aad86135158f2b6f114763e48caab",
+      "problem": "Two child processes produced no JSON and the sandbox blocked the loopback listener.",
+      "followup": "The isolated local-host rerun passed the four checks."
+    },
+    {
+      "name": "world-edits",
+      "tests": 5,
+      "pass": 4,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "duration_ms": 3985.993335,
+      "logSha256": "efb1094ab85c0e75a64e4c105c5d8c7089c4665c5357c0121ce62dc9fbf2984d",
+      "problem": "The assertion expected the specific invalid-edit diagnostic as the VM envelope code.",
+      "followup": "Assert leselang_execution_failed on the envelope and the specific code in the first diagnostic."
+    },
+    {
+      "name": "native-edits",
+      "tests": 48,
+      "pass": 47,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "duration_ms": 6198.557035,
+      "logSha256": "bfb0142d7fe3334e8a7c2ac4dec785a3e1b31328421e8504b28702ae429a9d8c",
+      "problem": "The missing-core fixture omitted the JSON source module now used for receipt verification.",
+      "followup": "Copy the normal dependency so the test reaches unavailable-core handling."
+    },
+    {
+      "name": "ui-second",
+      "tests": 113,
+      "pass": 111,
+      "fail": 2,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "duration_ms": 9599.614481,
+      "logSha256": "f3ce4a5e2f8181d16bd8d0e499f18c27b983c978e75f31ae7d12143cf2324441",
+      "problem": "Sandbox rejected two loopback listeners.",
+      "followup": "The same 113 tests passed with local loopback access."
+    },
+    {
+      "name": "busy-before",
+      "tests": 2,
+      "pass": 0,
+      "fail": 2,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "duration_ms": 269.350464,
+      "logSha256": "99297fd77edd80df0cbdd8b167fbf89ea8d75fdd3cac933c8da5860ee7ed903b",
+      "problem": "The editor activity notification did not reach the build controller.",
+      "followup": "Both focused regressions passed after the subscription and access refresh were added."
+    }
+  ],
+  "desktopAttempts": [
+    {
+      "runtimeManifest": "2c6c72327dfd1ac523f2d26e349cf398def771d5de781bfceb00552b9238bc1e",
+      "logSha256": "0ca7b00d9d133573478775be8fc7b8c73adec7dfe2f3d3c6099a025a93375f89",
+      "reason": "WebKitGTK exposed both the input label and its value as the accessible name. The exact name lookup timed out.",
+      "change": "Use an explicit label outside the input. The final check again matches the name alone and reads the actual value separately."
+    },
+    {
+      "runtimeManifest": "2c6c72327dfd1ac523f2d26e349cf398def771d5de781bfceb00552b9238bc1e",
+      "logSha256": "201bdd060b1584bb3efef0f64e669078d8d6590ecf93afd95a9eda792eb8778f",
+      "reason": "The harness requested Build project before Check plan. The disabled button blocked it. The stale test session was stopped after failure.",
+      "change": "Check the plan first. The idle panel now describes the selected target."
+    },
+    {
+      "runtimeManifest": "2c6c72327dfd1ac523f2d26e349cf398def771d5de781bfceb00552b9238bc1e",
+      "logSha256": "3bef96a4f3677c8f270383340841dd9c65c8d1db9412bb963cb0993d8dcd177f",
+      "reason": "The native actions included plan but the expected action list omitted it.",
+      "change": "Require the plan step in the ordered receipt."
+    }
+  ],
+  "browserAttempt": {
+    "runtimeManifest": "e5bd50c8ed072b011780f7c2f33a4a8b84539c5937532c1a22e6efb71d1b2ef2",
+    "startedAt": "2026-12-30T13:06:33.225Z",
+    "finishedAt": "2026-12-30T13:07:43.735Z",
+    "reportSha256": "6ba2438730c6813781ede32e4b6dfb682c1e359d52ef4f9d398c5a053a2b1c76",
+    "error": "Error: Timed out: [data-scene-field-edit=\"speed\"] enabled",
+    "symptom": "Reopening after save showed speed 37.5, but all three instance fields and both scene edit buttons remained disabled when indexing finished.",
+    "change": "Update the open build view on editor activity. Exercise the ordering with a delayed indexing response and verify the existing controls recover without another preview."
+  }
+}

@@ -2,7 +2,7 @@
 
 English is the maintained documentation language. The [Chinese reference](LESELANG_CONTROL.zh-CN.md) retains earlier examples and links to the current worker setup.
 
-To inspect a project locally, [prepare the 0.5.2 worker](#prepare-the-local-execution-tool) and open **Lese control**. A fresh console starts with **Read project summary**. Check that the source reads `fn main() = studio.world.summary()`, then select **Run and review**. Compare the World ID and revision in the report with the saved World above the program. This [desktop example](test-results/release-0.4.7/native-lese.png) reads saved data without calling a model or writing a file.
+To inspect a project locally, [prepare the 0.5.3 worker](#prepare-the-local-execution-tool) and open **Lese control**. A fresh console starts with **Read project summary**. Check that the source reads `fn main() = studio.world.summary()`, then select **Run and review**. Compare the World ID and revision in the report with the saved World above the program. This [desktop example](test-results/release-0.4.7/native-lese.png) reads saved data without calling a model or writing a file.
 
 The console can also inspect objects, fields and scenes, fill animation and menu parameters, and propose a field change, a first behavior or a first physics body. Applying a reviewed proposal invokes `property.set`, `behavior.create` or `physics2d.create`. The native Rust compiler and VM run Lese programs. Godot GDScript and Bevy Rust handle game behavior. The [AI assistant](LESE_HARNESS.md#chat-with-the-built-in-assistant) has its own controls for discussion and suggestions. See [Status](STATUS.md#versions-and-delivery) to check which desktop version was installed.
 
@@ -13,7 +13,7 @@ The [field suggestion guide](LESE_HARNESS.md#try-a-suggestion) covers manual rep
 
 Studio 0.3.2 introduced the first authoring controls. Version 0.3.3 separated the runtime adapter and exposed operation effects and readiness. Version 0.3.6 added independent progress reads.
 
-The [shared read host](../scripts/lib/studio-world-read-services.mjs) provides the CLI and console with the same typed bindings. Five scene reads cover behavior creation and references, animation directories and creation, and physics creation. World and input-map reads keep their own contracts. Additional panel services stay inside the [editor host](ARCHITECTURE.md#editor-inspection-and-http-dispatch). Registering a panel never adds a worker operation, a source-text grant or a write. Check the [host measurements](test-results/host-inspection-boundaries/README.md) when changing these bindings.
+The [shared read host](../scripts/lib/studio-world-read-services.mjs) provides the CLI and console with the same typed bindings. Five scene inspection services cover behavior creation and references, animation directories and creation, and physics creation. Studio 0.4.8 adds [field inspection](#read-a-saved-scene-field), [preview of instance edits](#preview-one-instance-edit) and [shared default usage](#find-uses-of-a-shared-default) through World queries in the separate `object-actions` scope. Additional panel services stay inside the [editor host](ARCHITECTURE.md#editor-inspection-and-http-dispatch). Registering a panel never adds a worker operation, a source-text grant or a write. Check the [host measurements](test-results/host-inspection-boundaries/README.md) when changing these bindings.
 
 [Snapshot ownership](ARCHITECTURE.md#snapshot-and-capture-ownership) also applies to Lese. Saved reads can use the fenced reader directly. The World command host loads declaration validators for audio, animation and physics creation, including when the process starts with a preview. Reopening a retained build has its own initialization. This changes no operation, grant, argument, confirmation or runtime protocol. See the [cold checks and native regression](test-results/snapshot-boundaries/README.md#behavioral-checks).
 
@@ -21,7 +21,7 @@ The [editor control context](ARCHITECTURE.md#editor-modes-activity-and-source-id
 
 The [projection and recipe choice checks](test-results/workload-choices/README.md) cover new editor forms. These choices belong to an unsaved draft. The host still requires complete requests, and Lese can read saved requirements through `studio.project.capabilities.summary()`. This change adds no VM operation, grant or implicit author write.
 
-The default World catalog in **0.4.7** has **32 operations** with 23 reads, six pure parameter edits and three proposal operations. The separate [menu-edit scope](#menu-edit-scope) grew from four operations in 0.4.2 to nine in 0.4.3. Source 0.4.3 adds one [checkpoint plan read](#plan-a-saved-checkpoint) and a separate [retry and restart scope](#edit-retry-and-restart-values) with one read and three pure edits. The [film scope](#film-episode-scope) now includes fifteen reads and seventeen pure previews. The [film motion scope](#film-motion-scope) offers sixteen reads and six pure previews, including eight shared reads, two [render queries](#inspect-a-render-plan-or-job) and three [review and delivery reads](#inspect-reviews-and-delivery). All existing World signatures and grants remain available.
+The default World catalog in **0.4.8** has **32 operations** with 23 reads, six pure parameter edits and three proposal operations. The separate [menu-edit scope](#menu-edit-scope) grew from four operations in 0.4.2 to nine in 0.4.3. Source 0.4.3 adds one [checkpoint plan read](#plan-a-saved-checkpoint) and a separate [retry and restart scope](#edit-retry-and-restart-values) with one read and three pure edits. The [film scope](#film-episode-scope) now includes fifteen reads and seventeen pure previews. The [film motion scope](#film-motion-scope) offers sixteen reads and six pure previews, including eight shared reads, two [render queries](#inspect-a-render-plan-or-job) and three [review and delivery reads](#inspect-reviews-and-delivery). All existing World signatures and grants remain available.
 
 | Author task | Available | Still missing |
 | --- | --- | --- |
@@ -29,7 +29,7 @@ The default World catalog in **0.4.7** has **32 operations** with 23 reads, six 
 | Change fields | One reviewed `property.set` proposal with explicit host apply | Multi-object batches, arbitrary source/property-path writes |
 | First scene behavior | Instance/script/animation and menu-member catalogs, pure clip/menu/scalar edits, one `behavior.create` proposal | Existing behavior editing, script round trip, track/action helpers |
 | First scene physics | Saved creation status, motion counts, named targets and one complete `physics2d.create` proposal | Existing-body editing and structured advanced-motion helpers; input/output may reach VM bounds before 128 bodies |
-| Create setting/projection/scenes | Existing object/field reads | `object.create`, projection create/update, scene create/update and recipe draft handoff |
+| Inspect settings, projections and scenes | Object and field reads, [saved scene instances and field origins](#read-a-saved-scene-field) | `object.create`, projection create/update, scene create/update and recipe draft handoff |
 | [First scene animation](#create-animation-tracks) | Saved types, targets and track inventory. One reviewed proposal for up to 32 tracks. | Existing animation edits, intermediate keys and controllers |
 | Link resources/subsystems | Partial behavior/animation declarations | `relation.add`, `resource.bind`, audio/camera/HUD authoring and existing physics edits |
 | Edit a source folder | [Inspect files and searches](#inspect-a-source-folder) or [inspect language results and propose formatting](#inspect-a-language-result) | VM save, recovery, execution or access to unsaved drafts |
@@ -46,7 +46,7 @@ Use the [World command contract](../engine/world-command-contract.mjs) and [loca
 
 The [full from-blank tutorial](FIRST_2D_GAME.md) and [acceptance record](test-results/full-blank-topdown/README.md) now join the ordinary GUI workflow into a complete short collection game. Its **89 real Rust VM runs** read saved identities/directories and compare exact complete pure parameter fragments against the same GUI author context. They produce **no proposal or author write**. Ordinary GUI review/Save publishes the 32 documents; native Godot execution is a separate observation of their saved result.
 
-The original authoring check used **32 saved-World operations and three separately granted task reads**. Studio 0.4.7 now offers [twelve task reads](#host-task-read-scope), including [comparison of saved scene inputs](#compare-saved-scene-inputs). The 0.5.2 SDK and registered host retain worker protocol 4, existing grants and all three reviewed publishers.
+The original authoring check used **32 saved-World operations and three separately granted task reads**. Studio 0.4.8 offers [twelve task reads](#host-task-read-scope), including [comparison of saved scene inputs](#compare-saved-scene-inputs). The 0.5.3 SDK and registered host retain worker protocol 4, existing grants and all three reviewed publishers.
 
 The tutorial still relies on the editor to create projections, scenes, media, audio, animations, cameras and HUDs, publish input maps and assemblies, edit existing bodies, start or cancel builds and export. It did not test independent game creation by an assistant, Lese execution in browser WebAssembly or a new native Studio host. The saved-World registry is full. Further controls need their own scope and permission checks.
 
@@ -162,6 +162,7 @@ Start at zero and parse the JSON String. Replace `0` with the returned `nextOffs
 
 - `jobId`, `previousJobId`, `backendId`, `targetId` and `targetKind` identify the comparison. `assemblyChanged`, `assemblyMoved`, `entrySceneId`, `previousEntrySceneId`, `previousEntryTitle`, `orderChanged` and `inputMapChange` describe the project. An edit to the saved assembly bytes sets `assemblyChanged`. A change to the registered source path sets `assemblyMoved` independently, without returning either path. Order compares only retained members. A new first scene can shift every number without reordering those members.
 - `scenes` contains the current order followed by removals in the old order. Each row carries `sceneId`, `title`, a zero-based `previousIndex` (null for additions), `change` and `changedInputs`. Match by ID. Titles can repeat.
+- `changedInputs` lists affected sections in the order `scenePath`, `scene`, `actors`, `behaviors`, `resources`, `audio`, `animation`, `physics`, `camera2d`, `hud2d`, `plan`. A member move alone yields `inputs` with just `["scenePath"]`. The summary omits paths and digests. A move of the assembly itself sets `assemblyMoved`.
 - `source` takes precedence when saved bytes differ. `inputs` means the scene source is identical but some resolved inputs changed. Both can name affected areas in `changedInputs`. A formatting edit alone can have an empty list. The other values are `added`, `removed` and `unchanged`. An unchanged scene can still play differently after a project-level change.
 
 This read requires `studio.task.read`. The host rejects a stale job, unavailable pair, malformed receipt or invalid cursor. A failed plan can still provide [diagnostics](#compare-two-plans-through-lese) but has no complete scene comparison. The query never opens a document, publishes a change or runs a build. For [opening a member and checking it again](PROJECT_BUILD.md#compare-saved-scenes), the editor separately verifies its current saved identity. A standalone CLI invocation has no access to a running editor's task history.
@@ -386,13 +387,114 @@ Choose `symbols`, `definition` or `diagnostics` for observations. `format` requi
 
 The [two-game archive check](test-results/portable-author-games/README.md) verifies `workspace.archive` availability and the same assembly identity before and after import. This read describes a supported output. ZIP verification, export, import and recovery still belong to the host. The new recovery shortcut only opens a view, so it adds no Lese operation or write grant.
 
-Source 0.3.7 introduced two reads alongside the three existing registries. The pinned SDK accepts 32 declarations per registry, all used by the default World surface. The separate `object-actions` registry exposes `studio.object.actions(object_id: string) -> string` and `studio.object.build_review(object_id: string) -> string` under `studio.world.read`. Existing World, host-task and game-progress signatures stay unchanged.
+Source 0.3.7 introduced `studio.object.actions(object_id: string) -> string` and `studio.object.build_review(object_id: string) -> string`. With [field inspection](#read-a-saved-scene-field), [instance edit previews](#preview-one-instance-edit) and [shared default usage](#find-uses-of-a-shared-default), Studio 0.4.8 has seven reads in `object-actions` under `studio.world.read`. The default World registry keeps all 32 operations. Host-task and game-progress grants remain separate.
 
-[CLI and HTTP examples](OBJECT_ACTIONS.md#read-through-lese) use a saved object ID and verify the World and source revisions. The actions result contains ordered outputs and [scene authoring availability](OBJECT_ACTIONS.md#scene-authoring-without-build). The same seven command and reason pairs appear in HTTP, CLI and native worker results for saved Scene2D objects, including when Build is disabled. Documents and assemblies return an empty `authoring` list. This read exposes no new write operation or permission. Discovery checks no tool version, starts no job and issues zero proposals. The host rejects `allowProposals` in this scope. The console continues to use the default World registry.
+[CLI and HTTP examples](OBJECT_ACTIONS.md#read-through-lese) use a saved object ID and verify the World and source revisions. The actions result contains ordered outputs and [scene authoring availability](OBJECT_ACTIONS.md#scene-authoring-without-build). The same seven command and reason pairs appear in HTTP, CLI and native worker results for saved Scene2D objects, including when Build is disabled. Documents and assemblies return an empty `authoring` list. Discovery checks no tool version, starts no job and issues zero proposals. The host rejects `allowProposals` in this scope. Use the CLI or HTTP API for these reads.
 
 For selected document export, the host can reuse the [four verified fields](EXPORT.md#export-a-world-selection) from the scalar JSON result. The operation signature, `studio.world.read` grant and default 32 operations stay unchanged. A separate export request rechecks the selection. The [six-starter run](test-results/saved-targets/README.md) used actual VM results to select both reading formats without an engine.
 
 For [selected build review](OBJECT_ACTIONS.md#review-the-selected-build), `studio.object.build_review` returns the same JSON request as the UI. The host verifies the receipt against the saved World and object. Missing executables still allow review. An ordinary document, a disabled Build service or a host without local access returns `leselang_build_review_unavailable`. A mismatched receipt returns `leselang_object_actions_invalid`. The operation creates no proposal and starts no task. The host can explicitly submit the [pinned plan](PROJECT_BUILD.md#review-from-world) and observe it using `studio.task.summary` in the separate `host-task` scope. See the [native and browser checks](test-results/world-build-review/README.md).
+
+### Read a saved scene field
+
+Use `--scope object-actions` with the [local worker](#prepare-the-local-execution-tool). Keep the same saved World revision for both calls. Save these two programs outside the project as `instances.lese` and `field.lese`, respectively.
+
+```lese
+fn main(scene: string) = studio.scene.instances.page(scene_object_id: scene, offset: 0)
+```
+
+```lese
+fn main(scene: string, actor: string, key: string) =
+  studio.scene.actor_field(scene_object_id: scene, instance_id: actor, field: key)
+```
+
+For the [sample scene](WORLD_PROJECTION.md#trace-a-saved-scene-field), set the shell variable `revision` to `world.revision` from the [scope catalog](OBJECT_ACTIONS.md#read-through-lese). Use the first returned instance ID for the speed query.
+
+```sh
+scene=dddddddd-dddd-4ddd-8ddd-dddddddddddd
+node scripts/leselang.mjs --root examples/scene2d --scope object-actions \
+  --expected-revision "$revision" --source instances.lese --arg scene="$scene"
+node scripts/leselang.mjs --root examples/scene2d --scope object-actions \
+  --expected-revision "$revision" --source field.lese --arg scene="$scene" \
+  --arg actor=aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa --arg key=speed
+```
+
+For a verified run, read `report.result.value`. The first program returns a `string_list` of up to 64 instance IDs in scene order. Advance the integer offset by the number returned until the list is empty. The second returns a JSON string with the [effective value, origin and original source range](WORLD_PROJECTION.md#trace-a-saved-scene-field). Parse it once. The sample speed is 160.
+
+Check each operation in `control.operations`. With the Node host, an older core can leave the two object reads available while the five scene operations report `scene_field_unavailable`. A missing worker reports `runtime_unavailable`. The scene calls require the separate field capability even if a legacy preview loads.
+
+If the World changes during capture or between pages (`leselang_world_changed`), discard earlier pages and repeat from the current catalog. If an instance disappears (`leselang_scene_instance_missing`), choose again from the refreshed list. Cancelling inspection discards the result. Neither operation reads unsaved drafts, changes the selection or starts a task. See the [World, CLI and Rust VM test](../scripts/tests/world-scene-field.test.mjs).
+
+### Find uses of a shared default
+
+Before suggesting a speed change, check which saved actors still follow the projection. In `object-actions`, `studio.scene.projection_uses.page(projection_object_id: string, offset: integer) -> string_list` needs `studio.world.read` and the field resolver. Save this program as `uses.lese` outside the project.
+
+```lese
+fn main(object: string) = studio.scene.projection_uses.page(projection_object_id: object, offset: 0)
+```
+
+Set `root` to the project directory, `projection` to the saved actor projection UUID and `revision` to the catalog's `world.revision`. Select the projection itself. In a v1 scene its ID may also serve as the instance ID.
+
+```sh
+node scripts/leselang.mjs --root "$root" --scope object-actions \
+  --expected-revision "$revision" --source uses.lese --arg object="$projection"
+```
+
+Parse each string in the verified `report.result.value` as JSON. The first entry at offset zero gives `total` (rows returned across pages), `unresolved`, `limited` and `propertyPaths`. Subsequent entries have the same [instance keys and coverage limits](WORLD_PROJECTION.md#find-uses-of-a-shared-default) as World. Increase the offset in the program by the number of **strings** received, including the first header. A short page can mean the 4,096-byte budget was reached before the 64-string limit. Stop on an empty page. Discard the entire result on cancellation, a stale revision or a malformed response.
+
+Match keys by the saved configuration ID. A custom template can call its speed field `pace_2`. The header maps unambiguous, source-bound runtime scalars to World property paths. To read a value, pass that path and projection ID to `studio.property.read` in a separate default-scope run at the **same revision**. The map omits images and the projection title. A missing path does not imply a missing use.
+
+Save the following as `value.lese`. Set `key` to the path returned for speed in this project. Avoid copying a property number from another project or revision.
+
+```lese
+fn main(object: string, key: string) = studio.property.read(object_id: object, property_path: key)
+```
+
+```sh
+node scripts/leselang.mjs --root "$root" --expected-revision "$revision" \
+  --source value.lese --arg object="$projection" --arg key="$key"
+```
+
+In the default World scope, `scripts/leselang.mjs` accepts one optional `--expected-revision` per run. Omitting it selects the current revision. The separate `scripts/world.mjs` queries for projection usage and instance edit previews require `--revision`. Catalog queries cannot take a revision. If another editor changes a scene after discovery, the old pin fails with `leselang_world_changed` even when the projection value stayed the same. Read the new catalog and repeat discovery.
+
+This is a read. The worker receives no scene text, creates no proposal and cannot confirm a merge or save the form. [Checked examples](test-results/projection-impact/README.md) include a shared speed read and a local override.
+
+### Preview one instance edit
+
+Use the same saved scene, actor and revision as [the field read](#read-a-saved-scene-field). The two `object-actions` calls below require only `studio.world.read`. The host returns a JSON string in `report.result.value` with the same [before and after values, origins and source hashes](WORLD_PROJECTION.md#preview-a-change-to-one-instance) as the World CLI. No proposal is created.
+
+Save this as `preview.lese` outside the workspace.
+
+```lese
+fn main(scene: string, actor: string, key: string, value: string) =
+  studio.scene.preview_set(scene_object_id: scene, instance_id: actor, field: key, value: value)
+```
+
+```sh
+node scripts/leselang.mjs --root examples/scene2d --scope object-actions \
+  --expected-revision "$revision" --source preview.lese --arg scene="$scene" \
+  --arg actor=aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa --arg key=speed --arg value=125
+```
+
+For an actor that inherits from a projection, use this program to preview removing an override. Pass the same arguments except `value`.
+
+```lese
+fn main(scene: string, actor: string, key: string) =
+  studio.scene.preview_inherit(scene_object_id: scene, instance_id: actor, field: key)
+```
+
+Both operations support `speed`, `color` and `controls`. The preview requires the separate Rust edit capability. Check for `scene_field_edit_unavailable` in the catalog. Inspect diagnostics for `leselang_scene_field_edit_invalid` (value or inheritance), `leselang_scene_field_edit_content_limit` (128 KiB), or `leselang_scene_field_invalid` (inconsistent result). On cancellation discard the result. After a World change, refresh and preview again. A host with no edit capability can still return the earlier field reads.
+
+An author can [review the same change in the inspector](OBJECT_ACTIONS.md#edit-one-instance), apply it to the draft and save. While editing, Lese continues to see the saved version. After saving, read the same field at the new World revision. Compare the source hash, origin and value with the prediction. No Lese operation here can change the editor, apply the preview or save the document.
+
+### Recheck a shared change after a local override
+
+Suppose two travelers inherit speed 160. The author wants to raise the default to 320 and keep the second traveler at 160. The [Rust VM check](../scripts/tests/leselang-object-actions.test.mjs) runs each `object-actions` read through the same Studio host and simulates the author's two saves separately. Only `studio.world.read` is granted. This scope rejects proposal permission. Both drafts stay in the editor, outside the VM. An [author in one window](OBJECT_PROJECTIONS.md#keep-one-instance-at-its-current-speed) can make the same decisions. The [browser example](test-results/projection-return/README.md) starts at 180 and compares saved reads around actual editor saves. The return button and the in-memory draft are local to Studio.
+
+1. Pin [the usage directory](#find-uses-of-a-shared-default) and both `studio.scene.actor_field` reads to the same saved revision. Identify the second traveler by scene and instance ID. Check its `definitionId`, `origin: "projection"` and `location.propertyPath` against the intended projection and configuration key. A key can drive both width and speed, so the directory alone cannot prove that speed is inherited.
+2. Pass the saved speed `"160"` to `studio.scene.preview_set` for that traveler. Check that the value stays 160 while the origin changes to `override`. Until the author saves the scene, both travelers still inherit the saved speed.
+3. After the scene save, discard the old revision and repeat the directory and field reads. Match the scene's new `sourceRevision` to the preview's `afterSourceRevision`. Only the first traveler still inherits speed. The author can now review the shared change again.
+4. After the author separately saves the projection, refresh the revision again. Read both speeds to confirm 320 from the projection and 160 from the second instance. The scene hash should still match the earlier scene save.
 
 ## Draft a playtest profile
 
@@ -484,13 +586,13 @@ Supply empty `arguments`. The `studio.progress.preview.recovery.read` grant expo
 
 ## Prepare the local execution tool
 
-Studio 0.4.7 pairs **LeseLang 0.5.2** with the official JavaScript SDK and the registered Rust host from one implementation revision. The SDK ships with Studio. Prepare the separate worker on each machine. The catalog checks for an executable without starting one. The runtime validates protocol 4 on each run. For a release review, [compare the registered version and implementation](TESTING.md#checking-the-lese-version) with the bundled manifest.
+Studio 0.4.8 pairs **LeseLang 0.5.3** with the official JavaScript SDK and the registered Rust host from one implementation revision. The SDK ships with Studio. Prepare the separate worker on each machine. The catalog checks for an executable without starting one. The runtime validates protocol 4 on each run. For a release review, [compare the registered version and implementation](TESTING.md#checking-the-lese-version) with the bundled manifest.
 
-In **Lese control**, the version next to the saved World identifies the bundled SDK. The catalog exposes it as `runtime.sdkVersion`. Studio 0.4.7 and worker protocol 4 have separate version numbers. An explicit `VIENTO_LESELANG_WORKER` path overrides revision-based selection. Studio never assigns the SDK version to an unknown external executable.
+In **Lese control**, the version next to the saved World identifies the bundled SDK. The catalog exposes it as `runtime.sdkVersion`. Studio 0.4.8 and worker protocol 4 have separate version numbers. An explicit `VIENTO_LESELANG_WORKER` path overrides revision-based selection. Studio never assigns the SDK version to an unknown external executable.
 
 The first run after switching from 0.5.1 needs the new worker. Keep the earlier cache directory if you still use an older Studio build. Run the preparation command below, then reopen **Lese control** and reload the catalog. If you have set a custom worker path, clear it to use the revision selected by Studio.
 
-The [0.5.2 registration](https://github.com/Team-silvortex/leselang/blob/a39eaab423245a55cec7c47c9a933754d54819f8/project/version.json) names [implementation `18e6d83c`](https://github.com/Team-silvortex/leselang/tree/18e6d83c0eacebb96969839f1cd5e781ce6d22a5). The implementation's own version index still points to the preceding release. Check out `18e6d83c0eacebb96969839f1cd5e781ce6d22a5` for both builds. From the Studio repository, use a clean checkout and install dependencies explicitly on first use.
+The [0.5.3 registration](https://github.com/Team-silvortex/leselang/blob/6c95868683adb6801d395b7c00cdc4ba7758d003/project/version.json) names [implementation `4bf946f7`](https://github.com/Team-silvortex/leselang/tree/4bf946f7304e55247e1cd7b174502834cfd5a697). The implementation's own version index still points to 0.5.2. Check out `4bf946f7304e55247e1cd7b174502834cfd5a697` for both builds. From the Studio repository, use a clean checkout and install dependencies explicitly on first use.
 
 ```sh
 cargo +stable fetch --locked --manifest-path /absolute/path/to/leselang/hosts/registered/Cargo.toml
@@ -499,7 +601,7 @@ npm run leselang:prepare -- --source /absolute/path/to/leselang
 
 The preparer validates the checkout root, exact SHA, tracked bytes, and untracked files. It builds `leselang-agent-worker` in a temporary directory with `cargo +stable build --locked --offline --profile lean`, rechecks source, then installs worker plus `receipt.json`. Failures clean temporary output. The receipt records source tree/content SHA-256, binary SHA-256, Rust version/digest, Cargo version, arguments, and platform. Reuse requires a matching receipt; mismatched installations are not overwritten.
 
-Upstream `rust-toolchain.toml` pins **Rust 1.98.0**; local verification used **1.95.0** through the explicitly installed `+stable` override. This is not a minimum-version declaration or automatic toolchain installation. Check installed stable and cached dependencies if compilation fails.
+Upstream `rust-toolchain.toml` pins **Rust 1.98.0**. Local verification used **1.95.0** through the explicitly installed `+stable` override. This is not a minimum-version declaration or automatic toolchain installation. Check installed stable and cached dependencies if compilation fails.
 
 | Platform | Application cache root |
 | --- | --- |
@@ -1231,7 +1333,7 @@ The execution-boundary change included in 0.3.3 passed [130 targeted tests](test
 <a id="wasm-接入的实际边界"></a>
 ### WASM compatibility boundary
 
-The [SDK source](https://github.com/Team-silvortex/leselang/blob/18e6d83c0eacebb96969839f1cd5e781ce6d22a5/packages/javascript/src/wasm/index.ts) includes a WebAssembly transport. Studio loads only the Node operation host. The [vendored SDK](../scripts/vendor/leselang/README.md) includes 39 unmodified runtime modules, the MIT license and input/output hashes. TypeScript 5.9.3 builds the SDK. It adds no npm runtime dependency.
+The [SDK source](https://github.com/Team-silvortex/leselang/blob/4bf946f7304e55247e1cd7b174502834cfd5a697/packages/javascript/src/wasm/index.ts) includes a WebAssembly transport. Studio loads only the Node operation host. The [vendored SDK](../scripts/vendor/leselang/README.md) includes 39 unmodified runtime modules, the MIT license and input/output hashes. TypeScript 5.9.3 builds the SDK. It adds no npm runtime dependency.
 
 | Boundary | Active Studio adapter | SDK WebAssembly entry |
 | --- | --- | --- |
@@ -1245,7 +1347,7 @@ Studio does not bundle or run a Lese WebAssembly VM. Its separate Rust editing c
 
 Run a draft from **Lese control**. With the worker in the pinned cache, the Node adapter requests compiler diagnostics v2. For an unknown operation or a type mismatch, the console selects the affected source range and keeps the draft. The same error in CLI or HTTP retains the `leselang_execution_failed` envelope. Its first diagnostic gives a half-open `span` in UTF-8 bytes and a half-open `utf16` range in code units. Both start at zero. Parser and control limits may provide a reason without a source range. Replacing a draft or cancelling a run retires its selection.
 
-A manually specified worker keeps the original protocol 4 request because its release is unknown. There is no retry with another worker. A compile failure publishes no proposal. See the [Linux verification](test-results/leselang-0.5.2/README.md) for the control panel, saved-source conflict and worker evidence.
+A manually specified worker keeps the original protocol 4 request because its release is unknown. There is no retry with another worker. A compile failure publishes no proposal. See the [Linux verification](test-results/leselang-0.5.3/README.md) for the control panel, saved-source conflict and worker evidence.
 
 <a id="ai-助手的渐进接入"></a>
 ## Incremental assistant integration

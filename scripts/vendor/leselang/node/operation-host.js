@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { isPromise } from "node:util/types";
+import { isPromise, isProxy } from "node:util/types";
 import { json, proposal } from "../agent/data.js";
 import { handlerReason, recordInterruption } from "../agent/interruption.js";
 import { samePlan } from "../agent/registered-evidence.js";
@@ -37,20 +37,51 @@ function selectReceipts(names, operations) {
     }
     return selected;
 }
-/** Shared by Effect admission and the optional direct task delivery check. */
-export function liveGrants(grants, caps) {
+function grantList(grants, caps) {
     const permitted = grants();
     if (!Array.isArray(permitted) || permitted.length > caps.size) {
         consumePromiseRejection(permitted);
         throw new Error("operation_invalid_grants");
     }
+    return permitted;
+}
+/** Admission retains this snapshot for the run. Live checks retain no grants. */
+export function liveGrants(grants, caps) {
     const unique = new Set();
-    for (const cap of permitted) {
+    for (const cap of grantList(grants, caps)) {
         if (!caps.has(cap) || unique.has(cap))
             throw new Error("operation_invalid_grants");
         unique.add(cap);
     }
     return unique;
+}
+// Index only declarations. Check one Effect or all steps of a task against
+// one fresh, fully validated grant list, including its trailing entries.
+export function grantChecker(grants, caps) {
+    // The SDK admits 32 operations. A custom registry can describe more.
+    if (caps.size > 32)
+        return (required) => {
+            const current = liveGrants(grants, caps);
+            return typeof required === "string" ? current.has(required) : required.every(cap => current.has(cap));
+        };
+    const bits = new Map();
+    for (const cap of caps)
+        bits.set(cap, 1 << bits.size);
+    return (required) => {
+        let seen = 0;
+        for (const cap of grantList(grants, caps)) {
+            const bit = bits.get(cap);
+            if (bit === undefined || (seen & bit) !== 0)
+                throw new Error("operation_invalid_grants");
+            seen |= bit;
+        }
+        if (typeof required === "string")
+            return (seen & bits.get(required)) !== 0;
+        for (const cap of required)
+            if ((seen & bits.get(cap)) === 0)
+                return false;
+        return true;
+    };
 }
 /** Run application-declared scalar operations through the standalone Rust VM. */
 export function createNodeOperationHost(options) {
@@ -61,7 +92,22 @@ export function createNodeOperationHost(options) {
     }
     throw new Error("operation_invalid_profile");
 }
-function operationHost(profile, options) {
+/** Internal task entry. Its private session is always cancelled before host close. */
+export function createTaskOperationHost(options) {
+    return operationHost("lese.operations", options, true);
+}
+// Retained evidence never captures the host. A late first read must prefer
+// task cancellation. The hint has no link back to the signal or its owner.
+function taskEvidence({ plan, report, before, receipts, signal }, after, lifetime, hint) {
+    let joined;
+    return { plan, report, before, after,
+        get signal() {
+            hint.read = true;
+            return joined ??= AbortSignal.any([signal, lifetime]);
+        },
+        ...(receipts && { receipts }) };
+}
+function operationHost(profile, options, taskOwned = false) {
     const { registry, grants, verify, observe, compileDiagnostics, workerReuse } = options;
     const commitOnly = commitOnlyRegistries.has(registry);
     if (typeof grants !== "function" || typeof verify !== "function" || typeof registry?.dispatch !== "function"
@@ -77,10 +123,13 @@ function operationHost(profile, options) {
     const receiptRuns = selected && new WeakSet();
     const capabilities = new Map(operations.map((op) => [op.name, op.capability]));
     const caps = new Set(capabilities.values());
+    const hasLiveGrant = grantChecker(grants, caps);
     const endpoint = Object.freeze({ window: "operations", epoch: randomUUID() });
     let attempt;
     let completion;
+    let verificationHint;
     const lifetime = new AbortController();
+    const observationHints = observe && { isProxy, layouts: new Int32Array(16) };
     const reportProbe = workerReuse && options[exchangeProbe]?.report;
     let busy = false;
     let serial = 0;
@@ -90,18 +139,8 @@ function operationHost(profile, options) {
         compileDiagnostics,
         operations,
         grants: () => [...attempt.grants],
-        retire: () => retireEffects(attempt?.effects),
+        retire: () => attempt?.retire(),
     });
-    // Failure, transport cleanup and finally can all end the same attempt.
-    // Only the private commit gate can retire without creating an AbortError.
-    function retireEffects(effects) {
-        if (!effects || effects.signal.aborted)
-            return;
-        if (commitOnly)
-            effects.abort(null);
-        else
-            effects.abort();
-    }
     function checkOpen(signal) {
         if (lifetime.signal.aborted || signal.aborted)
             throw new Error("operation_host_closed");
@@ -119,7 +158,7 @@ function operationHost(profile, options) {
             consumePromiseRejection(value);
             throw new Error("invalid_agent_record");
         }
-        return json(value, "operation_observation");
+        return json(value, "operation_observation", undefined, observationHints);
     }
     async function execute(candidate, signal, log, onProfile) {
         available(signal);
@@ -131,7 +170,14 @@ function operationHost(profile, options) {
         receiptRuns?.add(signal);
         busy = true;
         completion = undefined;
+        // A lazy AbortError stack captured during transport cleanup can keep
+        // the timed Effect signals reachable. Create it before dispatch instead.
+        const reason = commitOnly ? null : new DOMException("This operation was aborted", "AbortError");
         const effects = new AbortController();
+        function retire() {
+            if (!effects.signal.aborted)
+                effects.abort(reason);
+        }
         let interruption;
         try {
             const plan = proposal(candidate);
@@ -144,49 +190,57 @@ function operationHost(profile, options) {
             const scope = { ...endpoint, session: `run_${++serial}` };
             let delivered = 0;
             const receipts = selected ? [] : undefined;
-            attempt = { effects, grants: admitted };
+            attempt = { retire, grants: admitted };
             // The carrier checks scope, serial, operation name and challenge before delivery.
             async function dispatch(request) {
-                const deadline = performance.now() + request.budget_ms;
-                // The private gate checks the caller and the absolute deadline at each
-                // authorization boundary. Observers still get a distinct timed signal.
-                const actionSignal = commitOnly ? effects.signal
-                    : AbortSignal.any([signal, effects.signal, AbortSignal.timeout(request.budget_ms)]);
-                const allows = (cap) => admitted.has(cap) && liveGrants(grants, caps).has(cap)
-                    && !actionSignal.aborted && !signal.aborted && performance.now() < deadline;
-                // Capture the attempt before dispatch. Only build the reply we send.
-                const { window, epoch, session } = scope;
-                const request_id = request.request_id;
-                let value;
                 try {
-                    value = await registry.dispatch(request.operation, request.arguments, { signal: actionSignal, allows });
-                    if (!allows(capabilities.get(request.operation)))
-                        throw new Error("operation_authority_lost");
-                    if (receipts && selected.has(request.operation)) {
-                        if (value !== null && typeof value !== "string")
-                            throw new Error("invalid_operation_receipt");
-                        receipts.push(Object.freeze({ operation: request.operation, requestId: request.request_id, value }));
+                    const deadline = performance.now() + request.budget_ms;
+                    // The private gate checks the caller and the absolute deadline at each
+                    // authorization boundary. Observers still get a distinct timed signal.
+                    const actionSignal = commitOnly ? effects.signal
+                        : AbortSignal.any([signal, effects.signal, AbortSignal.timeout(request.budget_ms)]);
+                    const allows = (cap) => admitted.has(cap) && hasLiveGrant(cap)
+                        && !actionSignal.aborted && !signal.aborted && performance.now() < deadline;
+                    // Capture the attempt before dispatch. Only build the reply we send.
+                    const { window, epoch, session } = scope;
+                    const request_id = request.request_id;
+                    let value;
+                    try {
+                        value = await registry.dispatch(request.operation, request.arguments, { signal: actionSignal, allows });
+                        if (!allows(capabilities.get(request.operation)))
+                            throw new Error("operation_authority_lost");
+                        if (receipts && selected.has(request.operation)) {
+                            if (value !== null && typeof value !== "string")
+                                throw new Error("invalid_operation_receipt");
+                            receipts.push(Object.freeze({ operation: request.operation, requestId: request.request_id, value }));
+                        }
                     }
-                }
-                catch (error) {
-                    if (effects.signal.aborted || signal.aborted)
+                    catch (error) {
+                        if (effects.signal.aborted || signal.aborted)
+                            return;
+                        const code = handlerReason(error, actionSignal);
+                        if (code && !actionSignal.aborted && performance.now() < deadline) {
+                            interruption = { operation: request.operation, requestId: request.request_id, code };
+                        }
+                        retire();
+                        await carrier.reply({ transport_version: 1, window, epoch, session, request_id,
+                            status: "uncertain", value: null, error: "operation_failed" });
                         return;
-                    const code = handlerReason(error, actionSignal);
-                    if (code && !actionSignal.aborted && performance.now() < deadline) {
-                        interruption = { operation: request.operation, requestId: request.request_id, code };
                     }
-                    retireEffects(effects);
+                    delivered++;
                     await carrier.reply({ transport_version: 1, window, epoch, session, request_id,
-                        status: "uncertain", value: null, error: "operation_failed" });
-                    return;
+                        status: "ok", value, error: null });
                 }
-                delivered++;
-                await carrier.reply({ transport_version: 1, window, epoch, session, request_id,
-                    status: "ok", value, error: null });
+                catch {
+                    // Preserve the rejection turn and the original scope. Successful
+                    // requests need no additional promise reaction on the stream path.
+                    await undefined;
+                    carrier.cancel(scope);
+                }
             }
             const raw = await carrier.execute({ scope, log, source: plan.source, arguments: plan.arguments,
-                inputMode: plan.inputMode, onRequest(request) {
-                    void dispatch(request).catch(() => carrier.cancel(scope));
+                inputMode: Object.hasOwn(plan, "inputMode") ? plan.inputMode : undefined, onRequest(request) {
+                    void dispatch(request);
                 } }, signal, onProfile);
             times?.push(process.hrtime.bigint());
             checkOpen(signal);
@@ -206,7 +260,7 @@ function operationHost(profile, options) {
             throw error;
         }
         finally {
-            retireEffects(effects);
+            retire();
             attempt = undefined;
             busy = false;
         }
@@ -238,6 +292,21 @@ function operationHost(profile, options) {
                 const plan = proposal(candidate);
                 if (plan !== evidence.plan && !samePlan(plan, evidence.plan))
                     return false;
+                // A verifier that reads signals repeatedly pays for the native join
+                // alone. Keep only the last verified task's demand, never its evidence.
+                if (taskOwned && !(verificationHint?.read && verificationHint.task === plan.task)) {
+                    const after = snapshot();
+                    if (signal.aborted || lifetime.signal.aborted)
+                        return false;
+                    const hint = { task: plan.task, read: false };
+                    const verified = await verify(taskEvidence(evidence, after, lifetime.signal, hint));
+                    if (verified !== true || signal.aborted || lifetime.signal.aborted)
+                        return false;
+                    verificationHint = hint;
+                    return true;
+                }
+                // Direct callers own the signal and can abort it after closing the
+                // host. Join eagerly here to preserve whichever cancellation wins.
                 const verificationSignal = AbortSignal.any([signal, lifetime.signal]);
                 const after = snapshot();
                 if (verificationSignal.aborted)
@@ -254,7 +323,7 @@ function operationHost(profile, options) {
         close() {
             lifetime.abort();
             completion = undefined;
-            retireEffects(attempt?.effects);
+            attempt?.retire();
             carrier.close(endpoint);
         },
     };

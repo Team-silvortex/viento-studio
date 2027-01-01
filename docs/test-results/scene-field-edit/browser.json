@@ -1,0 +1,219 @@
+{
+  "startedAt": "2026-12-30T13:11:38.644Z",
+  "finishedAt": "2026-12-30T13:12:06.957Z",
+  "ok": true,
+  "browser": "Chrome/159.0.8154.112",
+  "steps": 20,
+  "enabledWorker": true,
+  "errors": [],
+  "reportSha256": "0e03305b9e42a919190673f2b95565ed9656e8324d96967b40c38712f4b6ee35",
+  "runtimeManifest": "6cf3763febee108d60bfa52dd70f4b991bf8494b1de42863e9bc76923b79bf25",
+  "edit": {
+    "instanceId": "05664094-63cb-4f50-8e85-6d8d5f374ef2",
+    "initialSha256": "321e7914df07dd1d12ca975a128ce26a09e6a38bc4813024b5fe421bdb850edb",
+    "equalValueReview": [
+      "0 · 继承自投影",
+      "0 · 此实例覆盖了投影值"
+    ],
+    "cancelPreservedSource": true,
+    "projectionConflictKeptEditor": true,
+    "lateReplyIgnored": true,
+    "width": 390,
+    "fits": true,
+    "vmPreviews": [
+      {
+        "worldId": "world:275d1805c1645fd56c43d0e33664e74293d2672c833e8e967b6daf262ff8f769",
+        "revision": "sha256:7c830bc7763f2073db8b42d47a847c242ff4e114384a14cf06479e395b45d954",
+        "objectId": "58a33730-6c90-45e5-917c-ac18c0a3c506",
+        "sourceRevision": "sha256:321e7914df07dd1d12ca975a128ce26a09e6a38bc4813024b5fe421bdb850edb",
+        "instanceId": "05664094-63cb-4f50-8e85-6d8d5f374ef2",
+        "definitionId": "10184ec9-35ce-4b8e-968b-bdc0837d388b",
+        "field": "speed",
+        "action": "set",
+        "before": {
+          "origin": "projection",
+          "value": 0
+        },
+        "after": {
+          "origin": "override",
+          "value": 37.5
+        },
+        "afterSourceRevision": "sha256:480bc57f99be16a431183754ee27131e224284f71bfdc599ce5a3037730249eb",
+        "changed": true,
+        "propertyPath": "/actors/0/speed"
+      },
+      {
+        "worldId": "world:275d1805c1645fd56c43d0e33664e74293d2672c833e8e967b6daf262ff8f769",
+        "revision": "sha256:41cd12648bfa1b85b732c9adfa6a00e0faf710a1a69d60bb73b65e0c55923167",
+        "objectId": "58a33730-6c90-45e5-917c-ac18c0a3c506",
+        "sourceRevision": "sha256:480bc57f99be16a431183754ee27131e224284f71bfdc599ce5a3037730249eb",
+        "instanceId": "05664094-63cb-4f50-8e85-6d8d5f374ef2",
+        "definitionId": "10184ec9-35ce-4b8e-968b-bdc0837d388b",
+        "field": "speed",
+        "action": "inherit",
+        "before": {
+          "origin": "override",
+          "value": 37.5
+        },
+        "after": {
+          "origin": "projection",
+          "value": 0
+        },
+        "afterSourceRevision": "sha256:321e7914df07dd1d12ca975a128ce26a09e6a38bc4813024b5fe421bdb850edb",
+        "changed": true,
+        "propertyPath": "/actors/0/speed"
+      }
+    ],
+    "writesBeforeSave": 0,
+    "undoRedo": true,
+    "reopenedDuringRebuild": true,
+    "overrideSha256": "480bc57f99be16a431183754ee27131e224284f71bfdc599ce5a3037730249eb",
+    "restoredSha256": "321e7914df07dd1d12ca975a128ce26a09e6a38bc4813024b5fe421bdb850edb",
+    "documentSaves": 2,
+    "siblingsUnchanged": true,
+    "localColorControls": true
+  },
+  "preparedEditor": {
+    "format": "viento-prepared-editor-check",
+    "schemaVersion": 1,
+    "files": 1499,
+    "bytes": 15771362,
+    "manifestSha256": "6cf3763febee108d60bfa52dd70f4b991bf8494b1de42863e9bc76923b79bf25",
+    "nodeVersion": "v24.20.0",
+    "nodeSha256": "89af8424dd53e560b1933f87ba650d8bf57c83ca5a04600eefb31f416aabbae7",
+    "wasmSha256": "459d6faa6e29e16d33e96daf8652680f36060a36c10eb956c0045aa5cc48fbfd"
+  },
+  "stepsVerified": [
+    "Three instances of one projection had equal speeds and no image. The inspector distinguished inherited, cleared and unspecified imagery in Chinese, English and Japanese at 390 px.",
+    "Width and height selected different projection values. The image links selected an empty string in the projection and null in the scene. The local speed link selected the override even though its value equals the default.",
+    "The real Lese VM, World HTTP and the editor agreed on 24 fields before and after save. A VM read during editing saw the saved speed. The old revision was refused after save.",
+    "Typing over the selected speed and saving changed only the second occurrence. Reopening preview kept the scene and the other two speeds.",
+    "An external projection-only change and a delayed confirmation after Cancel both left the previous source active. No author write was sent.",
+    "The author reopened the saved scene during indexing. All five edit controls recovered without reloading the preview or replacing the selected instance button.",
+    "At 390 px, canceling an equal-value override kept the inherited speed. Applying 37.5 changed only the first occurrence in the source draft. Ctrl+Z and Ctrl+Y restored the exact text and dirty state. Only ordinary Save wrote the scene.",
+    "The Rust VM and World predicted both source revisions before the author confirmed and saved. Neither preview created proposals.",
+    "Restoring inheritance removed only the local speed. A second ordinary Save and fresh preview recovered the exact original scene bytes, preserving the other two instances, projection and all other author files."
+  ],
+  "fieldReads": {
+    "before": {
+      "worldId": "world:275d1805c1645fd56c43d0e33664e74293d2672c833e8e967b6daf262ff8f769",
+      "revision": "sha256:b1feca9b3a0d2e9b0a182cf3eb779fb1067d22af682515fc159f485d7738a9e1",
+      "objectId": "58a33730-6c90-45e5-917c-ac18c0a3c506",
+      "sourceRevision": "sha256:c1fd801fc9bad5a16294edcd10ddc4d59465fa0aa074d50a40f93368b5ae3421",
+      "instanceIds": [
+        "05664094-63cb-4f50-8e85-6d8d5f374ef2",
+        "02707916-99d8-435a-b133-5ae61ff3c749",
+        "28baaa6d-90e7-490b-a1de-4c7ba47de70c"
+      ],
+      "workerSha256": "28f54856d76851e6ed4a9d04c60f79446b1f58b2e8af8a767fd76521637779cd",
+      "count": 24,
+      "fields": [
+        "position",
+        "size",
+        "size/0",
+        "size/1",
+        "color",
+        "speed",
+        "controls",
+        "imageResourceId"
+      ],
+      "rowsSha256": "64950859f0294788b1ddd231d6c3f49bd42509d461138448ada5f589a90298b2"
+    },
+    "after": {
+      "worldId": "world:275d1805c1645fd56c43d0e33664e74293d2672c833e8e967b6daf262ff8f769",
+      "revision": "sha256:7c830bc7763f2073db8b42d47a847c242ff4e114384a14cf06479e395b45d954",
+      "objectId": "58a33730-6c90-45e5-917c-ac18c0a3c506",
+      "sourceRevision": "sha256:321e7914df07dd1d12ca975a128ce26a09e6a38bc4813024b5fe421bdb850edb",
+      "instanceIds": [
+        "05664094-63cb-4f50-8e85-6d8d5f374ef2",
+        "02707916-99d8-435a-b133-5ae61ff3c749",
+        "28baaa6d-90e7-490b-a1de-4c7ba47de70c"
+      ],
+      "workerSha256": "28f54856d76851e6ed4a9d04c60f79446b1f58b2e8af8a767fd76521637779cd",
+      "count": 24,
+      "fields": [
+        "position",
+        "size",
+        "size/0",
+        "size/1",
+        "color",
+        "speed",
+        "controls",
+        "imageResourceId"
+      ],
+      "rowsSha256": "9a572f2263aff9d84a07a0dfc2c2111a47083ff2c33bfb7aa79b615923d45705"
+    },
+    "savedWhileDirty": 0,
+    "stale": "leselang_world_changed"
+  },
+  "imagesSha256": {
+    "review": "6b42027446936d5afea3ddfb0f6b37687c3e1c94b0d3f3496ec04d6bed4d78bf",
+    "draft": "3619d231d519200ef02648124b567521bb1f8175d6a64b1734bf53af6cae4149",
+    "inherit": "32d81e2f3f703dfcf24e1042723b49aab0df0e6ae80d262add132e77d4bdc756",
+    "stale": "8baf9bffcd7f04106bf72fd14723198b0412b8edcd666e4144370fda0559a4ce"
+  },
+  "sameStageWithoutWorker": {
+    "startedAt": "2026-12-30T13:12:53.068Z",
+    "finishedAt": "2026-12-30T13:13:13.548Z",
+    "ok": true,
+    "browser": "Chrome/159.0.8154.112",
+    "steps": 18,
+    "enabledWorker": false,
+    "errors": [],
+    "reportSha256": "4fcbdb935fc16f8704cff16f92c06e881df059dceedeb929d069c4eaea478573",
+    "runtimeManifest": "6cf3763febee108d60bfa52dd70f4b991bf8494b1de42863e9bc76923b79bf25",
+    "edit": {
+      "instanceId": "bf4859f9-47d0-4429-b6d9-617b16898aaf",
+      "initialSha256": "f1ae806e2e579306ec38cda7d676e3c03a35d118d1f3ff018686191015877d9e",
+      "equalValueReview": [
+        "0 · 继承自投影",
+        "0 · 此实例覆盖了投影值"
+      ],
+      "cancelPreservedSource": true,
+      "projectionConflictKeptEditor": true,
+      "lateReplyIgnored": true,
+      "width": 390,
+      "fits": true,
+      "writesBeforeSave": 0,
+      "undoRedo": true,
+      "reopenedDuringRebuild": true,
+      "overrideSha256": "cc6475b5762cf99a7d33e4ab8b92281515e3e06f62911b311ab8b0da784a4357",
+      "restoredSha256": "f1ae806e2e579306ec38cda7d676e3c03a35d118d1f3ff018686191015877d9e",
+      "documentSaves": 2,
+      "siblingsUnchanged": true,
+      "localColorControls": true
+    }
+  },
+  "sourceWithWorker": {
+    "startedAt": "2026-12-30T13:10:47.879Z",
+    "finishedAt": "2026-12-30T13:11:18.459Z",
+    "ok": true,
+    "browser": "Chrome/159.0.8154.112",
+    "steps": 20,
+    "enabledWorker": true,
+    "errors": [],
+    "reportSha256": "58be7288d3adb5d1864e33dd048c21e14a684e123bef9ac43f552427bb9d006e",
+    "edit": {
+      "instanceId": "058fe005-fa9c-4222-9a54-8d337ddbbba6",
+      "initialSha256": "8b27d43e1b71344463f61d4377d1125d36f045c3ca9bcda5085a15eaee0e09ff",
+      "equalValueReview": [
+        "0 · 继承自投影",
+        "0 · 此实例覆盖了投影值"
+      ],
+      "cancelPreservedSource": true,
+      "projectionConflictKeptEditor": true,
+      "lateReplyIgnored": true,
+      "width": 390,
+      "fits": true,
+      "writesBeforeSave": 0,
+      "undoRedo": true,
+      "reopenedDuringRebuild": true,
+      "overrideSha256": "f470843715c815becc15c08c707aca5938e26f371fd7aac5c57dfc0794e186e0",
+      "restoredSha256": "8b27d43e1b71344463f61d4377d1125d36f045c3ca9bcda5085a15eaee0e09ff",
+      "documentSaves": 2,
+      "siblingsUnchanged": true,
+      "localColorControls": true
+    }
+  },
+  "limits": "The Chrome visits used isolated data and a loopback service. No Tauri IPC, game engine or Android UI was exercised in these visits."
+}

@@ -105,6 +105,63 @@
 .object-projection textarea:focus-visible { outline: 2px solid #24684b; outline-offset: 3px; }
 
 .object-projection input[readonly] { background: #edf2ef; color: #536d64; }
+.object-projection { overflow-wrap: anywhere; scroll-padding-block: 12px 88px; }
+.object-projection .doc-btn { min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; line-height: 1.4; }
+.object-projection .projection-review, .projection-impact ul { list-style: none; padding: 0; margin-block: 10px; font-size: 14px; line-height: 1.5; }
+.object-projection .projection-review li, .projection-impact li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; padding: 10px 12px; background: #fff; border-radius: 8px; }
+.object-projection .projection-review li + li, .projection-impact li + li { margin-top: 8px; }
+.object-projection .projection-review span { white-space: break-spaces; font-variant-numeric: tabular-nums; }
+.object-projection .projection-review span + span { color: #226247; }
+#objectProjectionChoices li { border-inline-start: 3px solid #a95e23; gap: 10px; }
+#objectProjectionChoices button { scroll-margin-block-start: 7rem; }
+.projection-impact { border-top: 1px solid #b5cfc0; padding-top: 6px; }
+.projection-impact :is(h4, p) { margin-block: 6px; }
+.projection-impact h4 { text-wrap: balance; line-height: 1.4; }
+.projection-impact .projection-warning { padding: 8px 10px; border-inline-start: 3px solid #a95e23; color: #71370c; background: #fff5e6; }
+.projection-impact ul { max-height: min(300px, 38dvh); overflow: auto; scroll-margin-block-start: 6rem; }
+.projection-impact code { font-size: 13px; color: #395e50; }
+.projection-impact strong { color: #226247; font-weight: 500; }
+.projection-impact span { font-size: 13px; color: #455e54; }
+#objectProjectionImpact .projection-instance-actions { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px; }
+#objectProjectionImpact [data-projection-field] { font-size: 13px; scroll-margin-block: 8px; }
+#projectionReturnTools:not([hidden]) { display: flex; flex: 1 1 100%; min-width: 0; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; border-inline-start: 3px solid var(--accent); border-radius: 6px; background: var(--panel-soft); font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+#projectionReturnTools > div { flex: 1 1 16rem; min-width: 0; }
+#projectionReturnTitle { display: block; max-height: 4.5em; overflow: auto; color: var(--text); }
+#projectionReturnField { color: var(--mint, #8ad8b4); }
+#objectProjectionCopy { box-sizing: border-box; width: 100%; resize: vertical; font-family: ui-monospace, monospace; }
+#projectionReturnStatus { margin: 2px 0 0; color: #bfd2ee; }
+#projectionReturnTools .doc-btn { min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; line-height: 1.4; }
+#projectionReturn { border-color: var(--accent); background: var(--accent); color: var(--bg-1); font-weight: 600; }
+#projectionReturn:hover:not(:disabled) { background: #9cc6ff; }
+#projectionReturnTitle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.doc-meta > #projectionReturnTools:not([hidden]) { flex: 0 0 auto; margin: 8px 12px; }
+/* A parked draft needs both the source and its return controls. Let the
+   global toolbar scroll before it takes the writing area on narrow screens. */
+@media (max-width: 760px), (max-height: 600px) {
+  .is-editor-mode:has(#projectionReturnTools:not([hidden])) .topbar { max-height: min(22dvh, 104px); }
+  .is-writing:has(#projectionReturnTools:not([hidden])) .doc-heading { padding-block: 8px; }
+  .is-writing .doc-edit-toolbar:has(#projectionReturnTools:not([hidden])) { gap: 6px; padding-bottom: 6px; }
+  .doc-edit-actions:has(#projectionReturnTools:not([hidden])) { gap: 5px; }
+  #projectionReturnTools:not([hidden]) { line-height: 1.4; padding-block: 6px; gap: 5px; }
+}
+#objectProjectionPreviewTitle:focus, #objectProjectionMessage:focus, .projection-impact ul:focus-visible { outline: 2px solid #24684b; outline-offset: 3px; }
+@media (min-width: 480px) {
+  .object-projection #objectProjectionChoices li { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #objectProjectionChoices :is(strong, span) { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) {
+  .object-projection { scroll-padding-block-end: 136px; }
+  .object-projection .scene-create-actions { padding-block: 10px; }
+  .object-projection .scene-create-actions .doc-btn { padding-inline: 4px; min-height: 40px; text-wrap: balance; }
+  #objectProjectionPreview { padding: 10px; }
+  #objectProjectionImpact [data-projection-field] { flex: 1 1 auto; }
+  #projectionReturnTools > div { flex-basis: 100%; }
+  #projectionReturnTools .doc-btn { flex: 1 1 0; padding-inline: 6px; text-wrap: balance; }
+}
+@media (max-height: 480px) {
+  .object-projection { scroll-padding-block-end: 12px; }
+  .object-projection .scene-create-actions { position: static; }
+}
 
 .build-tabs { display: flex; gap: 6px; border-bottom: 1px solid #bdd1c4; margin-block: 12px 20px; }
 .build-tabs > button { flex: 1; padding: 12px 16px; border: 0; border-bottom: 3px solid transparent; background: transparent; color: #536d64; font: inherit; cursor: pointer; }

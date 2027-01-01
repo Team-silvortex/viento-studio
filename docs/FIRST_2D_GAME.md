@@ -85,6 +85,8 @@ Level contains the following **eleven** actors. Add them in this order to make t
 
 Keep **Use projection defaults** enabled for Player: size, color, speed, controls and image come from the saved projection. All other Level actors use explicit color `#ffffff`, controls None and speed 0. The scene viewport is the camera view, while the courtyard extends over a larger world area. See [2D scenes](SCENE_AUTHORING.md).
 
+**Optional check in Studio 0.4.8.** After saving Level, [trace Player's speed](WORLD_PROJECTION.md#trace-a-saved-scene-field). It should come from the game projection. To try a different speed later, [preview a change to the default](OBJECT_PROJECTIONS.md#review-a-shared-change) or [edit only this instance](OBJECT_ACTIONS.md#edit-one-instance). To try [a round trip in one window](OBJECT_PROJECTIONS.md#keep-one-instance-at-its-current-speed), leave the local value at 260, preview and apply to the scene draft. Undo in the source editor, return to review and cancel the shared change. Keep the original 260 for the rest of this walkthrough.
+
 ## Save eight ordinary scripts
 
 Use **New script**, choose the listed starter, retain **Document**, and save each generated or edited TXT draft normally.

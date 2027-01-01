@@ -99,19 +99,24 @@ export function createSourceNavigator(host) {
     });
   }
 
-  async function open(path, { location, author, diagnostic, isCurrent = () => true, stepCurrent } = {}) {
+  async function open(path, { location, author, diagnostic, isCurrent = () => true, stepCurrent, beforeSelect } = {}) {
     const target = sourceTarget(path, { location, author, diagnostic });
+    const { objectId, lookup } = author ?? {};
     // A host may synchronously navigate while evaluating an approval.
     // A refused action must not cancel the request already in progress.
     const previous = latest;
     const approved = () => typeof isCurrent === 'function' && isCurrent();
-    if (!approved() || previous !== latest) return false;
+    if (!approved() || previous !== latest || beforeSelect !== undefined
+      && (!stepCurrent || !author || typeof beforeSelect !== 'function')) return false;
     if (target.mode === 'draft') return draft(target, claim(), approved);
-    const doc = host.bySource(target.sourcePath);
+    let doc = host.bySource(target.sourcePath);
     if (!doc && !stepCurrent) throw new Error('Source document is unavailable');
-    if (!doc || destination(target.sourcePath) !== doc) return false;
-    const sourcePath = getSourcePath(doc), current = claim();
-    const matches = () => current() && destination(target.sourcePath) === doc && getSourcePath(doc) === sourcePath;
+    if (doc ? destination(target.sourcePath) !== doc || objectId && doc.id !== objectId
+      : !objectId || typeof lookup !== 'function' || typeof host.adopt !== 'function') return false;
+    const sourcePath = doc ? getSourcePath(doc) : target.sourcePath, current = claim();
+    const matches = () => current() && (doc ? (!objectId || doc.id === objectId)
+      && destination(target.sourcePath) === doc && getSourcePath(doc) === sourcePath
+      : !host.bySource(target.sourcePath));
     const valid = () => approved() && matches();
     let verified;
     if (stepCurrent) {
@@ -121,8 +126,22 @@ export function createSourceNavigator(host) {
       if (!target.matches || !ready()) return false;
       const read = host.reads.begin();
       try {
+        // A registration can arrive after an external edit. Pin its row
+        // first, then verify the file once before publishing either.
+        let row;
+        if (!doc) {
+          row = structuredClone(await read.wait(() => lookup(read.signal)));
+          if (!read.current() || !ready() || row?.id !== objectId || row.sourcePath !== sourcePath) return false;
+        }
         verified = await verify(sourcePath, () => read.current() && ready(), read);
         if (!read.current() || !verified || verified.revision !== target.sourceRevision || !ready()) return false;
+        // A projected default can change independently of the scene text.
+        // Keep the previous editor until that dependency is verified too.
+        if (beforeSelect && (await read.wait(beforeSelect) !== true || !read.current() || !ready())) return false;
+        if (row) {
+          doc = host.adopt(row, verified.info);
+          if (!doc) return false;
+        }
       } finally { read.finish(); }
     }
     if (!valid()) return false;

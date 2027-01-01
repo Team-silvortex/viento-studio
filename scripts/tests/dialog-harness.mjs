@@ -62,6 +62,9 @@ import { resetHistoryTool } from '../../web/modules/app-editor-history.js';
 import { insertNativeText } from '../../web/modules/app-native-text.js';
 import { selectPackageEntries, PACKAGE_LIMITS } from '../../engine/resource-package.mjs';
 import { getProjectionTemplates, lockProjectionTemplate, deriveProjectionTemplate, renderProjectionRuntime } from '../../engine/object-projection-template.mjs';
+import { projectionDraftChanges, reconcileProjectionDraft, matchesProjectionPreview } from '../../engine/projection-draft.mjs';
+import { inspectProjectionImpact } from '../../web/modules/projection-impact.js';
+import { projectionReviewView, renderProjectionImpact, focusProjectionOccurrence } from '../../web/modules/projection-review.js';
 import { canonicalJson } from '../../engine/canonical-json.mjs';
 import { canExecuteBackend } from '../../engine/backend-capabilities.mjs';
 import { validateExecutionToolStatus } from '../../engine/execution-tool-status.mjs';
@@ -247,6 +250,7 @@ export async function dialogHarness(module, overrides = {}) {
   let timerId = 0;
   const runtime = vm.createContext({
     document, window, URL, URLSearchParams, Blob, TextEncoder,
+    projectionDraftChanges, reconcileProjectionDraft, matchesProjectionPreview, inspectProjectionImpact, projectionReviewView, renderProjectionImpact,
     filterDiagnosticRows, diagnosticSourceCounts, diagnosticSourceNavigation, diagnosticFileSteps, navigableDiagnosticIndices, diagnosticStep, diagnosticShortcut,
     diagnosticContinuation, diagnosticSourceSummary, savedTargetIdentity,
     captureObjectActions: (value, expected) => captureObjectActions(parameterData(value), parameterData(expected)),
@@ -404,6 +408,12 @@ export async function dialogHarness(module, overrides = {}) {
     const capabilities = (await fs.readFile(new URL('../../web/modules/app-project-capabilities.js', import.meta.url), 'utf8'))
       .replace(/^import[^\n]+\n/gm, '').replaceAll('export ', '');
     vm.runInContext(`(() => { ${capabilities}\nglobalThis.setupProjectCapabilities = setupProjectCapabilities; })()`, runtime);
+  }
+  if (module === 'app-object-projection' || module === 'app-world-browser') {
+    const { SCENE_EDIT_FIELDS, sceneEditValue } = await import('../../engine/scene-identity.mjs');
+    Object.assign(runtime, { SCENE_EDIT_FIELDS, sceneEditValue, focusProjectionOccurrence });
+    await loadDialogModule(runtime, new URL('../../web/modules/app-scene-field-editor.js', import.meta.url), ['setupSceneFieldEditor']);
+    await loadDialogModule(runtime, new URL('../../web/modules/projection-return.js', import.meta.url), ['setupProjectionReturn']);
   }
   if (module === 'app-world-browser') {
     runtime.visitPropertyEdit = (await import('../../engine/world-property-session.mjs')).visitPropertyEdit;

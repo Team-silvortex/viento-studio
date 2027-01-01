@@ -61,9 +61,9 @@ pub(crate) fn inspect(condition: &Value) -> Result<Value, CoreError> {
         return Err(invalid());
     }
     let operator = condition["operator"].as_str().ok_or_else(invalid)?;
-    if !matches!(operator, "eq" | "ne")
-        && !(kind == "number" && matches!(operator, "lt" | "lte" | "gt" | "gte"))
-    {
+    let supported = matches!(operator, "eq" | "ne")
+        || kind == "number" && matches!(operator, "lt" | "lte" | "gt" | "gte");
+    if !supported {
         return Err(invalid());
     }
     Ok(json!({"type": kind, "operator": operator, "value": value}))

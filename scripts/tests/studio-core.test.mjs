@@ -7,7 +7,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 import os from 'node:os';
 import { spawn } from 'node:child_process';
-import { STUDIO_CORE_PROTOCOL_VERSION, dispatchStudioCore, ensureStudioCoreReady, getStudioCoreMetadata } from '../../engine/studio-core.mjs';
+import { STUDIO_CORE_PROTOCOL_VERSION, dispatchStudioCore, dispatchStudioCoreSceneFields, dispatchStudioCoreSceneFieldEdit, dispatchStudioCoreSceneChanges,
+  ensureStudioCoreReady, getStudioCoreMetadata } from '../../engine/studio-core.mjs';
 import { createSceneLayoutDraft } from '../../engine/scene-layout.mjs';
 
 const request = (operation, fields = {}) => ({ protocolVersion: 1, operation, ...fields });
@@ -206,6 +207,74 @@ test('native Rust and real WASM return identical results for fixed edge cases an
   }
 });
 
+test('native and WASM bind the same occurrence and read the same ordered review page', { skip: nativeSkip }, async () => {
+  const id = n => '11111111-2222-4333-8444-' + String(n).padStart(12, '0');
+  const fields = request('sceneFields.resolve', {
+    mappings: [{ definitionId: id(1), kind: 'scene2d-actor', width: 'frameW', height: 'frameH',
+      speed: 'pace', color: 'tint', controls: 'keys', image: 'art' }],
+    actors: [false, true].map((local, i) => ({ instanceId: id(2 + i), definitionId: id(1), useProjectionDefaults: true,
+      declared: { size: local, color: false, speed: local, controls: false, image: local ? 'null' : 'missing' } })),
+  });
+  const hash = 'a'.repeat(64), revision = 'sha256:' + hash;
+  const previous = { jobId: id(4), backendId: 'backend', projectId: 'P', worldId: 'W', targetId: id(6),
+    assemblyRevision: revision, assemblyPath: hash, entrySceneId: id(7), inputMap: null,
+    scenes: [{ sceneId: id(7), title: '海🌊', sourceRevision: revision, inputs: { scene: hash, scenePath: hash, plan: hash } }] };
+  const current = structuredClone(previous);
+  current.jobId = id(5); current.scenes[0].inputs.scenePath = 'c'.repeat(64);
+  const compare = request('sceneChanges.compare', { previous, current });
+  const receipt = dispatchStudioCoreSceneChanges(compare);
+  assert.deepEqual(receipt.scenes[0].changedInputs, ['scenePath']);
+  const page = request('sceneChanges.inspect', { receipt, offset: 0 });
+  const invalid = [{ ...fields, mappings: [] }, { ...page, offset: -1 }, { ...page, offset: 0.5 }];
+  const [resolved, checked, paged, ...errors] = await nativeResponses([fields, compare, page, ...invalid].map(value => JSON.stringify(value)).join('\n'));
+  assert.deepEqual(resolved.sceneFields, dispatchStudioCoreSceneFields(fields));
+  assert.deepEqual(checked.sceneChanges, receipt);
+  assert.deepEqual(paged.sceneChanges, dispatchStudioCoreSceneChanges(page));
+  for (const [i, input] of invalid.entries()) {
+    assert.equal(errors[i].ok, false);
+    const dispatch = i ? dispatchStudioCoreSceneChanges : dispatchStudioCoreSceneFields;
+    assert.throws(() => dispatch(input), { errorCode: errors[i].errorCode });
+  }
+  assert.deepEqual(dispatchStudioCoreSceneChanges(compare), receipt);
+});
+
+test('native and WASM field edits preserve the same lexical tokens and reject cross-domain dispatch', { skip: nativeSkip }, async () => {
+  const instanceId = '11111111-2222-4333-8444-555555555555';
+  const actor = { objectId: instanceId, useProjectionDefaults: true, position: [-1, 22], speed: 0 };
+  const content = '\uFEFF' + JSON.stringify({ format: 'viento-scene2d', schemaVersion: 1, title: '海🌊',
+    viewport: [640, 480], background: '#000000', actors: [actor] }, null, 2)
+    .replaceAll('\n', '\r\n').replace('"speed": 0', '"spe\\u0065d": -0') + '\r\n';
+  const set = (field, value) => request('sceneSource.editActorField', { content, instanceId, field, mode: 'set', value });
+  const inherit = request('sceneSource.editActorField', { content, instanceId, field: 'speed', mode: 'inherit' });
+  const inputs = [set('speed', 0), set('speed', 0.1), set('color', '#Aabbcc00'), set('controls', 'arrows'), inherit,
+    set('position', 0), { ...inherit, value: null }, { ...inherit, content: content + ' '.repeat(131072) }];
+  const native = await nativeResponses(inputs.map(value => JSON.stringify(value)).join('\n'));
+  assert.equal(native.length, inputs.length);
+  for (const [i, value] of inputs.entries()) {
+    if (i < 5) assert.deepEqual(dispatchStudioCoreSceneFieldEdit(value), native[i].source);
+    else assert.throws(() => dispatchStudioCoreSceneFieldEdit(value), { errorCode: native[i].errorCode });
+  }
+  assert.deepEqual(native[0].source, { afterContent: content, changedPaths: [] });
+  assert.equal(native[1].source.afterContent, content.replace(': -0', ': 0.1'));
+  assert.throws(() => dispatchStudioCoreSceneFields(inherit), { errorCode: 'studio_core_request_invalid' });
+  assert.throws(() => dispatchStudioCoreSceneFieldEdit(request('sceneFields.resolve')), { errorCode: 'studio_core_request_invalid' });
+  assert.equal(getStudioCoreMetadata().ready, true);
+});
+
+test('an older protocol-1 core can still edit geometry without field and comparison support', async () => {
+  const core = await import('../../engine/studio-core.mjs?legacy-scene-fields');
+  const file = new URL('../../docs/test-results/scene3d-distribution-authoring/previous-studio-core.wasm', import.meta.url);
+  assert.equal((await core.initializeStudioCore(() => fs.readFile(file))).ready, true);
+  assert.equal(core.getStudioCoreSceneFieldsMetadata().ready, false);
+  assert.equal(core.getStudioCoreSceneFieldEditMetadata().ready, false);
+  assert.equal(core.getStudioCoreSceneChangesMetadata().ready, false);
+  for (const send of [core.dispatchStudioCoreSceneFields, core.dispatchStudioCoreSceneChanges, core.dispatchStudioCoreSceneFieldEdit]) {
+    assert.throws(() => send({}), { errorCode: 'studio_core_unavailable' });
+  }
+  const move = request('move', { actors, ids: ['first'], delta: [1, 0], snap: 0 });
+  assert.deepEqual(core.dispatchStudioCore(move), dispatchStudioCore(move));
+});
+
 test('native JSON transport rejects corrupt documents and oversized UTF-8 inputs without partial results', { skip: nativeSkip }, async () => {
   for (const input of ['', '{', '{"protocolVersion":1,"operation":', 'null', '[]', '{"protocolVersion":2,"operation":"move"}']) {
     assert.deepEqual(compactOutcome(await nativeResponse(input)), { ok: false, errorCode: 'studio_core_request_invalid' });
@@ -272,9 +341,9 @@ test('the actual Node adapter remains importable and fails closed when the shipp
       const directory = path.join(temporary, mode), engineDirectory = path.join(directory, 'engine'), adapterDirectory = path.join(directory, 'scripts', 'adapters');
       await fs.mkdir(engineDirectory, { recursive: true }); await fs.mkdir(adapterDirectory, { recursive: true });
       const loaderPath = path.join(engineDirectory, 'studio-core.mjs'), adapterPath = path.join(adapterDirectory, 'node-studio-core.mjs');
-      await fs.copyFile(new URL('../../engine/studio-core.mjs', import.meta.url), loaderPath);
-      await fs.copyFile(new URL('../../engine/scene-source-task.mjs', import.meta.url), path.join(engineDirectory, 'scene-source-task.mjs'));
-      await fs.copyFile(new URL('../../engine/json-source-query-contract.mjs', import.meta.url), path.join(engineDirectory, 'json-source-query-contract.mjs'));
+      for (const name of ['studio-core.mjs', 'scene-source-task.mjs', 'json-source-query-contract.mjs', 'json-source.mjs', 'scene-identity.mjs']) {
+        await fs.copyFile(new URL('../../engine/' + name, import.meta.url), path.join(engineDirectory, name));
+      }
       await fs.copyFile(new URL('../adapters/node-studio-core.mjs', import.meta.url), adapterPath);
       if (mode === 'corrupted') await fs.writeFile(path.join(engineDirectory, 'studio-core.wasm'), corrupted);
       // Preserve the production engine/adapter paths and execute their actual
@@ -285,6 +354,7 @@ test('the actual Node adapter remains importable and fails closed when the shipp
       await assert.rejects(loader.ensureStudioCoreReady(), { errorCode: 'studio_core_unavailable' });
       assert.throws(() => loader.dispatchStudioCore(request('move', { actors: [], ids: [], delta: [0, 0] })), { errorCode: 'studio_core_unavailable' });
       assert.throws(() => loader.dispatchStudioCoreDraft(request('layoutDraft.create', { actors: [actor('a', [0, 0])] })), { errorCode: 'studio_core_unavailable' });
+      assert.throws(() => loader.dispatchStudioCoreSceneFieldEdit(request('sceneSource.editActorField')), { errorCode: 'studio_core_unavailable' });
       assert.equal(loader.getStudioCoreMetadata().ready, false);
     }
     assert.equal(getStudioCoreMetadata().ready, true, 'failed isolated copies do not poison the working runtime');

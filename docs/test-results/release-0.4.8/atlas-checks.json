@@ -1,0 +1,436 @@
+{
+  "catalogVersion": "0.4.8",
+  "catalog": {
+    "ok": true,
+    "mode": "check",
+    "architectures": 11,
+    "functions": 266,
+    "implementations": 863,
+    "bindings": 1082,
+    "cells": 4328,
+    "dependencyEdges": 806,
+    "workflows": 255,
+    "historicalChains": 50,
+    "referencedFiles": 4614
+  },
+  "review": {
+    "ok": true,
+    "mode": "check",
+    "baselineCounts": {
+      "architectures": 11,
+      "functions": 266,
+      "implementations": 863,
+      "bindings": 1082,
+      "cells": 4328,
+      "evidence": 5272,
+      "dependencies": 806,
+      "workflows": 255
+    },
+    "reviewCounts": {
+      "contexts": 117,
+      "observations": 207,
+      "gates": 30,
+      "sourceMembership": 2,
+      "crossProjectEdges": 2,
+      "scopedVerifications": 39
+    },
+    "gateStates": {
+      "open": 1,
+      "passed": 27,
+      "failed": 0,
+      "blocked": 0,
+      "unreviewed": 2,
+      "not-applicable": 0
+    },
+    "inventory": {
+      "observationsOutsideGatesAndReleases": 133,
+      "namedGapReferences": 35,
+      "distinctGapFunctions": 5,
+      "workflowsWithoutGapReview": 74,
+      "workflowsWithNamedGaps": 31,
+      "workflowsWithEmptyGaps": 150,
+      "functionsOutsideWorkflows": 5
+    },
+    "readyGates": [
+      "installed-current"
+    ],
+    "evidenceTypes": [
+      "D",
+      "I",
+      "R",
+      "A"
+    ]
+  },
+  "pinnedSource": {
+    "revision": "375bff3fad36e9671a5e9cff06b6e8b3aa5ee942",
+    "version": "0.4.5",
+    "atlasSha256": "f701c61bb8b00f3cfba34bc3c9796674b2c2f2ade460096aba969fd7422bd740",
+    "fileCount": 1362,
+    "fileListSha256": "f18fe95082740d17efcac0f64fc6e807821d1dce904cfb16e2e51abb70b6dbad"
+  },
+  "pinnedFeatures": 256,
+  "preserved": {
+    "parentRevision": "970986ecc5b1596d5d22d25e6013cf5035609f1b",
+    "cellsAndReasons": 4292,
+    "dependencies": 799,
+    "observations": 161,
+    "gateRecords": 30
+  },
+  "releaseEvidence": {
+    "addedBindings": 9,
+    "selectedBindings": 28,
+    "selectedFiles": 108,
+    "sourceInventorySha256": "b27835c46d0c6e90f30b629e6e987b52fcba36bb48e26adea378cb8cc5f53611"
+  },
+  "tests": {
+    "files": 5,
+    "tests": 87,
+    "passed": 87,
+    "skipped": 0
+  },
+  "reviewBrowser": {
+    "browser": "Chrome/159.0.8154.112",
+    "evidence": "release-inclusion",
+    "binding": "b968",
+    "feature": "studio.source_workspace",
+    "layout": [
+      {
+        "width": 1100,
+        "available": 1085,
+        "content": 1085,
+        "gates": 0,
+        "observations": 1
+      },
+      {
+        "width": 390,
+        "available": 375,
+        "content": 375,
+        "gates": 30,
+        "observations": 207
+      },
+      {
+        "width": 320,
+        "available": 305,
+        "content": 305,
+        "gates": 30,
+        "observations": 207
+      },
+      {
+        "width": 390,
+        "available": 375,
+        "content": 375,
+        "gates": 1,
+        "observations": 1
+      },
+      {
+        "width": 320,
+        "available": 305,
+        "content": 305,
+        "gates": 1,
+        "observations": 1
+      }
+    ],
+    "errors": []
+  },
+  "reviewHtmlSha256": "5a5af113fa960ed6584f01aded0b637d8a060a6f37ee8f40285126b8385ad5ca",
+  "catalogVisits": [
+    {
+      "name": "Offline catalog",
+      "browser": "Chrome/159.0.8154.112",
+      "startedAt": "2027-01-01T08:10:43.615Z",
+      "finishedAt": "2027-01-01T08:10:47.965Z",
+      "htmlSha256": "75f804d44d5a7f8b05482c1a83b5156a9836731ea8063b50a92de5f43a1a25d2",
+      "atlas": {
+        "version": "0.4.8",
+        "commit": "970986ecc5b1596d5d22d25e6013cf5035609f1b",
+        "functions": 266,
+        "bindings": 1082,
+        "cells": 4328,
+        "scoreSha256": "3b8c3540929572964cdf245c8cea068502ff847d0c2e36944b7270f1ba281e74",
+        "workflow": "composition-to-delivery",
+        "gapIds": [
+          "build.standalone_distribution"
+        ],
+        "binding": "b441"
+      },
+      "groups": [
+        "A direct offline workflow URL expands its ordered functional stages and separately lists planned gaps; the normal binding list contains only the executable stage scope.",
+        "The materialization binding shows its four original scores, reasons and source/report links; planned-gap navigation escapes the stage filter without losing workflow context; browser back/forward restores both routes.",
+        "Workflow overview reset clears conflicting filters while keeping the route; full reset restores all bindings. Unknown or duplicate route parameters cannot silently select another scope. Priority links open their actual feature bindings.",
+        "At 390 CSS pixels the workflow and binding details fit horizontally; light/dark themes produce different backgrounds; keyboard Tab retains a visible focus ring and links hand off focus to their semantic target.",
+        "A separate generated fixture renders hostile labels literally, blocks executable file links and initiates no HTTP request. The real atlas data and four-axis scores are untouched."
+      ],
+      "keyboard": {
+        "id": "reset",
+        "tag": "BUTTON",
+        "focusVisible": true,
+        "outlineStyle": "solid",
+        "outlineWidth": "3px",
+        "left": 27,
+        "right": 182.5,
+        "top": 452.046875,
+        "bottom": 492.046875
+      },
+      "layout": {
+        "light": {
+          "width": 390,
+          "scrollWidth": 375,
+          "theme": "light",
+          "background": "rgb(243, 245, 248)",
+          "stageCount": 10
+        },
+        "dark": {
+          "width": 390,
+          "scrollWidth": 375,
+          "theme": "dark",
+          "background": "rgb(12, 19, 32)",
+          "stageCount": 10
+        }
+      },
+      "errors": []
+    },
+    {
+      "name": "Shared projections",
+      "browser": "Chrome/159.0.8154.112",
+      "startedAt": "2027-01-01T08:11:02.464Z",
+      "finishedAt": "2027-01-01T08:11:04.872Z",
+      "htmlSha256": "75f804d44d5a7f8b05482c1a83b5156a9836731ea8063b50a92de5f43a1a25d2",
+      "verified": [
+        {
+          "width": 1280,
+          "id": "b1081",
+          "scores": 4,
+          "links": 33,
+          "rect": {
+            "screen": 1280,
+            "page": 1265
+          }
+        },
+        {
+          "width": 1280,
+          "id": "b1082",
+          "scores": 4,
+          "links": 26,
+          "rect": {
+            "screen": 1280,
+            "page": 1265
+          }
+        },
+        {
+          "width": 1280,
+          "id": "b1083",
+          "scores": 4,
+          "links": 38,
+          "rect": {
+            "screen": 1280,
+            "page": 1265
+          }
+        },
+        {
+          "width": 390,
+          "id": "b1081",
+          "scores": 4,
+          "links": 33,
+          "rect": {
+            "screen": 390,
+            "page": 375
+          }
+        },
+        {
+          "width": 390,
+          "id": "b1082",
+          "scores": 4,
+          "links": 26,
+          "rect": {
+            "screen": 390,
+            "page": 375
+          }
+        },
+        {
+          "width": 390,
+          "id": "b1083",
+          "scores": 4,
+          "links": 38,
+          "rect": {
+            "screen": 390,
+            "page": 375
+          }
+        },
+        {
+          "width": 320,
+          "id": "b1081",
+          "scores": 4,
+          "links": 33,
+          "rect": {
+            "screen": 320,
+            "page": 305
+          }
+        },
+        {
+          "width": 320,
+          "id": "b1082",
+          "scores": 4,
+          "links": 26,
+          "rect": {
+            "screen": 320,
+            "page": 305
+          }
+        },
+        {
+          "width": 320,
+          "id": "b1083",
+          "scores": 4,
+          "links": 38,
+          "rect": {
+            "screen": 320,
+            "page": 305
+          }
+        }
+      ],
+      "groups": [
+        "Workflow opens with the expected stages and bindings",
+        "Feature, three bindings, evidence links, workflow click and focus at 1280px",
+        "Feature, three bindings, evidence links, workflow click and focus at 390px",
+        "Feature, three bindings, evidence links, workflow click and focus at 320px"
+      ],
+      "errors": []
+    },
+    {
+      "name": "Instance edit",
+      "browser": "Chrome/159.0.8154.112",
+      "startedAt": "2027-01-01T08:11:12.583Z",
+      "finishedAt": "2027-01-01T08:11:15.152Z",
+      "htmlSha256": "75f804d44d5a7f8b05482c1a83b5156a9836731ea8063b50a92de5f43a1a25d2",
+      "verified": [
+        {
+          "width": 1280,
+          "id": "b1077",
+          "scores": 4,
+          "links": 31,
+          "rect": {
+            "screen": 1280,
+            "page": 1265
+          }
+        },
+        {
+          "width": 1280,
+          "id": "b1078",
+          "scores": 4,
+          "links": 50,
+          "rect": {
+            "screen": 1280,
+            "page": 1265
+          }
+        },
+        {
+          "width": 1280,
+          "id": "b1079",
+          "scores": 4,
+          "links": 50,
+          "rect": {
+            "screen": 1280,
+            "page": 1265
+          }
+        },
+        {
+          "width": 1280,
+          "id": "b1080",
+          "scores": 4,
+          "links": 43,
+          "rect": {
+            "screen": 1280,
+            "page": 1265
+          }
+        },
+        {
+          "width": 390,
+          "id": "b1077",
+          "scores": 4,
+          "links": 31,
+          "rect": {
+            "screen": 390,
+            "page": 375
+          }
+        },
+        {
+          "width": 390,
+          "id": "b1078",
+          "scores": 4,
+          "links": 50,
+          "rect": {
+            "screen": 390,
+            "page": 375
+          }
+        },
+        {
+          "width": 390,
+          "id": "b1079",
+          "scores": 4,
+          "links": 50,
+          "rect": {
+            "screen": 390,
+            "page": 375
+          }
+        },
+        {
+          "width": 390,
+          "id": "b1080",
+          "scores": 4,
+          "links": 43,
+          "rect": {
+            "screen": 390,
+            "page": 375
+          }
+        },
+        {
+          "width": 320,
+          "id": "b1077",
+          "scores": 4,
+          "links": 31,
+          "rect": {
+            "screen": 320,
+            "page": 305
+          }
+        },
+        {
+          "width": 320,
+          "id": "b1078",
+          "scores": 4,
+          "links": 50,
+          "rect": {
+            "screen": 320,
+            "page": 305
+          }
+        },
+        {
+          "width": 320,
+          "id": "b1079",
+          "scores": 4,
+          "links": 50,
+          "rect": {
+            "screen": 320,
+            "page": 305
+          }
+        },
+        {
+          "width": 320,
+          "id": "b1080",
+          "scores": 4,
+          "links": 43,
+          "rect": {
+            "screen": 320,
+            "page": 305
+          }
+        }
+      ],
+      "groups": [
+        "Workflow opens with the expected stages and bindings",
+        "Feature, four bindings, evidence links, workflow click and focus at 1280px",
+        "Feature, four bindings, evidence links, workflow click and focus at 390px",
+        "Feature, four bindings, evidence links, workflow click and focus at 320px"
+      ],
+      "errors": []
+    }
+  ],
+  "scope": "The release comparison uses the parent commit. The 0.4.5 pin is separate. The browser checked the generated catalog and review. Additional local visits used the same HTML to inspect seven bindings at three widths. These visits check navigation and layout only."
+}

@@ -1,6 +1,7 @@
 import { createSceneSource } from '../../engine/editor-scene-source.mjs';
 import { createSceneNavigation } from '../../engine/editor-scene-navigation.mjs';
 import { createSceneOperations } from '../../engine/editor-scene-operations.mjs';
+import { createSceneFieldVisit, createProjectionFieldVisit } from '../../engine/editor-scene-field.mjs';
 
 const messages = {
   behavior: ['行为修改已应用到原文草稿；尚未保存。', '行为修改已应用；文本与已保存版本一致。'],
@@ -60,6 +61,30 @@ export function createEditorScene(host) {
     status(t(messages[kind][readEditor().dirty ? 0 : 1]));
   }
 
+  function prepareFieldEdit(content, owner) {
+    const input = host.editor, edit = host.sourceEdit(content);
+    if (!edit || !input || input.disabled || input.readOnly) return null;
+    return current => {
+      const check = () => {
+        if (blocked() || input !== host.editor || !current()) throw new Error('The active source changed.');
+      };
+      let applied = false;
+      try {
+        check();
+        host.insert({ input, start: edit.start, end: edit.end }, edit.text, check);
+        edit.accept?.();
+        host.refresh();
+        const active = source.capture(owner.sourcePath);
+        applied = active?.document === owner.document && active.loadToken === owner.loadToken && active.dirty && active.content === content;
+      } catch { /* A native edit may already have run. Keep the result and never retry. */ }
+      const active = readEditor();
+      if (active.document === owner.document && active.loadToken === owner.loadToken) {
+        status(t(applied ? '实例字段已应用到原文草稿，可撤销，尚未保存。' : '无法完成实例字段编辑，请核对原文草稿。'));
+      }
+      return applied;
+    };
+  }
+
   const locateScene3DSource = createSceneNavigation(source, {
     value: () => host.editor?.value, claim: host.claim, blocked, focus,
     selection({ start, end }, row) {
@@ -75,8 +100,11 @@ export function createEditorScene(host) {
     located: path => status(t('已定位草稿字段：{0}', path)),
   });
 
+  const fieldPorts = { source, digest, token: host.token, open: host.openAuthorSource, prepare: prepareFieldEdit };
   return {
     selection, replace, writeDraft, focus,
+    sceneFieldVisit: input => createSceneFieldVisit(input, fieldPorts),
+    projectionFieldVisit: (input, options) => createProjectionFieldVisit(input, { ...fieldPorts, readSource: host.readSource }, options),
     scene3DSourceContext: source.scene3DSourceContext,
     getScene3DSourceSnapshot: source.getScene3DSourceSnapshot,
     locateScene3DSource,

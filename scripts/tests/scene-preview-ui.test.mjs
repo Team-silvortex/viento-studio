@@ -19,7 +19,7 @@ function preview(sceneId = sceneOne, previewId = previewOne) {
       fieldSources: { speed: { objectId: actorId, sourcePath: 'documents/projections/player.json', propertyPath: '/configuration/speed' } },
       origin: { objectId: 'core-id', sourcePath: 'documents/characters/traveler.md' } }], resources: [], diagnostics: [] };
 }
-async function harness() {
+async function harness(getDraft) {
   const calls = [], assets = [], opened = [], edited = [], viewCalls = [];
   const context = { editable: true, dirty: false, creating: false, busy: false, canEditScene: true };
   let sourceAction = () => true, canvasCallbacks;
@@ -35,7 +35,7 @@ async function harness() {
     fetchWithTimeout: (url, request) => { const wait = deferred(); assets.push({ url, request, ...wait }); return wait.promise; },
   });
   const container = h.document.createElement('section'); h.document.body.append(container);
-  const controller = h.runtime.setupScenePreview({ container, getContext: () => context,
+  const controller = h.runtime.setupScenePreview({ container, getContext: () => context, getDraft,
     openSource: (...args) => { opened.push(args); return sourceAction(...args); }, editScene: id => edited.push(id) });
   controller.setAvailable(true); controller.setScene(sceneOne); controller.setVisible(true);
   const post = () => calls.filter(call => call.request.method === 'POST').at(-1);
@@ -234,12 +234,94 @@ test('source-aware preview links carry scene and definition revisions without mi
     rows[row].querySelector('button').click(); await flushDialogs(); assert.deepEqual(h.opened.at(-1), [fields[field].sourcePath, fields[field]]);
   }
   const dimensions = rows[1].querySelectorAll('button'); assert.equal(dimensions.length, 3);
+  assert.equal(dimensions[0].textContent, '查看字段来源', 'older previews keep their original labels');
   for (const [index, field] of ['size', 'size/0', 'size/1'].entries()) {
     dimensions[index].click(); await flushDialogs(); assert.deepEqual(h.opened.at(-1), [fields[field].sourcePath, fields[field]]);
   }
   for (const [id, expected] of [['scenePreviewActorSource', definition], ['scenePreviewDeclarationSource', declaration], ['scenePreviewSource', scene]]) {
     h.element(id).click(); await flushDialogs(); assert.deepEqual(h.opened.at(-1), [expected.sourcePath, expected]);
   }
+});
+
+function twins() {
+  const data = preview(), scene = data.scene, actor = data.actors[0];
+  data.schemaVersion = 2;
+  scene.sourceRevision = 'sha256:' + 'a'.repeat(64);
+  actor.sourceRevision = 'sha256:' + 'b'.repeat(64);
+  const locate = ({ objectId, sourcePath, sourceRevision }, propertyPath, exact = true) => ({ objectId, sourcePath, sourceRevision,
+    propertyPath, sourceRange: { start: 10, end: 14, encoding: 'utf-16', propertyPath, exact } });
+  data.actors = [previewOne, previewTwo].map((instanceId, index) => ({ ...actor, instanceId, useProjectionDefaults: true,
+    declaration: locate(scene, '/actors/' + index) }));
+  const sources = data.actors.map(({ instanceId, declaration }, index) => ({
+    instanceId, objectId: actorId, declaration, definition: locate(actor, ''),
+    fieldOrigins: { position: 'scene', size: 'projection', 'size/0': 'projection', 'size/1': 'projection',
+      speed: index ? 'override' : 'projection', color: 'projection', controls: 'projection', imageResourceId: index ? 'cleared' : 'projection' },
+    fields: {
+      position: locate(scene, declaration.propertyPath + '/position'),
+      size: locate(actor, '/configuration', false),
+      'size/0': locate(actor, '/configuration/width'), 'size/1': locate(actor, '/configuration/height'),
+      color: locate(actor, '/configuration/color'), controls: locate(actor, '/configuration/controls'),
+      speed: index ? locate(scene, '/actors/1/speed') : locate(actor, '/configuration/speed'),
+      imageResourceId: index ? locate(scene, '/actors/1/imageResourceId') : locate(actor, '/configuration/image'),
+    },
+  }));
+  data.sourceLocations = { actors: sources.reverse() };
+  return data;
+}
+
+test('two instances with equal values distinguish an empty projection from an explicit image clear', async () => {
+  const h = await harness(), data = twins();
+  await h.resolve(data);
+  const buttons = h.element('scenePreviewObjects').querySelectorAll('button');
+  for (const [index, speed, image] of [[0, '继承自投影', '投影未设置图片'], [1, '此实例覆盖了投影值', '此实例已清除图片']]) {
+    buttons[index].click();
+    const rows = h.element('scenePreviewProperties').querySelectorAll('dd');
+    const { fields } = data.sourceLocations.actors.find(row => row.instanceId === data.actors[index].instanceId);
+    assert.equal(rows[0].querySelector('small').textContent, '场景中的值');
+    assert.equal(rows[3].querySelector('small').textContent, speed);
+    assert.equal(rows[5].querySelector('small').textContent, image);
+    const sizes = rows[1].querySelectorAll('button');
+    assert.deepEqual(sizes.map(button => button.textContent), ['打开投影原文', '宽度', '高度']);
+    assert.equal(sizes[0].getAttribute('aria-label'), '打开投影原文 · 尺寸');
+    for (const [button, field] of [[sizes[0], 'size'], [sizes[1], 'size/0'], [sizes[2], 'size/1'],
+      [rows[3].querySelector('button'), 'speed'], [rows[5].querySelector('button'), 'imageResourceId']]) {
+      button.click(); await flushDialogs();
+      assert.deepEqual(h.opened.at(-1), [fields[field].sourcePath, fields[field]]);
+    }
+  }
+  assert.equal(h.calls.length, 1);
+});
+
+test('an unspecified image opens the scene without promising a field selection', async () => {
+  const h = await harness(), data = preview(), declaration = data.actors[0].declaration;
+  const missing = { ...declaration, propertyPath: '/actors/0/imageResourceId', sourceRevision: 'sha256:' + 'a'.repeat(64),
+    sourceRange: { start: 10, end: 100, encoding: 'utf-16', propertyPath: declaration.propertyPath, exact: false } };
+  data.sourceLocations = { actors: [{ objectId: actorId, fields: { imageResourceId: missing }, fieldOrigins: { imageResourceId: 'unset' } }] };
+  await h.resolve(data); h.element('scenePreviewObjects').querySelector('button').click();
+  const row = h.element('scenePreviewProperties').querySelectorAll('dd')[5];
+  assert.equal(row.querySelector('small').textContent, '场景未指定图片');
+  const link = row.querySelector('button');
+  assert.equal(link.textContent, '打开场景原文');
+  link.click(); await flushDialogs();
+  assert.deepEqual(h.opened.at(-1), [declaration.sourcePath, missing]);
+});
+
+test('a draft instance links its own image clear to the draft and inherited fields to the saved projection', async () => {
+  const data = twins(), baseSourceRevision = 'sha256:' + 'd'.repeat(64);
+  const h = await harness(async () => ({ baseSourceRevision, sourcePath: data.scene.sourcePath, content: '{}' }));
+  await h.resolve(preview());
+  Object.assign(h.context, { dirty: true, canPreviewDraft: true, sceneDraftToken: 'current' });
+  data.previewId = imageId;
+  data.draft = { baseSourceRevision, sourceRevision: data.scene.sourceRevision };
+  const refreshing = h.controller.refreshDraft(); await flushDialogs(); await h.resolve(data); await refreshing;
+  h.element('scenePreviewObjects').querySelectorAll('button')[1].click();
+  const rows = h.element('scenePreviewProperties').querySelectorAll('dd');
+  const { fields } = data.sourceLocations.actors[0];
+  rows[5].querySelector('button').click(); await flushDialogs();
+  assert.deepEqual(h.opened.at(-1), [data.scene.sourcePath, { ...fields.imageResourceId, previewDraft: true }]);
+  rows[1].querySelectorAll('button')[2].click(); await flushDialogs();
+  assert.deepEqual(h.opened.at(-1), [data.actors[1].sourcePath, fields['size/1']]);
+  assert.equal(h.context.dirty, true);
 });
 
 test('source sidecars also locate ordinary actors and a refreshed range replaces old inspector link closures', async () => {

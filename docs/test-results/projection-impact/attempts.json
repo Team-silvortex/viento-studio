@@ -1,0 +1,96 @@
+{
+  "date": "2027-01-01",
+  "scope": "Earlier test runs, including scratch setups, staged builds and separate drivers. No totals are added to later runs.",
+  "attempted": [
+    {
+      "attempt": "ui1.tap",
+      "sha256": "70e974a3c9f0aa532ab402b5421f4636496dce05fc56256ccd69ee1f5b3d55f1",
+      "observation": "26 of 28 passed. New messages lacked translations and a conflict scenario expected immediate resubmission.",
+      "followUp": "Added English and Japanese and required an explicit decision on the conflicting field."
+    },
+    {
+      "attempt": "ui3.tap",
+      "sha256": "3c7ee418a0fb0db3002761ebede08fa5ae9ef3ec4a8b1687da82a2aef3495b10",
+      "observation": "32 of 33 passed. The test tried to set confirm on the wrong simulated window.",
+      "followUp": "Use the active dialog harness. The final focused run includes all 36 projection UI cases."
+    },
+    {
+      "attempt": "projection-cli02.tap",
+      "sha256": "28456449966fe29c82fed3d55d9ad3377c66621b382e97ad90b07c7eab770199",
+      "observation": "234 of 241 passed. The scratch checkout lacked sample files for seven discovery cases.",
+      "followUp": "Use the complete example tree. A scratch follow-up passed 243 of 243. No production sample was changed."
+    },
+    {
+      "attempt": "shared-browser01.log",
+      "sha256": "bd31bead50c314cdf7fa60b8eb058cfb088402717b604e55ff4456572ffe5830",
+      "observation": "The browser driver did not complete the keyboard choice.",
+      "followUp": "Supply the text field on the Enter keydown. Require both choices and a second preview."
+    },
+    {
+      "attempt": "impact-desktop01.log",
+      "sha256": "514d1a779318e6801106f8ad02a46666cc55f7b4e9161a4ef835c9c7ec42f249",
+      "observation": "The WebKit number field included the value in its accessible name.",
+      "followUp": "Match the label and read and verify the numeric value separately."
+    },
+    {
+      "attempt": "impact-desktop02.log",
+      "sha256": "7fae4e7855f44c03adf0de4f49a6013e829e048c394f9c12cd60c79137c31968",
+      "observation": "The conflict message was outside the current form viewport. The desktop check did not read it.",
+      "followUp": "Focus feedback in the form and verify visibility in narrow Chrome."
+    },
+    {
+      "attempt": "impact-desktop03.log",
+      "sha256": "ede634c1f49df80eb4484ab91d54b4a6200ef4e5f908198f1e5fabcd938cfb01",
+      "observation": "WebKit exposed a status bar without its text to the accessibility reader.",
+      "followUp": "Keep the live region and give the message its own visible paragraph."
+    },
+    {
+      "attempt": "impact-desktop04.log",
+      "sha256": "dbe6d1c0fb58b652d0a616e0221944ad577b49a7e2618f70cc00899bd4db4206",
+      "observation": "WebKit grouped the saved and draft numbers into one list item.",
+      "followUp": "Require the correct field label and the two ordered values on that item."
+    },
+    {
+      "attempt": "impact-desktop05.log",
+      "sha256": "bb190c28b814a5d8c273f3cd786395744a1796c5a8ef2b4b6703d024493f717b",
+      "observation": "Compared project files after Save and found one additional transaction receipt.",
+      "followUp": "Verify the committed state, old and new revisions, and preserve that receipt through closing. Keep checking every imported file."
+    },
+    {
+      "attempt": "impact-desktop06.log",
+      "sha256": "0fd2a24a9b5366a6a8e202129aea9ec72758c285aef34b8a21a9d50720491c57",
+      "observation": "An earlier staged editor completed the review.",
+      "followUp": "After changing the CLI, stage the matching files and verify again."
+    },
+    {
+      "attempt": "impact-desktop07.log",
+      "sha256": "a278fb68e2efb05714a358831398c173ed20ae03cf1ff4090ffd797552ef31e6",
+      "observation": "A changed engine guide invalidated the previous desktop input manifest. The check stopped before launch.",
+      "followUp": "Prepare the exact current files and keep the manifest check."
+    },
+    {
+      "attempt": "documented01.err",
+      "sha256": "98cef69e1097586dbf177a26513a9a4ae0201a697e620979f40f72fdda25b3b5",
+      "observation": "The CLI could read the usage page but rejected the same expected revision on a default World property read.",
+      "followUp": "Allow a single optional revision on a default-scope program run. Keep the catalog and proposal restrictions."
+    },
+    {
+      "attempt": "pin-before.tap",
+      "sha256": "cf08b58516ee6eeb0e7e4f5e4baa47feac3d93acb13e61139c5a1c88e3d91682",
+      "observation": "The real Rust worker CLI regression failed on the pinned property lookup before the fix.",
+      "followUp": "The same check passed after the fix and rejected an old pin following a scene-only change."
+    },
+    {
+      "attempt": "long01.log",
+      "sha256": "fe02fdbdd1087852aeced754179bc979e9d552e00a8a702a1485b4da9fbddf7d",
+      "observation": "The first additional list check did not reach the World selection.",
+      "followUp": "Check the actual World entry state."
+    },
+    {
+      "attempt": "long02.log",
+      "sha256": "ac7307ac0bef9dec44aed715c33f6a3812a9d5ccc7c5fb731f652fddb2073e48",
+      "observation": "Waiting for the enabled state alone still missed the World dialog.",
+      "followUp": "The successful run observed an initially hidden, enabled button. Wait until the entry is visible and enabled before activating it."
+    }
+  ]
+}

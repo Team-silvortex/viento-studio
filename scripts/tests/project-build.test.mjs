@@ -14,7 +14,8 @@ import { resolveSceneAudio, SCENE_AUDIO_CAPABILITIES } from '../../engine/scene-
 import { resolveSceneAnimation, sceneAnimationCapabilities } from '../../engine/scene-animation.mjs';
 import { resolveScenePhysics2D, scenePhysics2DCapabilities } from '../../engine/scene-physics2d.mjs';
 import { inspectObjectProjection, renderProjectionRuntime, validateProjectionDependencies } from '../../engine/object-projection.mjs';
-import { sceneActorIdentity } from '../../engine/scene-identity.mjs';
+import { SCENE_ACTOR_FIELDS, SCENE_ACTOR_MAPPING, sceneActorIdentity } from '../../engine/scene-identity.mjs';
+import { dispatchStudioCoreSceneFields, getStudioCoreSceneFieldsMetadata } from '../../engine/studio-core.mjs';
 import { validateSceneGroups } from '../../engine/scene-groups.mjs';
 import { parseJsonSource, locateJsonSource } from '../../engine/json-source.mjs';
 import { readWorldSnapshot } from '../adapters/node-world-projection.mjs';
@@ -58,7 +59,9 @@ test('scene build: deterministic, movable, frozen bytes; portable planner has no
   });
   const modelSource = await fs.readFile(new URL('../../engine/scene-model.mjs', import.meta.url), 'utf8');
   const resolveScene2DModel = vm.runInNewContext(`${modelSource.replace(/^import .*\n/gm, '').replaceAll('export ', '')}\nresolveScene2DModel`,
-    { inspectObjectProjection, renderProjectionRuntime, validateProjectionDependencies, parseJsonSource, locateJsonSource, sceneActorIdentity, validateSceneGroups });
+    { inspectObjectProjection, renderProjectionRuntime, validateProjectionDependencies, parseJsonSource, locateJsonSource,
+      SCENE_ACTOR_FIELDS, SCENE_ACTOR_MAPPING, sceneActorIdentity, validateSceneGroups,
+      getStudioCoreSceneFieldsMetadata, dispatchStudioCoreSceneFields });
   const source = await fs.readFile(new URL('../../engine/build-plan.mjs', import.meta.url), 'utf8');
   const [cameraSource, jsonSource, pathSource, hudSource, stateSource, canonicalSource, runtimeSource] = await Promise.all(['scene-camera2d', 'json-source', 'source-path', 'scene-hud2d', 'project-shared-state', 'canonical-json', 'project-runtime-contracts']
     .map(name => fs.readFile(new URL(`../../engine/${name}.mjs`, import.meta.url), 'utf8')));

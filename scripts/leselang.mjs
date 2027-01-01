@@ -95,7 +95,7 @@ export async function runLeselang(argv, { signal, requestModel, modelProviders }
   }
   const namedScopes = LESELANG_WORLD_SCOPES.map(item => item.scope);
   if (Boolean(values.catalog) === Boolean(values.source)) {
-    throw new Error('Usage: node scripts/leselang.mjs (--root <workspace> [--scope ' + namedScopes.join('|') + '] | --scope game-progress --progress-profile <absolute profile.json> [--progress-transfer <absolute file>]) (--catalog | --source <program.lese>) [--arg name=value]');
+    throw new Error('Usage: node scripts/leselang.mjs (--root <workspace> [--scope ' + namedScopes.join('|') + '] | --scope game-progress --progress-profile <absolute profile.json> [--progress-transfer <absolute file>]) (--catalog | --source <program.lese> [--expected-revision <revision>] [--arg name=value])');
   }
   if (values.catalog && (values.arg || values['allow-proposals'])) throw new Error('Catalog does not accept program options.');
   if (values.scope === LESELANG_PROGRESS_SCOPE) return runProgress(values, signal);
@@ -107,8 +107,12 @@ export async function runLeselang(argv, { signal, requestModel, modelProviders }
       : values.scope === LESELANG_STATE_SCOPE ? 'Behavior state editing' : 'Menu editing';
     throw new Error(`${label} is read-only. Only runs accept --expected-revision.`);
   }
-  if (!values.root || !scopedRead && !proposalScope && (values.scope !== undefined || values['expected-revision'] !== undefined)
-    || proposalScope && values.catalog && values['expected-revision'] !== undefined
+  // A default World read may need the revision of a preceding object-actions lookup.
+  if (values.catalog && values['expected-revision'] !== undefined) throw new Error('Catalog does not accept an expected revision.');
+  if (tokens.filter(item => item.kind === 'option' && item.name === 'expected-revision').length > 1) {
+    throw new Error('Use a single --expected-revision.');
+  }
+  if (!values.root || values.scope !== undefined && !scopedRead && !proposalScope
     || values['progress-profile'] !== undefined || values['progress-transfer'] !== undefined || values['data-root'] !== undefined) {
     throw new Error('Use --root for World control, ' + namedScopes.slice(0, -1).join(', ') + ' or ' + namedScopes.at(-1) + ', or --scope game-progress --progress-profile <absolute profile.json> [--data-root <local data>] [--progress-transfer <absolute file>] for independent progress reads.');
   }

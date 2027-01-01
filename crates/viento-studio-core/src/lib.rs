@@ -22,6 +22,7 @@ mod scene3d_removal_patch;
 mod scene3d_translation_patch;
 mod scene_animation;
 mod scene_audio;
+mod scene_changes;
 mod scene_composition;
 mod scene_composition_definition_rename;
 mod scene_composition_definitions_patch;
@@ -31,6 +32,8 @@ mod scene_composition_patch;
 mod scene_composition_placement_patch;
 mod scene_composition_placements_patch;
 mod scene_composition_structure_patch;
+mod scene_field_edit;
+mod scene_fields;
 mod scene_layout;
 mod scene_physics2d;
 mod scene_source;
@@ -57,6 +60,32 @@ pub use wasm::{
 
 pub const PROTOCOL_VERSION: u32 = 1;
 pub const MAX_INPUT_BYTES: usize = 1024 * 1024;
+
+fn lowercase_uuid(s: &str) -> bool {
+    s.len() == 36
+        && s.bytes().enumerate().all(|(i, c)| match i {
+            8 | 13 | 18 | 23 => c == b'-',
+            _ => matches!(c, b'0'..=b'9' | b'a'..=b'f'),
+        })
+}
+
+/// Resolve effective Scene2D actor fields without transferring author text.
+#[no_mangle]
+pub extern "C" fn viento_core_scene_fields_version() -> u32 {
+    1
+}
+
+/// Independent source edits for a single Scene2D occurrence.
+#[no_mangle]
+pub extern "C" fn viento_core_scene_field_edit_version() -> u32 {
+    1
+}
+
+/// Compare or inspect bounded saved assembly reviews without the author files.
+#[no_mangle]
+pub extern "C" fn viento_core_scene_changes_version() -> u32 {
+    1
+}
 
 /// Independent bounded JSON source query; existing protocol-1 domains stay valid.
 #[no_mangle]
@@ -383,6 +412,20 @@ impl CoreError {
 #[derive(Debug, Serialize)]
 #[serde(untagged)]
 pub enum CoreResponse {
+    SceneFieldsSuccess {
+        #[serde(rename = "protocolVersion")]
+        protocol_version: u32,
+        ok: bool,
+        #[serde(rename = "sceneFields")]
+        scene_fields: Vec<scene_fields::ActorFields>,
+    },
+    SceneChangesSuccess {
+        #[serde(rename = "protocolVersion")]
+        protocol_version: u32,
+        ok: bool,
+        #[serde(rename = "sceneChanges")]
+        scene_changes: scene_changes::Response,
+    },
     JsonSourceQuerySuccess {
         #[serde(rename = "protocolVersion")]
         protocol_version: u32,
@@ -926,6 +969,30 @@ pub fn dispatch(input: &[u8]) -> CoreResponse {
         serde_json::from_slice::<Value>(input)
             .map_err(|_| CoreError::request())
             .and_then(|value| {
+                if value["operation"].as_str() == Some("sceneSource.editActorField") {
+                    return Ok(CoreResponse::SourceSuccess {
+                        protocol_version: PROTOCOL_VERSION,
+                        ok: true,
+                        source: scene_field_edit::dispatch(input)?,
+                    });
+                }
+                if value["operation"].as_str() == Some("sceneFields.resolve") {
+                    return Ok(CoreResponse::SceneFieldsSuccess {
+                        protocol_version: PROTOCOL_VERSION,
+                        ok: true,
+                        scene_fields: scene_fields::dispatch(input, &value)?,
+                    });
+                }
+                if matches!(
+                    value["operation"].as_str(),
+                    Some("sceneChanges.compare" | "sceneChanges.inspect")
+                ) {
+                    return Ok(CoreResponse::SceneChangesSuccess {
+                        protocol_version: PROTOCOL_VERSION,
+                        ok: true,
+                        scene_changes: scene_changes::dispatch(input, &value)?,
+                    });
+                }
                 if value["operation"].as_str() == Some("jsonSource.locate") {
                     json_source_query::validate_request_bytes(input)?;
                 }

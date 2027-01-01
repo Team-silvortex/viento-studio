@@ -16,6 +16,7 @@ import { readWorldProjection, readWorldSnapshot } from '../adapters/node-world-p
 import { recoverWorldTransaction } from '../lib/world-transactions.mjs';
 import { readTransactionStatus, transactionHash } from '../lib/world-transaction-state.mjs';
 import { prepareProjectionCreate } from '../../engine/world-object-projection.mjs';
+import { projectionPropertyPaths } from '../../engine/projection-uses-receipt.mjs';
 import { createScene2DPlan } from '../../engine/build-plan.mjs';
 import { readRegistry } from '../lib/workspace.mjs';
 import { runWorldQuery } from '../world.mjs';
@@ -28,6 +29,23 @@ const journal = '.viento/world-transactions', recordPath = `metadata/documents/$
 const digest = value => transactionHash(value).slice(7);
 const json = value => JSON.stringify(value, null, 2) + '\n';
 const defaults = snapshot => Object.fromEntries(snapshot.fields.map(field => [field.id, field.default]));
+
+test('projection JSON accepts CR and its full source budget and diagnoses only genuine duplicate keys', async () => {
+  const source = '\uFEFF' + json(await declaration()).replaceAll('\n', '\r');
+  for (const length of [source.length, 131072, 131073, 262144]) {
+    const checked = await validateObjectProjection(source.padEnd(length), {}, { digest });
+    assert.equal(checked.ok, true, String(length));
+  }
+  assert.equal(inspectObjectProjection(source.padEnd(262145)).ok, false);
+  const repeated = source.replace('"configuration": {', '"configuration": { "sp\\u0065ed": 40,');
+  const [error] = inspectObjectProjection(repeated).diagnostics;
+  assert.match(error.message, /unique keys/);
+  assert.equal(error.propertyPath, '/configuration/speed');
+  const deep = source.replace('"configuration": {', '"configuration": { "extra": ' + '['.repeat(66) + ']'.repeat(66) + ',');
+  assert.match(inspectObjectProjection(deep).diagnostics[0].message, /depth/);
+  const invalidText = source.replace('"role": ""', '"role": "\uD800"');
+  assert.equal(inspectObjectProjection(invalidText).diagnostics[0].propertyPath, '/configuration/role');
+});
 
 test('browser template entry has a fully relative dependency graph without YAML or host modules', async () => {
   const visited = new Set();
@@ -170,6 +188,44 @@ test('projection creation rejects dangling cores, nested projections, stale inpu
   assert.equal(object.provenance.authoredProjection, null);
   assert.ok(broken.diagnostics.some(item => item.objectId === objectId && item.code === 'object-projection-invalid'));
   await assert.rejects(f.execute({ ...f.input, objectId: secondId, sourcePath: 'documents/nested.json', content: json(nested), baseRevision: broken.world.revision }), error => error.errorCode === 'world_projection_invalid');
+});
+
+test('a runtime alias named title keeps its own property even when labels and runtime keys repeat', async t => {
+  const f = await materialize(t), snapshot = getProjectionTemplates()[0];
+  const speed = snapshot.fields.find(item => item.id === 'speed');
+  speed.id = snapshot.runtime.speed = 'title';
+  speed.label = snapshot.fields.find(item => item.id === 'width').label;
+  snapshot.runtime.height = snapshot.runtime.width;
+  const value = await declaration(snapshot);
+  await f.execute({ ...f.input, content: json(value) });
+  const { object } = await runWorldQuery(['--root', f.root, '--command', 'object.inspect', '--object', objectId]);
+  const paths = projectionPropertyPaths(object), fields = Object.values(object.properties);
+  assert.deepEqual(Object.keys(paths).sort(), ['color', 'controls', 'title', 'width']);
+  assert.equal(fields.some(field => field.configurationId === 'image'), false);
+  assert.equal(fields.find(field => field.label === '生命值').configurationId, 'health');
+  assert.deepEqual(fields.filter(field => !Object.hasOwn(field, 'configurationId')),
+    [{ label: 'title', group: '', kind: 'string', value: value.title }]);
+  const key = paths.title.split('/').pop();
+  assert.equal(object.properties[key].configurationId, 'title');
+  assert.equal(object.properties[key].value, String(value.configuration.title));
+  assert.equal(object.properties[key].label, object.properties[paths.width.split('/').pop()].label);
+  assert.deepEqual(projectionPropertyPaths(null), {});
+  const plain = structuredClone(object); delete plain.provenance.authoredProjection.template.snapshot.runtime;
+  assert.deepEqual(projectionPropertyPaths(plain), {});
+  for (const change of [
+    (row, binding) => { binding.sourceRevision = 'sha256:' + '0'.repeat(64); },
+    (row, binding) => { binding.authorityRef.sourcePath = 'another.json'; },
+    (row, binding) => { binding.authorityRef.range.unit = 'bytes'; },
+    (row, binding) => { row.propertyBindings.push(binding); },
+    row => { row.propertyBindings = []; },
+    row => { row.properties[key].value = value.configuration.title + '.' + '0'.repeat(4096); },
+    row => { delete row.properties[key].configurationId; },
+    row => { row.properties['field-1999'] = row.properties[key]; },
+  ]) {
+    const copy = structuredClone(object);
+    change(copy, copy.propertyBindings.find(binding => binding.propertyPath === paths.title));
+    assert.equal(projectionPropertyPaths(copy).title, undefined);
+  }
 });
 
 test('property commands edit only valid title/config values, preserve locked source/template and reject image changes without metadata', async t => {

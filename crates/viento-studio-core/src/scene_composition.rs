@@ -125,7 +125,7 @@ fn color(value: &Value) -> Result<(), CoreError> {
     }
     Ok(())
 }
-fn actor_values(actor: &Map<String, Value>) -> Result<(), CoreError> {
+pub(crate) fn actor_values(actor: &Map<String, Value>) -> Result<(), CoreError> {
     let inherit = match actor.get("useProjectionDefaults") {
         None => false,
         Some(value) => value.as_bool().ok_or_else(invalid)?,

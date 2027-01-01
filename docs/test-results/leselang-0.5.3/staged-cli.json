@@ -1,0 +1,161 @@
+{
+  "fixture": "scripts/tests/fixtures/predecessor/v3.json",
+  "inputs": {
+    ".viento/workspace.json": "1bce15b707707d32150e437dc542c405c2c9364e0e7dfab505fb6c4ac13e6808",
+    "assets/reference.svg": "bca3fa76d54a35d55738b725d44d37a7791b33499f876a75ebc8bebcecf80433",
+    "documents/characters/traveler.md": "482cac83dddfa2ed48c360bd6c5b2e5420a7f8ce9205e139bd9d7b2c68438c69",
+    "documents/stories/origin.md": "aad89a6b51f8eef9dee9b05d95bbb1dff3f37ec246fb886fad1d267f1029a38b",
+    "metadata/assets/cccccccc-cccc-4ccc-8ccc-cccccccccccc.json": "dab6b30722fa6cb913d3821f6450df47405d6048fa499bce3b96047e06591d59",
+    "metadata/documents/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa.json": "6ce2092d08bb050e0656cc090402a193f9c6ed89d3ca90001e438dc382f0de1a",
+    "metadata/documents/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb.json": "836aa8bc4f1901b7ec8a4a22ac81e7e91efed5ef15e982981b41991f6ec7a22a",
+    "templates/character.md": "e1b9c05235cf98857586f49874367b2484e2d7ff08d2331e86e469c933091de9",
+    "templates/story.md": "e03ad45b251ca23530f9d73d78445b8286d86d1332f0fedd04a7ad02df571cc2",
+    "workspace.json": "f71b33bcfa156a6233b59d923c9c797ba6b7e2ff3f9ecda71ce07be095d38a15"
+  },
+  "host": "Staged Linux runtime",
+  "node": "v24.20.0",
+  "workers": {
+    "0.5.2": "28f54856d76851e6ed4a9d04c60f79446b1f58b2e8af8a767fd76521637779cd",
+    "0.5.3": "0e2615564a09af6a09409c7f4d60d93d1d0ca258e9116f13f760063a3f22c0d8"
+  },
+  "observations": [
+    {
+      "case": "catalog",
+      "sdk": "0.5.3",
+      "worker": "0.5.3",
+      "selection": "registered",
+      "operations": 32
+    },
+    {
+      "case": "object-catalog",
+      "sdk": "0.5.3",
+      "worker": "0.5.3",
+      "selection": "registered",
+      "operations": 7
+    },
+    {
+      "case": "read",
+      "sdk": "0.5.3",
+      "worker": "0.5.3",
+      "selection": "registered",
+      "status": "verified",
+      "revision": "sha256:e5cb180c35b9a02957af019c5d44a16a2588ec284f200ca5516e2a6fbe9f01c7",
+      "resultType": "string"
+    },
+    {
+      "case": "manual-current",
+      "sdk": "0.5.3",
+      "worker": "0.5.3",
+      "selection": "manual",
+      "status": "verified",
+      "revision": "sha256:e5cb180c35b9a02957af019c5d44a16a2588ec284f200ca5516e2a6fbe9f01c7",
+      "resultType": "string"
+    },
+    {
+      "case": "new-sdk-old-worker",
+      "sdk": "0.5.3",
+      "worker": "0.5.2",
+      "selection": "manual",
+      "status": "verified",
+      "revision": "sha256:e5cb180c35b9a02957af019c5d44a16a2588ec284f200ca5516e2a6fbe9f01c7",
+      "resultType": "string"
+    },
+    {
+      "case": "old-sdk-new-worker",
+      "sdk": "0.5.2",
+      "worker": "0.5.3",
+      "selection": "manual",
+      "status": "verified",
+      "revision": "sha256:e5cb180c35b9a02957af019c5d44a16a2588ec284f200ca5516e2a6fbe9f01c7",
+      "resultType": "string"
+    },
+    {
+      "case": "previous",
+      "sdk": "0.5.2",
+      "worker": "0.5.2",
+      "selection": "registered",
+      "status": "verified",
+      "revision": "sha256:e5cb180c35b9a02957af019c5d44a16a2588ec284f200ca5516e2a6fbe9f01c7",
+      "resultType": "string"
+    },
+    {
+      "case": "selected-object",
+      "sdk": "0.5.3",
+      "worker": "0.5.3",
+      "selection": "registered",
+      "status": "verified",
+      "revision": "sha256:e5cb180c35b9a02957af019c5d44a16a2588ec284f200ca5516e2a6fbe9f01c7",
+      "resultType": "string"
+    },
+    {
+      "case": "changed-revision",
+      "sdk": "0.5.3",
+      "worker": "0.5.3",
+      "selection": "registered",
+      "errorCode": "leselang_world_changed"
+    },
+    {
+      "case": "unknown",
+      "sdk": "0.5.3",
+      "worker": "0.5.3",
+      "selection": "registered",
+      "errorCode": "leselang_execution_failed",
+      "diagnostics": [
+        {
+          "phase": "compile",
+          "code": "unknown_operation",
+          "operation": "studio.world.absent",
+          "span": {
+            "start": 40,
+            "end": 59
+          },
+          "utf16": {
+            "start": 36,
+            "end": 55
+          }
+        }
+      ]
+    },
+    {
+      "case": "type",
+      "sdk": "0.5.3",
+      "worker": "0.5.3",
+      "selection": "registered",
+      "errorCode": "leselang_execution_failed",
+      "diagnostics": [
+        {
+          "phase": "compile",
+          "code": "argument_type_mismatch",
+          "operation": "studio.objects.page",
+          "span": {
+            "start": 73,
+            "end": 78
+          },
+          "parameter": "offset",
+          "expected": "integer",
+          "actual": "string",
+          "utf16": {
+            "start": 69,
+            "end": 74
+          }
+        }
+      ]
+    },
+    {
+      "case": "manual-diagnostic",
+      "sdk": "0.5.3",
+      "worker": "0.5.3",
+      "selection": "manual",
+      "errorCode": "leselang_execution_failed",
+      "diagnostics": [
+        {
+          "code": "leselang_worker_failed",
+          "message": "node_worker_failed: catalog expression control source rejected"
+        }
+      ]
+    }
+  ],
+  "unchangedAfterEachCall": true,
+  "matchingSummary": true,
+  "calls": 12
+}

@@ -1,30 +1,30 @@
 # Function atlas: scoped recalibration
 
-Reviewed **2026-12-30**, source **0\.4\.5**, baseline commit `375bff3fad36e9671a5e9cff06b6e8b3aa5ee942`.
+Reviewed **2027-01-01**, source **0\.4\.5**, baseline commit `375bff3fad36e9671a5e9cff06b6e8b3aa5ee942`.
 
-The pinned 0\.4\.5 Git inventory covers 256 source features\. The initial comparison tracked 20 changed implementation files\. The catalog covers 0\.4\.7\. Staged handback evidence from 0\.4\.6 keeps its original scope\. Three source runs met the 390 px position gate after two failures\. Installed Studio remains open\. Earlier evidence retains its tested scope\. The post-0\.4\.6 scene comparison and Godot checks describe an uncommitted working tree\. The observations identify the browser, three temporary Linux runtime manifests across two host binaries and the disposable project copies\. Source membership, release evidence and installed acceptance keep their original scope\. Numbered 0\.4\.7 checks identify a staged Linux editor and local LeseLang 0\.5\.2 builds\. The 0\.4\.5 release inventory, joint acceptance, installation evidence and historical scores keep their earlier scope\.
+The pinned 0\.4\.5 Git inventory covers 256 source features\. The initial comparison tracked 20 changed implementation files\. The catalog covers 0\.4\.8\. Staged handback evidence from 0\.4\.6 keeps its original scope\. Three source runs met the 390 px position gate after two failures\. Installed Studio remains open\. Earlier evidence retains its tested scope\. The post-0\.4\.6 scene comparison and Godot checks describe an uncommitted working tree\. The observations identify the browser, three temporary Linux runtime manifests across two host binaries and the disposable project copies\. Source membership, release evidence and installed acceptance keep their original scope\. Numbered 0\.4\.7 checks identify a staged Linux editor and local LeseLang 0\.5\.2 builds\. The 0\.4\.5 release inventory, joint acceptance, installation evidence and historical scores keep their earlier scope\. The local checks after 0\.4\.7 cover field origins, assembly review and verified handoff on temporary projects\. The source inventory, release membership and installed gates keep their earlier scope\. A separate working-tree route covers a single-instance preview, a draft, an explicit save and a checked assembly\. Its scores do not change earlier release or installation evidence\. The January checks compare a single-instance edit with a change to the shared projection, including an external edit to the same field\. They describe a local working tree after 0\.4\.7\. No release score changes\. The local projection return observations follow an author between one shared form and a scene draft in a single window\. They do not certify a released or installed build\. The 0\.4\.8 source record covers nine added bindings and 19 existing bindings\. The 4,292 earlier cells retain their values and original explanations\. The historical 0\.4\.5 inventory, working-tree observations and installation gates remain separate\. The 0\.4\.8 source review records LeseLang 0\.5\.3 separately from 0\.5\.2\. The cross-project gate retains its original scope\.
 
 This review is a local evidence and gate overlay. The original [atlas](FUNCTION_ATLAS.md) and [COO records](function-atlas.json) retain their identities, historical scores and reasons. No observation or source-membership row promotes an old delivery score. Unregistered contexts, observations and transitions remain **unreviewed**. There is no overall completion percentage, score average or implied coverage. Cross-project edges describe bounded contracts, not copied global cells.
 
-Baseline atlas SHA-256: `69402754eefade690f1974d942813ac96a8f432f172d8b536fb39d30093b50d5`.
+Baseline atlas SHA-256: `fc016b4b027c2b487a976901a02d478804c3c551274e206055c4213ea88c0339`.
 
 ## Current inventory
 
 | Baseline item | Count |
 | --- | ---: |
 | architectures | 11 |
-| functions | 264 |
-| implementations | 854 |
-| bindings | 1073 |
-| cells | 4292 |
-| evidence | 5135 |
-| dependencies | 799 |
-| workflows | 252 |
+| functions | 266 |
+| implementations | 863 |
+| bindings | 1082 |
+| cells | 4328 |
+| evidence | 5272 |
+| dependencies | 806 |
+| workflows | 255 |
 
 | Review item | Count |
 | --- | ---: |
-| contexts | 101 |
-| observations | 161 |
+| contexts | 117 |
+| observations | 207 |
 | gates | 30 |
 | sourceMembership | 2 |
 | crossProjectEdges | 2 |
@@ -34,7 +34,7 @@ Evidence categories **D / I / R / A / X / F are distinct classes, not a linear l
 
 ## Workflow review
 
-Of 252 workflow entries, 31 name gaps, 147 record an empty gap list and 74 lack a gap assessment. An empty list leaves completeness open. 5 functions occur outside all steps and gaps. Browse these groups in the [offline review](function-atlas-review.html#survey).
+Of 255 workflow entries, 31 name gaps, 150 record an empty gap list and 74 lack a gap assessment. An empty list leaves completeness open. 5 functions occur outside all steps and gaps. Browse these groups in the [offline review](function-atlas-review.html#survey).
 
 The 35 gap references point to 5 functions. Each path needs its own evidence.
 
@@ -46,7 +46,7 @@ The 35 gap references point to 5 functions. Each path needs its own evidence.
 | [delivery\.packaging](function-atlas.html#feature=delivery.packaging) | 1 |
 | [authoring\.project\_menu](function-atlas.html#feature=authoring.project_menu) | 1 |
 
-The [evidence index](function-atlas-review.html#evidence-panel) includes all 161 observations. 87 have no gate or source membership link. They remain available at their original scope.
+The [evidence index](function-atlas-review.html#evidence-panel) includes all 207 observations. 133 have no gate or source membership link. They remain available at their original scope.
 
 ## Verification by workflow
 
@@ -674,6 +674,102 @@ Version scope: 0\.4\.7 source candidate
 `release-047-dialog-timing` · workload: Run seven behavior dialog suites with asynchronous digest completion · backend: Node\.js 24\.21\.0 with a local delay on returned digest results · host: Temporary source copies with simulated controls · platform: Linux x86\_64 · control: Observe dispatch before providing a simulated host reply · artifact: Dialog-only test correction from 7e5574d13d7c6c800e15bb2e1e6ce9dd4bb05d7695b124e6feecbfce5b6d70b5 to 550a7a170f21436260e8cdb61eb914d754983dc628bc869ad0c1f0089b025773.
 
 Version scope: 0\.4\.7 source candidate
+
+### Compare saved scene inputs and locate instance fields
+
+`native-scene-047-rules` · workload: Saved Scene2D and assembly comparisons with repeated instances and original source ranges · backend: Rust Studio core, native executable and WASM · host: Local CLI and Node source builds · platform: Linux x86\_64 · control: Typed operations, World reads and the independent Lese VM · artifact: Local measurements and protocol checks for WASM 6b04dfa5e257df0b90126030ca18f84a05a301ce453df76c4de0a15a69dc5046.
+
+Version scope: Local working tree after 0\.4\.7
+
+### Edit one occurrence and resume review
+
+`native-scene-047-editor` · workload: Follow a scene move or field selection through an explicit save to a new observation · backend: Chrome, local HTTP service and LeseLang 0\.5\.2 · host: Source and prepared Linux editor visits · platform: Linux x86\_64 · control: Keyboard, source links, guarded saves and saved revision reads · artifact: Prepared runtime manifest e84c3166999c0dd3426f257f0a1ebd12ab0404b22013b83638d9a489e3789fe7.
+
+Version scope: Local working tree after 0\.4\.7
+
+### Reopen a moved scene in the native editor
+
+`native-scene-047-desktop` · workload: Import an archive, move a member and return it, edit, recheck and play the changed scene · backend: Tauri Linux development host and Godot 4 · host: Private Xvfb display with isolated data and audio · platform: Linux x86\_64 · control: Desktop accessibility controls and game window keyboard input · artifact: Local host fded8f75d53ba07ad59019ca86677c0d3027d45ed1bd14146e52983d02321f07 and runtime manifest e84c3166999c0dd3426f257f0a1ebd12ab0404b22013b83638d9a489e3789fe7.
+
+Version scope: Local working tree after 0\.4\.7
+
+### Predict a local declaration change
+
+`scene-edit-047-rule` · workload: Plain scene sources, projected values and repeated occurrences · backend: Native Rust, WASM, World and LeseLang 0\.5\.2 · host: Local executable, HTTP, CLI and Rust worker · platform: Linux x86\_64 · control: Read-only set and inherit previews · artifact: Application test source eefadfd995e1291b5f390819e4ac888c1b39f427f9fe5fa30685384de1cbb91c.
+
+Version scope: Local working tree after 0\.4\.7
+
+### Take over one field and return it to the projection
+
+`scene-edit-047-editor` · workload: Three occurrences of the same definition in a disposable project · backend: Chrome with the local editor and staged runtime · host: Source and staged sidecar · platform: Linux x86\_64 · control: Inspector, native text history and explicit document save · artifact: Prepared runtime manifest 6cf3763febee108d60bfa52dd70f4b991bf8494b1de42863e9bc76923b79bf25.
+
+Version scope: Local working tree after 0\.4\.7
+
+### Build an edited scene and check its neighbor
+
+`scene-edit-047-desktop` · workload: Fresh imports of the Sky Crossing reference archive · backend: WebKitGTK and Godot · host: Staged Linux Tauri debug host in a private display · platform: Linux x86\_64 · control: Library, editor, plan review and project generation · artifact: Prepared runtime manifest 6cf3763febee108d60bfa52dd70f4b991bf8494b1de42863e9bc76923b79bf25.
+
+Version scope: Local working tree after 0\.4\.7
+
+### Check what the saved speed changes on screen
+
+`scene-edit-047-movement` · workload: Sky Crossing before and after the desktop save · backend: Godot 4\.7\.2\.stable\.viento\_audiofix1\_ed1daf0bf · host: Studio project-build CLI, headless and private window · platform: Linux x86\_64 · control: Fixed project input, 15 steps moving right out of 30 · artifact: sha256:316db887e28d8d72191c3b5a7b6092b72aa8ba6b80635d925bf1892352c67559 and sha256:9237cd1b94b01d537cfb30131048268a109d89453070597feed664ec0dd5433c.
+
+Version scope: Local working tree after 0\.4\.7
+
+### Recheck one saved override
+
+`scene-check-047-editor` · workload: Ordinary Scene2D scenes and two independent copies of Sky Crossing · backend: Chrome, WebKitGTK and Godot · host: Local source, prepared editor and private Linux display · platform: Linux x86\_64 · control: Editor controls, LeseLang 0\.5\.2 preview, review and explicit Save · artifact: Prepared runtime manifest 046d93c1ff1ae67d60e2005bc44742a07edfde8d5d08816cc0d4be5f22b6bbca.
+
+Version scope: Local working tree after 0\.4\.7
+
+### Check the application test selection
+
+`scene-check-047-app` · workload: Application test files and optional local window checks · backend: Godot and Bevy in disposable projects · host: Linux source checkout and Xvfb · platform: Linux x86\_64 · control: Test suite and case reports · artifact: Application source 367df178f17e462e86e41b44365153b1c85e65e85c1608f2bfd224aac5ca632b.
+
+Version scope: Local working tree after 0\.4\.7
+
+### Read the uses of a saved projection
+
+`projection-uses-047-control` · workload: Mapped Scene2D actors, local overrides and a second edit · backend: Rust core, WASM and LeseLang 0\.5\.2 · host: Local CLI and saved World · platform: Linux x86\_64 · control: Required revision, read grant and paged observation · artifact: Application source 367df178f17e462e86e41b44365153b1c85e65e85c1608f2bfd224aac5ca632b.
+
+Version scope: Local working tree after 0\.4\.7
+
+### Review shared changes before saving
+
+`projection-uses-047-author` · workload: Projection form, scalar property and Crystal Courtyard · backend: Chrome, WebKitGTK and Godot · host: Temporary projects with a private Linux desktop · platform: Linux x86\_64 · control: Preview, choose a value, save, reopen and compare · artifact: Prepared runtime manifest 046d93c1ff1ae67d60e2005bc44742a07edfde8d5d08816cc0d4be5f22b6bbca.
+
+Version scope: Local working tree after 0\.4\.7
+
+### Resume a projection review after a scene edit
+
+`projection-return-047-author` · workload: One interrupted edit in saved ordinary 2D scenes · backend: WebKitGTK and Chrome with headless Godot · host: Private Linux desktop and source editor · platform: Linux x86\_64 · control: Author preview, local change, undo or save, fresh review and separate confirmation · artifact: Prepared editor 938b46be5787cd9ecb54059c2609cf9f3e681522b05fc864359d440f381daaaa.
+
+Version scope: Local working tree after 0\.4\.7
+
+### Compare saved uses and overrides
+
+`projection-return-047-read` · workload: Two travelers from the same original character · backend: Rust Studio core and local LeseLang 0\.5\.2 worker · host: Local CLI and World service · platform: Linux x86\_64 · control: Read grant, field preview, revisions before and after author saves · artifact: Application inputs b5005cfe1af355a6f924f72a0417f42903488e7aa7c0d0c26de5a7e16a45a617.
+
+Version scope: Local working tree after 0\.4\.7
+
+### Account for conditional tests
+
+`projection-return-047-tests` · workload: Full application and supplemental native checks · backend: Godot and Bevy · host: Linux, Xvfb and offline Cargo · platform: Linux x86\_64 · control: Case report comparison · artifact: Application inputs b5005cfe1af355a6f924f72a0417f42903488e7aa7c0d0c26de5a7e16a45a617.
+
+Version scope: Local working tree after 0\.4\.7
+
+### Run LeseLang 0\.5\.3 in Studio 0\.4\.8
+
+`release-048-lese` · workload: Read a saved World, preview an author change, check source conflicts and resume a field rule · backend: Official 0\.5\.3 JavaScript SDK and registered Rust worker on protocol 4 · host: Node CLI, Chrome and private HTTP fixtures · platform: Linux x86\_64 · control: Local typed operations with explicit application and fixture model replies · artifact: Implementation 4bf946f7304e55247e1cd7b174502834cfd5a697 with local worker SHA-256 0e2615564a09af6a09409c7f4d60d93d1d0ca258e9116f13f760063a3f22c0d8.
+
+Version scope: Studio 0\.4\.8 source candidate, input fingerprint 07c5120a019c42045839ee8e0dc23e4a6e36bb07c032e74b244d4edf2662093b
+
+### Keep one instance at its current speed
+
+`release-048-projection` · workload: Pause a shared edit, save or undo a scene exception, return to the shared draft and inspect the result · backend: Godot 4\.7\.2 with Viento audio fix 1 and the LeseLang 0\.5\.3 Rust worker for saved reads in Chrome · host: Chrome and a temporary Linux Tauri application on a private display · platform: Linux x86\_64 · control: Explicit review and save\. World and Lese read the saved files between edits\. · artifact: Staged editor manifest 384a4c358cb3e5fae3406e2b304095ec3bf3fbd1f719965448901d8ea503d4d5.
+
+Version scope: Studio 0\.4\.8 source candidate, input fingerprint 07c5120a019c42045839ee8e0dc23e4a6e36bb07c032e74b244d4edf2662093b
 
 ## Scoped observations
 
@@ -2608,6 +2704,558 @@ Tested source revision: Unknown / not recorded; source version: 0\.4\.7 source c
 Evidence: [docs/test-results/release-0\.4\.7/native-lese\.json](../docs/test-results/release-0.4.7/native-lese.json) (SHA-256 `502121d91a7dcb118d2f14e220dcbd11326f839b8c0466f04a0bb12835f88fd5`); [docs/test-results/release-0\.4\.7/native-lese\.png](../docs/test-results/release-0.4.7/native-lese.png) (SHA-256 `b87d6cfd3c33113d4772464762e387b632917c47a14451bc6d33fcfdc4f0a07a`).
 
 Limitations: This visit used a private desktop and a read-only command\. Status text was read visually\. The first observer did not expose that text\.
+
+### native-scene-047-disagreements
+
+Context: **Compare saved scene inputs and locate instance fields** (`native-scene-047-rules`). Categories: **R**. Outcome: **failed**. Provenance: **executed**.
+
+A pure scene move was reported as changes in scene and actor data\. Separate checks exposed rejection of valid CR-only projection JSON and a shared size vector between occurrences\.
+
+Tested source revision: Unknown / not recorded; source version: Local working tree after 0\.4\.7; observation date: 2026-12-30. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/native-scene-review/failures\.json](../docs/test-results/native-scene-review/failures.json) (SHA-256 `576b4f1956415c4a0495f141f48679401380a65edf29aed2b3ddb211c66e5c61`).
+
+Limitations: Reproductions and an isolated mutation control were collected at different development steps\. They are not a failure count for a released binary\.
+
+### native-scene-047-native
+
+Context: **Compare saved scene inputs and locate instance fields** (`native-scene-047-rules`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+The native executable and WASM matched on 743 deterministic requests\. The CLI and Rust VM also located original source ranges in two disposable saved projects\.
+
+Tested source revision: Unknown / not recorded; source version: Local working tree after 0\.4\.7; observation date: 2026-12-30. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/native-scene-review/differential\.json](../docs/test-results/native-scene-review/differential.json) (SHA-256 `1853fafdd9c9ce533cd880ee04723d713a19c2dd8016fe622000bee8c8279897`); [docs/test-results/native-scene-review/measurements\.json](../docs/test-results/native-scene-review/measurements.json) (SHA-256 `d09f44e385fc7652f705bfff676e5e0b301981f2ac70c318730fd88af0ace9a8`); [docs/test-results/native-scene-review/staged-fields\.json](../docs/test-results/native-scene-review/staged-fields.json) (SHA-256 `a4a48347bd40f4aa58c711d2380c314b932038458c720c386af838d865555785`); [docs/test-results/native-scene-review/checks\.json](../docs/test-results/native-scene-review/checks.json) (SHA-256 `36ae02760d1f26a23520eb1920c8fad7444a0e8048cc2284d4807e1b6a64b927`).
+
+Limitations: The old comparator only provides a reference for shared categories\. The timing observations include changes in parsing and definition reuse as well as Rust\.
+
+### native-scene-047-catalog-before
+
+Context: **Edit one occurrence and resume review** (`native-scene-047-editor`). Categories: **R**. Outcome: **failed**. Provenance: **executed**.
+
+A refreshed assembly review found the moved scene but its source link could not open the new path\.
+
+Tested source revision: Unknown / not recorded; source version: Local working tree after 0\.4\.7; observation date: 2026-12-30. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/native-scene-review/failures\.json](../docs/test-results/native-scene-review/failures.json) (SHA-256 `576b4f1956415c4a0495f141f48679401380a65edf29aed2b3ddb211c66e5c61`).
+
+Limitations: Initial local browser run with a stale catalog\. A later successful visit is recorded separately\.
+
+### native-scene-047-occurrence
+
+Context: **Edit one occurrence and resume review** (`native-scene-047-editor`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+The editor, saved World reads and the VM agreed on 24 fields before and after saving\. Only the selected speed changed\. The earlier revision was refused after save\.
+
+Tested source revision: Unknown / not recorded; source version: Local working tree after 0\.4\.7; observation date: 2026-12-30. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/native-scene-review/preview-fields\.json](../docs/test-results/native-scene-review/preview-fields.json) (SHA-256 `4f93bc3fdab7e0a3c48e88b5fe35e82aa1e1eab32e9cc5578e5c980e957820c7`); [docs/test-results/native-scene-review/field-visit\.json\.gz](../docs/test-results/native-scene-review/field-visit.json.gz) (SHA-256 `119dfa9e603cc1b3a359fa65b738424bf03ed72b3ffb7c961161e5d1c168d6f6`).
+
+Limitations: The ordinary author run also passed without a worker\. The VM reads saved data only\.
+
+### native-scene-047-assembly
+
+Context: **Edit one occurrence and resume review** (`native-scene-047-editor`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+A moved member reopened at its registered path\. The exact range from Lese selected the intended occurrence\. Recheck retained the assembly and the other occurrence\. Two delayed external edits left the current source intact\.
+
+Tested source revision: Unknown / not recorded; source version: Local working tree after 0\.4\.7; observation date: 2026-12-30. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/native-scene-review/browser\.json](../docs/test-results/native-scene-review/browser.json) (SHA-256 `9c28065d205c0247b42e682eaf1432089f65c09f359e01c1b7d98dbea60c4559`); [docs/test-results/native-scene-review/assembly-visit\.json\.gz](../docs/test-results/native-scene-review/assembly-visit.json.gz) (SHA-256 `8497b6c828a92008bea634c601e03090e338381e87cda8aea091d2e7a66edd2c`).
+
+Limitations: A browser on a local service using synthetic files\. Generation was disabled\.
+
+### native-scene-047-axes
+
+Context: **Reopen a moved scene in the native editor** (`native-scene-047-desktop`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+With Runner selected in preview, Width and Height opened the same saved source\. The editor focused two different tokens, each with the value 48\. All 49 author files matched the import\.
+
+Tested source revision: Unknown / not recorded; source version: Local working tree after 0\.4\.7; observation date: 2026-12-30. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/native-scene-review/native-axes\.json](../docs/test-results/native-scene-review/native-axes.json) (SHA-256 `c8a92a446f33336f154c75769a0c9965f1e0eddb975a556131675d927f5ce991`).
+
+Limitations: A separate temporary desktop observer on one Linux archive with ASCII source\. Surrogate pairs and CRLF are covered separately\.
+
+### native-scene-047-window
+
+Context: **Reopen a moved scene in the native editor** (`native-scene-047-desktop`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+The original snapshot returned after a member moved back\. A later dirty draft blocked recheck until saved\. The edited scene opened again and Godot reached the saved position at \(840, 115\)\.
+
+Tested source revision: Unknown / not recorded; source version: Local working tree after 0\.4\.7; observation date: 2026-12-30. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/native-scene-review/native-window\.json](../docs/test-results/native-scene-review/native-window.json) (SHA-256 `303ee447ae762c4b380ea38299734b1fd59d7d0f45730310a3f4bcb1c15d9243`); [docs/test-results/native-scene-review/game-preview\.json\.gz](../docs/test-results/native-scene-review/game-preview.json.gz) (SHA-256 `3567d34f76cdcf012e1c53461980eb52ade04bbcaf205f95d67ecad7e83690e0`).
+
+Limitations: Temporary Tauri build and archive copy on Linux\. No installed application, Android device or release verdict\.
+
+### native-scene-047-rechecked
+
+Context: **Compare saved scene inputs and locate instance fields** (`native-scene-047-rules`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+The application run passed 12,688 checks and skipped 31\. Same-source Bevy, window and capture reports accounted for those 31 skipped cases\. The Rust core passed 431 tests\.
+
+Tested source revision: Unknown / not recorded; source version: Local working tree after 0\.4\.7; observation date: 2026-12-30. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/native-scene-review/checks\.json](../docs/test-results/native-scene-review/checks.json) (SHA-256 `36ae02760d1f26a23520eb1920c8fad7444a0e8048cc2284d4807e1b6a64b927`); [docs/test-results/native-scene-review/failures\.json](../docs/test-results/native-scene-review/failures.json) (SHA-256 `576b4f1956415c4a0495f141f48679401380a65edf29aed2b3ddb211c66e5c61`).
+
+Limitations: The earlier runs with tool mismatches and the interruption are separate\. Case matching covers only recorded tests\. No new platform, release or installed gate is implied\.
+
+### scene-edit-047-rule-before
+
+Context: **Predict a local declaration change** (`scene-edit-047-rule`). Categories: **R**. Outcome: **failed**. Provenance: **executed**.
+
+Early checks encountered unavailable loopback access, an incomplete loader fixture and a mismatch between the VM envelope and its inner diagnostic\.
+
+Tested source revision: Unknown / not recorded; source version: Local working tree after 0\.4\.7; observation date: 2026-12-30. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/scene-field-edit/attempts\.json](../docs/test-results/scene-field-edit/attempts.json) (SHA-256 `9d0c46bfc80fb8ba1022fa4132e521cd3d9042bdd21a17d5ff9d411842a0a5e4`).
+
+Limitations: Earlier checks have independent names and counts\. The permission and error contracts remained unchanged\.
+
+### scene-edit-047-rule-final
+
+Context: **Predict a local declaration change** (`scene-edit-047-rule`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+Native Rust and WASM matched the expected source text for 936 pairs of set and inherit requests\. The guide program agreed with the World CLI\. All 12 files stayed unchanged\.
+
+Tested source revision: Unknown / not recorded; source version: Local working tree after 0\.4\.7; observation date: 2026-12-30. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/scene-field-edit/checks\.json](../docs/test-results/scene-field-edit/checks.json) (SHA-256 `edb98ddec4a37686aa4e7515e2835c6506e0d2455db9853b2e1449c459cb1d54`); [docs/test-results/scene-field-edit/parity\.json](../docs/test-results/scene-field-edit/parity.json) (SHA-256 `dc23e7a38e6fd9655698a9ab8953b86837a3f3cc41bfa7db2033536adb1463d7`); [docs/test-results/scene-field-edit/example\.json](../docs/test-results/scene-field-edit/example.json) (SHA-256 `64f1a2f8db6318626d811029f1569a8f4148eb14c8b76774980e286dc42e6ce4`).
+
+Limitations: Fixed inputs and a local Rust worker\. The VM can predict a change but cannot apply the draft or save\.
+
+### scene-edit-047-edit-before
+
+Context: **Take over one field and return it to the projection** (`scene-edit-047-editor`). Categories: **R**. Outcome: **failed**. Provenance: **executed**.
+
+After an immediate reopen, the speed already read 37\.5, but the edit controls stayed disabled after indexing finished\.
+
+Tested source revision: Unknown / not recorded; source version: Local working tree after 0\.4\.7; observation date: 2026-12-30. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/scene-field-edit/attempts\.json](../docs/test-results/scene-field-edit/attempts.json) (SHA-256 `9d0c46bfc80fb8ba1022fa4132e521cd3d9042bdd21a17d5ff9d411842a0a5e4`).
+
+Limitations: Earlier prepared editor\. This failed visit stopped before restoring inheritance\.
+
+### scene-edit-047-edit-final
+
+Context: **Take over one field and return it to the projection** (`scene-edit-047-editor`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+The same five controls recovered after a held index response without changing the preview or replacing the selected button\. The author undid, redid, saved and restored the original bytes\. VM predictions matched both saved hashes\.
+
+Tested source revision: Unknown / not recorded; source version: Local working tree after 0\.4\.7; observation date: 2026-12-30. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/scene-field-edit/browser\.json](../docs/test-results/scene-field-edit/browser.json) (SHA-256 `9a63f018953fe46fa6a0d6a8812a79299e16994abed1b6436aaeb1c582a0632a`); [docs/test-results/scene-field-edit/checks\.json](../docs/test-results/scene-field-edit/checks.json) (SHA-256 `edb98ddec4a37686aa4e7515e2835c6506e0d2455db9853b2e1449c459cb1d54`).
+
+Limitations: The browser used separate temporary copies with and without a worker\. Only the worker-enabled runs check VM predictions\.
+
+### scene-edit-047-desktop-before
+
+Context: **Build an edited scene and check its neighbor** (`scene-edit-047-desktop`). Categories: **R**. Outcome: **failed**. Provenance: **executed**.
+
+The first Linux attempts stopped on the accessible name, the missing plan step and an outdated expected action list\.
+
+Tested source revision: Unknown / not recorded; source version: Local working tree after 0\.4\.7; observation date: 2026-12-30. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/scene-field-edit/attempts\.json](../docs/test-results/scene-field-edit/attempts.json) (SHA-256 `9d0c46bfc80fb8ba1022fa4132e521cd3d9042bdd21a17d5ff9d411842a0a5e4`).
+
+Limitations: These attempts used earlier staging directories and do not count as passes\.
+
+### scene-edit-047-desktop-final
+
+Context: **Build an edited scene and check its neighbor** (`scene-edit-047-desktop`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+Changing Runner from 220 to 237\.5 affected only the first scene\. The file, frozen assembly and generated Godot project agreed\. The other scene stayed at 0\.
+
+Tested source revision: Unknown / not recorded; source version: Local working tree after 0\.4\.7; observation date: 2026-12-30. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/scene-field-edit/desktop\.json](../docs/test-results/scene-field-edit/desktop.json) (SHA-256 `f4475c9d4ad7fb23336b59cb59fd3f066171c7c33a321433d6eb5b8079ba9b41`); [docs/test-results/scene-field-edit/review\.json](../docs/test-results/scene-field-edit/review.json) (SHA-256 `6cb77a74fa3ef0f8123f0d82402e01e75b4c92b1ef2b2c16dea375a06d693799`).
+
+Limitations: No speed-change gameplay claim\. A separate import exercised manual position editing, review and a Godot window\.
+
+### scene-edit-047-narrow-fields
+
+Context: **Take over one field and return it to the projection** (`scene-edit-047-editor`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+Eight color and controls saves on plain and projected actors at 320 CSS pixels matched their predicted revisions\. The final source matched the original\.
+
+Tested source revision: Unknown / not recorded; source version: Local working tree after 0\.4\.7; observation date: 2026-12-30. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/scene-field-edit/more-fields\.json](../docs/test-results/scene-field-edit/more-fields.json) (SHA-256 `617d0da6fef9be054e995b92c90e34adf194a4ba3cb981fc2af42d2b727deca6`).
+
+Limitations: An additional browser visit with a temporary driver, separate from the checked-in smoke\. No installed or physical device claim\.
+
+### scene-edit-047-movement-before
+
+Context: **Check what the saved speed changes on screen** (`scene-edit-047-movement`). Categories: **R**. Outcome: **failed**. Provenance: **executed**.
+
+The first CLI build rejected engine errors during import despite a zero exit from Godot\.
+
+Tested source revision: Unknown / not recorded; source version: Local working tree after 0\.4\.7; observation date: 2026-12-30. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/scene-field-edit/attempts\.json](../docs/test-results/scene-field-edit/attempts.json) (SHA-256 `9d0c46bfc80fb8ba1022fa4132e521cd3d9042bdd21a17d5ff9d411842a0a5e4`).
+
+Limitations: The initial sandbox could not create a local socket\. The two later builds used fresh directories\.
+
+### scene-edit-047-movement-final
+
+Context: **Check what the saved speed changes on screen** (`scene-edit-047-movement`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+The fresh builds matched the reference and desktop snapshots respectively\. Runner traveled 55 and 59\.375 pixels within 0\.001 pixels in both modes\. Four other final positions agreed\.
+
+Tested source revision: Unknown / not recorded; source version: Local working tree after 0\.4\.7; observation date: 2026-12-30. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/scene-field-edit/playback\.json](../docs/test-results/scene-field-edit/playback.json) (SHA-256 `5d6b5b6e3fade6839c2286e16fe85f1fa7d9bbe3f289f31e43ab0ebc76d5b5e3`); [docs/test-results/scene-field-edit/before-run\.png](../docs/test-results/scene-field-edit/before-run.png) (SHA-256 `f26a6887d6190ff613fe6d474ed1bebe1613780ca859950ef25d007729648068`); [docs/test-results/scene-field-edit/after-run\.png](../docs/test-results/scene-field-edit/after-run.png) (SHA-256 `394e4c85aff609cabf4bcb013833621ab6e94f1f7b4b24a10e1b03fb44153eeb`); [docs/test-results/scene-field-edit/desktop\.json](../docs/test-results/scene-field-edit/desktop.json) (SHA-256 `f4475c9d4ad7fb23336b59cb59fd3f066171c7c33a321433d6eb5b8079ba9b41`).
+
+Limitations: One example and a half-second of fixed input\. No physical keyboard or extended play\.
+
+### scene-check-047-ports-before
+
+Context: **Recheck one saved override** (`scene-check-047-editor`). Categories: **R**. Outcome: **failed**. Provenance: **executed**.
+
+Eleven checks observed a build refresh on unrelated view callbacks\.
+
+Tested source revision: Unknown / not recorded; source version: Local working tree after 0\.4\.7; observation date: 2026-12-30. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/scene-field-edit/2027-01-01/attempts\.json](../docs/test-results/scene-field-edit/2027-01-01/attempts.json) (SHA-256 `243ff8cc76de8ad7559af92a1909e13b2431a7aa0d876e7995d5cef51f97f930`).
+
+Limitations: An earlier source revision\. The reporter also failed to record cases for the first targeted rerun\.
+
+### scene-check-047-ports-followup
+
+Context: **Recheck one saved override** (`scene-check-047-editor`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+The revised callback setup passed 197 targeted cases\.
+
+Tested source revision: Unknown / not recorded; source version: Local working tree after 0\.4\.7; observation date: 2026-12-30. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/scene-field-edit/2027-01-01/attempts\.json](../docs/test-results/scene-field-edit/2027-01-01/attempts.json) (SHA-256 `243ff8cc76de8ad7559af92a1909e13b2431a7aa0d876e7995d5cef51f97f930`).
+
+Limitations: Intermediate checks only\. These results are separate from the subsequent application run\.
+
+### scene-check-047-recheck
+
+Context: **Recheck one saved override** (`scene-check-047-editor`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+The editor recovered during an index refresh\. Two saves restored the source\. The staged editor also worked without a Lese worker\. Eight additional narrow-screen edits matched the previewed values\.
+
+Tested source revision: Unknown / not recorded; source version: Local working tree after 0\.4\.7; observation date: 2027-01-01. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/scene-field-edit/2027-01-01/browser\.json](../docs/test-results/scene-field-edit/2027-01-01/browser.json) (SHA-256 `932350a90d48a4b308e1007b42126f343ec56b3285c0a0db5a122f18b47539de`); [docs/test-results/scene-field-edit/2027-01-01/more-fields\.json](../docs/test-results/scene-field-edit/2027-01-01/more-fields.json) (SHA-256 `d80be307bd07cee9cf297e43bf5e55a60ca9e7f1a73fcd9299fc58d9e9017f25`); [docs/test-results/scene-field-edit/2027-01-01/checks\.json](../docs/test-results/scene-field-edit/2027-01-01/checks.json) (SHA-256 `94ade9c3df37bf953cd63c05a05fc2a32f1fb2eb441ebd2af51a971f5b9a0849`).
+
+Limitations: The extra color and movement saves used a separate browser driver\. No engine rendering was checked in Chrome\.
+
+### scene-check-047-desktop
+
+Context: **Recheck one saved override** (`scene-check-047-editor`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+The desktop save changed speed from 220 to 237\.5 and matched the earlier edited snapshot\. Another import reached the Godot window after review\.
+
+Tested source revision: Unknown / not recorded; source version: Local working tree after 0\.4\.7; observation date: 2027-01-01. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/scene-field-edit/2027-01-01/desktop\.json](../docs/test-results/scene-field-edit/2027-01-01/desktop.json) (SHA-256 `bfcd4f82005c35ef0089496c7e6d35b2ec69096238c782fe539d950fb1e54e2a`); [docs/test-results/scene-field-edit/2027-01-01/review\.json](../docs/test-results/scene-field-edit/2027-01-01/review.json) (SHA-256 `f7ec1d97b53b8af1e2f6f628684026cdfb3639a312c6e611bc139bc2b08611a2`).
+
+Limitations: The second visit followed a position edit\. The earlier recordings of the speed change keep their original date\.
+
+### scene-check-047-window-before
+
+Context: **Check the application test selection** (`scene-check-047-app`). Categories: **R**. Outcome: **failed**. Provenance: **executed**.
+
+The X server could no longer read a startup window while the keyboard driver was looking for a title\.
+
+Tested source revision: Unknown / not recorded; source version: Local working tree after 0\.4\.7; observation date: 2027-01-01. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/scene-field-edit/2027-01-01/attempts\.json](../docs/test-results/scene-field-edit/2027-01-01/attempts.json) (SHA-256 `243ff8cc76de8ad7559af92a1909e13b2431a7aa0d876e7995d5cef51f97f930`).
+
+Limitations: One failed check on an earlier revision\. Only the window lookup is covered by this observation\.
+
+### scene-check-047-interrupted
+
+Context: **Check the application test selection** (`scene-check-047-app`). Categories: **R**. Outcome: **recorded**. Provenance: **executed**.
+
+One application run was stopped to update a CLI read\. A subsequent run ended with status 143 without a report\.
+
+Tested source revision: Unknown / not recorded; source version: Local working tree after 0\.4\.7; observation date: 2027-01-01. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/scene-field-edit/2027-01-01/attempts\.json](../docs/test-results/scene-field-edit/2027-01-01/attempts.json) (SHA-256 `243ff8cc76de8ad7559af92a1909e13b2431a7aa0d876e7995d5cef51f97f930`).
+
+Limitations: Neither run demonstrates completion\. The reason for the later interruption is unknown\.
+
+### projection-uses-047-pin-before
+
+Context: **Read the uses of a saved projection** (`projection-uses-047-control`). Categories: **R**. Outcome: **failed**. Provenance: **executed**.
+
+The usage page read succeeded but the default CLI scope rejected the same expected revision for a property read\.
+
+Tested source revision: Unknown / not recorded; source version: Local working tree after 0\.4\.7; observation date: 2027-01-01. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/projection-impact/attempts\.json](../docs/test-results/projection-impact/attempts.json) (SHA-256 `ce127f1b4a449f7e8e79489d22051034a2ba542fb630e8c9656569965c0ff200`).
+
+Limitations: Observed before support for one optional revision on a default-scope run\.
+
+### projection-uses-047-pin
+
+Context: **Read the uses of a saved projection** (`projection-uses-047-control`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+World and the Rust VM identified the same occurrence on a copy of the closed desktop project\. The default-scope property read used the pinned revision\. All 86 files stayed unchanged\.
+
+Tested source revision: Unknown / not recorded; source version: Local working tree after 0\.4\.7; observation date: 2027-01-01. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/projection-impact/example\.json](../docs/test-results/projection-impact/example.json) (SHA-256 `37c72363596daf5ae19586b640ea92489e32ff4b0f8ad595e10b4fd23be07809`); [docs/test-results/projection-impact/checks\.json](../docs/test-results/projection-impact/checks.json) (SHA-256 `5a4fdf26156a07b45260ef64a54b97b5ac23e0d353a3a1144abd3b25f6e61810`).
+
+Limitations: This was a read-only visit on local data\. There is no multi-field write in the object-actions scope\.
+
+### projection-uses-047-compare
+
+Context: **Read the uses of a saved projection** (`projection-uses-047-control`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+On the local fixture, 1,584 comparisons agreed with resolved field changes\. The native Rust and WASM origins agreed on the selected inputs\.
+
+Tested source revision: Unknown / not recorded; source version: Local working tree after 0\.4\.7; observation date: 2027-01-01. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/projection-impact/models\.json](../docs/test-results/projection-impact/models.json) (SHA-256 `83e941110d01a4e7585bec62504e335ead67d5ae5b6d4b2e4ec0a8c4bfe0cf24`).
+
+Limitations: Fixed, synthetic set of ordinary saved scenes\. Compositions and 3D sources are outside the directory\.
+
+### projection-uses-047-before
+
+Context: **Review shared changes before saving** (`projection-uses-047-author`). Categories: **R**. Outcome: **failed**. Provenance: **executed**.
+
+The initial visits exposed missing translations, a conflict notice outside the visible form and a keyboard issue in the driver\.
+
+Tested source revision: Unknown / not recorded; source version: Local working tree after 0\.4\.7; observation date: 2027-01-01. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/projection-impact/attempts\.json](../docs/test-results/projection-impact/attempts.json) (SHA-256 `ce127f1b4a449f7e8e79489d22051034a2ba542fb630e8c9656569965c0ff200`).
+
+Limitations: The same record includes test setup and accessibility driver failures\. They are not additional product failures\.
+
+### projection-uses-047-desktop
+
+Context: **Review shared changes before saving** (`projection-uses-047-author`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+The saved speed had changed to 270\. The author retained the draft speed of 315, kept the independent health change to 120, then saved and reopened the projection\.
+
+Tested source revision: Unknown / not recorded; source version: Local working tree after 0\.4\.7; observation date: 2027-01-01. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/projection-impact/desktop\.json](../docs/test-results/projection-impact/desktop.json) (SHA-256 `7645d92d538a332fcdf3b4798bb736d3cf75e7992e55b3e7448fbfbd9996f800`); [docs/test-results/projection-impact/desktop-choice\.png](../docs/test-results/projection-impact/desktop-choice.png) (SHA-256 `2d3ef07b17ddd0de558a2f96c5904b4f97910418aa8e777d2062fa798570a6d6`); [docs/test-results/projection-impact/checks\.json](../docs/test-results/projection-impact/checks.json) (SHA-256 `5a4fdf26156a07b45260ef64a54b97b5ac23e0d353a3a1144abd3b25f6e61810`).
+
+Limitations: One imported disposable project in a staged Linux editor\. The installed application was not checked\.
+
+### projection-uses-047-browser
+
+Context: **Review shared changes before saving** (`projection-uses-047-author`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+The form and scalar visits reviewed changed values\. Two headless builds moved the same actor by 45 and 80 pixels\. Another browser visit followed override and inheritance through the saved uses page\.
+
+Tested source revision: Unknown / not recorded; source version: Local working tree after 0\.4\.7; observation date: 2027-01-01. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/projection-impact/browser\.json](../docs/test-results/projection-impact/browser.json) (SHA-256 `f4608ef3e337136d409898688ad04116d69c28a0ab2baaa377177c92c397a2f2`); [docs/test-results/projection-impact/impact\.png](../docs/test-results/projection-impact/impact.png) (SHA-256 `9f63c307ccc36052395daf95d0f7016be50f786739e3549f4efe237ec3aa202b`); [docs/test-results/projection-impact/choices\.png](../docs/test-results/projection-impact/choices.png) (SHA-256 `a7a394cb2decea8df2e8b3c84e3506b94e723eb96f9faacce30780bbfebc7321`); [docs/test-results/projection-impact/reload\.png](../docs/test-results/projection-impact/reload.png) (SHA-256 `e3635d81848eaa5780ed06f41841532e747883d85fcd63c93d88c112b72e2b9b`).
+
+Limitations: The headless comparison covers recorded positions, not rendered video\. The second visit reported incomplete coverage\.
+
+### projection-uses-047-long-list
+
+Context: **Review shared changes before saving** (`projection-uses-047-author`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+The browser matched the 108 affected instances in three locales\. Home and End reached the first and last entries without horizontal overflow\.
+
+Tested source revision: Unknown / not recorded; source version: Local working tree after 0\.4\.7; observation date: 2027-01-01. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/projection-impact/list\.json](../docs/test-results/projection-impact/list.json) (SHA-256 `c87ad549c72589aaa430aec5d3e00c3a36df4653757f0f500372f8c0354db350`); [docs/test-results/projection-impact/long-first\.png](../docs/test-results/projection-impact/long-first.png) (SHA-256 `148fc34a0b2c66242ca5bc3ce37e136836d5c3dc0b7b38e2d150dd29ea5eadef`); [docs/test-results/projection-impact/long-last\.png](../docs/test-results/projection-impact/long-last.png) (SHA-256 `b382ff8646969d7d97c9945a7e92d7463a1b2a5a21bfc9f056ad2b68348de34d`).
+
+Limitations: The driver used a separate disposable example and did not save the projection\.
+
+### projection-uses-047-exception
+
+Context: **Review shared changes before saving** (`projection-uses-047-author`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+The author fixed one of two equal inherited speeds at 180, raised the shared default to 320 and later restored inheritance\. Three snapshots moved the pair by 45 and 45, 80 and 45, then 80 and 80 pixels\. Seven VM and World reads agreed\. Only the projection differed after reopen\.
+
+Tested source revision: Unknown / not recorded; source version: Local working tree after 0\.4\.7; observation date: 2027-01-01. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/projection-impact/exception\.json](../docs/test-results/projection-impact/exception.json) (SHA-256 `2bfe501d85b39477f4fb6bdd435092bfcf485cea4848963f5ab1aeee9cbe57c7`); [docs/test-results/projection-impact/same-speed\.png](../docs/test-results/projection-impact/same-speed.png) (SHA-256 `851ca7ca853bfebd71e86f12ea03afb86246084f0fb88f68c77871fcc742073f`).
+
+Limitations: An extra source-browser visit using headless gameplay\. The author completed the local edit before the shared review\. No mid-review return or automatic write is claimed\.
+
+### projection-uses-047-tabs
+
+Context: **Review shared changes before saving** (`projection-uses-047-author`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+A projection preview covered two travelers\. A second tab saved a local exception\. The original save was refused with 409 and kept the draft at 320\. The next preview listed one traveler\. Six movement results matched the earlier pair across three builds\.
+
+Tested source revision: Unknown / not recorded; source version: Local working tree after 0\.4\.7; observation date: 2027-01-01. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/projection-impact/two-tabs\.json](../docs/test-results/projection-impact/two-tabs.json) (SHA-256 `1aabe2290ae85bc3362654be99bc920108b78c5c9af8c516ab4d4b83593be05e`); [docs/test-results/projection-impact/stale-review\.png](../docs/test-results/projection-impact/stale-review.png) (SHA-256 `9cf2bb5fb9506b713dbd94bcfaa94e6347b5348ff492ca46f9d50c105df8fd97`).
+
+Limitations: Both tabs stayed open on a single local server\. This does not establish recovery after closing the form or a single-tab handoff\.
+
+### scene-check-047-same-source
+
+Context: **Check the application test selection** (`scene-check-047-app`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+The application run passed 12,748 checks and skipped 31\. Matching reports accounted for those 31 skipped cases on the same source\.
+
+Tested source revision: Unknown / not recorded; source version: Local working tree after 0\.4\.7; observation date: 2027-01-01. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/scene-field-edit/2027-01-01/checks\.json](../docs/test-results/scene-field-edit/2027-01-01/checks.json) (SHA-256 `94ade9c3df37bf953cd63c05a05fc2a32f1fb2eb441ebd2af51a971f5b9a0849`); [docs/test-results/scene-field-edit/2027-01-01/attempts\.json](../docs/test-results/scene-field-edit/2027-01-01/attempts.json) (SHA-256 `243ff8cc76de8ad7559af92a1909e13b2431a7aa0d876e7995d5cef51f97f930`).
+
+Limitations: Counts refer to the selected application test inventory\. This does not change the release, device or installation gates\.
+
+### projection-return-047-before
+
+Context: **Resume a projection review after a scene edit** (`projection-return-047-author`). Categories: **R**. Outcome: **failed**. Provenance: **executed**.
+
+Withdrawing scene access closed the instance input\. A recovery shortcut could take over a pending return\. A separate test harness omitted the new editor dependency\.
+
+Tested source revision: Unknown / not recorded; source version: Local working tree after 0\.4\.7; observation date: 2027-01-01. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/projection-return/checks\.json](../docs/test-results/projection-return/checks.json) (SHA-256 `055876e15037e7f35d675d72b32d0f38df2ea84a54e8fa3563da2a689f2a616c`).
+
+Limitations: Earlier local revisions only\. The corrected checks are recorded separately\.
+
+### projection-return-047-checks
+
+Context: **Resume a projection review after a scene edit** (`projection-return-047-author`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+All 752 selected cases across 43 files passed, including the interrupted instance input, recovery shortcut, delayed previews, save ownership and handoff after undo\.
+
+Tested source revision: Unknown / not recorded; source version: Local working tree after 0\.4\.7; observation date: 2027-01-01. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/projection-return/checks\.json](../docs/test-results/projection-return/checks.json) (SHA-256 `055876e15037e7f35d675d72b32d0f38df2ea84a54e8fa3563da2a689f2a616c`).
+
+Limitations: Overlaps the app selection\. Access withdrawal was simulated\.
+
+### projection-return-047-desktop
+
+Context: **Resume a projection review after a scene edit** (`projection-return-047-author`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+With speed 315 still in the form, the author tried a local 260 and undid it\. A second edit saved speed 270 and health 120\. The new review kept 315, accepted 120 and verified the saved projection on reopening\.
+
+Tested source revision: Unknown / not recorded; source version: Local working tree after 0\.4\.7; observation date: 2027-01-01. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/projection-return/desktop\.json](../docs/test-results/projection-return/desktop.json) (SHA-256 `558ec0b45f6a71b1ba094461783b350f8dd8f3dfe662da053f1d663c79bb9adf`); [docs/test-results/projection-return/checks\.json](../docs/test-results/projection-return/checks.json) (SHA-256 `055876e15037e7f35d675d72b32d0f38df2ea84a54e8fa3563da2a689f2a616c`).
+
+Limitations: Staged Linux runtime and one temporary import\. No installed build\.
+
+### projection-return-047-list-before
+
+Context: **Resume a projection review after a scene edit** (`projection-return-047-author`). Categories: **R**. Outcome: **failed**. Provenance: **executed**.
+
+One browser visit timed out scrolling the focused list to its final entry at 320 pixels\. The first entry stayed in view\.
+
+Tested source revision: Unknown / not recorded; source version: Local working tree after 0\.4\.7; observation date: 2027-01-01. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/projection-return/browser\.json](../docs/test-results/projection-return/browser.json) (SHA-256 `3cb3953e1d772702b9a392ac50dab1267690dce644b4cf90ce2dd74c46d3dc51`).
+
+Limitations: The earlier run did not log the key events\. The cause remains unknown\.
+
+### projection-return-047-list
+
+Context: **Resume a projection review after a scene edit** (`projection-return-047-author`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+The same driver and three additional instrumented rounds reached the end and returned to the start in three layouts\. Two explicit scene edits reduced 108 affected occurrences to 106\.
+
+Tested source revision: Unknown / not recorded; source version: Local working tree after 0\.4\.7; observation date: 2027-01-01. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/projection-return/browser\.json](../docs/test-results/projection-return/browser.json) (SHA-256 `3cb3953e1d772702b9a392ac50dab1267690dce644b4cf90ce2dd74c46d3dc51`).
+
+Limitations: These twelve observations do not explain the earlier timeout\.
+
+### projection-return-047-visits
+
+Context: **Resume a projection review after a scene edit** (`projection-return-047-author`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+Chrome kept draft values through a cancelled reload, a change to Blocks, and two independent scene saves for matching instance IDs\. Declining and accepting Discard left the local scene undoable\.
+
+Tested source revision: Unknown / not recorded; source version: Local working tree after 0\.4\.7; observation date: 2027-01-01. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/projection-return/browser\.json](../docs/test-results/projection-return/browser.json) (SHA-256 `3cb3953e1d772702b9a392ac50dab1267690dce644b4cf90ce2dd74c46d3dc51`).
+
+Limitations: Separate local visits\. The form is in memory and cannot survive a completed reload\.
+
+### projection-return-047-saved
+
+Context: **Compare saved uses and overrides** (`projection-return-047-read`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+Seven saved observations matched World and Lese\. Predicted scene hashes matched both explicit saves\. In three headless runs the two travelers moved 45 and 45, 80 and 45, then 80 and 80 pixels\. The original scene bytes returned\.
+
+Tested source revision: Unknown / not recorded; source version: Local working tree after 0\.4\.7; observation date: 2027-01-01. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/projection-return/travelers\.json](../docs/test-results/projection-return/travelers.json) (SHA-256 `aefd0ff91b93c4db05d334827719327ebfa9f5fd2fc971f39621a9cd0a0a64d4`); [docs/test-results/projection-return/checks\.json](../docs/test-results/projection-return/checks.json) (SHA-256 `055876e15037e7f35d675d72b32d0f38df2ea84a54e8fa3563da2a689f2a616c`).
+
+Limitations: Runtime positions use headless events on this fixture only\. The author drove the editor\. Lese could neither save nor navigate the form\.
+
+### projection-return-047-scene
+
+Context: **Resume a projection review after a scene edit** (`projection-return-047-author`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+The original scene preview entry retained its undo history, cancelled without changes and saved one instance twice\. Restoring inheritance recovered the original bytes\.
+
+Tested source revision: Unknown / not recorded; source version: Local working tree after 0\.4\.7; observation date: 2027-01-01. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/projection-return/browser\.json](../docs/test-results/projection-return/browser.json) (SHA-256 `3cb3953e1d772702b9a392ac50dab1267690dce644b4cf90ce2dd74c46d3dc51`).
+
+Limitations: Separate browser run with staged resources at 390 pixels\.
+
+### projection-return-047-complete
+
+Context: **Account for conditional tests** (`projection-return-047-tests`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+The application run passed 12776 and skipped 31\. Supplemental reports covered the conditional cases on the same input fingerprint\.
+
+Tested source revision: Unknown / not recorded; source version: Local working tree after 0\.4\.7; observation date: 2027-01-01. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/projection-return/application\.json](../docs/test-results/projection-return/application.json) (SHA-256 `07201559709d239b5ee865ec6fd1fb528eed29d525fd35f0e729a7edb79fd75c`); [docs/test-results/projection-return/checks\.json](../docs/test-results/projection-return/checks.json) (SHA-256 `055876e15037e7f35d675d72b32d0f38df2ea84a54e8fa3563da2a689f2a616c`).
+
+Limitations: No release, native package or manual cross-platform claim\.
+
+### release-048-lese-053
+
+Context: **Run LeseLang 0\.5\.3 in Studio 0\.4\.8** (`release-048-lese`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+Both clean native builds produced identical bytes\. The editor selected the same Unicode error range as the CLI\. The source pane kept a draft after an external save\. A dropped reply led to a read\. The four SDK and worker pairs agreed on a saved summary\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.8; observation date: 2027-01-01. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/leselang-0\.5\.3/registration\.json](../docs/test-results/leselang-0.5.3/registration.json) (SHA-256 `d94ef6566751379632cdbde1b451f74182f65bf10cb46d5c2782610c4d4fdbed`); [docs/test-results/leselang-0\.5\.3/worker-receipt\.json](../docs/test-results/leselang-0.5.3/worker-receipt.json) (SHA-256 `2942365ff7dc58f81a9a370444513e17a9683a65f6df1315c8f2c590f2fc6755`); [docs/test-results/leselang-0\.5\.3/cache-receipt\.json](../docs/test-results/leselang-0.5.3/cache-receipt.json) (SHA-256 `626b07ec17d19f85c8185a2d3aad4825c7358720ac0a57071b250186ded572ad`); [docs/test-results/leselang-0\.5\.3/worker-capabilities\.json](../docs/test-results/leselang-0.5.3/worker-capabilities.json) (SHA-256 `be1067a9116e95bdabe5c2fdb66c3b949dac936508f2aee19b65f808079816c3`); [docs/test-results/leselang-0\.5\.3/control\.json](../docs/test-results/leselang-0.5.3/control.json) (SHA-256 `285d77ffc02cad4c27faa758de01ff94379b86477cbd4c3f185b49e97aa03592`); [docs/test-results/leselang-0\.5\.3/compile-zh\.png](../docs/test-results/leselang-0.5.3/compile-zh.png) (SHA-256 `2fdca2dd321bc7a73e4e5bf35591f54ad52f12720becf4735a494268f5354b05`); [docs/test-results/leselang-0\.5\.3/source\.json](../docs/test-results/leselang-0.5.3/source.json) (SHA-256 `606b826ad597877a82b289e1e3e37527d81d322a4419cd16801023105489c3e7`); [docs/test-results/leselang-0\.5\.3/assistant\.json](../docs/test-results/leselang-0.5.3/assistant.json) (SHA-256 `4191c126d2f3f68b13349027564eb93f7e9b3296caba9b5e3af595cefececf30`); [docs/test-results/leselang-0\.5\.3/checkout-cli\.json](../docs/test-results/leselang-0.5.3/checkout-cli.json) (SHA-256 `3c473f6ae82d1f006e9347bdd06ba9002709af0d00997afa4a033e7f58bac921`).
+
+Limitations: The mixed versions exercised a single summary\. The assistant used local fixtures\. These results grant no installed or cross-project acceptance\.
+
+### release-048-travelers
+
+Context: **Keep one instance at its current speed** (`release-048-projection`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+Two travelers moved 45 and 45 pixels\. They moved 80 and 45 after the shared edit and 80 and 80 after inheritance was restored\. Seven Lese reads matched World\. A separate keyboard visit covered cancellation, undo and conflicting edits\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.8; observation date: 2027-01-01. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/release-0\.4\.8/travelers\.json](../docs/test-results/release-0.4.8/travelers.json) (SHA-256 `72cf0d894f03b3e733a02a4517883127260b3a676cbc56ce62402b3a361fbe95`); [docs/test-results/release-0\.4\.8/projection-edit\.json](../docs/test-results/release-0.4.8/projection-edit.json) (SHA-256 `a964e596c2a391dda319522a7a424222fdcddf9b0c8e2c0a67916576bdb8c981`); [docs/test-results/release-0\.4\.8/scene-draft\.png](../docs/test-results/release-0.4.8/scene-draft.png) (SHA-256 `73e8fd5f7325753ddc7168304ea1c68f1284eaa5d9ee6181035f90f2e7b00fef`).
+
+Limitations: Synthetic examples in Chrome\. The movement measurements cover speed over a quarter second in headless Godot\. No draft survives a window reload in this workflow\.
+
+### release-048-desktop
+
+Context: **Keep one instance at its current speed** (`release-048-projection`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+An imported game opened in a temporary Tauri library\. Undo restored the scene bytes\. The saved projection kept the new speed and the competing health change\. Four separate migration checks preserved 158 files\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.8; observation date: 2027-01-01. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/release-0\.4\.8/native-window\.json](../docs/test-results/release-0.4.8/native-window.json) (SHA-256 `1d0bfe05bb16d4bb0a2e1d1d8b059e141baed8e7d20a7c60b4efb5b8427405dd`); [docs/test-results/release-0\.4\.8/runtime\.json](../docs/test-results/release-0.4.8/runtime.json) (SHA-256 `a182e9cf79bbb2dbe545b5424ed6dd5eae5379976097ac4235a83d084dc68962`); [docs/test-results/release-0\.4\.8/migration\.json](../docs/test-results/release-0.4.8/migration.json) (SHA-256 `5c8149bcb23cdb452d3081901db4b5652e763213343d5d78faa3b647d6b34359`); [docs/test-results/release-0\.4\.8/source-inputs\.json\.gz](../docs/test-results/release-0.4.8/source-inputs.json.gz) (SHA-256 `8936add35c9c834c22854903a33c82538b9882143b9759e850b6e8bcfc2d3c92`).
+
+Limitations: Temporary debug build on Linux x86\_64\. No installer upgrade or Android launch\.
+
+### release-048-staged-lese
+
+Context: **Run LeseLang 0\.5\.3 in Studio 0\.4\.8** (`release-048-lese`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+The staged CLI checked all four saved summary pairs\. The staged source editor kept a reviewed draft after a competing change and refused a stale save\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.8; observation date: 2027-01-01. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/release-0\.4\.8/runtime\.json](../docs/test-results/release-0.4.8/runtime.json) (SHA-256 `a182e9cf79bbb2dbe545b5424ed6dd5eae5379976097ac4235a83d084dc68962`); [docs/test-results/leselang-0\.5\.3/staged-cli\.json](../docs/test-results/leselang-0.5.3/staged-cli.json) (SHA-256 `312c116b449ddfb469abf75584de03159552a4087dc801344068b270f11f673d`); [docs/test-results/leselang-0\.5\.3/staged-source\.json](../docs/test-results/leselang-0.5.3/staged-source.json) (SHA-256 `f40dea3f46021aaeca296239f33ea4533a1a8ce0fd6bc74319cbe4b8375c71e0`).
+
+Limitations: Temporary Linux runtime\. The source editor used Chrome with a separate worker executable\. This comparison does not establish general compatibility across language versions\.
 
 ## Local gates
 

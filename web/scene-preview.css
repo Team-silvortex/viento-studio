@@ -15,9 +15,10 @@
 #scenePreviewInspector { border-top: 1px solid #bdcec4; padding-top: 12px; }
 .scene-preview-properties { margin-top: 0; font-size: 13px; overflow-wrap: anywhere; }
 .scene-preview-properties dt { font-weight: 600; margin-top: 12px; }
-.scene-preview-properties dd { margin: 4px 0 0; }
-.scene-preview-properties small { display: block; color: #52675c; padding-block: 4px; }
-.scene-preview-properties button { font-size: 12px; min-height: 30px !important; padding: 5px 8px; }
+.scene-preview-properties dd { margin: 4px 0 0; display: flex; flex-wrap: wrap; gap: 4px 6px; }
+.scene-preview-properties small { flex-basis: 100%; color: #52675c; }
+.scene-preview-properties button { max-width: 100%; white-space: normal; overflow-wrap: anywhere; font-size: 12px; min-height: 30px !important; padding: 5px 8px; }
+.scene-preview-properties dd > button:first-of-type:not(:last-of-type) { flex-basis: 100%; }
 #scenePreviewProperties > button { margin: 4px; white-space: normal; }
 #scenePreviewSummary, #scenePreviewProvenance, #scenePreviewMessage { overflow-wrap: anywhere; }
 .scene-preview-toolbar > button { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
@@ -83,3 +84,20 @@
 #scenePreviewInstanceAnimationOverview { padding-inline-start:20px; font-size:12px; overflow-wrap:anywhere; }
 #scenePreviewInstanceAnimationOverview li { margin-block:5px; }
 #scenePreviewInstanceAnimationSummary, #scenePreviewInstanceAnimationStatus { overflow-wrap:anywhere; }
+
+#sceneFieldDialog { width: min(500px, calc(100vw - 24px)); overflow-wrap: anywhere; }
+#sceneFieldTitle { font-size: 21px; line-height: 1.35; margin: 0 0 10px; }
+#sceneFieldActor { font-weight: 600; margin: 0; }
+#sceneFieldContext { white-space: pre-line; margin: 4px 0; }
+#sceneFieldInstance { margin: 4px 0; color: #536d64; }
+#sceneFieldDialog dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 14px; padding: 12px; font-size: 14px; line-height: 1.5; }
+#sceneFieldDialog dt { font-weight: 600; }
+#sceneFieldDialog dd { margin: 0; font-variant-numeric: tabular-nums; }
+#sceneFieldReset { display: flex; align-items: center; gap: 8px; min-height: 40px; margin-bottom: 6px; }
+#sceneFieldInherit { width: 18px; height: 18px; margin: 0; }
+#sceneFieldValue { font-size: 16px; }
+#sceneFieldMessage { font-size: 14px; line-height: 1.5; margin-block: 10px 6px; }
+#sceneFieldMessage.scene-field-error { color: #a32424; }
+#sceneFieldNote { margin-block: 0 16px; }
+#sceneFieldDialog button { flex: 1 1 auto; max-width: 100%; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+@media (max-width: 420px) { #sceneFieldDialog button { flex-basis: 100%; } }

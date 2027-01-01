@@ -110,6 +110,34 @@ for (const version of [2, 3]) test(`projection.update v${version} preserves auth
   assert.equal((await readWorldProjection(f.root)).world.revision, saved.revision);
 });
 
+test('CR-only projection round trip preserves UTF-16 ranges, escaped keys and untouched numbers', async t => {
+  const f = await materialize(t);
+  const source = f.sourceContent.replaceAll('\r\n', '\r').replace('"\\u65c5\\u4eba"', '"🎐 \\u65c5\\u4eba"')
+    .replace('"speed": 160', '"sp\\u0065ed": 1.6e2');
+  const expected = source.replace('"sp\\u0065ed": 1.6e2', '"sp\\u0065ed": 225');
+  assert.notEqual(source, expected);
+  await write(f.root, f.sourcePath, source);
+  const inspect = async () => {
+    const view = await readWorldProjection(f.root);
+    const object = view.objects.find(item => item.id === objectId);
+    assert.equal(object.name, '🎐 旅人');
+    assert.equal(view.diagnostics.some(row => row.objectId === objectId && row.severity === 'error'), false);
+    const key = Object.keys(object.properties).find(key => object.properties[key].value === '1.6e2' || object.properties[key].value === '225');
+    const binding = object.propertyBindings.find(row => row.propertyPath === '/properties/' + key);
+    const { start, end } = binding.authorityRef.range;
+    return (await contents(f))[0].slice(start, end);
+  };
+  assert.equal(await inspect(), '1.6e2');
+  const candidate = parse(source);
+  candidate.configuration.speed = 225;
+  const input = await updateRequest(f, candidate);
+  assert.equal((await f.execute({ ...input, mode: 'preview' })).changes[0].afterText, expected);
+  assert.deepEqual(await contents(f), [source, f.recordContent]);
+  assert.equal((await f.execute(input)).status, 'applied');
+  assert.deepEqual(await contents(f), [expected, f.recordContent]);
+  assert.equal(await inspect(), '225');
+});
+
 test('semantic no-op ignores candidate formatting and creates no journal or duplicate binding', async t => {
   const f = await materialize(t), before = await fingerprint(f.root);
   const input = { ...f.input, content: JSON.stringify(f.value) };

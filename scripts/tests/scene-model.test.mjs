@@ -1,4 +1,5 @@
 import test from 'node:test';
+import '../adapters/node-studio-core.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { createHash } from 'node:crypto';
@@ -125,8 +126,48 @@ test('inherited dimensions have independent precise sources and an honest compos
   span(second.fields['size/1'], observed, { id: ids.scene, pointer: '/actors/1/size/1', raw: '45' });
   span(second.fields.imageResourceId, observed, { id: ids.scene, pointer: '/actors/1/imageResourceId', raw: 'null' });
   assert.equal(Object.hasOwn(model.actors[1], 'imageResourceId'), false);
+  assert.equal(first.fieldOrigins.position, 'scene');
+  assert.equal(first.fieldOrigins['size/1'], 'projection');
+  assert.equal(second.fieldOrigins['size/0'], 'override');
+  assert.equal(second.fieldOrigins.imageResourceId, 'cleared');
   assert.deepEqual(model.actors.map(actor => actor.origin), [0, 1].map(() => ({ objectId: ids.core,
     sourcePath: document(observed, ids.core).sourcePath, sourceRevision: document(observed, ids.core).sourceRevision })));
+});
+
+test('repeated instances share inspection and keep independent effective sizes, declarations and custom field names', () => {
+  const observed = fixture();
+  change(observed, ids.first, p => {
+    const snapshot = p.template.snapshot;
+    for (const [name, key] of [['width', 'frameW'], ['height', 'frameH'], ['speed', 'pace_2']]) {
+      snapshot.fields.find(f => f.id === name).id = key;
+      snapshot.runtime[name] = key;
+      p.configuration[key] = p.configuration[name];
+      delete p.configuration[name];
+    }
+    delete snapshot.runtime.image;
+    p.template.digest = 'sha256:' + hash(canonicalJson(snapshot));
+  });
+  change(observed, ids.scene, value => {
+    value.schemaVersion = 2;
+    value.actors = Array.from({ length: 128 }, (_, i) => ({
+      ...value.actors[0], instanceId: '10000000-0000-4000-8000-' + String(i).padStart(12, '0'),
+      ...(i === 127 ? { speed: 160, imageResourceId: ids.image } : {}),
+    }));
+  });
+  const model = resolved(observed), [first, second] = model.actors;
+  const { fields, fieldOrigins } = model.sourceLocations.actors[0];
+  span(fields['size/0'], observed, { id: ids.first, pointer: '/configuration/frameW', raw: '80' });
+  span(fields['size/1'], observed, { id: ids.first, pointer: '/configuration/frameH', raw: '60' });
+  span(fields.speed, observed, { id: ids.first, pointer: '/configuration/pace_2', raw: '160' });
+  assert.equal(fieldOrigins.imageResourceId, 'unset');
+  const last = model.sourceLocations.actors.at(-1);
+  assert.equal(last.fieldOrigins.imageResourceId, 'scene');
+  assert.equal(last.fieldOrigins.speed, 'override');
+  assert.equal(last.fields.speed.propertyPath, '/actors/127/speed');
+  first.size[0] = 400;
+  assert.deepEqual(second.size, [80, 60]);
+  assert.deepEqual(model.actors.at(-1).size, [80, 60]);
+  assert.deepEqual(resolved(observed).actors[0].size, [80, 60]);
 });
 
 test('explicit null, missing image and disabled projection defaults retain distinct semantics and sources', () => {

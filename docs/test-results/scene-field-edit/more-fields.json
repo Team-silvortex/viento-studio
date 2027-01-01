@@ -1,0 +1,241 @@
+{
+  "mode": "Additional local Chrome visit on a separate copy. The working copy of the smoke included extra steps outside the normal suite.",
+  "startedAt": "2026-12-30T13:20:14.605Z",
+  "finishedAt": "2026-12-30T13:20:57.082Z",
+  "browser": "Chrome/159.0.8154.112",
+  "manifestSha256": "6cf3763febee108d60bfa52dd70f4b991bf8494b1de42863e9bc76923b79bf25",
+  "workerSha256": "28f54856d76851e6ed4a9d04c60f79446b1f58b2e8af8a767fd76521637779cd",
+  "driverSha256": "9c51b28bbcf72e489144664b3e97f5ee0417b220a156045ea528d8b12753b7f8",
+  "reportSha256": "6a5ef29aecdcfd60207a8385af52f65a7eb4de2a6a2ac757025a2225d649264a",
+  "screenshotsSha256": {
+    "extra-0-instance-2-color-en.png": "77fb18377dbd2d68cd8b72d012b93e9c9829a53faab19c9d40363abfef3874d6",
+    "extra-1-instance-2-controls-ja.png": "e010ff20a78371fe0e49d21168214dd513ff800594512279dfa9b99a447639e9",
+    "extra-2-instance-2-color-zh-CN.png": "aa36196f6e290bc1f4b334578b893c3d579c8c752d26a2b10c3618da02e8c68a",
+    "extra-3-instance-2-controls-en.png": "887a5072ec3f0c2cb6f32f0122bd5f19a87d33ae2defc633d297fe8ff0efa526",
+    "extra-4-instance-0-color-ja.png": "31a2f45e3b0d7ff5230cfade3c1fb11aa96ba0aaca712357240494e67e87e8e6",
+    "extra-5-instance-0-controls-zh-CN.png": "68a78a25f6ecc88f478b52fe490db374750550437d29b63b5a0abb7329d4986e",
+    "extra-6-instance-0-color-en.png": "8ea449e84859b54440fd26fc09cea2ce4ea21928278f8849efb195cf9b99dc77",
+    "extra-7-instance-0-controls-ja.png": "5b9ddc03fc55a205b208dc12cba118e980f2675dac1ed930b03e537896053da3"
+  },
+  "rows": [
+    {
+      "index": 2,
+      "field": "color",
+      "language": "en",
+      "fits": true,
+      "open": true,
+      "lang": "en",
+      "labels": [
+        "#ffffff · Scene value",
+        "#7F80A090 · Scene value",
+        "Compare the values and their sources before applying."
+      ],
+      "action": "set",
+      "before": {
+        "origin": "scene",
+        "value": "#ffffff"
+      },
+      "after": {
+        "origin": "scene",
+        "value": "#7F80A090"
+      },
+      "sourceRevision": "sha256:b73b43703d428099d0585dcbbc49097e8dce87a78508aa5353f4ef98eaa9cc08",
+      "afterSourceRevision": "sha256:8c318614f3ce345cf4dcb5709b20720d7687c27975ce1308328b3a834020230a",
+      "savedHash": "8c318614f3ce345cf4dcb5709b20720d7687c27975ce1308328b3a834020230a",
+      "undoRedo": true,
+      "savedExactlyOnce": true
+    },
+    {
+      "index": 2,
+      "field": "controls",
+      "language": "ja",
+      "fits": true,
+      "open": true,
+      "lang": "ja",
+      "labels": [
+        "組み込み操作なし · シーンの値",
+        "矢印キー · シーンの値",
+        "変更前後の値と参照元を確認してください。"
+      ],
+      "action": "set",
+      "before": {
+        "origin": "scene",
+        "value": "none"
+      },
+      "after": {
+        "origin": "scene",
+        "value": "arrows"
+      },
+      "sourceRevision": "sha256:8c318614f3ce345cf4dcb5709b20720d7687c27975ce1308328b3a834020230a",
+      "afterSourceRevision": "sha256:61723906381c1a8766e977f85780261b588c735efab22f17fef9fbac280575f5",
+      "savedHash": "61723906381c1a8766e977f85780261b588c735efab22f17fef9fbac280575f5",
+      "undoRedo": true,
+      "savedExactlyOnce": true
+    },
+    {
+      "index": 2,
+      "field": "color",
+      "language": "zh-CN",
+      "fits": true,
+      "open": true,
+      "lang": "zh-CN",
+      "labels": [
+        "#7F80A090 · 场景中的值",
+        "#ffffff · 场景中的值",
+        "请核对修改前后的值和来源。"
+      ],
+      "action": "set",
+      "before": {
+        "origin": "scene",
+        "value": "#7F80A090"
+      },
+      "after": {
+        "origin": "scene",
+        "value": "#ffffff"
+      },
+      "sourceRevision": "sha256:61723906381c1a8766e977f85780261b588c735efab22f17fef9fbac280575f5",
+      "afterSourceRevision": "sha256:c54597ac3f350c20379de4a9afe396524de07686a4651e4a10d3d93ad86b35e9",
+      "savedHash": "c54597ac3f350c20379de4a9afe396524de07686a4651e4a10d3d93ad86b35e9",
+      "undoRedo": true,
+      "savedExactlyOnce": true
+    },
+    {
+      "index": 2,
+      "field": "controls",
+      "language": "en",
+      "fits": true,
+      "open": true,
+      "lang": "en",
+      "labels": [
+        "Arrow keys · Scene value",
+        "No built-in controls · Scene value",
+        "Compare the values and their sources before applying."
+      ],
+      "action": "set",
+      "before": {
+        "origin": "scene",
+        "value": "arrows"
+      },
+      "after": {
+        "origin": "scene",
+        "value": "none"
+      },
+      "sourceRevision": "sha256:c54597ac3f350c20379de4a9afe396524de07686a4651e4a10d3d93ad86b35e9",
+      "afterSourceRevision": "sha256:b73b43703d428099d0585dcbbc49097e8dce87a78508aa5353f4ef98eaa9cc08",
+      "savedHash": "b73b43703d428099d0585dcbbc49097e8dce87a78508aa5353f4ef98eaa9cc08",
+      "undoRedo": true,
+      "savedExactlyOnce": true
+    },
+    {
+      "index": 0,
+      "field": "color",
+      "language": "ja",
+      "fits": true,
+      "open": true,
+      "lang": "ja",
+      "labels": [
+        "#ffffff · 投影から継承",
+        "#123456 · このインスタンスで投影の値を上書き",
+        "変更前後の値と参照元を確認してください。"
+      ],
+      "action": "set",
+      "before": {
+        "origin": "projection",
+        "value": "#ffffff"
+      },
+      "after": {
+        "origin": "override",
+        "value": "#123456"
+      },
+      "sourceRevision": "sha256:b73b43703d428099d0585dcbbc49097e8dce87a78508aa5353f4ef98eaa9cc08",
+      "afterSourceRevision": "sha256:7afcdcdd9de3b45dad19b42e55574f8dbc203c16030a07074c7fdf6c1c268dc1",
+      "savedHash": "7afcdcdd9de3b45dad19b42e55574f8dbc203c16030a07074c7fdf6c1c268dc1",
+      "undoRedo": true,
+      "savedExactlyOnce": true
+    },
+    {
+      "index": 0,
+      "field": "controls",
+      "language": "zh-CN",
+      "fits": true,
+      "open": true,
+      "lang": "zh-CN",
+      "labels": [
+        "无内置控制 · 继承自投影",
+        "方向键 · 此实例覆盖了投影值",
+        "请核对修改前后的值和来源。"
+      ],
+      "action": "set",
+      "before": {
+        "origin": "projection",
+        "value": "none"
+      },
+      "after": {
+        "origin": "override",
+        "value": "arrows"
+      },
+      "sourceRevision": "sha256:7afcdcdd9de3b45dad19b42e55574f8dbc203c16030a07074c7fdf6c1c268dc1",
+      "afterSourceRevision": "sha256:6c17f653667f8b9d72eb1bbb8a697c29bd74adbec84ae599f18feceb6041aeeb",
+      "savedHash": "6c17f653667f8b9d72eb1bbb8a697c29bd74adbec84ae599f18feceb6041aeeb",
+      "undoRedo": true,
+      "savedExactlyOnce": true
+    },
+    {
+      "index": 0,
+      "field": "color",
+      "language": "en",
+      "fits": true,
+      "open": true,
+      "lang": "en",
+      "labels": [
+        "#123456 · Overridden by this instance",
+        "#ffffff · Inherited from projection",
+        "Compare the values and their sources before applying."
+      ],
+      "action": "inherit",
+      "before": {
+        "origin": "override",
+        "value": "#123456"
+      },
+      "after": {
+        "origin": "projection",
+        "value": "#ffffff"
+      },
+      "sourceRevision": "sha256:6c17f653667f8b9d72eb1bbb8a697c29bd74adbec84ae599f18feceb6041aeeb",
+      "afterSourceRevision": "sha256:19798d3c344bee64ab6e5ef40fc56b5c3044e370f550775b34f7e2001ac6fbf5",
+      "savedHash": "19798d3c344bee64ab6e5ef40fc56b5c3044e370f550775b34f7e2001ac6fbf5",
+      "undoRedo": true,
+      "savedExactlyOnce": true
+    },
+    {
+      "index": 0,
+      "field": "controls",
+      "language": "ja",
+      "fits": true,
+      "open": true,
+      "lang": "ja",
+      "labels": [
+        "矢印キー · このインスタンスで投影の値を上書き",
+        "組み込み操作なし · 投影から継承",
+        "変更前後の値と参照元を確認してください。"
+      ],
+      "action": "inherit",
+      "before": {
+        "origin": "override",
+        "value": "arrows"
+      },
+      "after": {
+        "origin": "projection",
+        "value": "none"
+      },
+      "sourceRevision": "sha256:19798d3c344bee64ab6e5ef40fc56b5c3044e370f550775b34f7e2001ac6fbf5",
+      "afterSourceRevision": "sha256:b73b43703d428099d0585dcbbc49097e8dce87a78508aa5353f4ef98eaa9cc08",
+      "savedHash": "b73b43703d428099d0585dcbbc49097e8dce87a78508aa5353f4ef98eaa9cc08",
+      "undoRedo": true,
+      "savedExactlyOnce": true
+    }
+  ],
+  "screen": 320,
+  "before": "b73b43703d428099d0585dcbbc49097e8dce87a78508aa5353f4ef98eaa9cc08",
+  "restored": "b73b43703d428099d0585dcbbc49097e8dce87a78508aa5353f4ef98eaa9cc08"
+}

@@ -1,4 +1,4 @@
-import { parseDocument, isMap } from 'yaml';
+import { parseJsonSource, locateJsonSource } from './json-source.mjs';
 import { validateWorldCommand } from './world-command-contract.mjs';
 import { validateObjectProjection, validateProjectionDependencies } from './object-projection.mjs';
 import { appendResourceBinding } from './world-resources.mjs';
@@ -24,20 +24,16 @@ export async function updateObjectProjectionContent(beforeContent, candidateCont
   for (const key of ['format', 'schemaVersion', 'sourceObjectId', 'template']) {
     if (canonicalJson(before.value[key]) !== canonicalJson(candidate.value[key])) invalid('Projection identity and template are fixed', `/${key}`);
   }
-  const offset = beforeContent.startsWith('\uFEFF') ? 1 : 0;
-  const parsed = parseDocument(beforeContent.slice(offset), { keepSourceTokens: true, intAsBigInt: true, uniqueKeys: true });
-  if (parsed.errors.length || !isMap(parsed.contents)) invalid('Projection source cannot be edited losslessly');
-  const find = (node, key) => node.items.find(item => item.key?.value === key)?.value;
-  const configuration = find(parsed.contents, 'configuration');
-  if (!isMap(configuration)) invalid('Projection configuration cannot be edited losslessly', '/configuration');
+  const parsed = parseJsonSource(beforeContent);
   const replacements = [];
-  const replace = (node, oldValue, value, propertyPath) => {
+  const replace = (oldValue, value, propertyPath) => {
     if (canonicalJson(oldValue) === canonicalJson(value)) return;
-    if (!node?.range || !Number.isInteger(node.range[0]) || !Number.isInteger(node.range[1])) invalid('Projection value has no source range', propertyPath);
-    replacements.push({ start: node.range[0] + offset, end: node.range[1] + offset, text: JSON.stringify(value), propertyPath });
+    const range = locateJsonSource(parsed, propertyPath);
+    if (!range?.exact) invalid('Projection value has no source range', propertyPath);
+    replacements.push({ start: range.start, end: range.end, text: JSON.stringify(value), propertyPath });
   };
-  replace(find(parsed.contents, 'title'), before.value.title, candidate.value.title, '/title');
-  for (const field of before.value.template.snapshot.fields) replace(find(configuration, field.id),
+  replace(before.value.title, candidate.value.title, '/title');
+  for (const field of before.value.template.snapshot.fields) replace(
     before.value.configuration[field.id], candidate.value.configuration[field.id], `/configuration/${pointer(field.id)}`);
   let afterContent = beforeContent;
   for (const edit of [...replacements].sort((a, b) => b.start - a.start)) {

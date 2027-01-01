@@ -30,7 +30,7 @@ assert alsa.resolve() == case / 'config/test-alsa.conf'
 assert alsa.read_text() == 'pcm.!default { type null }\n'
 assert os.environ['DBUS_SESSION_BUS_ADDRESS'] and (not os.environ.get('WAYLAND_DISPLAY'))
 mode = sys.argv[4]
-assert mode in ('progress', 'player', 'playtest', 'recovery', 'scene-review')
+assert mode in ('progress', 'player', 'playtest', 'recovery', 'scene-review', 'scene-field', 'projection-impact')
 # During a long playtest, cached AT-SPI children can disappear even though
 # the private registry still lists Studio. Read the live controls in this
 # observer only. Pass the original environment to Studio and its children.
@@ -88,7 +88,8 @@ def walk(node, depth=0):
 def texts(node):
     role = node.get_role_name()
     label = node.get_name() or ''
-    if not label and role in ('label', 'paragraph', 'heading', 'static', 'text', 'entry', 'section'):
+    if not label and role in ('label', 'paragraph', 'heading', 'static', 'text', 'entry', 'section',
+                              'description term', 'description value'):
         try:
             if 'Text' in node.get_interfaces():
                 label = Atspi.Text.get_text(node, 0, min(220, node.get_character_count()))
@@ -318,7 +319,9 @@ def verify_content(folder, expected_edits=None):
         entries = [p for p in z.namelist() if not p.endswith('/') and p != 'manifest.json']
         before = {n: hashlib.sha256(z.read(n)).hexdigest() for n in entries}
     if expected_edits:
-        assert set(expected_edits).issubset(before)
+        additions = set(expected_edits) - set(before)
+        if additions:
+            assert mode == 'projection-impact' and additions == {'.viento/world-transactions/head.json'}
         before.update(expected_edits)
     after = tree(folder)
     lock = folder / '.viento/session.lock'
@@ -564,9 +567,16 @@ def scenario():
     work = import_editor()
     before = verify_content(work)
     report['authorFiles'] = len(before)
-    select_assembly()
+    if mode not in ('scene-field', 'projection-impact'):
+        select_assembly()
     expected_edits = None
-    if mode == 'scene-review':
+    if mode == 'projection-impact':
+        from desktop_projection_impact import review_defaults
+        expected_edits = review_defaults(sys.modules[__name__], work)
+    elif mode == 'scene-field':
+        from desktop_scene_field import edit_instance
+        expected_edits = edit_instance(sys.modules[__name__], work)
+    elif mode == 'scene-review':
         from desktop_scene_review import compare
         expected_edits = compare(sys.modules[__name__], work)
     elif mode == 'progress':

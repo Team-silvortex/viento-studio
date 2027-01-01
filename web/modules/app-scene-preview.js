@@ -3,13 +3,27 @@ import { captureSceneAnimationSpriteLayout, scenePreviewImageDimensions } from '
 import { setupScenePreviewAnimation } from './app-scene-preview-animation.js';
 import * as scenePreviewModel from '../../engine/scene-preview-model.mjs';
 import { createSceneOutline } from './app-scene-outline.js';
-import { sceneActorIdentity } from '../../engine/scene-identity.mjs';
+import { sceneActorIdentity, SCENE_EDIT_FIELDS } from '../../engine/scene-identity.mjs';
+import { getStudioCoreSceneFieldEditMetadata } from '../../engine/studio-core.mjs';
+import { WORLD_API_PATH } from '../../engine/world-query.mjs';
+import { setupSceneFieldEditor } from './app-scene-field-editor.js';
 import { t, translatePage, onLanguageChange } from '../i18n/index.js';
 import { fetchJsonApiRequest, fetchWithTimeout } from './app-services.js';
 import { createScenePreviewCanvas } from './app-scene-preview-canvas.js';
 import { SCENE_PREVIEW_API_PATH } from '../../engine/scene-preview-contract.mjs';
 
 const PREVIEW_API = SCENE_PREVIEW_API_PATH;
+function fieldOriginLabel(kind, inherited, emptyImage) {
+  switch (kind) {
+    case 'scene': return '场景中的值';
+    case 'projection': return emptyImage ? '投影未设置图片' : '继承自投影';
+    case 'override': return '此实例覆盖了投影值';
+    case 'cleared': return '此实例已清除图片';
+    case 'unset': return '场景未指定图片';
+    default: return inherited ? '继承自投影' : '场景中的值';
+  }
+}
+
 const diagnosticLabels = {
   'composition-document-invalid': '场景配方有误，请检查片段、放置和局部覆盖。',
   build_scene_required: '请选择已登记且可读取的场景文档。',
@@ -43,7 +57,7 @@ const diagnosticLabels = {
   world_recovery_required: '工程存在未完成的提交，请先在世界与对象中恢复。',
 };
 
-export function setupScenePreview({ container, getContext = () => ({}), getDraft = async () => null, openSource = () => false, editScene = () => {}, editLayout = () => false, editDraftLayout = async () => false, editCompositionOverride = async () => false, editCompositionLayout = async () => false, editCompositionBatchLayout = async () => false, editCompositionFragment = async () => false, editCompositionPlacement = async () => false, editCompositionStructure = async () => false, editCompositionPlacements = async () => false, editCompositionGroups = async () => false, editCompositionDefinitions = async () => false }) {
+export function setupScenePreview({ container, fieldVisit, getContext = () => ({}), getDraft = async () => null, openSource = () => false, editScene = () => {}, editLayout = () => false, editDraftLayout = async () => false, editCompositionOverride = async () => false, editCompositionLayout = async () => false, editCompositionBatchLayout = async () => false, editCompositionFragment = async () => false, editCompositionPlacement = async () => false, editCompositionStructure = async () => false, editCompositionPlacements = async () => false, editCompositionGroups = async () => false, editCompositionDefinitions = async () => false }) {
   container.classList.add('scene-preview');
   container.innerHTML = `<p class="build-note" data-i18n="查看已保存场景或当前原文草稿的布局，无需构建或安装运行引擎。行为、输入和物理请使用运行测试。"></p>
     <p id="scenePreviewDraft" class="build-hint" hidden data-i18n="存在未保存草稿；预览仍使用上次保存的场景和投影。"></p>
@@ -78,6 +92,7 @@ export function setupScenePreview({ container, getContext = () => ({}), getDraft
   let sceneSourceSignature = '';
   let inspectorSignature = '', loadingKind = 'saved', diagnosticsOrigin = null, pendingPreview = null, loadingDraftToken = null, wantedDraft = false, modelReleased = false, modelDraftToken = null, draftLayoutOpening = false;
   let outlineModel = null;
+  let fieldEditor;
   const canPreviewDraft = () => scenePreviewModel.canPreviewDraft(getContext());
   const isComposition = () => Boolean(model?.composition || getContext().previewKind === 'composition');
   const canEditDraftLayout = () => Boolean(!isComposition() && model?.draft && state === 'ready' && visible && available && !disposed
@@ -134,6 +149,7 @@ export function setupScenePreview({ container, getContext = () => ({}), getDraft
   }
   function cancelRequest() { requestEpoch++; controller?.abort(); controller = null; disposePending(); }
   function reset() {
+    fieldEditor?.close();
     const previousModel = model, previousReleased = modelReleased, previousImages = images, previousResources = imageResources;
     model = null; outlineModel = null; modelReleased = true; imageResources = null; images = new Map();
     selected = null; selectedGroup = null; diagnostics = []; imageErrors = [];
@@ -167,7 +183,7 @@ export function setupScenePreview({ container, getContext = () => ({}), getDraft
     },
   });
   const roleLabels = { template: '片段字段', override: '局部覆盖', offset: '放置偏移', identity: '身份映射' };
-  function appendSources(cell, location, label = '查看字段来源', origin = modelOrigin()) {
+  function appendSources(cell, location, label = '查看字段来源', { origin = modelOrigin(), kind, axis } = {}) {
     if (!location) return;
     if (isComposition() && Array.isArray(location.contributors) && location.contributors.length) {
       for (const contribution of location.contributors) {
@@ -177,7 +193,14 @@ export function setupScenePreview({ container, getContext = () => ({}), getDraft
         cell.append(link);
       }
     } else {
-      const link = sourceButton('查看字段来源', location, undefined, origin); link.setAttribute('aria-label', t('查看 {0} 的来源', t(label))); cell.append(link);
+      // Inherited size is a pair of fields. An absent image can also have
+      // only a parent anchor. Avoid promising a selection for either one.
+      const documentOnly = kind && !location.sourceRange?.exact;
+      const action = documentOnly ? (kind === 'projection' ? '打开投影原文' : '打开场景原文')
+        : axis ? label : '查看字段来源';
+      const link = sourceButton(action, location, undefined, origin);
+      link.setAttribute('aria-label', documentOnly ? `${t(action)} · ${t(label)}` : t('查看 {0} 的来源', t(label)));
+      cell.append(link);
     }
   }
   function declarationSource(location) {
@@ -193,6 +216,20 @@ export function setupScenePreview({ container, getContext = () => ({}), getDraft
       properties.append(node('p', `${t(label)} · ${composition[key]}`, 'build-monospace'));
     }
   }
+  function openFieldEditor(actor, field, origin) {
+    const frozen = model, epoch = requestEpoch, instanceId = sceneActorIdentity(actor);
+    const isCurrent = () => compositionReady() && !animation.isActive() && frozen === model && epoch === requestEpoch
+      && selected === instanceId && !getContext().dirty && !getContext().creating && getContext().editable;
+    if (!isCurrent() || !getContext().canEditScene || getContext().busy) return;
+    const visit = fieldVisit({ model: frozen, instanceId, field, async queryWorld(request, signal) {
+      const { payload } = await fetchJsonApiRequest(WORLD_API_PATH + '?' + new URLSearchParams(request),
+        { signal, cache: 'no-store' }, 45000, t('读取世界'));
+      return payload;
+    } });
+    if (!visit) return;
+    fieldEditor ??= setupSceneFieldEditor();
+    fieldEditor.open({ field, actorName: actor.name, instanceId, origin, value: actor[field], isCurrent, ...visit });
+  }
   function renderSelection() {
     renderCompositionEditors();
     const actors = model?.actors || [], actor = actors.find(item => sceneActorIdentity(item) === selected);
@@ -205,8 +242,14 @@ export function setupScenePreview({ container, getContext = () => ({}), getDraft
     el('scenePreviewInspector').hidden = !actor && !group;
     el('scenePreviewSelection').textContent = actor || group ? t('已选择：{0}', (actor || group).name) : t(animation.isActive() ? '动画预览中，请从对象列表选择角色。' : '从画布或对象列表选择角色。');
     el('scenePreviewInspectorTitle').textContent = actor || group ? `${t('对象属性')} · ${(actor || group).name}` : t('对象属性');
-    const signature = JSON.stringify([actor || null, provenance, group, groupProvenance, modelOrigin(), t('查看字段来源'), t('位置（中心）')]);
-    if (signature === inspectorSignature) return;
+    const fields = Boolean(fieldVisit && model?.sceneEditing && !model.draft && !isComposition() && getStudioCoreSceneFieldEditMetadata().ready);
+    const editable = fields && compositionReady() && !animation.isActive() && getContext().canEditScene === true;
+    const signature = JSON.stringify([actor || null, provenance, group, groupProvenance, modelOrigin(), fields, t('查看字段来源'), t('位置（中心）')]);
+    if (signature === inspectorSignature) {
+      // Keep the modal opener and focused source links alive across a save.
+      if (fields) for (const button of properties.querySelectorAll('[data-scene-field-edit]')) button.disabled = !editable;
+      return;
+    }
     inspectorSignature = signature; properties.replaceChildren();
     if (group && model?.composition) {
       appendCompositionIdentity(properties, groupProvenance?.composition);
@@ -221,25 +264,34 @@ export function setupScenePreview({ container, getContext = () => ({}), getDraft
     if (!actor) return;
     appendCompositionIdentity(properties, provenance?.composition);
     const list = node('dl', '', 'scene-preview-properties');
+    const origins = isComposition() ? null : provenance?.fieldOrigins;
     const rows = [['位置（中心）', 'position', actor.position.join(', ')], ['尺寸', 'size', actor.size.join(' × ')], ['颜色', 'color', actor.color],
       ['速度', 'speed', String(actor.speed)], ['控制', 'controls', t(actor.controls === 'arrows' ? '方向键' : '无内置控制')], ['场景图片', 'imageResourceId', actor.imageResourceId || t('不使用图片')]];
     for (const [label, field, value] of rows) {
       list.append(node('dt', t(label))); const cell = node('dd', value);
       const location = provenance?.fields?.[field] || actor.fieldSources?.[field] || { ...actor.declaration, propertyPath: `${actor.declaration.propertyPath}/${field}` };
       const inherited = location.sourcePath === actor.sourcePath && location.sourcePath !== model.scene.sourcePath;
-      cell.append(node('small', t(inherited ? '继承自投影' : '场景中的值')));
-      appendSources(cell, location, label);
+      const kind = origins?.[field];
+      cell.append(node('small', t(fieldOriginLabel(kind, inherited, field === 'imageResourceId' && !actor.imageResourceId))));
+      appendSources(cell, location, label, { kind });
+      if (fields && kind && SCENE_EDIT_FIELDS.includes(field)) {
+        const button = node('button', t('只改此实例'), 'doc-btn doc-btn-ghost');
+        button.type = 'button'; button.dataset.sceneFieldEdit = field; button.disabled = !editable;
+        button.setAttribute('aria-label', t('仅修改此实例的{0}', t(label)));
+        button.addEventListener('click', () => {
+          if (!button.disabled && button.isConnected && actor === model?.actors.find(row => sceneActorIdentity(row) === selected)) {
+            openFieldEditor(actor, field, kind);
+          }
+        });
+        cell.append(button);
+      }
       if (field === 'size') for (const [axis, label] of [['size/0', '宽度'], ['size/1', '高度']]) {
-        const axisLocation = provenance?.fields?.[axis];
-        if (axisLocation) {
-          if (model?.composition && axisLocation.contributors?.length) appendSources(cell, axisLocation, label);
-          else { const link = sourceButton(label, axisLocation); link.setAttribute('aria-label', t('查看 {0} 的来源', t(label))); cell.append(link); }
-        }
+        appendSources(cell, provenance?.fields?.[axis], label, { kind: origins?.[axis], axis: true });
       }
       list.append(cell);
     }
     if (actor.instanceId) { const identity = node('p', `${t('实例身份')} · ${actor.instanceId}`, 'build-monospace'); appendIdentitySource(identity, provenance?.declaration); properties.append(identity); }
-    properties.append(list, node('p', actor.objectId, 'build-monospace'), sourceButton('打开对象原文', provenance?.definition || { objectId: actor.objectId, sourcePath: actor.sourcePath }, 'scenePreviewActorSource'));
+    properties.append(list, node('p', `${t('对象身份')} · ${actor.objectId}`, 'build-monospace'), sourceButton('打开对象原文', provenance?.definition || { objectId: actor.objectId, sourcePath: actor.sourcePath }, 'scenePreviewActorSource'));
     properties.append(sourceButton(model?.composition ? '打开片段声明' : '打开场景声明', declarationSource(provenance?.declaration || actor.declaration), 'scenePreviewDeclarationSource'));
     if (actor.origin) properties.append(sourceButton('打开原 OC', actor.origin, 'scenePreviewOriginSource'));
   }
@@ -295,7 +347,7 @@ export function setupScenePreview({ container, getContext = () => ({}), getDraft
     if (diagnostics.length) issues.append(node('li', t(diagnosticsOrigin?.kind === 'draft' ? '以下诊断来自本次草稿。' : '以下诊断来自已保存内容。'), 'build-hint'));
     for (const diagnostic of diagnostics) {
       const item = node('li', ''); item.append(node('p', `${t(diagnosticLabels[diagnostic.code] || '场景无法预览，请打开标出位置检查。')} (${diagnostic.code || 'scene_preview_failed'})`));
-      if (isComposition() && diagnostic.contributors?.length) appendSources(item, diagnostic, '查看字段来源', diagnosticsOrigin);
+      if (isComposition() && diagnostic.contributors?.length) appendSources(item, diagnostic, '查看字段来源', { origin: diagnosticsOrigin });
       else if (diagnostic.sourcePath) { const link = sourceButton('打开原文', diagnostic, undefined, diagnosticsOrigin); link.textContent += ` · ${diagnostic.sourcePath}${diagnostic.propertyPath || ''}`; item.append(link); } issues.append(item);
     }
     for (const id of imageErrors) issues.append(node('li', t('图片无法解码或超过预览内存限制：{0}', id)));

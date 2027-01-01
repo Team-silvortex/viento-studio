@@ -45,20 +45,23 @@ To see where a change landed, start in **World & objects**. Select a project ass
 
 For example, moving the actor in *Out of health* changes that scene's source and actor data. Expand **Unchanged inputs** to check the other scene. Changing a shared actor can affect both scenes without changing either scene file.
 
-The assembly has its own change summary. Renaming or moving the assembly file is reported separately from editing its contents. Both notices can appear together. A move alone leaves all scene inputs unchanged.
+The assembly has its own change summary. Renaming or moving the assembly file is reported separately from editing its contents. Both notices can appear together. Moving only the assembly leaves all scene inputs unchanged.
 
 | What you see | What to check |
 | --- | --- |
 | **Scene source changed** | Saved bytes differ, including formatting. Listed areas identify resolved inputs that also changed. |
+| **Scene file moved or renamed** | The same registered member has a different path. A move by itself leaves actor data and scene settings unchanged. A simultaneous edit can show both the move and the affected areas. |
 | **Related inputs changed** | The source stayed the same. Inspect the listed areas, such as actors, resources, behavior bindings or audio. |
 | Added or removed scenes | Numbers belong to the corresponding plan. A removed scene has no shortcut into the current project. |
 | **Unchanged inputs** | The scene source and its resolved inputs match. The entry, ordering or input map may still have changed for the assembly. |
 
 Use **Open scene source** on a current row to inspect it. The editor verifies the saved selection and the scene again before switching documents. An unsaved edit keeps **Review target again** disabled. Save explicitly, then choose that action to check the original assembly. You can also recheck without editing. The ordinary **Check plan** view can display the comparison. To open a scene from it, begin a review from **World & objects**.
 
+If another tool moves a member, refresh **World & objects** and review the assembly again. You can open the new path directly from that review. Studio checks the registration and saved bytes before updating the member's catalog row. If another document occupies the new path in the editor, keep your draft and review again after using **Refresh preview** in Edit mode to update the document list. Opening a source never recreates the old file.
+
 Only consecutive successful plans for the same assembly, World, project and backend count. An intervening task or a closed workspace breaks the pair. If the target or source has changed, refresh and choose it again. A comparison carries no author approval. Build and play the result to check what the audience will see and hear.
 
-[Reproduction and results](test-results/assembly-review-inputs/README.md) · [Read the same comparison through Lese](LESELANG_CONTROL.md#compare-saved-scene-inputs)
+[Initial results](test-results/assembly-review-inputs/README.md) · [Member moves and field origins](test-results/native-scene-review/README.md) · [Read the same comparison through Lese](LESELANG_CONTROL.md#compare-saved-scene-inputs)
 
 ## Fix a diagnostic and review again
 
@@ -391,6 +394,10 @@ Enable individual overrides as needed. Omitted image inherits; `imageResourceId:
 
 <a id="编辑已有场景"></a>
 ## Edit an existing scene
+
+To change one actor's speed, color or controls, [select that instance in the saved preview](OBJECT_ACTIONS.md#edit-one-instance). Preview the edit, apply it to the original source draft, then save. Check the instance ID when two actors share a name. Restore inheritance to follow a projection again. An assembly uses the saved scene on its next review and build.
+
+To change the shared projection, [review the instances that inherit the edited fields](OBJECT_PROJECTIONS.md#review-a-shared-change). A local override can have the same speed as the default and still stay fixed when that default changes. Check the coverage notice before relying on an empty list. You can [keep a shared draft in the window](OBJECT_PROJECTIONS.md#keep-one-instance-at-its-current-speed) while you give one instance an exception. Rebuild after both saves to run the final combination.
 
 Select saved scene → **Edit scene**. The form checks saved World/source and fixes UUID/type/path. Change title, viewport/background, actor references/configuration; add/remove/reorder/duplicate instances without deleting definitions, retaining1–128. v1 stays object-unique until explicit **Enable scene instances**, which seeds instance IDs from old object IDs; only reviewed save upgrades to v2.
 

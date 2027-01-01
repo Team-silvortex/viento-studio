@@ -33,6 +33,8 @@ The clip shows the local [0.4.0 editor](docs/RELEASE_0.4.0.md) with key prompts 
 
 A [player projection](docs/OBJECT_PROJECTIONS.md) gives a character game-specific values while their backstory stays in the original document. Place the player in a scene, bind controls and assemble the levels.
 
+[Change the shared speed but keep one traveler slow](docs/OBJECT_PROJECTIONS.md#keep-one-instance-at-its-current-speed). Preview who will change, edit one exception and come back to your draft in the same window.
+
 | [Crystal Courtyard](examples/topdown-collect/README.md) | [Sky Crossing](docs/SECOND_2D_GAME.md) |
 | --- | --- |
 | [![The player faces three gold crystals and a red hazard. The HUD shows zero points and three health.](docs/test-results/topdown-collect/native-final/keyboard/frames/visit-02-state-0003-frame-000001.png)](docs/test-results/topdown-collect/native-final/keyboard/frames/visit-02-state-0003-frame-000001.png) | [![A runner approaching platforms, spikes and a checkpoint](docs/test-results/full-blank-platformer/early.png)](docs/test-results/full-blank-platformer/early.png) |
@@ -100,4 +102,4 @@ For a local edit, [find the owning module](docs/ARCHITECTURE.md#reading-and-exte
 
 [Contributing](.github/CONTRIBUTING.md) · [0.5.0 goals](docs/MILESTONE_0.5.0.md) · [Issues](https://github.com/Team-silvortex/viento-studio/issues) · [Security](.github/SECURITY.md) · [GPLv3](LICENSE)
 
-[0.4.7 release notes](docs/RELEASE_0.4.7.md) · [Source checks](docs/test-results/release-0.4.7/README.md) · [History](docs/history/README.md) · [Documentation policy](docs/DOCUMENTATION.md) · [Archived Chinese README](README.zh-CN.md)
+[0.4.8 release notes](docs/RELEASE_0.4.8.md) · [Source checks](docs/test-results/release-0.4.8/README.md) · [History](docs/history/README.md) · [Documentation policy](docs/DOCUMENTATION.md) · [Archived Chinese README](README.zh-CN.md)

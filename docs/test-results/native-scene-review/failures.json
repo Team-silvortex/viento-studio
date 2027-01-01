@@ -1,0 +1,210 @@
+{
+  "baseCommit": "970986ecc5b1596d5d22d25e6013cf5035609f1b",
+  "scope": "Development observations in separate runs on disposable inputs. These include failing intermediate fixtures and an explicit mutation. Counts can overlap. Raw SHA-256 values identify the uncompressed run logs. Successful follow-ups are separate in checks.json or the corresponding visit.",
+  "records": [
+    {
+      "case": "red",
+      "kind": "regression",
+      "outcome": "failed",
+      "observed": "Five checks expected only scenePath on a pure member move. The prior comparison reported scene and actors.",
+      "followUp": "Move and simultaneous edit cases now exercise the Rust comparator, GUI and native task read.",
+      "counts": {
+        "run": "red",
+        "tests": 5,
+        "pass": 0,
+        "fail": 5,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "sha256": "bd282c830f11a18ee0479b35805d2aec54877907153304ca197fffeb0e561f20"
+      }
+    },
+    {
+      "case": "projection-cr-red",
+      "kind": "regression",
+      "outcome": "failed",
+      "observed": "A valid CR-only projection was rejected during inspection and could not be edited.",
+      "followUp": "The same two cases passed with the source index and original byte preservation.",
+      "counts": {
+        "run": "projection-cr-red",
+        "tests": 2,
+        "pass": 0,
+        "fail": 2,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "sha256": "d1e25dc0ebcd6a2712a8ef75ee9cbd84834627902383d53882022b93dfa3dbf6"
+      }
+    },
+    {
+      "case": "red-alias",
+      "kind": "inconclusive run",
+      "outcome": "failed",
+      "observed": "A preliminary file-level failure did not identify the inner assertion.",
+      "followUp": "The two controlled size-copy runs isolate the cause. This result alone is inconclusive.",
+      "counts": {
+        "run": "red-alias",
+        "tests": 1,
+        "pass": 0,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "sha256": "2c5076b4d26b8c282afd77de59103a842e2e9e4bd56a289d1d501bd8259d77f1"
+      }
+    },
+    {
+      "case": "size-copy-omitted",
+      "kind": "mutation control",
+      "outcome": "failed",
+      "observed": "In a temporary control without independent size vectors, changing one width to 400 also changed a sibling whose width was 80.",
+      "followUp": "The independent-vector case passed with the copy present. This was a controlled variant of the new reuse code.",
+      "counts": {
+        "run": "size-copy-omitted",
+        "tests": 1,
+        "pass": 0,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "sha256": "33c635d6361e3c43c2e585db7b8e13212156b5cf29b6777dfe4a9771cd2d7357"
+      }
+    },
+    {
+      "case": "member-missing",
+      "kind": "regression",
+      "outcome": "failed",
+      "observed": "A refreshed review could not open the new member path in the stale editor catalog.",
+      "followUp": "Resolve the missing registration against the reviewed World, then read and verify the source. The later combined visit used the new path.",
+      "sha256": "3c9e1ccf72fb4e3d4d87ff36ed33618e743dfca859c26df9741ba4448389205e"
+    },
+    {
+      "case": "member-focus",
+      "kind": "browser driver",
+      "outcome": "failed",
+      "observed": "An intermediate visit tried to type before focus had returned to the reopened source.",
+      "followUp": "Wait for the modal to close and for source focus before editing.",
+      "sha256": "a23fe9629e53a02564611ff737f0da53647800b1770a0781968d574be3804b62"
+    },
+    {
+      "case": "desktop-return",
+      "kind": "desktop driver",
+      "outcome": "failed",
+      "observed": "After a recheck from source the desktop driver expected a direct return to World. The review led back to source. The driver failed and its stalled Node process was terminated after it printed the error.",
+      "followUp": "Use the visible return action for the initiating view. The new visit succeeded for both paths.",
+      "sha256": "baab1773c8a4933014fb765afb6bdea9951cdc0151e4e8999c8b5a729d0a704a"
+    },
+    {
+      "case": "axis-probe-source",
+      "kind": "desktop observer",
+      "outcome": "failed",
+      "observed": "A generated temporary accessibility probe contained an incomplete expression and did not start the application.",
+      "followUp": "Corrected the observer source and checked its Python syntax.",
+      "sha256": "ea80f3cf34c1474ce2ab53999e69a56758fb0297d4b64b5cdf6b4a032424a2d5"
+    },
+    {
+      "case": "axis-target",
+      "kind": "desktop observer",
+      "outcome": "failed",
+      "observed": "The first desktop observation expected a scene tab while a project assembly was selected.",
+      "followUp": "Select the scene target first. Only the assembly view hides the scene tab here.",
+      "sha256": "a0f4ea443a3c3f259387d316ba3b89bc91635f3756907141cf4748d813330140"
+    },
+    {
+      "case": "axis-role",
+      "kind": "desktop observer",
+      "outcome": "failed",
+      "observed": "The observer looked for a plain button. The Runner entry is a toggle button.",
+      "followUp": "The corrected observer verified distinct selections for two values of 48.",
+      "sha256": "a36eb74cce5e3a524331994be9c16e5cfd5b4fd52d1b0cdb2a7a919b12a27724"
+    },
+    {
+      "case": "focus-all",
+      "kind": "fixture",
+      "outcome": "failed",
+      "observed": "The isolated missing-core fixture omitted scene-identity.mjs.",
+      "followUp": "Include the dependency in the fixture. The next 889 tests passed.",
+      "counts": {
+        "run": "focus-all",
+        "tests": 889,
+        "pass": 876,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 12,
+        "todo": 0,
+        "sha256": "baf98a5f5521c1fc64dc770081e62fed3f7578b404f01be72f6f7b7f4a768a23"
+      }
+    },
+    {
+      "case": "application-1",
+      "kind": "fixture",
+      "outcome": "failed",
+      "observed": "The standalone planner fixture lacked the optional field metadata import.",
+      "followUp": "Add the actual probe to that fixture. The later focused set included the standalone planner.",
+      "counts": {
+        "run": "application-1",
+        "tests": 12563,
+        "pass": 11898,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 664,
+        "todo": 0,
+        "sha256": "f2380e0899b15a61d5bbd87b6d50533be84f7d755985e95a95d101f65794166a"
+      }
+    },
+    {
+      "case": "composition-envelope",
+      "kind": "fixture",
+      "outcome": "failed",
+      "observed": "The partial packaging copy lacked the referenced example directories. 48 cases or suites failed before their assertions could run.",
+      "followUp": "Copy the tracked fixtures without changing them, then run the 72 composition suites and four opt-in checks.",
+      "counts": {
+        "run": "composition-envelope",
+        "tests": 207,
+        "pass": 159,
+        "fail": 48,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "sha256": "3d409657973682989dc60066b5af46c535cf4fa30e43afb7828d3b0dc7d76d17"
+      }
+    },
+    {
+      "case": "clippy",
+      "kind": "lint",
+      "outcome": "failed",
+      "observed": "Clippy rejected a pre-existing compound boolean in the animation state condition checker.",
+      "followUp": "An equivalent predicate, Rust formatting and strict Clippy passed.",
+      "sha256": "56a07647276211991d3129f7c19f51ed5e663b58aaa73ee1270f15aa75dc4c50"
+    },
+    {
+      "case": "application-2",
+      "kind": "tool mismatch",
+      "outcome": "failed",
+      "observed": "A previously built desktop helper reported the 1.0.0 template where the current source requires 1.1.0. This affected both the Lese template rule and native project template checks.",
+      "followUp": "Rebuilt both desktop and mobile example tools from this checkout. All 278 tests using the new binaries passed. The earlier full run remains failed.",
+      "counts": {
+        "run": "application-2",
+        "tests": 12719,
+        "pass": 12686,
+        "fail": 2,
+        "cancelled": 0,
+        "skipped": 31,
+        "todo": 0,
+        "sha256": "22d2f010eb33135319269cd7029b7f67d33a292b62c190a267dd56fdeadc2efd"
+      },
+      "failedTests": [
+        "2927 - desktop creation → local edit → archive → mobile storage → desktop keeps custom rules isolated and executable",
+        "5227 - native project selection, field editing and archive restore use a self-contained template snapshot"
+      ]
+    },
+    {
+      "case": "application-3",
+      "kind": "incomplete run",
+      "outcome": "interrupted",
+      "observed": "The command exited with status 143. The last reported top-level case was 3506. No final counts or case report were emitted. The cause of the termination was not determined.",
+      "followUp": "Kept the partial log separately and started a fresh full run against the same application source. No cases from this interruption count toward completion.",
+      "sha256": "05b7848154fa7fe25bab411c01a126f9ea0df4d8e15a080eed02aa3aeda965c4"
+    }
+  ]
+}

@@ -89,6 +89,54 @@ const sceneRequest = (job, previousJobId, offset = 0) => ({
 });
 const noSceneComparison = error => error.payload?.diagnostics?.some(row => row.code === 'leselang_task_scene_changes_unavailable');
 
+test('native scene changes distinguish a registered member move from a concurrent shared actor edit', native, async t => {
+  const { author, assemblyId, sceneIds, build, service, review, plan } = await assemblyReview(t);
+  const [member, sibling] = sceneIds;
+  const registry = path.join(author, 'metadata', 'documents', member + '.json');
+  const registration = JSON.parse(await fs.readFile(registry, 'utf8'));
+  assert.equal(registration.id, member);
+  const original = await fs.readFile(path.join(author, registration.sourcePath));
+  const pinned = await review(assemblyId), first = await plan(pinned);
+  assert.equal(first.status, 'succeeded');
+  async function move(name) {
+    const destination = 'documents/scenes/' + name;
+    await fs.rename(path.join(author, registration.sourcePath), path.join(author, destination));
+    registration.sourcePath = destination;
+    await fs.writeFile(registry, JSON.stringify(registration, null, 2) + '\n');
+  }
+  async function read(job, previous) {
+    assert.equal(job.status, 'succeeded');
+    const result = await service.run(sceneRequest(job, previous.id));
+    assert.equal(result.status, 'verified');
+    assert.equal(result.report.effects, 1);
+    assert.deepEqual(result.proposals, []);
+    const page = JSON.parse(result.report.result.value);
+    assert.deepEqual(page, { ...build.readSceneChanges(job.id, previous.id), offset: 0, total: 2, nextOffset: null });
+    assert.equal(page.assemblyChanged, false);
+    assert.equal(page.assemblyMoved, false);
+    assert.doesNotMatch(result.report.result.value, /documents\/|旅人|\.json/);
+    return page.scenes.map(row => [row.sceneId, row.change, row.changedInputs]);
+  }
+  await move('旅人.json');
+  const moved = await hashes(author);
+  await assert.rejects(review(assemblyId, pinned.selection), { errorCode: 'leselang_world_changed' });
+  const second = await plan(await review(assemblyId));
+  const moveOnly = await read(second, first);
+  assert.deepEqual(await hashes(author), moved);
+
+  await move('旅人归来.json');
+  await fs.appendFile(path.join(author, 'documents/characters/traveler.md'), '\n旅人带着一盏灯。\n');
+  const edited = await hashes(author);
+  const third = await plan(await review(assemblyId));
+  await assert.rejects(service.run(sceneRequest(second, first.id)), { errorCode: 'leselang_task_changed' });
+  await assert.rejects(service.run(sceneRequest(third, first.id)), noSceneComparison);
+  const withSharedEdit = await read(third, second);
+  assert.deepEqual(await fs.readFile(path.join(author, registration.sourcePath)), original);
+  assert.deepEqual(await hashes(author), edited);
+  assert.deepEqual(moveOnly, [[member, 'inputs', ['scenePath']], [sibling, 'unchanged', []]]);
+  assert.deepEqual(withSharedEdit, [[member, 'inputs', ['scenePath', 'actors']], [sibling, 'inputs', ['actors']]]);
+});
+
 test('native scene changes distinguish a handwritten position from shared inputs across clean assembly reviews', native, async t => {
   const { author, assemblyId, entrySceneId, sceneIds, build, service, review, plan } = await assemblyReview(t);
   const member = 'documents/scenes/demo.json', source = path.join(author, member);

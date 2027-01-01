@@ -1,0 +1,54 @@
+{
+  "checkedAt": "2027-01-01T02:05:26.294Z",
+  "fixture": "Copy of the closed Courtyard desktop visit, including its transaction receipt",
+  "files": 86,
+  "filesSha256Before": "de463d3f2c4f9fe7beab876938554c49cbb8d011799851e568355f2f2010d110",
+  "filesSha256After": "de463d3f2c4f9fe7beab876938554c49cbb8d011799851e568355f2f2010d110",
+  "source": "fn main(object: string) = studio.scene.projection_uses.page(projection_object_id: object, offset: 0)\n",
+  "scalar": "fn main(object: string, key: string) = studio.property.read(object_id: object, property_path: key)\n",
+  "world": {
+    "worldId": "world:cd0b1d2f1095fdc42da5f5b4f97530b9d12c4883f66699f65d81afd0ce54ff5b",
+    "revision": "sha256:8929046d6f669107422c6a0da83602bfe64feff9005bb7da376f692ae4414b82",
+    "objectId": "33f9d7b7-b290-494f-b5be-427d037453d8",
+    "sourceRevision": "sha256:11c88f167bc7cfdc0587757e83755ac005de5de75321f236df8b1c84499edc68",
+    "instances": [
+      {
+        "sceneId": "c9481d0b-cee0-4873-9397-f08b73eafdcb",
+        "sceneRevision": "sha256:cd52786030e707acd4988a470c1eb3c8518ab1373155d8481793bb0c9c594897",
+        "actorIndex": 0,
+        "instanceId": "1ae1b166-1f3b-4959-964a-0584d57cfe3b",
+        "keys": [
+          "color",
+          "controls",
+          "height",
+          "image",
+          "speed",
+          "width"
+        ]
+      }
+    ],
+    "unresolved": 0,
+    "limited": false
+  },
+  "control": {
+    "operations": 7,
+    "header": {
+      "total": 1,
+      "unresolved": 0,
+      "limited": false,
+      "propertyPaths": {
+        "width": "/properties/field-75",
+        "height": "/properties/field-76",
+        "color": "/properties/field-77",
+        "speed": "/properties/field-78",
+        "controls": "/properties/field-79"
+      }
+    },
+    "nextOffset": 2,
+    "nextPage": [],
+    "storedSpeed": "315",
+    "verifiedReads": 3,
+    "proposals": 0,
+    "matchingInstances": true
+  }
+}

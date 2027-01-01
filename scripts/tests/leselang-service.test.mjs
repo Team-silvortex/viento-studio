@@ -187,6 +187,23 @@ test('cancellation and disposal prevent publication of in-flight staged proposal
 
 const native = { skip: !nativeAvailable ? 'The independently built Leselang worker v4 is unavailable.' : false };
 const nativeSource = 'fn main(object: string, property: string, value: string) = studio.property.propose_set(object_id: object, property_path: property, value: value)';
+test('native Rust VM binds the original named strings at the UTF-8 byte limits', native, async t => {
+  const f = await fixture(t, { native: true }), before = await fingerprints(f.root);
+  const caption = '雪🦊\n'.repeat(512);
+  const args = { notes: 'n'.repeat(4096), caption, alt: 'a'.repeat(4096), title: 't'.repeat(4096) };
+  assert.equal(Buffer.byteLength(caption), LESELANG_LIMITS.argumentBytes);
+  assert.equal(Buffer.byteLength(Object.values(args).join('')), LESELANG_LIMITS.argumentTotalBytes);
+  const source = 'fn main(caption: string, title: string, alt: string, notes: string) = caption';
+  const pending = f.service.run({ ...f.input(source), arguments: args, allowProposals: false });
+  args.caption = 'edited after submission';
+  const { report, proposals } = await pending;
+  assert.deepEqual(report.result, { type: 'string', value: caption });
+  assert.equal(report.effects, 0);
+  assert.deepEqual(proposals, []);
+  assert.deepEqual(f.dispatches, []);
+  assert.deepEqual(await fingerprints(f.root), before);
+});
+
 test('native Rust VM: real source executes, verifies a zero-write preview, and applies through the existing World publisher', native, async t => {
   const f = await fixture(t, { native: true }), before = await fingerprints(f.root);
   const result = await f.service.run(f.input(nativeSource));

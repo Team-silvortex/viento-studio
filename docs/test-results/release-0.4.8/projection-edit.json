@@ -1,0 +1,112 @@
+{
+  "source": "07c5120a019c42045839ee8e0dc23e4a6e36bb07c032e74b244d4edf2662093b",
+  "entry": "scripts/tests/object-projection-edit-smoke.mjs",
+  "driverSha256": "b51874a1b95b510e355b0bb17aa80f6841b0e47575db81fa56cf9326974bd5c6",
+  "reportSha256": "41eaa885557207e731f402993942a14f75331d2b1f071eb9106ba65c186ac1d4",
+  "startedAt": "2027-01-01T06:43:34.065Z",
+  "finishedAt": "2027-01-01T06:44:43.118Z",
+  "browser": "Chrome/159.0.8154.112",
+  "fixture": "Empty workspace assembled from org.viento.blank catalogue; native library creation not exercised.",
+  "ok": true,
+  "errors": [],
+  "steps": [
+    "One browser-created OC produces RPG player, NPC and derived custom projections; template defaults retain current values, image defaults reset, each gets a unique UUID and the same core link.",
+    "Chinese, English and Japanese projection form retains its draft; 390px layout fits. External core edit invalidates preview; refresh preserves settings and creates only once.",
+    "Both projections enter one scene with inherited configuration and distinct runtime IDs; real Godot player moves 45px while NPC stays still. Source OC, projections, images and definitions remain byte-identical.",
+    "Enter opened the affected player. Escape restored focus and kept the shared draft. Pinning 180 changed only the scene draft. Undo restored the original text, and returning checked usage again with no author file changes.",
+    "Keyboard at 320px keeps the draft speed and the saved level, reuses an independent role edit and reviews one inherited scene occurrence before the new preview can be saved.",
+    "Existing projection form locks identity, source and template while editing title, speed, health and image. Preview does not write; conflict retains draft; save changes exactly source + metadata, preserving BOM/CRLF, core and siblings.",
+    "The scalar property editor and the separate Undo preview both identify the same occurrence. Confirming the reverse edit restores all author bytes, including the original BOM and CRLF.",
+    "Rebuilt real Godot uses the same actor UUID with the new image and speed: player moves 80px, NPC remains unchanged. Old image remains registered for explicit scene overrides.",
+    "Reload discovers all three projections under the original OC and the same saved scene; authoring bytes remain unchanged."
+  ],
+  "review": {
+    "inherited": [
+      [
+        "documents/scenes/projection-scene.json",
+        "ea8f7c71-f0c9-41df-a00b-c0aa897fa83b"
+      ]
+    ],
+    "choices": {
+      "speed": "draft",
+      "level": "saved"
+    },
+    "synchronized": [
+      "role"
+    ]
+  },
+  "authorFiles": {
+    "workspace.json": "9399117b58c04f49e7461d5b568546a1d1ab3cba6ecedc37c726818abbe30cac",
+    "templates/document.md": "4d9c3e64dcabffe398f14117d5172ff467c4ec5a24c55e0910b099e5a95f3266",
+    "metadata/documents/396c1f4e-fa73-49bb-953d-15cf91c09aa7.json": "66d2bd96c25ddceb08e053563fddf0900b6c6b0b548b22157f3cef9102f5a99e",
+    "metadata/documents/52e040cd-9618-4aff-9512-9038cfcaa8b7.json": "7f62229dd3d276c472ff930aabd9d2b7efe1693609b59f4522bf354eb7a648ba",
+    "metadata/documents/559aef7c-5dbf-4608-ba54-64764dd9b252.json": "58477d1cc6e506523c19175803b4e3f550dd0fd2ed07766038bd10a38bada09d",
+    "metadata/documents/9e6b0538-b2d3-46d3-b722-e3b57e617175.json": "b9c2ea5e082d05661045a9d474fcfa6e738f25f52580731e2e497b70b64f3984",
+    "metadata/documents/fb6620dc-b510-4405-a6ef-42b8182ee5d2.json": "f81245e5ac188ed2ff5dbef14fc15ac185a409c417fb83691d824e8a590f7416",
+    "metadata/assets/4e27b570-b117-4556-a2ec-130a517378c7.json": "32e3308afc8b5779f05718045762954aed7a594737c47d8290740bdf90393623",
+    "metadata/assets/7bda1de4-8a6c-4bca-8fab-59df9e00c270.json": "ad8ed5380b58e0c8e1f52ebf387980eb76461a1dc7d11dcf991aa3e4239ce82b",
+    "documents/scenes/projection-scene.json": "72935917edc8fb06a4cbad1f6cb08c18e8814aacf331d00ff2c4f6fab5c7c2fd",
+    "documents/projections/reuse.json": "90a04e12d82ebb21e32d542c348e45312bd1cce2fc32e8ad1593afbe4cc4a0e0",
+    "documents/projections/rpg-npc.json": "18f2385e809fe6d3da7ccb9a8e8475b05e3bfd32011ea011dba3d41b0de7c22b",
+    "documents/projections/rpg-player.json": "0d83cc28597563ebbcdef0d8e057402d8fd8dbdf7df2c33ad4e9ce2ba10b1a77",
+    "documents/actors/traveler.md": "c3ecf978869654759a6cf47cb056eaa6d82beb0c9b9de47579844dbb338372c2",
+    "assets/media/images/4e27b570-b117-4556-a2ec-130a517378c7.svg": "85a73631d20d8c858c829989ed89f4263115b5fca77689360e32353bdd1f7e85",
+    "assets/media/images/7bda1de4-8a6c-4bca-8fab-59df9e00c270.svg": "f31e1bdc5b117c5eb051a7cc02f198832269c58dfd609286a761d14841c95e99"
+  },
+  "limitations": [
+    "Source editor served over real HTTP; packaged Tauri IPC and Android were not exercised.",
+    "Headless checks validate runtime logic only; this authoring smoke does not repeat graphical runtime preview."
+  ],
+  "builds": [
+    {
+      "sceneId": "fb6620dc-b510-4405-a6ef-42b8182ee5d2",
+      "backendId": "org.viento.godot4",
+      "buildId": "c024370d-069e-4dd9-acf6-7846f9f65dba",
+      "snapshotId": "sha256:0e67c892720d25c77e1ae0eaa3cfa2232089c3cb0c44f7544f9140439bf143da",
+      "status": "succeeded",
+      "instances": [
+        {
+          "instanceId": "ea8f7c71-f0c9-41df-a00b-c0aa897fa83b",
+          "position": [
+            205,
+            200
+          ],
+          "positionSample": "finished"
+        },
+        {
+          "instanceId": "92534c07-90d8-4319-a4bb-81f131db48b9",
+          "position": [
+            380,
+            200
+          ],
+          "positionSample": "finished"
+        }
+      ]
+    },
+    {
+      "sceneId": "fb6620dc-b510-4405-a6ef-42b8182ee5d2",
+      "backendId": "org.viento.godot4",
+      "buildId": "11376a74-f676-48e2-8df1-92f5a79808a4",
+      "snapshotId": "sha256:a6b310233cb410769a15e2ad5a3c5fa16cdee1582d1638456898965bd239e1a0",
+      "status": "succeeded",
+      "instances": [
+        {
+          "instanceId": "ea8f7c71-f0c9-41df-a00b-c0aa897fa83b",
+          "position": [
+            240,
+            200
+          ],
+          "positionSample": "finished"
+        },
+        {
+          "instanceId": "92534c07-90d8-4319-a4bb-81f131db48b9",
+          "position": [
+            380,
+            200
+          ],
+          "positionSample": "finished"
+        }
+      ]
+    }
+  ]
+}

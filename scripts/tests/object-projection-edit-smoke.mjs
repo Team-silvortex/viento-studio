@@ -11,6 +11,7 @@ import assert from 'node:assert/strict';
 import { setTimeout as delay } from 'node:timers/promises';
 import { serve } from './helpers.mjs';
 import { chooseNewProjectionTemplate } from './helpers/projection-choice.mjs';
+import { checkProjectionReturn } from './helpers/projection-return.mjs';
 import { runCommand } from '../lib/process.mjs';
 import { buildHash } from '../adapters/node-build-snapshot.mjs';
 import { randomUUID } from 'node:crypto';
@@ -68,7 +69,7 @@ try {
     report.jobs.push(value); return value;
   };
   const profile = path.join(temporary, 'chrome'); await fs.mkdir(profile);
-  const chrome = spawn(process.argv[2] || '/usr/bin/google-chrome', ['--headless=new', '--no-sandbox', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
+  const chrome = spawn(process.argv[2] || '/usr/bin/google-chrome', ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
     `--user-data-dir=${profile}`, '--remote-debugging-port=0', '--window-size=1440,1100', 'about:blank'], { stdio: 'ignore' });
   cleanups.push(async () => { if (chrome.exitCode === null && chrome.signalCode === null) { const exited = once(chrome, 'exit'); chrome.kill(); await exited; } });
   let port;
@@ -230,6 +231,7 @@ try {
   await evaluate(`(await import('/web/i18n/index.js')).applyLanguage('zh-CN')`);
   await fill('#objectProjectionName', 'Traveler · Updated player');
   await fill('#objectProjectionField-speed', '320'); await fill('#objectProjectionField-health', '240');
+  await fill('#objectProjectionField-level', '4');
   await fill('#objectProjectionField-image', updatedImageId, 'change');
   await screenshot('edit-form-zh.png');
   const beforeEditPreview = await sourceTree(root);
@@ -237,28 +239,93 @@ try {
   assert.deepEqual(await sourceTree(root), beforeEditPreview);
   const editedPreviewText = await evaluate(`document.querySelector('#objectProjectionContent').textContent`);
   assert.equal(editedPreviewText[0], '\uFEFF'); assert.ok(editedPreviewText.includes('\r\n'));
+  const selected = JSON.parse(sceneText).actors[0];
+  const impact = () => evaluate(`[...document.querySelectorAll('#objectProjectionImpact li')].map(li =>
+    [li.querySelector('span').textContent, li.querySelector('code').textContent])`);
+  const expectedImpact = [[scenePath, selected.instanceId ?? selected.objectId]];
+  assert.deepEqual(await impact(), expectedImpact);
+  assert.equal(await evaluate("document.activeElement.id"), 'objectProjectionPreviewTitle');
+  const enter = async () => {
+    await call('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', text: '\r', unmodifiedText: '\r', windowsVirtualKeyCode: 13 });
+    await call('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+  };
+  await evaluate("document.querySelector('#objectProjectionName').focus()");
+  await enter();
+  assert.equal(await evaluate("document.querySelector('#objectProjectionDialog').getAttribute('aria-busy')"), 'false');
+  assert.deepEqual(await sourceTree(root), beforeEditPreview);
+  await checkProjectionReturn({ call, evaluate, click, enter, enabled, wait, screenshot }, {
+    sceneId: created.id, sceneText, editedPreviewText, unchanged: async () => assert.deepEqual(await sourceTree(root), beforeEditPreview),
+  });
+  assert.deepEqual(await impact(), expectedImpact);
+  report.steps.push('Enter opened the affected player. Escape restored focus and kept the shared draft. Pinning 180 changed only the scene draft. Undo restored the original text, and returning checked usage again with no author file changes.');
+  await evaluate("document.querySelector('#objectProjectionImpact').scrollIntoView({block:'center'})");
   await evaluate(`(await import('/web/i18n/index.js')).applyLanguage('en')`);
   assert.equal(await evaluate(`document.querySelector('#objectProjectionField-image').value`), updatedImageId);
   await screenshot('edit-preview-en.png');
   await evaluate(`(await import('/web/i18n/index.js')).applyLanguage('ja')`);
   await call('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: false });
   assert.equal(await evaluate(`document.querySelector('#objectProjectionDialog').scrollWidth <= document.querySelector('#objectProjectionDialog').clientWidth`), true);
+  await evaluate("document.querySelector('#objectProjectionImpact').scrollIntoView({block:'center'})");
   await screenshot('edit-preview-narrow-ja.png');
   await fs.appendFile(path.join(root, actorPath), '\n编辑投影前，外部更新 OC 设定。\n');
   await click('#objectProjectionSave');
   await wait(() => evaluate(`document.querySelector('#objectProjectionDialog').getAttribute('aria-busy') !== 'true' && document.querySelector('#objectProjectionSave').disabled`), 'edit conflict refusal');
+  assert.equal(await evaluate("document.activeElement.id"), 'objectProjectionMessage');
+  assert.equal(await evaluate(`['objectProjectionMessage', 'objectProjectionRefresh'].every(id => {
+    const el = document.getElementById(id), rect = el.getBoundingClientRect();
+    return el.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2));
+  })`), true, 'stale-save message and reload action are in view');
   assert.equal(await evaluate(`document.querySelector('#objectProjectionField-speed').value`), '320');
   assert.equal(JSON.parse((await fs.readFile(editableFile, 'utf8')).replace(/^\uFEFF/, '')).configuration.speed, 180);
   await screenshot('edit-conflict-narrow-ja.png');
-  await click('#objectProjectionRefresh'); await enabled('#objectProjectionCheck');
+  // The source has now changed too. Preserve the separate author note, and
+  // make an explicit choice on each of the two overlapping numeric edits.
+  const external = structuredClone(existingProjection);
+  Object.assign(external.configuration, { role: '外部保留的旁白', speed: 190, level: 3 });
+  const externalText = '\uFEFF' + JSON.stringify(external, null, 2).replaceAll('\n', '\r\n') + '\r\n';
+  await fs.writeFile(editableFile, externalText);
+  await click('#objectProjectionRefresh');
+  await wait(() => evaluate("document.querySelectorAll('#objectProjectionChoices li').length === 2"), 'two choices after re-read');
+  assert.equal(await evaluate("document.querySelector('#objectProjectionField-role').value"), external.configuration.role);
+  for (const name of ['Check', 'Save']) assert.equal(await evaluate(`document.querySelector('#objectProjection${name}').disabled`), true);
+  const byField = (id, choice) => `#objectProjectionChoices [data-path="/configuration/${id}"] [data-choice="${choice}"]`;
+  const focus = selector => evaluate(`document.querySelector(${JSON.stringify(selector)}).focus()`);
+  await call('Emulation.setDeviceMetricsOverride', { width: 320, height: 680, deviceScaleFactor: 1, mobile: false });
+  await focus(byField('speed', 'draft'));
+  await evaluate(`(await import('/web/i18n/index.js')).applyLanguage('en')`);
+  assert.equal(await evaluate(`document.activeElement.matches(${JSON.stringify(byField('speed', 'draft'))})`), true);
+  assert.equal(await evaluate(`document.querySelector('#objectProjectionDialog').scrollWidth <= document.querySelector('#objectProjectionDialog').clientWidth`), true);
+  await screenshot('field-choices-320-en.png');
+  await enter();
+  assert.equal(await evaluate("document.querySelectorAll('#objectProjectionChoices li').length"), 1);
+  assert.equal(await evaluate("document.querySelector('#objectProjectionCheck').disabled"), true);
+  await focus(byField('level', 'saved')); await enter();
+  assert.equal(await evaluate("document.querySelectorAll('#objectProjectionChoices li').length"), 0);
+  await enabled('#objectProjectionCheck');
+  assert.equal(await evaluate("document.querySelector('#objectProjectionField-level').value"), '3');
+  assert.equal(await evaluate("document.querySelector('#objectProjectionField-speed').value"), '320');
+  await evaluate(`(await import('/web/i18n/index.js')).applyLanguage('ja')`);
   await click('#objectProjectionCheck'); await enabled('#objectProjectionSave');
+  const finalPreviewText = await evaluate("document.querySelector('#objectProjectionContent').textContent");
+  assert.notEqual(finalPreviewText, editedPreviewText);
+  assert.deepEqual(await impact(), expectedImpact);
+  assert.equal(await fs.readFile(editableFile, 'utf8'), externalText);
+  assert.deepEqual(await evaluate("[...document.querySelectorAll('#objectProjectionDiff li')].map(li => li.dataset.path).sort()"),
+    ['/configuration/health', '/configuration/image', '/configuration/speed', '/title']);
+  await evaluate("document.querySelector('#objectProjectionImpact').scrollIntoView({block:'center'})");
+  assert.equal(await evaluate(`document.querySelector('#objectProjectionDialog').scrollWidth <= document.querySelector('#objectProjectionDialog').clientWidth`), true);
+  await screenshot('shared-impact-320-ja.png');
+  report.review = { inherited: expectedImpact, choices: { speed: 'draft', level: 'saved' }, synchronized: ['role'] };
+  report.steps.push('Keyboard at 320px keeps the draft speed and the saved level, reuses an independent role edit and reviews one inherited scene occurrence before the new preview can be saved.');
   const beforeEditCommit = await sourceTree(root);
   await click('#objectProjectionSave'); await enabled('#objectProjectionClose');
   await wait(async () => (await world()).objects.find(item => item.id === variants[0].id)?.name === 'Traveler · Updated player', 'same projection update');
   await call('Emulation.clearDeviceMetricsOverride'); await click('#objectProjectionClose');
   await enabled('#worldProjectionEdit');
   const updatedProjectionText = await fs.readFile(editableFile, 'utf8'), updatedProjection = JSON.parse(updatedProjectionText.replace(/^\uFEFF/, ''));
-  assert.equal(updatedProjectionText, editedPreviewText, 'saved source is exactly the text shown by preview');
+  assert.equal(updatedProjectionText, finalPreviewText, 'saved source is exactly the text shown by the new preview');
+  assert.equal(updatedProjection.configuration.role, external.configuration.role);
+  assert.equal(updatedProjection.configuration.level, external.configuration.level);
   assert.equal(updatedProjectionText[0], '\uFEFF'); assert.ok(updatedProjectionText.includes('\r\n')); assert.ok(!/(?<!\r)\n/.test(updatedProjectionText));
   assert.deepEqual(updatedProjection.template, existingProjection.template); assert.equal(updatedProjection.sourceObjectId, actor.id);
   assert.equal(updatedProjection.configuration.speed, 320); assert.equal(updatedProjection.configuration.health, 240); assert.equal(updatedProjection.configuration.image, updatedImageId);
@@ -270,6 +337,29 @@ try {
   assert.deepEqual(changedAuthorFiles, [editablePath, `metadata/documents/${variants[0].id}.json`].sort());
   await screenshot('edited-world-inspector-ja.png');
   report.steps.push('Existing projection form locks identity, source and template while editing title, speed, health and image. Preview does not write; conflict retains draft; save changes exactly source + metadata, preserving BOM/CRLF, core and siblings.');
+  const currentPlayer = (await world()).objects.find(row => row.id === variants[0].id);
+  const speedKey = Object.keys(currentPlayer.properties).find(key => currentPlayer.properties[key].configurationId === 'speed');
+  assert.ok(speedKey);
+  await click(`#worldInspector button[data-property-path="/properties/${speedKey}"]`);
+  const scalarImpact = async () => {
+    await enabled('#worldPropertyApply');
+    assert.equal(await evaluate("document.querySelector('#worldPropertyImpact li code')?.textContent"), expectedImpact[0][1]);
+    assert.equal(await evaluate("document.querySelector('#worldPropertyImpact li span')?.textContent"), scenePath);
+    const speedLabel = await evaluate("(await import('/web/i18n/index.js')).t('移动速度')");
+    assert.equal(await evaluate("document.querySelector('#worldPropertyImpact li strong').textContent"), speedLabel);
+    assert.match(await evaluate("document.querySelector('#worldPropertyImpact li b').textContent"), /1$/);
+  };
+  await fill('#worldPropertyValue', '177'); await click('#worldPropertyPreview'); await scalarImpact();
+  assert.deepEqual(await sourceTree(root), afterEditCommit);
+  await click('#worldPropertyApply'); await enabled('#worldPropertyUndo');
+  assert.equal(JSON.parse((await fs.readFile(editableFile, 'utf8')).replace(/^\uFEFF/, '')).configuration.speed, 177);
+  await click('#worldPropertyUndo'); await scalarImpact();
+  await evaluate("document.querySelector('#worldPropertyImpact').scrollIntoView({block:'center'})");
+  await screenshot('reverse-impact-ja.png');
+  assert.equal(JSON.parse((await fs.readFile(editableFile, 'utf8')).replace(/^\uFEFF/, '')).configuration.speed, 177);
+  await click('#worldPropertyApply'); await enabled('#worldProjectionEdit');
+  assert.deepEqual(await sourceTree(root), afterEditCommit);
+  report.steps.push('The scalar property editor and the separate Undo preview both identify the same occurrence. Confirming the reverse edit restores all author bytes, including the original BOM and CRLF.');
   await click('#worldClose'); await click('#projectBuildBtn'); await enabled('#projectBuildPlan');
   await click('#projectBuildPlan'); const updatedPlan = await complete('plan', ran.id); assert.equal(updatedPlan.status, 'succeeded', JSON.stringify(updatedPlan));
   await enabled('#projectBuildGenerate'); await click('#projectBuildGenerate');

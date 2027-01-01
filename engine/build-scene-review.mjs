@@ -27,6 +27,21 @@ export function prepareReviewedScene(review, status, sceneId, previousJobId = re
     const action = captureObjectActions(input, { worldId: selection.worldId, revision: selection.revision, objectId: sceneId });
     if (action.targetKind !== 'scene2d') return null;
     const member = Object.freeze({ ...origin, sourceRevision: action.sourceRevision });
-    return Object.freeze({ member, title, targetPath });
+    // A moved document can be absent from the editor's older display index.
+    // Only a fresh registration from this exact World can supply a new row.
+    function registration(data) {
+      const object = data?.object, record = object?.provenance?.descriptor;
+      const refs = object?.documentRefs;
+      if (data?.worldId !== selection.worldId || data.revision !== selection.revision
+        || object?.worldId !== selection.worldId || object.id !== sceneId || object.provenance?.identity !== 'registered'
+        || record?.id !== sceneId || record.sourcePath !== member.sourcePath
+        || typeof record.documentType !== 'string' || !record.documentType || typeof object.name !== 'string'
+        || !Array.isArray(record.relations) || !Array.isArray(record.assetBindings)
+        || !Array.isArray(refs) || refs.length !== 1 || refs[0]?.sourcePath !== member.sourcePath
+        || refs[0].sourceRevision !== member.sourceRevision) return null;
+      return { id: sceneId, sourcePath: member.sourcePath, category: record.documentType, name: object.name,
+        relations: record.relations, assetRefs: record.assetBindings.map(item => item.assetId) };
+    }
+    return Object.freeze({ member, title, targetPath, registration });
   } });
 }

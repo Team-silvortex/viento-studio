@@ -2,6 +2,8 @@ import { createSceneScriptReturnHost } from '../../web/modules/app-scene-script-
 import { createEditorScene } from '../../web/modules/app-editor-scene.js';
 import { createSceneDraftCreators } from '../../engine/editor-scene-creation.mjs';
 import { createEditorSceneScript } from '../../engine/editor-scene-script.mjs';
+import { createProjectionReturn } from '../../engine/editor-projection-return.mjs';
+import { getStudioCoreSceneFieldEditMetadata } from '../../engine/studio-core.mjs';
 import { createEditorNavigationView } from '../../web/modules/app-editor-navigation.js';
 import fs from 'node:fs/promises';
 import vm from 'node:vm';
@@ -167,7 +169,8 @@ export async function editorHarness(overrides = {}) {
     inspectSceneBehaviorDirectory: async () => { throw new Error('Saved behavior directory is not configured in this editor harness'); },
     inspectSceneBehaviorCreation: async () => { throw new Error('Behavior creation directory is not configured in this editor harness'); },
     createSceneScriptReturnHost: options => createSceneScriptReturnHost({ ...options, getContext: () => structuredClone(options.getContext()) }),
-    sceneDraftPorts, createEditorSceneScript, createSceneDraftCreators, sceneSourceTasks: undefined,
+    sceneDraftPorts, createEditorSceneScript, createProjectionReturn, getStudioCoreSceneFieldEditMetadata,
+    createSceneDraftCreators, sceneSourceTasks: undefined,
     createEditorScene: host => createEditorScene({ ...host, preparers: {
       layout: overrides.prepareSceneSourceLayoutApply,
       instance: overrides.prepareSceneCompositionOverrideApply,

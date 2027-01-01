@@ -1,0 +1,241 @@
+{
+  "startedAt": "2027-01-01T02:28:14.019Z",
+  "finishedAt": "2027-01-01T02:30:07.719Z",
+  "browser": "Chrome/159.0.8154.112",
+  "source": "367df178f17e462e86e41b44365153b1c85e65e85c1608f2bfd224aac5ca632b",
+  "workerSha256": "28f54856d76851e6ed4a9d04c60f79446b1f58b2e8af8a767fd76521637779cd",
+  "godotSha256": "d0214fafa4af018589761b772f38be02b421cd021ed69c45c1d7a4bcd2acbb04",
+  "fixture": "Extra local visit on a fresh blank workspace using the browser projection and scene controls. First and third actors share a player projection. The middle actor is an NPC from the same original character.",
+  "scope": "Source editor, local World HTTP, LeseLang 0.5.2 Rust worker and headless Godot. Each preview was followed by a distinct author action. No navigation from an unsaved shared review or automatic return to it was tested.",
+  "limitations": "The local driver was derived from the ordinary browser checks. This is outside the application counts. Final positions come from engine events. No desktop, graphical playback or device claim.",
+  "driverSha256": "15fa78029470dc789cbf4590cbb051fe13d83a9499c6bd06e505cf8073c6f3ac",
+  "reportSha256": "e3874cfadfbe89b4fc1f7b68447ddc7a7bfbdc2143f40393aabe1515142c78a3",
+  "imageSha256": "851ca7ca853bfebd71e86f12ea03afb86246084f0fb88f68c77871fcc742073f",
+  "order": [
+    "inherits",
+    "npc",
+    "exception"
+  ],
+  "starts": [
+    [
+      160,
+      200
+    ],
+    [
+      380,
+      200
+    ],
+    [
+      160,
+      360
+    ]
+  ],
+  "authorFiles": 14,
+  "scenePath": "documents/scenes/projection-scene.json",
+  "editablePath": "documents/projections/rpg-player.json",
+  "version": 2,
+  "projection": "7e389def-47d1-4fba-a572-bc4eaec91fa1",
+  "scene": "535316fe-2b99-4b99-9763-273bc4a570e8",
+  "actorIds": [
+    "545a72f6-236b-49c4-8478-2763e698ff0c",
+    "53cdbb09-f9e5-4dd8-9586-9aa09171e4da",
+    "feb27ff1-d139-445f-b4e2-ad6390a0ae0d"
+  ],
+  "initialSpeed": 180,
+  "sceneTextHash": "b0c9f3132b80900111255b2c87fd2a6710f92e7465f43a620fe7299ea79c525c",
+  "initialProjectionHash": "67a0e0feaad352d38d9b6a20a3e9a370e84a19f27a64b71003a71e4bbf75749c",
+  "visits": [
+    {
+      "phase": "initial",
+      "revision": "sha256:8395047ddb5c043ad8f5b6f0fa90b2dbde235fae7ae304f18f69c1407a481a0f",
+      "sceneRevision": "sha256:b0c9f3132b80900111255b2c87fd2a6710f92e7465f43a620fe7299ea79c525c",
+      "sourceRevision": "sha256:67a0e0feaad352d38d9b6a20a3e9a370e84a19f27a64b71003a71e4bbf75749c",
+      "follows": [
+        true,
+        true
+      ],
+      "vmSame": true
+    },
+    {
+      "phase": "protect draft",
+      "revision": "sha256:8395047ddb5c043ad8f5b6f0fa90b2dbde235fae7ae304f18f69c1407a481a0f",
+      "sceneRevision": "sha256:b0c9f3132b80900111255b2c87fd2a6710f92e7465f43a620fe7299ea79c525c",
+      "sourceRevision": "sha256:67a0e0feaad352d38d9b6a20a3e9a370e84a19f27a64b71003a71e4bbf75749c",
+      "follows": [
+        true,
+        true
+      ],
+      "vmSame": true
+    },
+    {
+      "phase": "protect saved",
+      "revision": "sha256:d8de0d29a0fb03e700ab33a37f49d0f8705b771e973e18166adbf6e2c12ece18",
+      "sceneRevision": "sha256:45e2c0fddffa67dc34ba6184b4a3e14ba3735a78c12871cbbe384b84c7e94e4a",
+      "sourceRevision": "sha256:67a0e0feaad352d38d9b6a20a3e9a370e84a19f27a64b71003a71e4bbf75749c",
+      "follows": [
+        true,
+        false
+      ],
+      "vmSame": true
+    },
+    {
+      "phase": "shared saved",
+      "revision": "sha256:612b99dfa81ae99d2429ca2d88584ad16adde576d412d7dec7ec8b8bfb3fe14a",
+      "sceneRevision": "sha256:45e2c0fddffa67dc34ba6184b4a3e14ba3735a78c12871cbbe384b84c7e94e4a",
+      "sourceRevision": "sha256:291a13acdacf003d8a6ef4c2f3a0cc6f48ebebf38bdd65669a5e1bc449a81a5e",
+      "follows": [
+        true,
+        false
+      ],
+      "vmSame": true
+    },
+    {
+      "phase": "release draft",
+      "revision": "sha256:612b99dfa81ae99d2429ca2d88584ad16adde576d412d7dec7ec8b8bfb3fe14a",
+      "sceneRevision": "sha256:45e2c0fddffa67dc34ba6184b4a3e14ba3735a78c12871cbbe384b84c7e94e4a",
+      "sourceRevision": "sha256:291a13acdacf003d8a6ef4c2f3a0cc6f48ebebf38bdd65669a5e1bc449a81a5e",
+      "follows": [
+        true,
+        false
+      ],
+      "vmSame": true
+    },
+    {
+      "phase": "release saved",
+      "revision": "sha256:3bdaf7d0261924b254eb3542517f7d76f34a8c605ffd5278466936594d736f60",
+      "sceneRevision": "sha256:b0c9f3132b80900111255b2c87fd2a6710f92e7465f43a620fe7299ea79c525c",
+      "sourceRevision": "sha256:291a13acdacf003d8a6ef4c2f3a0cc6f48ebebf38bdd65669a5e1bc449a81a5e",
+      "follows": [
+        true,
+        true
+      ],
+      "vmSame": true
+    },
+    {
+      "phase": "reopened",
+      "revision": "sha256:3bdaf7d0261924b254eb3542517f7d76f34a8c605ffd5278466936594d736f60",
+      "sceneRevision": "sha256:b0c9f3132b80900111255b2c87fd2a6710f92e7465f43a620fe7299ea79c525c",
+      "sourceRevision": "sha256:291a13acdacf003d8a6ef4c2f3a0cc6f48ebebf38bdd65669a5e1bc449a81a5e",
+      "follows": [
+        true,
+        true
+      ],
+      "vmSame": true
+    }
+  ],
+  "edits": [
+    {
+      "phase": "protect",
+      "labels": [
+        "180 · 继承自投影",
+        "180 · 此实例覆盖了投影值"
+      ],
+      "predicted": "sha256:45e2c0fddffa67dc34ba6184b4a3e14ba3735a78c12871cbbe384b84c7e94e4a",
+      "actual": "sha256:45e2c0fddffa67dc34ba6184b4a3e14ba3735a78c12871cbbe384b84c7e94e4a",
+      "saves": 1
+    },
+    {
+      "phase": "release",
+      "labels": [
+        "180 · 此实例覆盖了投影值",
+        "320 · 继承自投影"
+      ],
+      "predicted": "sha256:b0c9f3132b80900111255b2c87fd2a6710f92e7465f43a620fe7299ea79c525c",
+      "actual": "sha256:b0c9f3132b80900111255b2c87fd2a6710f92e7465f43a620fe7299ea79c525c",
+      "saves": 1
+    }
+  ],
+  "builds": [
+    {
+      "phase": "baseline",
+      "positions": [
+        [
+          205,
+          200
+        ],
+        [
+          380,
+          200
+        ],
+        [
+          205,
+          360
+        ]
+      ],
+      "snapshot": "sha256:5ae2bcce93c036acb8971439f91368f93e7a661fa80d44f56d88beb517008533",
+      "buildId": "13f2a2d5-70b1-48de-a768-32fc4da4567d",
+      "movedBy": [
+        45,
+        0,
+        45
+      ],
+      "fixedDelta": 0.25,
+      "eventsSha256": "1790663b037ecc409d9d1efaed9916524f545d14742309ec35922eec24f56b11"
+    },
+    {
+      "phase": "exception",
+      "positions": [
+        [
+          240,
+          200
+        ],
+        [
+          380,
+          200
+        ],
+        [
+          205,
+          360
+        ]
+      ],
+      "snapshot": "sha256:45373e4bbfc09392abbab1b95ee12e0f6eac2228065f7504cf5e372a96d0df19",
+      "buildId": "6fc88d7d-8275-4415-b429-a633300a2f3d",
+      "movedBy": [
+        80,
+        0,
+        45
+      ],
+      "fixedDelta": 0.25,
+      "eventsSha256": "d821d5b49de1efe2d1a2060e9e0c3e39476729fc323ddfd62fffa9860c58130d"
+    },
+    {
+      "phase": "released",
+      "positions": [
+        [
+          240,
+          200
+        ],
+        [
+          380,
+          200
+        ],
+        [
+          240,
+          360
+        ]
+      ],
+      "snapshot": "sha256:053b68d1b929d714e05959107c76e4211645d1aa8952ba0309f9d623bb22a484",
+      "buildId": "903fbbc7-05c1-45cd-bc3c-79f8cc5a9f6c",
+      "movedBy": [
+        80,
+        0,
+        80
+      ],
+      "fixedDelta": 0.25,
+      "eventsSha256": "3f8af0a667a7d68e50d9534c7afd2be80f226f78d01cf2f3a059805243cb65a1"
+    }
+  ],
+  "impact": [
+    [
+      "documents/scenes/projection-scene.json",
+      "545a72f6-236b-49c4-8478-2763e698ff0c"
+    ]
+  ],
+  "projectionHash": "291a13acdacf003d8a6ef4c2f3a0cc6f48ebebf38bdd65669a5e1bc449a81a5e",
+  "onlyChangedFile": "documents/projections/rpg-player.json",
+  "restoredScene": "b0c9f3132b80900111255b2c87fd2a6710f92e7465f43a620fe7299ea79c525c",
+  "originalOC": "5787ddf64af1161622a5c760e8737aea665c8611a41b2c174beaea986a40674d",
+  "reopenedSpeed": 320,
+  "readOrder": "Each pair of booleans refers to the first and third actors. True means the actor follows the projection speed.",
+  "diagnostics": 0
+}

@@ -1,0 +1,110 @@
+{
+  "scope": "Fresh builds and ordinary Studio project-build run sessions from the original Sky Crossing sample and a desktop-edited copy. No changes to the generated runtimes. Each window ran in a private virtual display.",
+  "target": "b7c3de5e-fffd-4946-a019-18b7871d0b69",
+  "instanceId": "16624989-9a38-4081-b7d5-a84f2497dc10",
+  "authorFiles": 49,
+  "path": "documents/scenes/crossing.json",
+  "secondsRight": 0.25,
+  "tolerancePixels": 0.001,
+  "visits": [
+    {
+      "speed": 220,
+      "sourceRevision": "sha256:cbe34d1d34916b1c538afc5b5d580da95c0aa3c181950ad9f03c1828b1488591",
+      "snapshot": "sha256:316db887e28d8d72191c3b5a7b6092b72aa8ba6b80635d925bf1892352c67559",
+      "buildSha256": "eefc3bf5750c6db1a4cc1bf4d376681233c5339990825019da99ffb4f9dc5f1f",
+      "start": [
+        120,
+        388
+      ],
+      "expectedX": 175.0,
+      "sessions": [
+        {
+          "mode": "headless-logic",
+          "samples": 30,
+          "diagnostics": 0,
+          "finish": [
+            175.00006103515625,
+            419.99969482421875
+          ],
+          "recordSha256": "9240ef4f9c5fa765d21db1ec41f2907f5750b7081fcd9a943f072804d255fbbb"
+        },
+        {
+          "mode": "window-preview",
+          "samples": 30,
+          "diagnostics": 0,
+          "finish": [
+            175.00006103515625,
+            419.99969482421875
+          ],
+          "recordSha256": "f5ac1a8d05295f66b9dcdda39c6a3c0c99dc97653c13ba9459c8d18c4ab6ed73",
+          "capture": "before-run.png",
+          "captureSha256": "f26a6887d6190ff613fe6d474ed1bebe1613780ca859950ef25d007729648068"
+        }
+      ]
+    },
+    {
+      "speed": 237.5,
+      "sourceRevision": "sha256:cb8416b68cb6e129225a7c9e427d103409ee64b07dd91484bfe6ad305e25f9b6",
+      "snapshot": "sha256:9237cd1b94b01d537cfb30131048268a109d89453070597feed664ec0dd5433c",
+      "buildSha256": "ffc859e2c4abb108c40a27f19b574c54c15577b45bc35bad6d2555ce306fdcbc",
+      "start": [
+        120,
+        388
+      ],
+      "expectedX": 179.375,
+      "sessions": [
+        {
+          "mode": "headless-logic",
+          "samples": 30,
+          "diagnostics": 0,
+          "finish": [
+            179.37493896484375,
+            419.99969482421875
+          ],
+          "recordSha256": "752200635e5ceb7006ca7bfa8bfef98d5553845bb25e1a3770beb9655beb7cb0"
+        },
+        {
+          "mode": "window-preview",
+          "samples": 30,
+          "diagnostics": 0,
+          "finish": [
+            179.37493896484375,
+            419.99969482421875
+          ],
+          "recordSha256": "ed91d0f6c65368bdeafc19cc25e181b2c1bf11a08f2fb341248739122a00fd13",
+          "capture": "after-run.png",
+          "captureSha256": "394e4c85aff609cabf4bcb013833621ab6e94f1f7b4b24a10e1b03fb44153eeb"
+        }
+      ]
+    }
+  ],
+  "archive": "sha256:0c1c66e77029c36ce2069ce9bd9e15ff1a91f17bcab586f8111b3fdb776b029c",
+  "clockScriptSha256": "df3e50b969c2d83c826dc5e8491fda08e268336849875d902c39bf10154dc8a2",
+  "tool": {
+    "version": "4.7.2.stable.viento_audiofix1_ed1daf0bf",
+    "sha256": "d0214fafa4af018589761b772f38be02b421cd021ed69c45c1d7a4bcd2acbb04",
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "adapter": {
+    "id": "org.viento.godot4",
+    "contractVersion": 1,
+    "sha256": "432b4d28abd6df11738df82d618c69805f89267f33435d78b0faad357447ab97"
+  },
+  "comparison": {
+    "peersWithIdenticalFinish": 4,
+    "captureSize": [
+      960,
+      540
+    ],
+    "differentPixels": 864,
+    "inclusiveBoundsXYXY": [
+      158,
+      400,
+      191,
+      439
+    ],
+    "pixelsOutsideBoundsChanged": 0
+  },
+  "limits": "A fixed input in one example, using the project clock. No physical keyboard, longer playthrough, installed application or different engine was checked here."
+}

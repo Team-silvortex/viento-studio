@@ -1,0 +1,441 @@
+{
+  "baseCommit": "970986ecc5b1596d5d22d25e6013cf5035609f1b",
+  "scope": "Linux headless Chrome and disposable local projects. The first seven visits preceded a shared composition receipt refactor. The last visit uses the final staged runtime and follows a field selection back to the same assembly. The extended instance preview runs are in preview-fields.json.",
+  "reports": [
+    {
+      "suite": "scripts/tests/scene-preview-smoke.mjs",
+      "runtime": "checkout",
+      "sha256": "231675a347338e258eb4877e110176cd820f48c4a3a637dcf51eb24e3c4a9768",
+      "startedAt": "2026-12-30T09:24:16.743Z",
+      "finishedAt": "2026-12-30T09:24:39.608Z",
+      "browser": "Chrome/159.0.8154.112",
+      "ok": true,
+      "steps": [
+        "No Godot is configured: the Preview tab renders both frozen SVG images at inherited/overridden sizes and center positions, with source-aware resolved projection fields. No build job runs.",
+        "Real pointer selection opens the correct actor inspector. Zoom, grid, pointer pan and Fit visibly affect only the camera and overlay.",
+        "A second layout multiplies the inherited image by its RGBA tint and draws the later actor on top; a real center click selects that top actor.",
+        "Explicit imageResourceId:null removes inherited imagery. Arrow-key tab navigation maintains ARIA/focus, while English/Japanese and a 390px viewport retain the same scene without horizontal overflow.",
+        "A delayed old-scene response cannot replace a newer scene or restore its old images after rapid selection.",
+        "Invalid scene dimensions clear old pixels and show a source-located diagnostic. All previews, tab switches and gestures leave authoring files byte-identical and never create a build job.",
+        "Edit scene opens from the preview. Saving updates the title and actor position in a fresh preview while preserving scene UUID, BOM/CRLF and every other authored file.",
+        "Actor and original-OC source links return to the corresponding document; reopening Preview retains the selected scene and reads a fresh snapshot. Navigation is read-only.",
+        "Field links select the exact JSON value in the actual source textarea: the saved scene position survives BOM, CRLF, Chinese and emoji offset conversion, and inherited speed selects the projection configuration. Composite size opens its document without selecting an approximate range.",
+        "Changing the scene on disk after preview capture opens the current source and reports a stale location with no selection or write. Restoring the test fixture restores every author-file hash.",
+        "Three instances of one projection had equal speeds and no image. The inspector distinguished inherited, cleared and unspecified imagery in Chinese, English and Japanese at 390 px.",
+        "Width and height selected different projection values. The image links selected an empty string in the projection and null in the scene. The local speed link selected the override even though its value equals the default.",
+        "SVG images render as image content: embedded script and external-image URLs never execute or request network access."
+      ],
+      "errors": [],
+      "limitations": [
+        "HTTP editor and real Chrome canvas only; packaged Tauri IPC and Android were not exercised.",
+        "This is a static authoring preview. No Godot tool, runtime movement, audio, or gameplay was used."
+      ],
+      "selectedScreenshots": [
+        {
+          "name": "instance-clear-en-390.png",
+          "sha256": "d8d64f9ab912c8752d84cac3571bc2ef7ee8bb40a1178266a918a6f23ceeab26"
+        },
+        {
+          "name": "instance-clear-ja-390.png",
+          "sha256": "91fc038ed449485834e06befca30a67a2f6d5fcd8eacf80dd09bba39bf41adbf"
+        },
+        {
+          "name": "instance-clear-zh-CN-390.png",
+          "sha256": "e3a72a2fed6d5435911befaf435c3df944bf98045291b341413af49473dd218f"
+        },
+        {
+          "name": "instance-speed-source-zh.png",
+          "sha256": "64466d7cee1b90510c0d899094dac6eb46cd97b5ab470fa5806f8f5746e85dad"
+        },
+        {
+          "name": "source-inherited-speed-zh.png",
+          "sha256": "977a24d3ae76af61ac5fc74957299e83d53d67627c7ce72c5db7375b83463161"
+        },
+        {
+          "name": "source-stale-zh.png",
+          "sha256": "da1e22199284504503e6eea7da2fde9000bd45d952e7099b970f7b9322bd4f0e"
+        }
+      ]
+    },
+    {
+      "suite": "scripts/tests/scene-instances-smoke.mjs",
+      "runtime": "checkout",
+      "sha256": "5c63f565cc5c071296cbb3885c418da98da3a4367581a0567bc1cd642b8116ba",
+      "startedAt": "2026-12-30T09:24:39.747Z",
+      "finishedAt": "2026-12-30T09:24:48.798Z",
+      "browser": "Chrome/159.0.8154.112",
+      "ok": true,
+      "steps": [
+        "Existing v1 opens without conversion. Explicit upgrade seeds stable IDs, Duplicate creates a new ID for the same definition, and reorder retains all IDs. Preview is read-only; Save preserves BOM/CRLF and changes only the scene source.",
+        "English/Japanese language switches retain the checked instance IDs and draft; the Japanese form fits a real 390px viewport.",
+        "A real canvas click selects the cloned instance, and its position source link focuses the actual editor and selects /actors/0/position after reorder, with BOM/CRLF preserved on disk.",
+        "Real pointer dragging, Undo/Redo, coordinate edits and save operate on the selected instance only. The other instance of the same definition remains at [160,200]; reopening preserves both independent positions and IDs.",
+        "An external revision between Check and Apply refuses the stale save without overwriting disk, and keeps the selected instance draft for recovery. The entire UI workflow never launches a build job."
+      ],
+      "errors": [],
+      "limitations": [
+        "HTTP editor and real Chrome canvas only; packaged Tauri IPC and Android were not exercised.",
+        "Layout edits exercise static positions only. No Godot tool, runtime movement, audio, or gameplay was used."
+      ]
+    },
+    {
+      "suite": "scripts/tests/scene-composition-preview-smoke.mjs",
+      "runtime": "checkout",
+      "sha256": "30393752465267edc92f86f1b9c630191725f848737a155d2d55b8ac6017fc84",
+      "startedAt": "2026-12-30T09:24:48.939Z",
+      "finishedAt": "2026-12-30T09:24:58.948Z",
+      "browser": "Chrome/159.0.8154.112",
+      "ok": true,
+      "steps": [
+        "A recipe-only project lists its ordinary JSON document in the preview picker, renders four generated instances/groups and frozen images, and exposes fragment/placement identities. Scene editing is blocked and the build tab contains no recipe or executable job.",
+        "The exact current BOM/CRLF recipe draft updates generated layout. Separate override, offset, template declaration, instance identity and scene title links select their own exact source tokens; group source selects the reusable fragment name. The editor retains the same dirty text and all saved files remain unchanged.",
+        "Chinese, English and Japanese recipe labels, provenance and contributor controls fit a390px viewport and preserve the same draft and read-only state.",
+        "An unfinished recipe preserves the last valid canvas and decoded images. Contributor links from that old result retain the newer draft and cursor, showing stale-source feedback instead of selecting the wrong token.",
+        "An external saved-recipe edit rejects the stale draft baseline with HTTP409 while retaining the current text and last valid preview; preview never overwrites the external file.",
+        "Closing during a delayed preview, editing the visible source and reopening accepts the newer draft only; the older response cannot replace it.",
+        "Explicit saved refresh restores the saved recipe result without discarding the current editor draft. Author bytes/metadata stay identical and ordinary build capture still rejects recipes."
+      ],
+      "errors": [],
+      "limitations": [
+        "HTTP editor and real Chrome canvas only; packaged Tauri IPC and Android were not exercised.",
+        "Only saved dependencies and the current registered scene text draft are previewed. No layout writeback, engine process, or native device acceptance is claimed."
+      ]
+    },
+    {
+      "suite": "scripts/tests/scene-draft-preview-smoke.mjs",
+      "runtime": "checkout",
+      "sha256": "b5f0e5772d9c9bfece3dda7992fee662b3c40e9aa56b325e2aedf8bf504e8297",
+      "startedAt": "2026-12-30T09:24:59.099Z",
+      "finishedAt": "2026-12-30T09:25:07.091Z",
+      "browser": "Chrome/159.0.8154.112",
+      "ok": true,
+      "steps": [
+        "Explicit draft preview consumes the same unsaved source editor text, with BOM/CRLF preserved. A v3 instance position and Unicode group name update the real canvas/outline; group source navigation selects the exact current draft token and retains dirty state. No author file changes.",
+        "Chinese, English and Japanese draft preview controls fit a390px viewport while preserving the same source draft and read-only scene controls.",
+        "Returning to the visible source editor, writing unfinished JSON or a nested-group cycle, and reopening the same scene preserves the last valid actor/background pixel samples and frozen images. Old valid-preview source links preserve the newer text and cursor; current invalid-draft diagnostics can select their own exact field. No author write is enabled.",
+        "Explicit saved refresh restores saved positions without discarding the source draft. Saved build snapshot and plan remain byte-identical and no build job is started.",
+        "An external saved-source change makes the draft baseline stale. HTTP409 preserves the current source draft and last valid image, and never overwrites the external file; the isolated fixture is restored afterwards."
+      ],
+      "errors": [],
+      "limitations": [
+        "HTTP editor and real Chrome canvas only; packaged Tauri IPC and Android were not exercised.",
+        "Only saved dependencies and the current registered scene text draft are previewed. No layout writeback, engine process, or native device acceptance is claimed."
+      ]
+    },
+    {
+      "suite": "scripts/tests/scene-source-layout-smoke.mjs",
+      "runtime": "checkout",
+      "sha256": "f1e817e5ec7cea5c73fbc81d74cd736ae4b1737a672bb3e38ade6f3e0a2c1d5f",
+      "startedAt": "2026-12-30T09:25:07.228Z",
+      "finishedAt": "2026-12-30T09:25:19.908Z",
+      "browser": "Chrome/159.0.8154.112",
+      "ok": true,
+      "steps": [
+        "A separate native Chrome Worker executes 96 real Rust inspect/patch operations on a bounded 120KiB/128-instance source; main-thread RAF and timer heartbeats advance while the asynchronous batch runs. This is a responsiveness regression probe, not a project-capacity benchmark.",
+        "A v3 dirty text draft with nested groups and two instances of one definition enters layout. Real pointer dragging moves only parent descendants, Undo/Redo is one operation, coordinate edits invalidate review, and candidate JSON patches only position number tokens. Cancel leaves the exact text draft and all saved files/snapshots unchanged.",
+        "English/Japanese at390px retain the approved source patch. Applying layout closes the modal, replaces only the main in-memory text draft, and refreshes its canvas. The editor remains dirty against the original baseline; no document/world write endpoint is called, and saved build capture stays identical.",
+        "A dedicated race probe injects a newer main-editor input after layout review while the modal is open. Stale apply is rejected, the newer text is retained, the layout draft stays open, and disk/build capture are untouched. Normal interactions always type only in the visible, unblocked source textarea.",
+        "Test-only gates hold already-produced real Worker replies. Closing preview rejects a late inspect; cancelling pending review or final apply retires its task without a late revival or text replacement, and reopening starts a fresh Worker; source A→B→A input rejects the old review despite identical restored bytes and retains local layout coordinates. No author or generated build data changes.",
+        "Only the normal main-editor Save persists the applied draft. Reopening saved preview yields the exact positions, nested groups and source SHA; all other author files remain byte-identical and the build snapshot changes only at this explicit save.",
+        "If the saved file changes externally after layout review, layout still applies only to memory and retains the original save preconditions. Automatic draft preview returns HTTP409, and normal main-editor Save opens its conflict dialog. Keeping the local draft preserves both its new coordinates and the external file; the isolated fixture is restored afterwards."
+      ],
+      "errors": [],
+      "limitations": [
+        "HTTP editor and real Chrome canvas only; packaged Tauri IPC and Android were not exercised.",
+        "This checks source-draft layout editing and normal editor save in isolated fixtures. No engine process, native IPC or device acceptance is claimed."
+      ],
+      "normalSave": {
+        "sourceSha256": "1048e13b18ba9c778b51ecb61537a1d4f47c0c6d43892c739702dd67259cae30",
+        "snapshotBefore": "sha256:e31f231b0e7459c105e662fe135a28025e1a9f9141a3e6618bd940181e3b9aff",
+        "snapshotAfter": "sha256:0df388fb0c2161cea375c8fa47bd30ff08b1856ce7d2fd9822c466ad5063703f"
+      },
+      "selectedScreenshots": [
+        {
+          "name": "source-layout-review-zh.png",
+          "sha256": "89103767306a2daa7527665eae4a1c686bff03e4084449864683ccc8a1216496"
+        }
+      ]
+    },
+    {
+      "suite": "scripts/tests/world-scene-changes-smoke.mjs",
+      "runtime": "checkout",
+      "sha256": "054f5f9f4557efd27a9dd6d4b0db3bd0e67bafd389a6969db01d91506dcafbc7",
+      "startedAt": "2026-12-30T09:06:21.255Z",
+      "finishedAt": "2026-12-30T09:06:48.752Z",
+      "node": "v24.21.0",
+      "browser": "Chrome/159.0.8154.112",
+      "workerSha256": "28f54856d76851e6ed4a9d04c60f79446b1f58b2e8af8a767fd76521637779cd",
+      "status": "passed",
+      "checks": [
+        "The assembly move and a later source-only edit had distinct labels, unchanged members and matching VM replies.",
+        "A clean assembly review detected an edit to a non-entry member. DOM, task and native VM matched.",
+        "All three languages fit a 390 px Chrome viewport. The visible button and section title changed with the locale.",
+        "Enter opened the scene at the verified revision. One guarded save changed only that scene. Recheck kept the assembly target and entry without a fake diagnostic.",
+        "Keyboard disclosure selected the unchanged entry scene. A second handback submitted one clean review and no save.",
+        "An external shared-character edit blocked the old jump. The source stayed selected and a fresh review identified both scenes.",
+        "A later writer replaced the scene after the World action lookup. The pending jump left the current editor and newer bytes intact.",
+        "Moving a member blocked the old jump. World refresh and review identified only the move in three languages and in the VM.",
+        "Enter opened the renamed scene with its exact saved text. A direct recheck returned to the same assembly without another save.",
+        "Reopening and saving the moved member changed only its new file. Recheck reported the actor edit without repeating the move.",
+        "An external edit during the moved scene registration response kept the current document selected and the later bytes intact."
+      ],
+      "errors": [],
+      "layouts": {
+        "en": {
+          "heading": "Since the previous review",
+          "label": "Open scene source",
+          "width": 335,
+          "content": 335,
+          "viewport": 390,
+          "fits": true
+        },
+        "ja": {
+          "heading": "前回のレビューとの差分",
+          "label": "シーンのソースを開く",
+          "width": 335,
+          "content": 335,
+          "viewport": 390,
+          "fits": true
+        },
+        "zh-CN": {
+          "heading": "与上次审查相比",
+          "label": "打开场景原文",
+          "width": 335,
+          "content": 335,
+          "viewport": 390,
+          "fits": true
+        }
+      },
+      "saves": [
+        {
+          "source": "docs-standard/documents/scenes/demo.json",
+          "guarded": true,
+          "forced": false,
+          "status": 200,
+          "finished": true
+        },
+        {
+          "source": "documents/scenes/harbor.json",
+          "guarded": true,
+          "forced": false,
+          "status": 200,
+          "finished": true
+        }
+      ],
+      "reviewCount": 12
+    },
+    {
+      "suite": "scripts/tests/world-scene-changes-smoke.mjs",
+      "runtime": "prepared",
+      "sha256": "9d7df160225c0b7144fb8db5d6bbaa579cee1a772a89d7e4144e5711a22ae66e",
+      "startedAt": "2026-12-30T09:22:51.752Z",
+      "finishedAt": "2026-12-30T09:23:23.403Z",
+      "node": "v24.20.0",
+      "browser": "Chrome/159.0.8154.112",
+      "preparedEditor": {
+        "format": "viento-prepared-editor-check",
+        "schemaVersion": 1,
+        "files": 1496,
+        "bytes": 15722138,
+        "manifestSha256": "5bbcc14e99d0d2f1215e32cc611ae38518757bdee17445675bab3db56c48ce0d",
+        "nodeVersion": "v24.20.0",
+        "nodeSha256": "89af8424dd53e560b1933f87ba650d8bf57c83ca5a04600eefb31f416aabbae7",
+        "wasmSha256": "6b04dfa5e257df0b90126030ca18f84a05a301ce453df76c4de0a15a69dc5046"
+      },
+      "workerSha256": "28f54856d76851e6ed4a9d04c60f79446b1f58b2e8af8a767fd76521637779cd",
+      "status": "passed",
+      "checks": [
+        "The assembly move and a later source-only edit had distinct labels, unchanged members and matching VM replies.",
+        "A clean assembly review detected an edit to a non-entry member. DOM, task and native VM matched.",
+        "All three languages fit a 390 px Chrome viewport. The visible button and section title changed with the locale.",
+        "Enter opened the scene at the verified revision. One guarded save changed only that scene. Recheck kept the assembly target and entry without a fake diagnostic.",
+        "Keyboard disclosure selected the unchanged entry scene. A second handback submitted one clean review and no save.",
+        "An external shared-character edit blocked the old jump. The source stayed selected and a fresh review identified both scenes.",
+        "A later writer replaced the scene after the World action lookup. The pending jump left the current editor and newer bytes intact.",
+        "Moving a member blocked the old jump. World refresh and review identified only the move in three languages and in the VM.",
+        "Enter opened the renamed scene with its exact saved text. A direct recheck returned to the same assembly without another save.",
+        "Reopening and saving the moved member changed only its new file. Recheck reported the actor edit without repeating the move.",
+        "An external edit during the moved scene registration response kept the current document selected and the later bytes intact."
+      ],
+      "errors": [],
+      "layouts": {
+        "en": {
+          "heading": "Since the previous review",
+          "label": "Open scene source",
+          "width": 335,
+          "content": 335,
+          "viewport": 390,
+          "fits": true
+        },
+        "ja": {
+          "heading": "前回のレビューとの差分",
+          "label": "シーンのソースを開く",
+          "width": 335,
+          "content": 335,
+          "viewport": 390,
+          "fits": true
+        },
+        "zh-CN": {
+          "heading": "与上次审查相比",
+          "label": "打开场景原文",
+          "width": 335,
+          "content": 335,
+          "viewport": 390,
+          "fits": true
+        }
+      },
+      "saves": [
+        {
+          "source": "docs-standard/documents/scenes/demo.json",
+          "guarded": true,
+          "forced": false,
+          "status": 200,
+          "finished": true
+        },
+        {
+          "source": "documents/scenes/harbor.json",
+          "guarded": true,
+          "forced": false,
+          "status": 200,
+          "finished": true
+        }
+      ],
+      "reviewCount": 12,
+      "selectedScreenshots": [
+        {
+          "name": "member-en-390.png",
+          "sha256": "d821dd4bb0a56408ca3bbd224ad47523c04bb6b0c246bf28dd9f5596598d59c8"
+        },
+        {
+          "name": "member-ja-390.png",
+          "sha256": "2b0a05f830c64dd55ecf5656c063ac8948b73d8c94c5b7aa59b1087c0e97fbb3"
+        },
+        {
+          "name": "member-move-source.png",
+          "sha256": "dc70bc6fd81d173fe48efc0da8cb65ddc262b6ab7446f458a5ab65b150788333"
+        },
+        {
+          "name": "member-move.png",
+          "sha256": "5ac285cf50aaa16859787ea52584aae24bfec373a4eddd65d550dbd0b467bbd3"
+        },
+        {
+          "name": "member-zh-CN-390.png",
+          "sha256": "15ae4887f0564ca77ce338eaa04d36b5bacb29611e4410acccfb96227f15dff1"
+        },
+        {
+          "name": "stale-registration.png",
+          "sha256": "17b6b33f353695ab1f5ce53e6c79cdc8c943d135dd0fe17d1b741c0286cbe6ae"
+        }
+      ]
+    },
+    {
+      "suite": "scripts/tests/world-scene-changes-smoke.mjs",
+      "scriptSha256": "e1c6e6fa5da4f6150a1a231ef84a1d04d4c5ae89000b0daeba77b445eba8bc38",
+      "sha256": "edd3042b2ae603007c4da1fee492ef25b465be92cbb714ac2cd0e2b574435fa6",
+      "startedAt": "2026-12-30T09:53:54.724Z",
+      "finishedAt": "2026-12-30T09:54:20.456Z",
+      "node": "v24.20.0",
+      "browser": "Chrome/159.0.8154.112",
+      "preparedEditor": {
+        "format": "viento-prepared-editor-check",
+        "schemaVersion": 1,
+        "files": 1496,
+        "bytes": 15718089,
+        "manifestSha256": "e84c3166999c0dd3426f257f0a1ebd12ab0404b22013b83638d9a489e3789fe7",
+        "nodeVersion": "v24.20.0",
+        "nodeSha256": "89af8424dd53e560b1933f87ba650d8bf57c83ca5a04600eefb31f416aabbae7",
+        "wasmSha256": "6b04dfa5e257df0b90126030ca18f84a05a301ce453df76c4de0a15a69dc5046"
+      },
+      "workerSha256": "28f54856d76851e6ed4a9d04c60f79446b1f58b2e8af8a767fd76521637779cd",
+      "status": "passed",
+      "checks": [
+        "The assembly move and a later source-only edit had distinct labels, unchanged members and matching VM replies.",
+        "A clean assembly review detected an edit to a non-entry member. DOM, task and native VM matched.",
+        "All three languages fit a 390 px Chrome viewport. The visible button and section title changed with the locale.",
+        "Enter opened the scene at the verified revision. One guarded save changed only that scene. Recheck kept the assembly target and entry without a fake diagnostic.",
+        "Keyboard disclosure selected the unchanged entry scene. A second handback submitted one clean review and no save.",
+        "An external shared-character edit blocked the old jump. The source stayed selected and a fresh review identified both scenes.",
+        "A later writer replaced the scene after the World action lookup. The pending jump left the current editor and newer bytes intact.",
+        "Moving a member blocked the old jump. World refresh and review identified only the move in three languages and in the VM.",
+        "Enter opened the renamed scene with its exact saved text. A direct recheck returned to the same assembly without another save.",
+        "A native Lese range selected one position in the moved scene. A guarded save changed that occurrence only. VM readback kept the sibling and recheck returned to the assembly without repeating the move.",
+        "An external edit during the moved scene registration response kept the current document selected and the later bytes intact."
+      ],
+      "errors": [],
+      "layouts": {
+        "en": {
+          "heading": "Since the previous review",
+          "label": "Open scene source",
+          "width": 335,
+          "content": 335,
+          "viewport": 390,
+          "fits": true
+        },
+        "ja": {
+          "heading": "前回のレビューとの差分",
+          "label": "シーンのソースを開く",
+          "width": 335,
+          "content": 335,
+          "viewport": 390,
+          "fits": true
+        },
+        "zh-CN": {
+          "heading": "与上次审查相比",
+          "label": "打开场景原文",
+          "width": 335,
+          "content": 335,
+          "viewport": 390,
+          "fits": true
+        }
+      },
+      "saves": [
+        {
+          "source": "docs-standard/documents/scenes/demo.json",
+          "guarded": true,
+          "forced": false,
+          "status": 200,
+          "finished": true
+        },
+        {
+          "source": "documents/scenes/harbor.json",
+          "guarded": true,
+          "forced": false,
+          "status": 200,
+          "finished": true
+        }
+      ],
+      "positionHandoff": {
+        "before": [
+          232,
+          220
+        ],
+        "after": [
+          240,
+          220
+        ],
+        "sibling": [
+          500,
+          220
+        ],
+        "oldRevision": "sha256:82735862e8cb6cebe8d1641de0187e459030cfbd984c825d3725b7c2cd80ebf8",
+        "revision": "sha256:f9892ae623746adaa3dbed305b9998bcdec84929ef84f7940a1f3f3d2f1c7908"
+      },
+      "reviewCount": 12,
+      "runtime": "prepared",
+      "selectedScreenshots": [
+        {
+          "name": "handoff-member-move-source.png",
+          "sha256": "a90ab0044476dce93946ce8b182818cddbe1640614b28d4dce80c3d45596fdbd"
+        },
+        {
+          "name": "handoff-stale-registration.png",
+          "sha256": "87cfecef20a145a2c1449ad437a9296cca9cab0da8f3f4594e5a5205268fdc00"
+        },
+        {
+          "name": "handoff-member-move.png",
+          "sha256": "ec0b6731d6b3a0d93f85490780f6c6a3503c9d4398391ab41a35873f89fc6f03"
+        }
+      ]
+    }
+  ]
+}

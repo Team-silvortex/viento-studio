@@ -1,0 +1,38 @@
+{
+  "status": "Excluded from the final pass totals. An interrupted run cannot confirm that the remaining cases passed.",
+  "firstApplication": {
+    "recordedOkLines": 166,
+    "recordedNotOkLines": 0,
+    "completed": false,
+    "note": "Stopped the 0.5.2 worker run to test Studio 0.4.8 with LeseLang 0.5.3 on fresh inputs."
+  },
+  "firstLese": {
+    "recordedOkLines": 304,
+    "recordedNotOkLines": 0,
+    "completed": false,
+    "note": "The first focused run ended with status 143. The cause is unknown. The complete standalone run is recorded under leselang-0.5.3."
+  },
+  "firstDesktop": {
+    "test": "export::progress::tests::one_bounded_socket_read_owns_the_exact_bytes_until_native_confirmation",
+    "message": "path must be shorter than SUN_LEN",
+    "firstSuite": {
+      "passed": 61,
+      "failed": 1,
+      "ignored": 1
+    },
+    "note": "The temporary socket path exceeded the operating system limit. The same 3,148 source inputs passed in a shorter temporary directory. No application source or test timeout changed.",
+    "candidateInputListSha256": "21aaa28ee7a1020033632ea7b24a14fd81867de15ee46c375e983404ed2cdf2e",
+    "repeat": "desktop.log.gz"
+  },
+  "firstBevySupplement": {
+    "tests": [
+      "scripts/tests/bevy-rust-fixed-step.test.mjs",
+      "scripts/tests/bevy-rust-project.test.mjs"
+    ],
+    "failed": 2,
+    "message": "Disk quota exceeded (os error 122)",
+    "note": "Both offline builds failed while writing compiler metadata on the temporary memory filesystem. With a disk-backed temporary directory, the same tests and timeouts passed. The two matched cases include 15 child assertions.",
+    "repeat": "cargo.tap.gz"
+  },
+  "earlierChecks": "The previous 0.5.2 application run, browser attempts and the recovered Godot timeout remain recorded in the projection-return directory. Those inputs do not count for 0.4.8."
+}

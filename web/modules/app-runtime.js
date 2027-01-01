@@ -15,7 +15,7 @@ import { createDocumentSession, editorActivity } from '../../engine/editor-sessi
 import { createEditorPreview } from '../../engine/editor-preview.mjs';
 import { createEditorFeedback } from './app-editor-feedback.js';
 import {
-  canonicalizeSourcePath, createWorkspaceIndex, getSourcePath, getSourcePathKey,
+  canonicalizeSourcePath, createWorkspaceIndex, getSourcePath, getSourcePathKey, replaceRegisteredRow,
 } from '../../engine/editor-workspace.mjs';
 import { sceneSourceTasks } from './scene-source-tasks.js';
 import { adoptReviewedRepair } from '../../engine/editor-repair-apply.mjs';
@@ -62,6 +62,8 @@ import { setupStudioSystem } from './app-studio-system.js';
 import { createSourceNavigator } from '../../engine/editor-navigation.mjs';
 import { createEditorNavigationSession } from '../../engine/editor-navigation-session.mjs';
 import { createEditorScene } from './app-editor-scene.js';
+import { createProjectionReturn } from '../../engine/editor-projection-return.mjs';
+import { getStudioCoreSceneFieldEditMetadata } from '../../engine/studio-core.mjs';
 import { createEditorSceneScript } from '../../engine/editor-scene-script.mjs';
 import { createSceneDraftCreators } from '../../engine/editor-scene-creation.mjs';
 import { createEditorMode } from '../../engine/editor-mode.mjs';
@@ -308,9 +310,11 @@ const documentSession = createDocumentSession({
     documentType: state.activeCreateType, content: getCurrentEditDraftContent(),
   }),
   present(summary) {
+    const changed = state.editHasUnsavedChanges !== summary.dirty;
     state.editHasUnsavedChanges = summary.dirty;
     feedback.draft(summary, fileReview());
     buildRepairController?.refresh();
+    if (changed && state.editInputMode !== 'source' && projectionReturn.pending) studioSystem?.refreshMedia();
   },
 });
 
@@ -759,8 +763,10 @@ function readEditorDraft() {
   };
 }
 
+const projectionReturn = createProjectionReturn(readEditorDraft);
 const sceneDrafts = createEditorScene({
-  readEditor: readEditorDraft, digest: sourceDigest, sourceTasks: sceneSourceTasks,
+  readEditor: readEditorDraft, readSource: editorSource.read, digest: sourceDigest, sourceTasks: sceneSourceTasks,
+  openAuthorSource, sourceEdit: mediaSourceEdit, insert: insertMediaText, token: fieldEditorToken,
   get editor() { return domElements.editEditorEl; }, document, style: editor => globalThis.getComputedStyle?.(editor),
   claim: () => sourceNavigator.claim(), replace: setSourceEditorContent, status: setEditorStatus, t,
   refresh() { refreshEditSessionDirtyState(); refreshEditButtons(); },
@@ -798,6 +804,16 @@ const sourceNavigator = createSourceNavigator({
   reads: editorReads.navigation,
   bySource: getDocBySourcePath,
   byPath: path => projectLifecycle.mismatch ? null : getDocByPath(path),
+  adopt(row, info) {
+    if (projectLifecycle.mismatch || indexLoad.active() || !info.version) return null;
+    const doc = normalizeDocFromIndex({ ...row, path: row.sourcePath, content: info.content });
+    const next = replaceRegisteredRow(state.docs, doc);
+    if (!next) return null;
+    cacheEditorSource(doc, info, { render: true });
+    state.docs = next.docs;
+    workspaceIndex = next.index;
+    return doc;
+  },
   active: doc => state.activePath === doc.path,
   select: (doc, deferSourceRead) => selectDoc(doc.path, { deferSourceRead }),
   dirty: () => isInEditSession() && (state.editHasUnsavedChanges || state.isCreating),
@@ -812,10 +828,16 @@ const sourceNavigator = createSourceNavigator({
   present: navigationView.present,
 });
 
-async function openAuthorSource(sourcePath, { sourceRevision, isCurrent = () => true, verifyBeforeSelect = false } = {}) {
+function fieldEditorToken() { return editorPreview.token() + ':' + inputs.epoch; }
+
+async function openAuthorSource(sourcePath, { sourceRevision, isCurrent = () => true, verifyBeforeSelect = false, objectId, lookup, beforeSelect } = {}) {
   if (typeof sourceRevision !== 'string' || !/^sha256:[a-f0-9]{64}$/.test(sourceRevision)
     || state.editHasUnsavedChanges || state.isCreating || isEditorBusy()) return false;
-  return sourceNavigator.open(sourcePath, { author: { sourceRevision }, isCurrent, stepCurrent: verifyBeforeSelect ? isCurrent : undefined });
+  const before = workspaceIndex, token = beforeSelect && fieldEditorToken();
+  const opened = await sourceNavigator.open(sourcePath, { author: { sourceRevision, objectId, lookup }, isCurrent, beforeSelect,
+    stepCurrent: verifyBeforeSelect ? () => isCurrent() && (!beforeSelect || token === fieldEditorToken()) : undefined });
+  if (opened && before !== workspaceIndex && isCurrent()) renderFilteredDocs('', { preserveSelection: true });
+  return opened;
 }
 
 async function openScriptUsageSource(source, { isCurrent = () => true } = {}) {
@@ -918,7 +940,7 @@ const editorSave = createEditorSaveCoordinator(documentSession, {
     buildRepairController?.saved(ticket.repair, getSourcePathKey(doc), version);
     return acceptSavedDocument(doc, command.content, version);
   },
-  refresh: (doc, options) => rebuildIndexForDoc(doc, options),
+  refresh: (doc, options) => projectionReturn.refresh(doc, () => rebuildIndexForDoc(doc, options)),
   refreshFailed: saveFeedback.refreshFailed,
 });
 
@@ -1117,7 +1139,7 @@ const projectLifecycle = createProjectLifecycle({
     workspace: state.workspace, index: workspaceIndex,
     rebuildingSource: state.isRebuilding ? getSourcePathKey(getActiveDoc()) : '',
     creatingType: state.isCreating ? state.activeCreateType : '',
-    protected: isInEditSession() || isEditorWriteBusy() || sceneScript.dirty,
+    protected: isInEditSession() || isEditorWriteBusy() || sceneScript.dirty || projectionReturn.pending,
     editingSource: state.isEditing && !state.isCreating ? state.activeEditSource || getSourcePath(getActiveDoc()) : '',
     activePath: state.activePath, activeEditPath: state.activeEditPath, blockDraftSourcePath: inputs.blockPath, baseline: documentSession.saved,
   }),
@@ -1285,6 +1307,8 @@ function editorModulePorts({ requestModel, modelLabel, modelCatalog } = {}) {
       },
     },
     world: {
+      projectionEdit: { visit: sceneDrafts.projectionFieldVisit, park: projectionReturn.park,
+        available: () => getStudioCoreSceneFieldEditMetadata().ready },
       // Initial load has no workspace yet. A legacy catalog may use null.
       isProjectReady: () => state.workspace !== undefined && !projectLifecycle.mismatch,
       isIndexUpdating: () => Boolean(state.isSaving || state.isRebuilding),
@@ -1387,7 +1411,7 @@ function bindEditorPage() {
     resize: resizeBlockEditors, revealInput: feedback.revealActiveInput, keydown: shortcuts.keydown,
     error: error => logRuntimeErrorOrMessage(APP_RUNTIME_TEXTS.runtimeContext.globalError, error),
     rejection: error => logRuntimeErrorOrMessage(APP_RUNTIME_TEXTS.runtimeContext.unhandledPromise, error),
-    pending: () => ({ dirty: state.editHasUnsavedChanges, parked: sceneScript.dirty, writing: isEditorWriteBusy() }),
+    pending: () => ({ dirty: state.editHasUnsavedChanges, parked: sceneScript.dirty || projectionReturn.pending, writing: isEditorWriteBusy() }),
   });
 }
 

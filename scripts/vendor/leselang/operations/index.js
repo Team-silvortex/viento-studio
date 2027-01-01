@@ -97,7 +97,9 @@ function entry(value, commitOnly) {
 async function dispatch(entry, raw, authority) {
     const { parameters, capability, result } = entry.schema;
     const supplied = fields(raw, entry.names);
-    const args = Object.create(null);
+    // fields() already owns a fresh record. Only multiple parameters can
+    // require reordering from wire order into declaration order.
+    const args = entry.names.length < 2 ? supplied : Object.create(null);
     for (const name of entry.names)
         args[name] = readOperationValue(parameters[name], supplied[name]);
     const signal = authority?.signal;

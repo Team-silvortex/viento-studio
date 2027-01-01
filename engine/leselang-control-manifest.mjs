@@ -143,11 +143,16 @@ export function describeLeselangInputControl({ runtimeAvailable, canPropose, inp
   };
 }
 
-export function describeLeselangActionControl({ runtimeAvailable = false } = {}) {
+export function describeLeselangActionControl({ runtimeAvailable = false, sceneFieldsAvailable = true, sceneFieldEditAvailable = true } = {}) {
   return {
     schemaVersion: 1, coverage: 'incremental', scope: LESELANG_ACTION_SCOPE, snapshot: 'saved-world',
-    operations: LESELANG_ACTION_OPERATIONS.map(({ name }) => ({ name, effect: 'read', available: runtimeAvailable === true,
-      unavailableReasons: runtimeAvailable === true ? [] : ['runtime_unavailable'] })),
+    operations: LESELANG_ACTION_OPERATIONS.map(({ name }) => {
+      const unavailableReasons = [];
+      if (runtimeAvailable !== true) unavailableReasons.push('runtime_unavailable');
+      else if (name.startsWith('studio.scene.') && sceneFieldsAvailable !== true) unavailableReasons.push('scene_field_unavailable');
+      else if (name.startsWith('studio.scene.preview_') && sceneFieldEditAvailable !== true) unavailableReasons.push('scene_field_edit_unavailable');
+      return { name, effect: 'read', available: unavailableReasons.length === 0, unavailableReasons };
+    }),
     proposals: { requestOptIn: false, maxPerRun: 0, programApply: false },
     unmapped: ['export', 'build', 'execution', 'author-writes'],
   };

@@ -48,6 +48,17 @@ export function createWorkspaceIndex(docs = []) {
   };
 }
 
+// Replace only the registered row for the verified source. An old path must
+// never shadow a different document or transfer its cached text and version.
+export function replaceRegisteredRow(docs, row) {
+  const path = getSourcePathKey(row);
+  if (!path || path !== row.path || !row.id || docs.some(doc => doc.path === path || getSourcePathKey(doc) === path)) return null;
+  const previous = docs.filter(doc => doc.id === row.id);
+  if (previous.length > 1) return null;
+  const next = previous.length ? docs.map(doc => doc === previous[0] ? row : doc) : [...docs, row];
+  return { docs: next, index: createWorkspaceIndex(next) };
+}
+
 // Prepare the whole replacement before the host changes settings or caches.
 // The first row matching the edited source supplies the new catalog ID.
 // It must still resolve to that source when looked up by ID. Other views

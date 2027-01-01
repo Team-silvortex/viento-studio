@@ -1,0 +1,268 @@
+{
+  "date": "2026-12-30",
+  "baseCommit": "970986ecc5b1596d5d22d25e6013cf5035609f1b",
+  "versionScope": "Local source and disposable Linux stage after 0.4.7",
+  "limits": "Selections overlap. Each count describes one run. The earlier, focused and isolated visits have independent inputs. Only case reports on the same final app source count toward the optional case reconciliation. No release, physical device or installed copy.",
+  "tools": {
+    "node": "24.21.0",
+    "rustc": "1.95.0",
+    "worker": "LeseLang 0.5.2",
+    "godot": "4.7.2-viento-audiofix1",
+    "sha256": {
+      "VIENTO_STUDIO_CORE_BIN": "0e0ebf7fb60e0561086463525c716253cd2383cf9b7faa0c3648528a41020f09",
+      "VIENTO_LESELANG_TEST_WORKER": "28f54856d76851e6ed4a9d04c60f79446b1f58b2e8af8a767fd76521637779cd",
+      "VIENTO_TEST_ARCHIVE_BINARY": "0a196a300821aeef7b5ecdd4e8f7c472f6e03780c4eb4d6bc384671a5cd9ad7c",
+      "VIENTO_MOBILE_STORE_BIN": "5b2a95d299d345028012a232054123606995c91e6d73cf31c0ccaa6b00a7fc06",
+      "VIENTO_GODOT_BIN": "d0214fafa4af018589761b772f38be02b421cd021ed69c45c1d7a4bcd2acbb04",
+      "VIENTO_BEVY_BIN": "0f15d7ad897a5b4dbc58574cec14eb81284e5c0ba75634bd86232a8de2c1781f",
+      "VIENTO_BEVY_OLD_BIN": "69cb452d306e7d96fbc1fe02007826615bd9d5eca3a7daf1a9e4c545a4134eaf",
+      "VIENTO_TEST_CLANGD": "3fd3f51675b4d84759c82fc8d4ca632e924e2c56fd4a4637185c5eb5d9dcadd5",
+      "VIENTO_TEST_RUST_ANALYZER": "750a6955ef2fdc3d6a685e7e5bea5e17d7f60fcc5b39854751112c23f532cf81",
+      "VIENTO_TEST_TYPESCRIPT": "569177652966bd528c319171c7dd22860dbf72bde116cbc4f644f1d02bb12e39"
+    }
+  },
+  "rustCore": {
+    "tests": 431,
+    "failed": 0,
+    "ignored": 0,
+    "fmt": "passed",
+    "clippyAllTargetsDenyWarnings": "passed",
+    "testLogSha256": "a6dfc034da178a3525a0b855cc17d00f84620c1b03d93606f963b1fd039119dd",
+    "clippyLogSha256": "dda7f38e2bb3a4f4402ba10e56d55e779e1ef8dae687acf7dd60173c433eee54"
+  },
+  "desktop": {
+    "build": "debug",
+    "hostSha256": "fded8f75d53ba07ad59019ca86677c0d3027d45ed1bd14146e52983d02321f07",
+    "runtime": {
+      "format": "viento-prepared-editor-check",
+      "schemaVersion": 1,
+      "files": 1496,
+      "bytes": 15718089,
+      "manifestSha256": "e84c3166999c0dd3426f257f0a1ebd12ab0404b22013b83638d9a489e3789fe7",
+      "nodeVersion": "v24.20.0",
+      "nodeSha256": "89af8424dd53e560b1933f87ba650d8bf57c83ca5a04600eefb31f416aabbae7",
+      "wasmSha256": "6b04dfa5e257df0b90126030ca18f84a05a301ce453df76c4de0a15a69dc5046"
+    },
+    "firstManifestSha256": "5bbcc14e99d0d2f1215e32cc611ae38518757bdee17445675bab3db56c48ce0d",
+    "buildNotes": "The desktop host compiled with 34 existing warnings in the vendored glib library. The final resources include the shared composition patch data checks."
+  },
+  "priorSource": "4f65ea16f137183b648420ea6a4be5b1abaaf29145b0c79546e74343abbd5945",
+  "preliminarySelections": [
+    {
+      "run": "projection-cr-green",
+      "tests": 2,
+      "pass": 2,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "sha256": "ffd1a9f3e93d00f241718a089f4a94c6757a1ef0c74004a8ea2a07f8d42573c4"
+    },
+    {
+      "run": "size-copy-present",
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "sha256": "ed6645751762c2b210c391627a86c849357d72eb9fb080ae4f236c19e2ec4465"
+    },
+    {
+      "run": "focus-native",
+      "tests": 889,
+      "pass": 889,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "sha256": "09999e834f4786582971ec8fc245e0f783076eb28037bb78ac8b63c040ed4be6"
+    },
+    {
+      "run": "focus-final",
+      "tests": 957,
+      "pass": 957,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "sha256": "c189205f9c47da1f5cff1a61cd29f0ea917a9b95e55060f27318b2e97ff96afa"
+    },
+    {
+      "run": "desktop-wrappers-current",
+      "tests": 278,
+      "pass": 278,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "sha256": "244ef1385b7e074ad15690fdd556e41306c30072f556251c8d5920bf9e39d967"
+    },
+    {
+      "run": "scene-engines",
+      "tests": 25,
+      "pass": 25,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "sha256": "f716500eeb53c8824d643a09cd68e6e84275c2acf9370ad168d8bfaab49f36a8"
+    },
+    {
+      "run": "bevy-compiled",
+      "tests": 17,
+      "pass": 17,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "sha256": "72ed9d09c200dd27785bb455ea20920d68105af63a2213080e93e008c9ca6cd5"
+    },
+    {
+      "run": "isolated-window",
+      "tests": 18,
+      "pass": 18,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "sha256": "fc1ac458529fd86834507fcf2f472359e3cf453c78d40ff229b89d44b513aa21"
+    },
+    {
+      "run": "isolated-captures",
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "sha256": "73f225f898b743eb9d3d86df7d33452d86918baa47e92f5ad31914d7ed11a69a"
+    }
+  ],
+  "compositionCopy": [
+    {
+      "run": "composition-envelope-examples",
+      "tests": 804,
+      "pass": 800,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 4,
+      "todo": 0,
+      "sha256": "941fb4c5e4d83a33d9df590574cf351f1ab3ffeca0365b19b211690d0634624c"
+    },
+    {
+      "run": "composition-carriers",
+      "tests": 4,
+      "pass": 4,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "sha256": "29b081fca73375416fb858c8d0edf319a4cb33347ef9c70e23ae99486ae74ad6"
+    }
+  ],
+  "compositionScope": "The prepared-source copy contains the shared composition patch envelope. The second run exercises the four optional archive, storage and Godot cases skipped in the first.",
+  "finalScriptSha256": {
+    "engine/studio-core.mjs": "c7fe95d8cfe2d0d9616ce4ace7458ce98739297596359c04da2c5a57878a363a",
+    "scripts/tests/world-scene-changes-smoke.mjs": "e1c6e6fa5da4f6150a1a231ef84a1d04d4c5ae89000b0daeba77b445eba8bc38",
+    "scripts/tests/scene-preview-smoke.mjs": "680d6c5565924b8abd921a4d2fc61511426f03b20c9017c5185496d186cbcd28",
+    "scripts/tests/helpers/desktop_scene_review.py": "268722614fc8e474426d05303b1876c4d7731f9d462eab182e833bf8838a5eb2",
+    "scripts/tests/desktop-scene-review-smoke.mjs": "bae4909ae8b0f3639cc5a5afd1e5c7f938f7a557cb52e8e87079fbb2809d537c"
+  },
+  "mobileTemplateVisit": {
+    "suite": "scripts/tests/project-templates-smoke.mjs",
+    "browser": "Chrome/159.0.8154.112",
+    "steps": [
+      "Desktop Film → Shorts retains the preset across language switches and creates a distinct native snapshot.",
+      "Desktop: six choices without legacy OC, Chinese/English labels, cancel, and native creation of game/literature/drama/film projects",
+      "Mobile: Japanese drama selection, scene template, repeated speakers and stage directions stay prose through save/reopen",
+      "Film: Japanese 390px creation from an empty project; screenplay retains repeated dialogue/timecode as prose; storyboard uses field editing; both documents reopen with stable identities and exact GUI draft content. Media is separately tested through the desktop HTTP host.",
+      "Mobile Film → Shorts created an independent episode card with 30 second defaults, then saved and reopened the exact JSON with stable identity.",
+      "Mobile: software template selection in Japanese, YAML template/field editing, save and reload with stable identity"
+    ],
+    "errors": [],
+    "limitations": [
+      "System pickers/window launches are substituted; no new APK or device test."
+    ],
+    "mobileLibraryModules": [
+      "/__test_bridge.js",
+      "/desktop/ui/project-template-picker.js",
+      "/mobile/library.js",
+      "/mobile/native-error.mjs",
+      "/web/i18n/diagnostics.js",
+      "/web/i18n/en.js",
+      "/web/i18n/index.js",
+      "/web/i18n/ja.js",
+      "/web/i18n/languages.js",
+      "/web/i18n/messages.js",
+      "/web/i18n/settings.js"
+    ],
+    "status": "passed",
+    "sha256": "ab6cdcccc3052b34b1d67a8b97f4474b563be950247a39066008b07cc7ced5f5"
+  },
+  "source": "3023dea342c19e04959f81c1644bc0fa7b4a91f3e8a22bc733fbca53861ec5f0",
+  "focusedFinal": {
+    "run": "final-focus",
+    "tests": 957,
+    "pass": 957,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "sha256": "273d5e9f47b5dd57272b265b05811b43bae13f62745f17c2ae339d89248698cd"
+  },
+  "application": {
+    "run": "application-4",
+    "tests": 12719,
+    "pass": 12688,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 31,
+    "todo": 0,
+    "sha256": "de5e3d8ec69a4be72cb82f9572101ad9657199b950cb4531a44938c08fef4311",
+    "caseReportSha256": "73a921c715944876c651c2918d99c02cc582d81474b0ca2723d6b8a5a963da1e"
+  },
+  "supplements": [
+    {
+      "run": "final-cargo",
+      "tests": 17,
+      "pass": 17,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "sha256": "e5748690d1c2d0022b64453a7338b194d4448b23bd640ade5505e438bcb37f21",
+      "caseReportSha256": "731b7c8848eba16d1c91f006be4dd627ce091353254c492b0c0caa6bcfdae60d"
+    },
+    {
+      "run": "final-windows",
+      "tests": 18,
+      "pass": 18,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "sha256": "4f417568909d9c47c1761741fcf87ba57025543ea3d6bc83d52da6e2f10576ef",
+      "caseReportSha256": "50de873e0e452a52074f1d786e45186326598df64775515cde2c4b04de1bc016"
+    },
+    {
+      "run": "final-captures",
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "sha256": "5b5976dea743f7009e260b32966beb701d4258ce5e7b2513ce0d3f578d4fd563",
+      "caseReportSha256": "31d7ed6f627343e71c4d3c80e8f8daa6f0e00c684a06619b14308aa5ae7c09c1"
+    }
+  ],
+  "matching": {
+    "tests": 12719,
+    "skipped": 31,
+    "covered": 31,
+    "remaining": 0,
+    "files": [],
+    "pending": []
+  }
+}

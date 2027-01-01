@@ -6,6 +6,10 @@ import { WORLD_API_PATH } from '../../engine/world-query.mjs';
 import { getCreatePathError } from '../../engine/document-contract.mjs';
 import { canonicalJson } from '../../engine/canonical-json.mjs';
 import { getProjectionTemplates, lockProjectionTemplate, deriveProjectionTemplate } from '../../engine/object-projection-template.mjs';
+import { projectionDraftChanges, reconcileProjectionDraft, matchesProjectionPreview } from '../../engine/projection-draft.mjs';
+import { inspectProjectionImpact } from './projection-impact.js';
+import { projectionReviewView } from './projection-review.js';
+import { setupProjectionReturn } from './projection-return.js';
 
 const objectProjectionErrors = {
   world_revision_conflict: '工程已变化。投影草稿保留，请重新读取工程并预览。',
@@ -23,20 +27,28 @@ const objectProjectionErrors = {
 const objectProjectionCopy = value => JSON.parse(JSON.stringify(value));
 const objectProjectionDigest = async value => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value)))].map(byte => byte.toString(16).padStart(2, '0')).join('');
 
-export function setupObjectProjection({ getContext = () => ({}), setBusy = () => {}, applied = async () => {}, closed = () => {} } = {}) {
+export function setupObjectProjection({ getContext = () => ({}), setBusy = () => {}, applied = async () => {}, closed = () => {},
+  projectionEdit, leaveWorld, reopenWorld, reviewedWorld, discarded } = {}) {
   const dialog = document.createElement('dialog'); dialog.id = 'objectProjectionDialog'; dialog.className = 'project-build scene-create object-projection';
   dialog.setAttribute('aria-labelledby', 'objectProjectionTitle');
   dialog.innerHTML = `<header class="build-heading"><div><h2 id="objectProjectionTitle" data-i18n="创建投影"></h2><p data-i18n="同一份 OC 可拥有多个独立配置。来源正文保留在原对象中。"></p></div>
     <button id="objectProjectionClose" type="button" class="doc-btn doc-btn-ghost" data-i18n="返回对象"></button></header>
-    <p id="objectProjectionSource" class="build-note"></p><p id="objectProjectionMessage" role="status" aria-live="polite"></p>
-    <button id="objectProjectionRefresh" type="button" class="doc-btn doc-btn-ghost" data-i18n="重新读取工程"></button>
+    <p id="objectProjectionSource" class="build-note"></p>
+    <div role="status" aria-live="polite"><p id="objectProjectionMessage" tabindex="-1"></p></div>
+    <textarea id="objectProjectionCopy" data-i18n-aria-label="查看投影草稿" rows="5" readonly spellcheck="false" hidden></textarea>
+    <button id="objectProjectionRefresh" type="button" aria-describedby="objectProjectionMessage" class="doc-btn doc-btn-ghost" data-i18n="重新读取工程"></button>
     <form id="objectProjectionForm" novalidate><fieldset id="objectProjectionFields"><legend data-i18n="投影设置"></legend><div id="objectProjectionSettings" class="scene-settings"></div>
       <p id="objectProjectionReuseHint" class="build-hint" data-i18n="复用现有投影时，将当前配置展开为独立子模板快照；后续修改互不覆盖。图片需重新选择。"></p>
       <p id="objectProjectionImmutable" class="build-hint" hidden data-i18n="编辑时锁定来源对象、身份、子模板、文档类型与路径；只修改标题和配置。"></p>
       <p id="objectProjectionRetention" class="build-hint" hidden data-i18n="更换或移除图片会保留旧资源绑定，以免已有场景的显式图片覆盖失效。素材原文件不会删除。"></p>
       <h3 id="objectProjectionConfigurationTitle" data-i18n="投影配置"></h3><div id="objectProjectionConfiguration" class="scene-settings"></div></fieldset>
+      <section id="objectProjectionConflicts" hidden><h3 data-i18n="同一字段有两份修改"></h3>
+        <ul id="objectProjectionChoices" class="projection-review"></ul></section>
       <ul id="objectProjectionDiagnostics" class="scene-diagnostics"></ul>
-      <section id="objectProjectionPreview" class="build-summary" hidden><h3 id="objectProjectionPreviewTitle" data-i18n="将创建的投影"></h3><p id="objectProjectionSummary"></p><pre id="objectProjectionContent" tabindex="0"></pre></section>
+      <section id="objectProjectionPreview" class="build-summary" hidden><h3 id="objectProjectionPreviewTitle" tabindex="-1" data-i18n="将创建的投影"></h3>
+        <p id="objectProjectionSummary"></p><p id="objectProjectionResumed" class="build-hint" hidden></p>
+        <ul id="objectProjectionDiff" class="projection-review" hidden></ul>
+        <div id="objectProjectionImpact" aria-live="polite" hidden></div><pre id="objectProjectionContent" tabindex="0"></pre></section>
       <details><summary data-i18n="原始细节与日志"></summary><pre id="objectProjectionDetails" tabindex="0"></pre></details>
       <footer class="build-actions scene-create-actions"><button id="objectProjectionCheck" type="button" class="doc-btn doc-btn-ghost" data-i18n="预览投影"></button>
         <button id="objectProjectionSave" type="submit" class="doc-btn" data-i18n="保存投影"></button>
@@ -46,7 +58,43 @@ export function setupObjectProjection({ getContext = () => ({}), setBusy = () =>
   const node = (tag, text = '', className = '') => { const value = document.createElement(tag); value.textContent = text; value.className = className; return value; };
   let enabled = false, createSupported = true, updateSupported = false, editing = false, targetId = '', pendingApply = null, world = null, sourceId = '', draft = null, preview = null, saved = false, uncertain = false;
   let busy = false, dirty = false, needsRefresh = false, message = '', details = '', diagnostics = [], opener = null, epoch = 0;
-  const canWrite = () => { const current = getContext(); return enabled && (editing ? updateSupported : createSupported) && current.editable && !current.dirty && !current.creating && !current.busy; };
+  let baseline = null, conflicts = [], workspace, retired = false;
+  let sceneSupported = false;
+  const review = projectionReviewView({ el, node, t, decide });
+  const granted = current => enabled && (editing ? updateSupported : createSupported) && current.editable;
+  const allowed = () => granted(getContext()) && sceneSupported && projectionEdit.available();
+  const journey = projectionEdit && setupProjectionReturn({ edit: projectionEdit, node, allowed,
+    current: row => {
+      const context = getContext();
+      return dialog.open && row.preview === preview && world === row.world && context.workspace === workspace
+        && !busy && !retired && !needsRefresh && !context.dirty && !context.creating && allowed();
+    },
+    update(notice, stale) {
+      if (stale) { needsRefresh = true; invalidatePreview(); }
+      if (notice) message = notice;
+      update();
+      if (notice) showFeedback();
+    },
+    suspend() {
+      epoch++; invalidatePreview(); needsRefresh = true;
+      update(); dialog.close(); leaveWorld?.();
+    },
+    resume,
+    discard() { reset(); discarded?.(); },
+  });
+  const canWrite = () => {
+    const current = getContext();
+    return !retired && current.workspace === workspace && granted(current) && !current.dirty && !current.creating && !current.busy;
+  };
+  // A restored permission or an identical project ID cannot revive an old
+  // approval. Keep the author's form open for copying, even on a late reply.
+  function checkSession() {
+    const current = getContext();
+    if (!saved && !retired && dialog.open && (!granted(current) || current.workspace !== workspace)) {
+      retired = true; needsRefresh = true; invalidatePreview(); renderFields();
+    }
+    return dialog.open && !retired;
+  }
   const source = () => world?.objects.find(object => object.id === sourceId);
   const validSource = () => { const value = source(); return /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(sourceId) && value?.provenance?.identity === 'registered' && !Object.hasOwn(value.provenance, 'authoredProjection')
     && value.documentRefs?.[0]?.sourceRevision && !world.diagnostics.some(item => item.objectId === sourceId && item.severity === 'error'); };
@@ -78,7 +126,35 @@ export function setupObjectProjection({ getContext = () => ({}), setBusy = () =>
     return list;
   }
   function values(snapshot, configuration = null) { return Object.fromEntries(snapshot.fields.map(field => { const value = configuration ? configuration[field.id] : field.default; return [field.id, field.type === 'number' ? String(value) : value]; })); }
-  function change() { dirty = true; preview = null; diagnostics = []; details = ''; message = ''; update(); }
+  function invalidatePreview() {
+    const old = preview; preview = null;
+    old?.impact?.pending?.abort();
+  }
+  function showFeedback() {
+    const status = el('objectProjectionMessage');
+    status.focus({ preventScroll: true });
+    status.scrollIntoView({ block: 'center' });
+  }
+  function change() {
+    invalidatePreview();
+    const changes = editing ? projectionDraftChanges(draft, baseline) : null;
+    dirty = changes ? changes.length > 0 : true;
+    if (conflicts.length) conflicts = changes.filter(row => conflicts.some(previous => previous.path === row.path));
+    diagnostics = [];
+    if (!needsRefresh) { details = ''; message = ''; }
+    update();
+  }
+  function decide(row, useSaved) {
+    if (busy || saved || needsRefresh || uncertain || !conflicts.includes(row)) return;
+    if (useSaved) {
+      if (row.id === null) draft.title = row.before;
+      else draft.configuration[row.id] = row.before;
+      renderFields();
+    }
+    conflicts = conflicts.filter(item => item !== row);
+    change();
+    (el('objectProjectionChoices').querySelector('button') || el('objectProjectionCheck')).focus();
+  }
   function field(parent, { id, label, value, options, kind = 'string', min, max, maxLength, pointer, multiline = false, required = false, readOnly = false, changed = () => {} }) {
     const labelElement = node('label', '', `scene-field${kind === 'boolean' ? ' projection-checkbox' : ''}`); labelElement.htmlFor = id;
     labelElement.append(node('span', t(label)));
@@ -92,9 +168,16 @@ export function setupObjectProjection({ getContext = () => ({}), setBusy = () =>
       if (kind === 'number') input.step = 'any';
     }
     if (required) input.required = true;
-    if (readOnly) { if (options) input.disabled = true; else input.readOnly = true; input.setAttribute('aria-readonly', 'true'); }
+    if (readOnly || retired) {
+      if (options || kind === 'boolean') input.disabled = true;
+      else input.readOnly = true;
+      input.setAttribute('aria-readonly', 'true');
+    }
     if (kind === 'boolean') input.checked = value === true; else input.value = value;
-    input.addEventListener(options || kind === 'boolean' ? 'change' : 'input', () => { if (readOnly || busy || saved || uncertain) return; changed(kind === 'boolean' ? input.checked : input.value); change(); });
+    input.addEventListener(options || kind === 'boolean' ? 'change' : 'input', () => {
+      if (readOnly || retired || busy || saved || uncertain || journey?.visiting || !dialog.open || el(id) !== input) return;
+      changed(kind === 'boolean' ? input.checked : input.value); change();
+    });
     labelElement.append(input); parent.append(labelElement); return input;
   }
   function renderFields() {
@@ -163,23 +246,40 @@ export function setupObjectProjection({ getContext = () => ({}), setBusy = () =>
       : '投影已创建，但目录刷新失败。请刷新核对，勿重复创建。'; details = error.message || ''; }
   }
   function update() {
+    checkSession();
+    const visiting = Boolean(journey?.visiting);
     el('objectProjectionTitle').dataset.i18n = editing ? '编辑投影配置' : '创建投影';
     el('objectProjectionPreviewTitle').dataset.i18n = editing ? '将保存的投影' : '将创建的投影';
     el('objectProjectionCancel').dataset.i18n = editing ? '取消修改' : '取消创建';
     el('objectProjectionCheck').dataset.i18n = editing ? '预览修改' : '预览投影';
     el('objectProjectionSave').dataset.i18n = editing ? '保存修改' : '保存投影';
     el('objectProjectionReuseHint').hidden = editing; el('objectProjectionImmutable').hidden = !editing; el('objectProjectionRetention').hidden = !editing;
-    translatePage(dialog); dialog.dataset.dirty = String(dirty && !saved); dialog.setAttribute('aria-busy', String(busy));
+    translatePage(dialog); dialog.dataset.dirty = String(dirty && !saved); dialog.setAttribute('aria-busy', String(busy || visiting));
     el('objectProjectionSource').textContent = source() ? t('来源对象：{0}', source().name) : t('来源对象已不可用，请重新读取工程。');
-    el('objectProjectionFields').disabled = busy || saved || uncertain;
-    el('objectProjectionRefresh').disabled = busy || saved; el('objectProjectionClose').disabled = busy; el('objectProjectionCancel').disabled = busy;
-    el('objectProjectionCheck').disabled = busy || saved || uncertain || needsRefresh || !canWrite() || !draft?.snapshot || !hasType() || !validSource();
-    el('objectProjectionSave').disabled = busy || saved || uncertain || needsRefresh || !canWrite() || !preview;
+    el('objectProjectionFields').disabled = busy || visiting || saved || uncertain;
+    el('objectProjectionRefresh').disabled = busy || saved || retired || visiting;
+    el('objectProjectionClose').disabled = el('objectProjectionCancel').disabled = busy || visiting;
+    el('objectProjectionCheck').disabled = busy || visiting || saved || uncertain || needsRefresh || conflicts.length > 0 || Boolean(preview?.impact?.pending) || !canWrite() || !draft?.snapshot || !hasType() || !validSource();
+    el('objectProjectionSave').disabled = el('objectProjectionCheck').disabled || !preview;
     const hint = !draft ? '' : !draft.snapshot ? '请先选择子模板，再配置和预览投影。' : !hasType() ? '请选择文档类型' : '';
-    el('objectProjectionMessage').textContent = t(message || hint);
+    el('objectProjectionMessage').textContent = t(retired
+      ? pendingApply ? '保存结果尚未确认。草稿保留，请先核对保存结果，勿重复提交。' : '编辑会话已变化。请复制草稿，刷新工程后再编辑。'
+      : conflicts.length && !busy && !needsRefresh ? '请逐项选择保留哪份修改，再重新预览。'
+      : preview?.impact?.pending ? '正在核对使用这些配置的实例…' : message || hint);
     el('objectProjectionDetails').textContent = details;
+    const copy = el('objectProjectionCopy');
+    copy.hidden = !retired || !editing || !draft || !dirty;
+    copy.value = copy.hidden ? '' : JSON.stringify({ title: draft.title, configuration: draft.configuration }, null, 2);
+    const restored = el('objectProjectionResumed');
+    restored.hidden = !preview?.resumed || busy || Boolean(preview?.impact?.pending);
+    restored.textContent = restored.hidden ? '' : t('已接续投影草稿。请核对最新的影响范围后再保存。');
     el('objectProjectionPreview').hidden = !preview; el('objectProjectionContent').textContent = preview?.result.changes?.[0]?.afterText || preview?.request.content || '';
     el('objectProjectionSummary').textContent = preview ? `${draft.title} · ${draft.sourcePath}` : '';
+    review.conflicts(conflicts, busy || saved || needsRefresh || uncertain);
+    const canVisit = journey && !busy && preview?.impact?.affected?.length && allowed()
+      && ['scene.actor_field', 'scene.actor_field_preview'].every(id => world.commands.some(command => command.id === id));
+    review.preview(preview, canVisit ? journey.instanceActions({ preview, request: preview.request, world, workspace,
+      mapping: draft.snapshot.runtime, title: draft.title, configuration: draft.configuration }) : null);
     el('objectProjectionDiagnostics').replaceChildren();
     for (const item of diagnostics) {
       const text = t(objectProjectionErrors[item.code] || '投影配置无效，请检查标出的位置。'), row = node('li');
@@ -190,12 +290,18 @@ export function setupObjectProjection({ getContext = () => ({}), setBusy = () =>
     }
   }
   async function read() {
-    if (busy || saved || !canWrite()) return;
-    const generation = ++epoch; preview = null; needsRefresh = true; busy = true; setBusy(true); message = '正在读取投影子模板与来源对象…'; update();
+    if (!checkSession()) { update(); return; }
+    if (busy || journey?.visiting || saved || !canWrite()) return;
+    const generation = ++epoch; invalidatePreview(); needsRefresh = true; busy = true; setBusy(true); message = '正在读取投影子模板与来源对象…'; update();
     try {
       const { payload } = await fetchJsonApiRequest(WORLD_API_PATH, { cache: 'no-store' }, 45000, t('读取世界'));
-      if (generation !== epoch) return; world = payload;
+      if (generation !== epoch || !checkSession()) return;
+      if (workspace?.id && payload.world?.projectId !== workspace.id || world && payload.world?.id !== world.world.id) {
+        throw Object.assign(new Error('World changed'), { payload: { errorCode: 'world_read_conflict' } });
+      }
+      world = payload;
       if (![2, 3].includes(world.world?.sourceWorkspaceVersion)) throw new Error('Unsupported workspace');
+      if (editing) reviewedWorld?.(world, targetId);
       needsRefresh = false; diagnostics = []; details = '';
       if (editing) {
         const object = target();
@@ -213,11 +319,21 @@ export function setupObjectProjection({ getContext = () => ({}), setBusy = () =>
           renderFields(); await complete({ status: 'applied', revision: world.world.revision, object,
             changes: [{ kind: 'projection.update', sourcePath: draft.sourcePath }] }, true); return;
         }
+        const latest = { title: object.name, snapshot: draft.snapshot,
+          configuration: values(draft.snapshot, authored.configuration) };
+        let refreshed = false;
+        if (baseline) {
+          const merged = reconcileProjectionDraft(draft, baseline, latest, new Set(conflicts.map(row => row.path)));
+          draft = merged.draft; conflicts = merged.conflicts; dirty = merged.changes.length > 0;
+          refreshed = merged.refreshed.length > 0;
+        }
+        baseline = latest;
         const wasUncertain = uncertain;
         draft.objectRevision = object.revision; draft.sourceRevision = object.documentRefs[0].sourceRevision;
         uncertain = false; pendingApply = null;
-        message = wasUncertain ? '当前保存内容与上次提交不同。草稿保留，请核对后重新预览。' : '修改标题或配置后预览，确认原文与图片绑定再保存。';
-        renderFields(); return;
+        message = wasUncertain ? '当前保存内容与上次提交不同。草稿保留，请核对后重新预览。'
+          : refreshed ? '未修改的字段已同步到最新保存的值。请核对后预览。' : '修改标题或配置后预览，确认原文与图片绑定再保存。';
+        renderFields(); return true;
       }
       if (!draft) {
         const base = `${root()}/projections/new-projection`; let sourcePath = `${base}.json`, suffix = 2;
@@ -229,17 +345,52 @@ export function setupObjectProjection({ getContext = () => ({}), setBusy = () =>
       message = uncertain ? '此身份已经登记，请先核对已保存内容。' : draft.snapshot && hasType() ? '配置投影后预览，确认来源与子模板再保存。' : '';
       renderFields();
     } catch (error) { needsRefresh = true; message = objectProjectionErrors[error.payload?.errorCode] || '无法读取工程，投影草稿保留，请重试。'; details = error.message || ''; }
-    finally { if (generation === epoch) { busy = false; setBusy(false); update(); } }
+    finally { if (generation === epoch) { busy = false; setBusy(false); update();
+      if (conflicts.length && !needsRefresh) el('objectProjectionChoices').querySelector('button')?.focus();
+      else if (needsRefresh) showFeedback();
+    } }
   }
-  async function run(mode) {
-    if (busy || saved || uncertain || needsRefresh || !draft?.snapshot || !canWrite() || mode === 'apply' && !preview) return;
+  async function resume(copyOnly) {
+    retired = copyOnly;
+    if (!retired) {
+      workspace = getContext().workspace;
+      reopenWorld?.(targetId);
+    }
+    opener = document.activeElement;
+    renderFields(); update(); dialog.showModal();
+    if (retired) { showFeedback(); return; }
+    const generation = epoch + 1;
+    if (!await read() || epoch !== generation || !checkSession() || conflicts.length || !dirty) return;
+    await run('preview', true);
+  }
+  async function run(mode, resumed = false) {
+    if (!checkSession()) { update(); return; }
+    if (busy || journey?.visiting || saved || uncertain || needsRefresh || conflicts.length || preview?.impact?.pending || !draft?.snapshot || !canWrite() || mode === 'apply' && !preview) return;
     diagnostics = validate(); if (diagnostics.length) { preview = null; message = '投影配置无效，请检查标出的位置。'; update(); return; }
     busy = true; setBusy(true); message = mode === 'preview' ? '正在预览投影…' : editing ? '正在保存投影配置与图片绑定…' : '正在保存投影与来源关系…'; details = ''; update();
     try {
       const request = mode === 'apply' ? { ...objectProjectionCopy(preview.request), mode } : await command(mode);
+      if (!checkSession()) return;
       if (mode === 'apply') pendingApply = objectProjectionCopy(request);
       const result = await requestWorldCommand(request);
-      if (mode === 'preview') { preview = { request: objectProjectionCopy(request), result }; message = '投影预览已就绪。确认后保存投影。'; }
+      if (!checkSession()) return;
+      if (mode === 'preview') {
+        const changes = editing ? projectionDraftChanges(draft, baseline) : [];
+        if (editing && !matchesProjectionPreview(result, request, draft.sourcePath, changes)) {
+          throw Object.assign(new Error('The host preview does not match this draft.'), { errorCode: 'world_read_conflict' });
+        }
+        preview = { request: objectProjectionCopy(request), result, changes, resumed };
+        message = resumed ? '已接续投影草稿。请核对最新的影响范围后再保存。' : '投影预览已就绪。确认后保存投影。';
+        if (editing) preview.impact = inspectProjectionImpact({ world, request, changes, read: fetchJsonApiRequest, t,
+          done(impact) {
+            if (impact !== preview?.impact) return;
+            if (impact.conflict) {
+              preview = null; needsRefresh = true; message = objectProjectionErrors[impact.conflict];
+            }
+            update();
+            if (impact.conflict) showFeedback();
+          } });
+      }
       else await complete(result);
     } catch (error) {
       preview = null; const payload = error.payload?.data || error.payload || {}, code = payload.errorCode || error.payload?.errorCode || error.errorCode;
@@ -251,24 +402,49 @@ export function setupObjectProjection({ getContext = () => ({}), setBusy = () =>
         if (!uncertain) pendingApply = null;
       }
       if (code === 'world_object_not_found') needsRefresh = true;
-    } finally { busy = false; setBusy(false); update(); el(preview ? 'objectProjectionSave' : saved ? 'objectProjectionClose' : 'objectProjectionCheck').focus(); }
+    } finally {
+      busy = false; setBusy(false); update();
+      if (preview) el('objectProjectionPreviewTitle').focus();
+      else if (saved) el('objectProjectionClose').focus();
+      else showFeedback();
+    }
+  }
+  function reset() {
+    epoch++; invalidatePreview(); draft = null; baseline = null; conflicts = []; pendingApply = null; dirty = false;
+    diagnostics = []; details = ''; message = ''; renderFields(); update();
   }
   function close() {
-    if (busy || dirty && !saved && !window.confirm(t('有未保存的投影设置，确定丢弃？'))) return;
-    draft = null; preview = null; pendingApply = null; dirty = false; diagnostics = []; update(); dialog.close();
+    if (journey?.visiting) return journey.cancel();
+    if (busy || journey?.parked || dirty && !saved && !window.confirm(t('有未保存的投影设置，确定丢弃？'))) return;
+    reset(); dialog.close();
   }
   el('objectProjectionClose').addEventListener('click', close); el('objectProjectionCancel').addEventListener('click', close);
   el('objectProjectionRefresh').addEventListener('click', () => void read()); el('objectProjectionCheck').addEventListener('click', () => void run('preview'));
   el('objectProjectionForm').addEventListener('submit', event => { event.preventDefault(); void run('apply'); });
-  dialog.addEventListener('cancel', event => { event.preventDefault(); close(); }); dialog.addEventListener('close', () => { if (!dialog.open) { opener?.focus(); closed(); } });
-  dialog.addEventListener('keydown', event => { event.stopPropagation(); if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') event.preventDefault(); });
-  onLanguageChange(() => { if (dialog.open) { renderFields(); update(); } });
-  return { setAvailable(value, commands = ['projection.create']) {
-    enabled = value === true; createSupported = commands.includes('projection.create'); updateSupported = commands.includes('projection.update'); if (dialog.open) update();
+  dialog.addEventListener('cancel', event => { event.preventDefault(); close(); });
+  dialog.addEventListener('close', () => { if (!dialog.open && !journey?.parked) { opener?.focus(); closed(); } });
+  dialog.addEventListener('keydown', event => {
+    event.stopPropagation();
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') event.preventDefault();
+    if (event.key === 'Enter' && !event.isComposing && (event.repeat && event.target.tagName === 'BUTTON' || event.target.tagName === 'INPUT')) {
+      event.preventDefault();
+      if (!event.repeat && !preview) void run('preview');
+    }
+  });
+  onLanguageChange(() => { journey?.refresh(); if (dialog.open) { renderFields(); update(); } });
+  return { refreshAccess() { journey?.refresh(); if (dialog.open && !retired && !checkSession()) update(); },
+    get parked() { return Boolean(journey?.parked); }, get returnBlocked() { return Boolean(journey?.blocked); },
+    returnToForm() { journey?.returnToForm(); },
+    setAvailable(value, commands = ['projection.create']) {
+    enabled = value === true; createSupported = commands.includes('projection.create'); updateSupported = commands.includes('projection.update');
+    sceneSupported = commands.includes('scene.update');
+    journey?.refresh();
+    if (dialog.open) update();
   }, open(objectId, options = {}) {
-    if (dialog.open) return false;
+    if (dialog.open || journey?.parked) return false;
+    retired = false; workspace = getContext().workspace;
     editing = options.mode === 'edit'; if (!canWrite()) return false;
-    targetId = editing ? objectId : ''; sourceId = editing ? '' : objectId; pendingApply = null;
+    targetId = editing ? objectId : ''; sourceId = editing ? '' : objectId; pendingApply = null; baseline = null; conflicts = [];
     opener = document.activeElement; world = null; draft = null; preview = null; saved = false; uncertain = false; dirty = false; needsRefresh = false;
     message = ''; details = ''; diagnostics = []; renderFields(); update(); dialog.showModal(); void read(); return true;
   } };

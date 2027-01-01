@@ -180,6 +180,8 @@ export function createStudioAssembly(bindings) {
       function refreshMedia() {
         world?.refreshEntry?.();
         for (const view of refreshable) view?.refresh?.();
+        // The build view only needs to reconsider access to the open draft.
+        behaviorBuild?.refreshEditorAccess?.();
       }
 
       let delivery = 0;

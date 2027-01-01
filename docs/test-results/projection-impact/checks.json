@@ -1,0 +1,88 @@
+{
+  "date": "2027-01-01",
+  "versionScope": "Local source after 0.4.7 on Linux x86_64",
+  "source": "367df178f17e462e86e41b44365153b1c85e65e85c1608f2bfd224aac5ca632b",
+  "focused": {
+    "tests": 505,
+    "passed": 505,
+    "skipped": 0,
+    "files": 27,
+    "batch": {
+      "passed": 497,
+      "files": [
+        "scripts/tests/browser-module-graph.test.mjs",
+        "scripts/tests/editor-navigation.test.mjs",
+        "scripts/tests/editor-scene-field.test.mjs",
+        "scripts/tests/editor-workspace.test.mjs",
+        "scripts/tests/i18n-coverage.test.mjs",
+        "scripts/tests/i18n-diagnostics.test.mjs",
+        "scripts/tests/i18n.test.mjs",
+        "scripts/tests/leselang-object-actions.test.mjs",
+        "scripts/tests/object-actions.test.mjs",
+        "scripts/tests/object-projection-ui.test.mjs",
+        "scripts/tests/project-build-ui.test.mjs",
+        "scripts/tests/scene-field-editor-ui.test.mjs",
+        "scripts/tests/scene-model.test.mjs",
+        "scripts/tests/scene-preview-ui.test.mjs",
+        "scripts/tests/studio-core.test.mjs",
+        "scripts/tests/studio-modules-composition.test.mjs",
+        "scripts/tests/studio-system-ui.test.mjs",
+        "scripts/tests/world-browser.test.mjs",
+        "scripts/tests/world-commands.test.mjs",
+        "scripts/tests/world-object-projection.test.mjs",
+        "scripts/tests/world-projection-update.test.mjs",
+        "scripts/tests/world-projection-uses.test.mjs",
+        "scripts/tests/world-projection.test.mjs",
+        "scripts/tests/world-property-author.test.mjs",
+        "scripts/tests/world-property-readability.test.mjs",
+        "scripts/tests/world-scene-field.test.mjs"
+      ],
+      "sha256": "3fecb82ff49975f59beb40f2ff7ed00c604a212c425ee844cb7dccf0043eea88",
+      "logSha256": "1079450fd6669856e48671d06b58bb3495c89b49064f3e0e24d6812ed6572352"
+    },
+    "followup": {
+      "passed": 8,
+      "files": [
+        "scripts/tests/world-read-services.test.mjs"
+      ],
+      "sha256": "fe8d891451a85d8fe3ae8d560acf2f46abe5d7fe418e85f4bd2b6eb79af2d8fe",
+      "logSha256": "d194cffb36217f592cd268bbdf37b096a11175aba20a69d64326dcf532e2874b"
+    },
+    "note": "The first shell list misspelled the plural world-read-services file. The separate report covers that one file on the same source. The reports do not overlap."
+  },
+  "files": {
+    "engine/scene-projection-uses.mjs": "c1f139f810776c7ab218cec4f3614ae9a64dccbe8583721f33e9a60f5e752831",
+    "engine/projection-uses-receipt.mjs": "26cfb77f956deb692c3c15303462b6bc4a03400ecae3fc0083ec1e9a4d265336",
+    "engine/projection-draft.mjs": "1d7ef547f499f6d0b2d723fe7bd5178c8d9f4d47d59e342c8c2a7ed61820d232",
+    "scripts/leselang.mjs": "19422388176903bf6e4bb2fe46e642403e5ea5b4bb47396129e5ebf019816234",
+    "scripts/world.mjs": "65f65b6aa60bd04e85d70acc646687380bad86e7d07ad00527d53cde1157b693",
+    "scripts/tests/world-projection-uses.test.mjs": "f56dac2676ad64d82f494718d149659a097bc7f5923e213cab94e1286501db38",
+    "scripts/tests/leselang-object-actions.test.mjs": "4498ddad056ac4551efc1f32b4a4790505fca0a8d22fc9256f5242b4c6951601",
+    "scripts/tests/scene-preview-smoke.mjs": "983b79234a13a8e5823517bd8495718b8b4e726eb162b08e4fc3b328b980adf4",
+    "scripts/tests/object-projection-edit-smoke.mjs": "c69cf4e0b0e57df8e1d87be5b131165661377aa6c1eb48287584777ad175ef22",
+    "scripts/tests/desktop-projection-impact-smoke.mjs": "97fb2fdd86fcd9d7481c84a4e2365ee37ebef07044c64f1e808a189196f29ab8",
+    "scripts/tests/helpers/desktop_projection_impact.py": "6a780e846c01025863b64097952210e004e94d25bbd6ae1ba3a12427692dbda5"
+  },
+  "tools": {
+    "VIENTO_STUDIO_CORE_BIN": "3d874680d69346739d32471c7bf2806b5b2941b59fffa379258e0cc4c2183a00",
+    "VIENTO_LESELANG_TEST_WORKER": "28f54856d76851e6ed4a9d04c60f79446b1f58b2e8af8a767fd76521637779cd",
+    "VIENTO_GODOT_BIN": "d0214fafa4af018589761b772f38be02b421cd021ed69c45c1d7a4bcd2acbb04"
+  },
+  "worker": "LeseLang 0.5.2 Rust VM",
+  "preparedEditor": {
+    "format": "viento-prepared-editor-check",
+    "schemaVersion": 1,
+    "files": 1504,
+    "bytes": 15808214,
+    "manifestSha256": "046d93c1ff1ae67d60e2005bc44742a07edfde8d5d08816cc0d4be5f22b6bbca",
+    "nodeVersion": "v24.20.0",
+    "nodeSha256": "89af8424dd53e560b1933f87ba650d8bf57c83ca5a04600eefb31f416aabbae7",
+    "wasmSha256": "459d6faa6e29e16d33e96daf8652680f36060a36c10eb956c0045aa5cc48fbfd"
+  },
+  "linuxHostSha256": "c45784925cf19c4a04c264e785929967d698250586128d556e0c9488bc66d86a",
+  "limits": [
+    "Source and staged desktop. No installed application, mobile device, recipe scene or 3D coverage.",
+    "Extra list and model probes are separate local experiments. The regular smoke and focused reports have their own scopes.",
+    "Independent full application checks are recorded alongside the single-instance edit. Do not add overlapping counts."
+  ]
+}

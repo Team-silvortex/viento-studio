@@ -1,0 +1,100 @@
+{
+  "checkedAt": "2027-01-01T02:11:07.351Z",
+  "driverSha256": "3b849d86b40f971f37feae8f1b177067d5bd6b61cb467c628d6750714bb78a21",
+  "fixture": "scripts/tests/fixtures/scene-model/legacy-plan-v1.json",
+  "fixtureSha256": "929b2ebec2f32466026d3ccb4bec55371eb52b680f1f4a8ece9338e3958913a4",
+  "wasmSha256": "459d6faa6e29e16d33e96daf8652680f36060a36c10eb956c0045aa5cc48fbfd",
+  "verified": 1584,
+  "results": [
+    {
+      "mapping": "ordinary",
+      "inputSha256": "sha256:6d2f686c92a5f710b393f111c72d18572d55f740e917edde528921414fa03287",
+      "scenes": 50,
+      "instances": 144,
+      "usageDirectorySha256": "sha256:b20a3eed17bb16812b871dd0d5858435522b0c90d6e7a3e8aa8c3da4d813d355",
+      "checks": [
+        {
+          "key": "width",
+          "affected": 72,
+          "unaffected": 72,
+          "changedChannels": 72
+        },
+        {
+          "key": "height",
+          "affected": 72,
+          "unaffected": 72,
+          "changedChannels": 72
+        },
+        {
+          "key": "color",
+          "affected": 72,
+          "unaffected": 72,
+          "changedChannels": 72
+        },
+        {
+          "key": "speed",
+          "affected": 72,
+          "unaffected": 72,
+          "changedChannels": 72
+        },
+        {
+          "key": "controls",
+          "affected": 72,
+          "unaffected": 72,
+          "changedChannels": 72
+        },
+        {
+          "key": "image",
+          "affected": 48,
+          "unaffected": 96,
+          "changedChannels": 48
+        }
+      ]
+    },
+    {
+      "mapping": "pace_2 for width and speed",
+      "inputSha256": "sha256:8c786b3062a32f6ecc709ea5ee106cdf4174802fe5aef264312da251293d6517",
+      "scenes": 50,
+      "instances": 144,
+      "usageDirectorySha256": "sha256:5dd372496522286ace9d509886a542d6db45e5c47b0a61e1d5d9496e30dfb84d",
+      "checks": [
+        {
+          "key": "pace_2",
+          "affected": 108,
+          "unaffected": 36,
+          "changedChannels": 144
+        },
+        {
+          "key": "height",
+          "affected": 72,
+          "unaffected": 72,
+          "changedChannels": 72
+        },
+        {
+          "key": "color",
+          "affected": 72,
+          "unaffected": 72,
+          "changedChannels": 72
+        },
+        {
+          "key": "controls",
+          "affected": 72,
+          "unaffected": 72,
+          "changedChannels": 72
+        },
+        {
+          "key": "image",
+          "affected": 48,
+          "unaffected": 96,
+          "changedChannels": 48
+        }
+      ]
+    }
+  ],
+  "nativeAndWasm": {
+    "batches": 100,
+    "instances": 288,
+    "coreSha256": "3d874680d69346739d32471c7bf2806b5b2941b59fffa379258e0cc4c2183a00"
+  },
+  "scope": "Local in-memory experiment. For each of 48 combinations per scene format, compare changed effective numeric, color, controls and image values in fresh models with the keys predicted by the saved-state directory. No renderer, file write or engine run."
+}

@@ -1,0 +1,104 @@
+{
+  "startedAt": "2026-12-30T09:53:48.798Z",
+  "cases": [
+    {
+      "scene": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+      "revision": "sha256:8c96576581a2d2104aa31c96318e574e3ad47a75cd4617533d4dc25974cddb41",
+      "readOnly": true,
+      "files": 12,
+      "filesDigest": "7bba0b22bca7a85d1d8e39807aafcc5f5eb3b0a143c4c89437fde5b1962baa59",
+      "instances": 1,
+      "matched": [
+        {
+          "index": 0,
+          "field": "speed",
+          "origin": "scene",
+          "effective": 160,
+          "path": "/actors/0/speed",
+          "exact": true
+        }
+      ]
+    },
+    {
+      "scene": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+      "revision": "sha256:337e74da6281ebc2392d5b5a9a1c0a6b92341fed60a0a830b472c71a3a4a79d1",
+      "readOnly": true,
+      "files": 15,
+      "filesDigest": "6f4bbddb5fc83c0edfe3e97dbfeec62b6cd7587199c73c9f4122c38162c49942",
+      "instances": 2,
+      "matched": [
+        {
+          "index": 0,
+          "field": "speed",
+          "origin": "projection",
+          "effective": 160,
+          "path": "/configuration/speed",
+          "exact": true
+        },
+        {
+          "index": 1,
+          "field": "speed",
+          "origin": "override",
+          "effective": 160,
+          "path": "/actors/1/speed",
+          "exact": true
+        },
+        {
+          "index": 0,
+          "field": "imageResourceId",
+          "origin": "projection",
+          "effective": null,
+          "path": "/configuration/image",
+          "exact": true
+        },
+        {
+          "index": 1,
+          "field": "imageResourceId",
+          "origin": "cleared",
+          "effective": null,
+          "path": "/actors/1/imageResourceId",
+          "exact": true
+        },
+        {
+          "index": 0,
+          "field": "size/1",
+          "origin": "projection",
+          "effective": 60,
+          "path": "/configuration/height",
+          "exact": true
+        },
+        {
+          "index": 1,
+          "field": "size/0",
+          "origin": "override",
+          "effective": 80,
+          "path": "/actors/1/size/0",
+          "exact": true
+        },
+        {
+          "index": 0,
+          "field": "size",
+          "origin": "projection",
+          "effective": [
+            80,
+            60
+          ],
+          "path": "/configuration",
+          "exact": false
+        }
+      ]
+    }
+  ],
+  "preparedEditor": {
+    "format": "viento-prepared-editor-check",
+    "schemaVersion": 1,
+    "files": 1496,
+    "bytes": 15718089,
+    "manifestSha256": "e84c3166999c0dd3426f257f0a1ebd12ab0404b22013b83638d9a489e3789fe7",
+    "nodeVersion": "v24.20.0",
+    "nodeSha256": "89af8424dd53e560b1933f87ba650d8bf57c83ca5a04600eefb31f416aabbae7",
+    "wasmSha256": "6b04dfa5e257df0b90126030ca18f84a05a301ce453df76c4de0a15a69dc5046"
+  },
+  "finishedAt": "2026-12-30T09:53:54.600Z",
+  "status": "passed"
+}

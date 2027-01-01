@@ -1,0 +1,52 @@
+{
+  "date": "2027-01-01",
+  "source": "b5005cfe1af355a6f924f72a0417f42903488e7aa7c0d0c26de5a7e16a45a617",
+  "environment": "Isolated Xvfb, WebKitGTK and staged Linux desktop runtime. Imported a disposable copy of Crystal Courtyard.",
+  "status": "succeeded",
+  "exit": 0,
+  "emptySessionLock": true,
+  "archive": "sha256:8fc0cc4fb75e898ff74e308e7bca6c3c47be3c67e0a4dd16e9844da9282928f2",
+  "manifest": "938b46be5787cd9ecb54059c2609cf9f3e681522b05fc864359d440f381daaaa",
+  "driver": "scripts/tests/desktop-projection-impact-smoke.mjs",
+  "desktopHelper": "scripts/tests/helpers/desktop_projection_impact.py",
+  "reportSha256": "ffc1fc3d0f231052d7554a22e1623966f5cc6c8e71549250b1a4070f8ca74bab",
+  "impact": {
+    "path": "documents/projections/player-game.json",
+    "scene": "documents/scenes/level.json",
+    "instanceId": "1ae1b166-1f3b-4959-964a-0584d57cfe3b",
+    "visit": {
+      "steps": [
+        "preview",
+        "draft",
+        "undo",
+        "return"
+      ],
+      "inherited": 260,
+      "override": 260,
+      "affected": 1,
+      "source": "cd52786030e707acd4988a470c1eb3c8518ab1373155d8481793bb0c9c594897",
+      "draft": "a73b494f1a02b8410a8f55d41d654aa6a2061da8ad6107e43ac1189eec9611f6",
+      "undo": "cd52786030e707acd4988a470c1eb3c8518ab1373155d8481793bb0c9c594897"
+    },
+    "before": "568f69fe29d64cc95375594d4226e204b27d68f8ddfc084a027779a0e23b0e0b",
+    "external": "1cbad896ff6420fd9acc4fdee108d2bab27b130e60f68269e7275fa67c2c8ffe",
+    "after": "11c88f167bc7cfdc0587757e83755ac005de5de75321f236df8b1c84499edc68",
+    "baseRevision": "sha256:765da8da85b00484a93d1c8057360cccc13c8bacf0a472e4c87a2626aceed8fa",
+    "revision": "sha256:8929046d6f669107422c6a0da83602bfe64feff9005bb7da376f692ae4414b82"
+  },
+  "values": {
+    "before": {
+      "speed": 260,
+      "health": 100
+    },
+    "external": {
+      "speed": 270,
+      "health": 120
+    },
+    "reopened": {
+      "speed": 315,
+      "health": 120
+    }
+  },
+  "limit": "Undo returned the scene to its exact original bytes. The projection was saved after a competing update. Scene save and rebuild were tested separately in Chrome."
+}

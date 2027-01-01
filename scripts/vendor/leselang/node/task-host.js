@@ -2,8 +2,9 @@ import { isDeepStrictEqual } from "node:util";
 import { fields } from "../agent/data.js";
 import { AgentSession } from "../agent/session.js";
 import { prepareOperationInterface } from "../operations/index.js";
-import { commitOnlyRegistries } from "../operations/schema.js";
-import { createNodeOperationHost, liveGrants } from "./operation-host.js";
+import { commitOnlyRegistries, registrySchemas } from "../operations/schema.js";
+import { createTaskOperationHost, grantChecker } from "./operation-host.js";
+import { exact } from "./worker-protocol.js";
 /** Expose declared tasks, keeping the registry, generated programs and raw reports private. */
 export function createNodeTaskHost(options) {
     const { descriptor, registry, verify, ...policy } = options;
@@ -11,13 +12,16 @@ export function createNodeTaskHost(options) {
         throw new Error("operation_invalid_host_options");
     const prepared = prepareOperationInterface(descriptor);
     const declared = registry.describe();
-    const capabilities = new Set(declared.map(op => op.capability));
+    const hasTaskGrants = grantChecker(policy.grants, new Set(declared.map(op => op.capability)));
     if (declared.length !== prepared.operations.length || prepared.operations.some(op => {
         const bound = declared.find(item => item.name === op.name);
         return !bound || bound.result !== op.result || bound.capability !== op.capability ||
             !isDeepStrictEqual(fields(bound.parameters), op.parameters);
     }))
         throw new Error("operation_registry_mismatch");
+    // Only the SDK owns immutable declarations. Custom schemas stay live.
+    const parameterNames = registrySchemas.has(declared)
+        ? new Map(declared.map(op => [op.name, Object.keys(op.parameters)])) : undefined;
     let closed = false;
     let active;
     const taskRegistry = {
@@ -28,10 +32,14 @@ export function createNodeTaskHost(options) {
             const run = active;
             if (!run || name !== run.task.steps[run.cursor])
                 throw new Error("task_step_mismatch");
-            const keys = Object.keys(declared.find(op => op.name === name).parameters);
-            const values = fields(args, keys);
-            if (keys.some(key => !isDeepStrictEqual(values[key], run.cursor ? run.previous : run.plan.arguments[key]))) {
-                throw new Error("task_argument_mismatch");
+            const keys = parameterNames?.get(name) ?? Object.keys(declared.find(op => op.name === name).parameters);
+            // This private wrapper receives only plain data from the strict worker
+            // decoder. Check the exact keys in place. The registry owns handler inputs.
+            exact(args, keys);
+            for (const key of keys) {
+                if (!isDeepStrictEqual(args[key], run.cursor ? run.previous : run.plan.arguments[key])) {
+                    throw new Error("task_argument_mismatch");
+                }
             }
             const value = await registry.dispatch(name, args, authority);
             run.previous = value;
@@ -42,7 +50,7 @@ export function createNodeTaskHost(options) {
     // This wrapper only forwards the authority to the captured registry.
     if (commitOnlyRegistries.has(registry))
         commitOnlyRegistries.add(taskRegistry);
-    const host = createNodeOperationHost({ ...policy, profile: "lese.operations", registry: taskRegistry,
+    const host = createTaskOperationHost({ ...policy, profile: "lese.operations", registry: taskRegistry,
         verify(evidence) {
             const run = active, { report } = evidence;
             if (!run || run.cursor !== run.task.steps.length || report.effects !== run.cursor ||
@@ -54,8 +62,7 @@ export function createNodeTaskHost(options) {
     });
     function authorized(task) {
         try {
-            const current = liveGrants(policy.grants, capabilities);
-            return !closed && task.capabilities.every(cap => current.has(cap));
+            return hasTaskGrants(task.capabilities) && !closed;
         }
         catch {
             return false;

@@ -1,4 +1,4 @@
-//! Bounded, source-preserving Scene2D position patches. No filesystem or host state.
+//! Bounded Scene2D source validation and position patches. No filesystem or host state.
 #![forbid(unsafe_code)]
 
 use crate::CoreError;
@@ -7,7 +7,7 @@ use serde_json::Value;
 use std::collections::{HashMap, HashSet};
 use std::ops::Range;
 
-const MAX_BYTES: usize = 128 * 1024;
+pub(crate) const MAX_BYTES: usize = 128 * 1024;
 const MAX_DEPTH: usize = 64;
 const MAX_NODES: usize = 100_000;
 const MAX_ACTORS: usize = 128;
@@ -68,7 +68,10 @@ impl Node {
 
     pub(crate) fn query_child(&self, units: &[u16]) -> Option<&Node> {
         match &self.kind {
-            Kind::Object(entries) => entries.iter().find(|(key, _)| key == units).map(|(_, node)| node),
+            Kind::Object(entries) => entries
+                .iter()
+                .find(|(key, _)| key == units)
+                .map(|(_, node)| node),
             Kind::Array(entries) => {
                 if units.is_empty() || units.len() > 1 && units[0] == 48 {
                     return None;
@@ -78,7 +81,9 @@ impl Node {
                     if !(48..=57).contains(unit) {
                         return None;
                     }
-                    index = index.checked_mul(10)?.checked_add(usize::from(*unit - 48))?;
+                    index = index
+                        .checked_mul(10)?
+                        .checked_add(usize::from(*unit - 48))?;
                 }
                 entries.get(index)
             }
@@ -496,6 +501,21 @@ fn validate<'a>(root: &'a Node, content: &str) -> Result<Scene<'a>, CoreError> {
         }
     }
     Ok(Scene { version, actors })
+}
+
+/// Bind only after validating the entire identity set, including v3 groups.
+pub(crate) fn actor_node<'a>(
+    root: &'a Node,
+    content: &str,
+    instance_id: &str,
+) -> Result<(usize, &'a Node), CoreError> {
+    validate(root, content)?
+        .actors
+        .into_iter()
+        .enumerate()
+        .find(|(_, actor)| actor.identity == instance_id)
+        .map(|(index, actor)| (index, actor.value))
+        .ok_or_else(invalid)
 }
 
 // Exact distance comparison is only used to resolve the handful of shortest

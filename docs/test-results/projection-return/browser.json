@@ -1,0 +1,351 @@
+{
+  "source": "b5005cfe1af355a6f924f72a0417f42903488e7aa7c0d0c26de5a7e16a45a617",
+  "date": "2027-01-01",
+  "routine": {
+    "startedAt": "2027-01-01T04:22:50.517Z",
+    "finishedAt": "2027-01-01T04:24:09.066Z",
+    "browser": "Chrome/159.0.8154.112",
+    "source": "b5005cfe1af355a6f924f72a0417f42903488e7aa7c0d0c26de5a7e16a45a617",
+    "driverSha256": "b51874a1b95b510e355b0bb17aa80f6841b0e47575db81fa56cf9326974bd5c6",
+    "reportSha256": "464701dcc3c801439467d75c27f7d9e4b5ba4aac25b35f22e1bef29ddc0e8bd1",
+    "helperSha256": "0b562c63985dc8cc1db98087a792c72da55ad3f3e3969c2276fa6fec7e39ca36",
+    "steps": [
+      "One browser-created OC produces RPG player, NPC and derived custom projections; template defaults retain current values, image defaults reset, each gets a unique UUID and the same core link.",
+      "Chinese, English and Japanese projection form retains its draft; 390px layout fits. External core edit invalidates preview; refresh preserves settings and creates only once.",
+      "Both projections enter one scene with inherited configuration and distinct runtime IDs; real Godot player moves 45px while NPC stays still. Source OC, projections, images and definitions remain byte-identical.",
+      "Enter opened the affected player. Escape restored focus and kept the shared draft. Pinning 180 changed only the scene draft. Undo restored the original text, and returning checked usage again with no author file changes.",
+      "Keyboard at 320px keeps the draft speed and the saved level, reuses an independent role edit and reviews one inherited scene occurrence before the new preview can be saved.",
+      "Existing projection form locks identity, source and template while editing title, speed, health and image. Preview does not write; conflict retains draft; save changes exactly source + metadata, preserving BOM/CRLF, core and siblings.",
+      "The scalar property editor and the separate Undo preview both identify the same occurrence. Confirming the reverse edit restores all author bytes, including the original BOM and CRLF.",
+      "Rebuilt real Godot uses the same actor UUID with the new image and speed: player moves 80px, NPC remains unchanged. Old image remains registered for explicit scene overrides.",
+      "Reload discovers all three projections under the original OC and the same saved scene; authoring bytes remain unchanged."
+    ],
+    "review": {
+      "inherited": [
+        [
+          "documents/scenes/projection-scene.json",
+          "cbe20140-db00-46cc-b792-320c934698af"
+        ]
+      ],
+      "choices": {
+        "speed": "draft",
+        "level": "saved"
+      },
+      "synchronized": [
+        "role"
+      ]
+    },
+    "created": {
+      "objectId": "0fdbd3fc-ba52-4f7a-9e9e-f7dc6d6de5f0",
+      "actorId": "597beea6-d8c1-4834-ab4d-741d3d787918",
+      "projections": [
+        "312a1520-596e-402b-b6a3-b84c8e72c106",
+        "fde65c73-6922-4d3b-a492-6d2db48d6024",
+        "814ff5c7-ea91-4a31-860a-abb1f6b3d07d"
+      ],
+      "imageId": "510d2bbc-31cf-4a73-982e-ce05aa6976bb",
+      "sourcePath": "documents/scenes/projection-scene.json",
+      "sourceHash": "b0d0a67d95b4708e4ee81cf9cb4f0435271553c2a1dbfb2f2c752a66ed7db7b2"
+    },
+    "finalPositions": [
+      [
+        [
+          205,
+          200
+        ],
+        [
+          380,
+          200
+        ]
+      ],
+      [
+        [
+          240,
+          200
+        ],
+        [
+          380,
+          200
+        ]
+      ]
+    ],
+    "authorFileCount": 16
+  },
+  "discarding": {
+    "startedAt": "2027-01-01T04:20:22.216Z",
+    "finishedAt": "2027-01-01T04:20:53.014Z",
+    "browser": "Chrome/159.0.8154.112",
+    "source": "b5005cfe1af355a6f924f72a0417f42903488e7aa7c0d0c26de5a7e16a45a617",
+    "driverSha256": "55fd14d7b8eab3feb7691f3b48adcb3c5b403dc07ed56b7b66ee38542f169a7e",
+    "reportSha256": "e763035fa9e431d75c72d68018f8fa08e388e3140378585ff164e94636862158",
+    "prompts": [
+      {
+        "type": "beforeunload",
+        "message": "",
+        "accept": false
+      },
+      {
+        "type": "confirm",
+        "message": "放弃未保存的投影草稿？场景修改会保留。",
+        "accept": false
+      },
+      {
+        "type": "confirm",
+        "message": "放弃未保存的投影草稿？场景修改会保留。",
+        "accept": true
+      }
+    ],
+    "filesChanged": 0,
+    "sceneDraftIntact": true,
+    "undoAfterDiscard": true,
+    "notes": "Undo made the scene clean. Chrome requested confirmation on reload. After cancelling reload and redoing the scene edit, declining then accepting Discard affected only the projection form."
+  },
+  "interruption": {
+    "startedAt": "2027-01-01T04:25:55.685Z",
+    "finishedAt": "2027-01-01T04:26:32.626Z",
+    "browser": "Chrome/159.0.8154.112",
+    "source": "b5005cfe1af355a6f924f72a0417f42903488e7aa7c0d0c26de5a7e16a45a617",
+    "driverSha256": "dc741b59180b8a4cbf96a594bcb288189b5fd56c5c66155b35ba812f5deadf4e",
+    "reportSha256": "8e1f509320340ff2d64921118480eaadc1f08028a1aade518f379f7ec4fd1c5b",
+    "fields": [
+      "320",
+      "120",
+      "#1a436d",
+      "none"
+    ],
+    "changedFiles": [
+      "documents/scenes/projection-scene.json",
+      "documents/projections/rpg-player.json"
+    ],
+    "sceneAfter": "60f7a509c06b8d221acba508dab5bec95fc2d8b74ae35396d4d07f6e8830168c",
+    "external": "b69581e4f4c7c78c5646a001716200abc9cce96fc9959701bbf9f1976c3f56c4",
+    "worldRevision": "sha256:6207a53704c58b34a02d53d66c6a843697bbf3ef59b278b043ed068ee0b44293",
+    "onlyExplicitSave": true,
+    "readOnlyCopy": true,
+    "fieldOrder": [
+      "speed",
+      "health",
+      "color",
+      "controls"
+    ],
+    "notes": "An external change during a field preview blocked the handoff. A later color edit was undone. A controls override was saved in Blocks. On return the author kept speed 320 and received the independent saved health change. Switching to reading mode after another visit left a copyable form."
+  },
+  "directory": {
+    "startedAt": "2027-01-01T04:29:21.192Z",
+    "finishedAt": "2027-01-01T04:29:35.166Z",
+    "browser": "Chrome/159.0.8154.112",
+    "source": "b5005cfe1af355a6f924f72a0417f42903488e7aa7c0d0c26de5a7e16a45a617",
+    "driverSha256": "fdef8f9ed29bb71b3dd1bdea28a1128111334a2a4b5e5bc124a46a90bd5bf19f",
+    "reportSha256": "44f3099fa5a36dde20b81dee80ceb61ae33a145acd46b5a71227e35c55bfe89d",
+    "steps": [
+      "Changed one shared key in preview. Checked all 108 matching scene and instance IDs, 36 unaffected, keyboard End and Home, and author byte equality without Save.",
+      "Tab exited the action list. The width-only use was rejected. Two scenes sharing one instance ID received separate explicit speed saves. Shared pace 96 remained unsaved on each return."
+    ],
+    "keyboard": {
+      "start": {
+        "count": 108,
+        "tab": 1,
+        "active": 0,
+        "scene": "23456789-1234-4678-9123-000000000200",
+        "instance": "23456789-1234-4678-9123-000000000001",
+        "field": "speed"
+      },
+      "end": {
+        "count": 108,
+        "tab": 1,
+        "active": 107,
+        "scene": "23456789-1234-4678-9123-000000000202",
+        "instance": "23456789-1234-4678-9123-000000000047",
+        "field": "speed"
+      },
+      "exit": "objectProjectionContent",
+      "nonInheritingRefused": true
+    },
+    "visits": [
+      {
+        "pathKey": "documents/scenes/walk-3.json",
+        "sceneId": "23456789-1234-4678-9123-000000000202",
+        "instanceId": "23456789-1234-4678-9123-000000000002",
+        "speed": 95,
+        "remaining": 107,
+        "revision": "sha256:66164f364b94ef88b59f7c70ba1bdbff44c4877fa0fafb43da4787eb32ce38b2",
+        "draftHash": "5bb6b6fb26a46a7632f124212820f899a0cd78b2fda814c3d64bde1446b30a2a"
+      },
+      {
+        "pathKey": "documents/scenes/walk-2.json",
+        "sceneId": "23456789-1234-4678-9123-000000000201",
+        "instanceId": "23456789-1234-4678-9123-000000000002",
+        "speed": 88,
+        "remaining": 106,
+        "revision": "sha256:267f12d581b2c7b64b75a4438eda4b3c91054ee5c6c8b0854c54b42f13fc9804",
+        "draftHash": "fb526e0c3c6a72df553cae244256cd5dbf0911d415990ae5ea82b0a5f277f87c"
+      }
+    ],
+    "changed": [
+      "documents/scenes/walk-2.json",
+      "documents/scenes/walk-3.json"
+    ],
+    "initialWorld": {
+      "hidden": false,
+      "disabled": false,
+      "busy": "false"
+    },
+    "sourceHash": "10d0ad1411726b7f6f2944d61e0d894a2904f716534aba28eee137feedac8b0a",
+    "widths": [
+      [
+        "en",
+        320,
+        108
+      ],
+      [
+        "zh-CN",
+        390,
+        108
+      ],
+      [
+        "ja",
+        1280,
+        108
+      ]
+    ]
+  },
+  "scroll": {
+    "previous": {
+      "startedAt": "2027-01-01T04:26:59.680Z",
+      "finishedAt": "2027-01-01T04:27:43.314Z",
+      "browser": "Chrome/159.0.8154.112",
+      "source": "b5005cfe1af355a6f924f72a0417f42903488e7aa7c0d0c26de5a7e16a45a617",
+      "driverSha256": "fdef8f9ed29bb71b3dd1bdea28a1128111334a2a4b5e5bc124a46a90bd5bf19f",
+      "reportSha256": "ee4a0df5e21a3ac0bee63ca94c265b675aa549ecb259020b3d28073af161b88f",
+      "failure": "Error: Timed out: last entry by keyboard",
+      "cause": "undetermined",
+      "notes": "The focused list stayed near its first row at 320 px. This observation was not on an individual action button."
+    },
+    "instrumented": {
+      "startedAt": "2027-01-01T04:28:20.064Z",
+      "finishedAt": "2027-01-01T04:29:02.232Z",
+      "browser": "Chrome/159.0.8154.112",
+      "source": "b5005cfe1af355a6f924f72a0417f42903488e7aa7c0d0c26de5a7e16a45a617",
+      "driverSha256": "9b749b604697e8cc10e07af5846b7c4d2969a5af56f1d3f1ac967ac054757c64",
+      "reportSha256": "9ca6a1a4eb1a048c88b79c7e66ef10f82912f521b226cbf2ee63a613c1abd8cd",
+      "positions": [
+        [
+          "en",
+          320,
+          23525,
+          23525
+        ],
+        [
+          "zh-CN",
+          390,
+          20514,
+          20514
+        ],
+        [
+          "ja",
+          1280,
+          18408,
+          18408
+        ],
+        [
+          "en",
+          320,
+          23525,
+          23525
+        ],
+        [
+          "zh-CN",
+          390,
+          20514,
+          20514
+        ],
+        [
+          "ja",
+          1280,
+          18408,
+          18408
+        ],
+        [
+          "en",
+          320,
+          23525,
+          23525
+        ],
+        [
+          "zh-CN",
+          390,
+          20514,
+          20514
+        ],
+        [
+          "ja",
+          1280,
+          18408,
+          18408
+        ]
+      ]
+    },
+    "repeated": {
+      "identicalDriver": true,
+      "positions": [
+        [
+          "en",
+          320,
+          23525,
+          23525
+        ],
+        [
+          "zh-CN",
+          390,
+          20514,
+          20514
+        ],
+        [
+          "ja",
+          1280,
+          18408,
+          18408
+        ]
+      ]
+    },
+    "columns": [
+      "language",
+      "width",
+      "offset after End",
+      "last offset"
+    ]
+  },
+  "inspector": {
+    "instanceId": "06383902-6338-451b-bb1d-1e3e48098261",
+    "initialSha256": "e5317441adeab156c0dc6ec3c58d68eaad8ddba1668e59d8098de751129a4984",
+    "equalValueReview": [
+      "0 · 继承自投影",
+      "0 · 此实例覆盖了投影值"
+    ],
+    "cancelPreservedSource": true,
+    "projectionConflictKeptEditor": true,
+    "lateReplyIgnored": true,
+    "width": 390,
+    "fits": true,
+    "writesBeforeSave": 0,
+    "undoRedo": true,
+    "reopenedDuringRebuild": true,
+    "overrideSha256": "c72866ea4e738e102fd8cc95d2810d767187a69de1174d6af29033cd90f3a8ce",
+    "restoredSha256": "e5317441adeab156c0dc6ec3c58d68eaad8ddba1668e59d8098de751129a4984",
+    "documentSaves": 2,
+    "siblingsUnchanged": true,
+    "localColorControls": true,
+    "startedAt": "2027-01-01T04:42:44.178Z",
+    "finishedAt": "2027-01-01T04:43:14.538Z",
+    "browser": "Chrome/159.0.8154.112",
+    "manifest": "938b46be5787cd9ecb54059c2609cf9f3e681522b05fc864359d440f381daaaa",
+    "reportSha256": "b650a6857148395ff53c71d8e8cfcd8ed6aa2b2f51763cd624a4438502bd72a0",
+    "driver": "scripts/tests/scene-preview-smoke.mjs",
+    "previews": [
+      "sha256:c72866ea4e738e102fd8cc95d2810d767187a69de1174d6af29033cd90f3a8ce",
+      "sha256:e5317441adeab156c0dc6ec3c58d68eaad8ddba1668e59d8098de751129a4984"
+    ],
+    "limit": "Separate scene preview entry. The browser used the staged editor resources through HTTP."
+  },
+  "limits": "The ordinary smoke is in the repository. The three extra checks used local disposable fixtures and independent driver variations. No automated accessibility audit or physical device."
+}

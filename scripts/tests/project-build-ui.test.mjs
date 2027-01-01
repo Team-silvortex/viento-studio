@@ -50,6 +50,49 @@ async function harness(options = {}) {
   return { ...h, current, calls, opened, controller, setState, refresh, tick, resolve, finishPlan };
 }
 
+test('completing a save restores access in an already open scene preview without a new request', async () => {
+  const states = [];
+  const h = await harness({ overrides: { setupScenePreview: options => ({
+    setAvailable() {}, setScene() {}, invalidate: assert.fail,
+    setVisible(visible) { if (visible) states.push(options.getContext().canEditScene); },
+  }) } });
+  h.current.busy = true;
+  h.controller.setAvailable(true, ['scene.update'], { scenePreview: true });
+  h.element('projectBuildTabPreview').click(); await flushDialogs();
+  assert.equal(states.at(-1), false);
+  const requests = h.calls.length;
+  h.current.busy = false;
+  h.controller.refreshEditorAccess();
+  assert.equal(states.at(-1), true);
+  const count = states.length;
+  h.controller.refreshEditorAccess();
+  assert.equal(states.length, count);
+  h.current.dirty = true;
+  h.controller.refreshEditorAccess();
+  assert.equal(states.at(-1), false);
+  assert.equal(h.calls.length, requests);
+  h.element('projectBuildClose').click(); await flushDialogs();
+  h.current.dirty = false;
+  h.controller.refreshEditorAccess();
+  assert.equal(states.at(-1), false);
+});
+
+test('an idle build panel points to the plan for the current target', async () => {
+  const assembly = { id: 'project', title: 'Demo', kind: 'project', entrySceneId: scenes[0].id, sourcePath: 'documents/projects/demo.json' };
+  const h = await harness({ state: { ...initial(), scenes: [assembly, ...scenes] } });
+  const picker = h.element('projectBuildScene');
+  for (const [target, expected] of [[scenes[0], '构建场景前，请先检查场景计划。'], [assembly, '构建项目前，请先检查组装工程的计划。']]) {
+    picker.value = target.id;
+    picker.dispatch('change');
+    assert.equal(h.element('projectBuildStatus').textContent, expected);
+    assert.ok(en[expected] && ja[expected]);
+    assert.equal(h.element('projectBuildGenerate').disabled, true);
+    assert.equal(h.element('projectBuildPlan').disabled, false);
+  }
+  const empty = await harness({ state: { ...initial(), scenes: [] } });
+  assert.equal(empty.element('projectBuildStatus').textContent, '请选择构建目标。');
+});
+
 test('build UI checks a frozen plan, submits that snapshot, and waits for an explicit run', async () => {
   const h = await harness();
   assert.equal(h.element('projectBuildGenerate').disabled, true);

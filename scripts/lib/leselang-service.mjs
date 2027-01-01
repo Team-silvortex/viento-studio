@@ -13,7 +13,7 @@ import { validateInputMapCreationResult } from '../../engine/input-map-creation-
 import { validateInputKeyResult } from '../../engine/input-map-review.mjs';
 import { createLeselangWorldScopes } from './leselang-world-scopes.mjs';
 import { LESELANG_PROFILE, LESELANG_LIMITS, LESELANG_READ_CAPABILITY,
-  LESELANG_INPUT_SCOPE, LESELANG_INPUT_CREATE_SCOPE, LESELANG_TASK_SCOPE, captureLeselangCatalog,
+  LESELANG_ACTION_SCOPE, LESELANG_INPUT_SCOPE, LESELANG_INPUT_CREATE_SCOPE, LESELANG_TASK_SCOPE, captureLeselangCatalog,
   LESELANG_PROPOSE_CAPABILITY, LESELANG_BEHAVIOR_PROPOSE_CAPABILITY, LESELANG_PHYSICS2D_PROPOSE_CAPABILITY,
   captureLeselangRun, captureLeselangApply, leselangError, leselangObject } from '../../engine/leselang-control.mjs';
 import { createLeselangTaskService } from './leselang-task-service.mjs';
@@ -57,8 +57,14 @@ export function createLeselangService({ queryWorld, executeWorldCommand, assembl
   const assertOpen = () => { if (disposed) throw leselangError('leselang_closed', 'The Leselang host is closed.', 409); };
   const closeHost = owner => { const host = owner?.host; if (host) { owner.host = null; host.close(); } };
   const prune = () => { const timestamp = now(); for (const [id, entry] of proposals) if (entry.expiresAt <= timestamp) proposals.delete(id); };
-  async function snapshot() {
-    const result = await queryWorld({ command: 'world.inspect' });
+  async function snapshot(scope) {
+    let result;
+    try { result = await queryWorld({ command: 'world.inspect' }); }
+    catch (error) {
+      // The same read fence protects discovery, VM admission and final verification.
+      if (scope === LESELANG_ACTION_SCOPE && error?.errorCode === 'world_read_conflict') throw conflict();
+      throw error;
+    }
     if (!result || typeof result.worldId !== 'string' || !/^sha256:[a-f0-9]{64}$/.test(result.revision)
       || !Array.isArray(result.objects)) throw leselangError('leselang_world_unavailable', 'Saved World is unavailable.', 422);
     return freeze(copy(result));
@@ -123,11 +129,23 @@ export function createLeselangService({ queryWorld, executeWorldCommand, assembl
         ? AbortSignal.any([lifetime.signal, signal]) : lifetime.signal);
       assertOpen(); prune();
       if (signal) checkSignal(signal);
-      const [description, view] = await Promise.all([runtime.describe({ signal }), snapshot()]);
+      const [description, view] = await Promise.all([runtime.describe({ signal }), snapshot(request.scope)]);
       if (signal) checkSignal(signal);
       assertOpen();
       const execution = captureLeselangRuntimeDescription(description);
-      return resolveScope(request.scope, view).catalog(execution);
+      // Other trusted hosts can serve the same queries without a local core.
+      // Probe only when this host advertises the optional readiness check.
+      const support = {};
+      if (execution.available && request.scope === LESELANG_ACTION_SCOPE) {
+        for (const key of ['sceneFieldsAvailable', 'sceneFieldEditAvailable']) {
+          if (!Object.hasOwn(queryWorld, key)) continue;
+          try { support[key] = await queryWorld[key]() === true; }
+          catch { support[key] = false; }
+          if (signal) checkSignal(signal);
+          assertOpen();
+        }
+      }
+      return resolveScope(request.scope, view).catalog(execution, support);
     },
     async run(raw, { signal: externalSignal } = {}) {
       if (raw != null && Object.getOwnPropertyDescriptor(raw, 'scope')?.value === ASSISTANT_SCOPE) {
@@ -150,7 +168,7 @@ export function createLeselangService({ queryWorld, executeWorldCommand, assembl
       let staged = null, calls = 0, callbackDiagnostic = null;
       try {
         checkSignal(signal);
-        const view = await snapshot();
+        const view = await snapshot(request.scope);
         checkSignal(signal); sameWorld(view, request.expectedWorldId, request.expectedRevision);
         const execution = captureLeselangRuntimeDescription(await runtime.describe({ signal }));
         checkSignal(signal);
@@ -241,7 +259,7 @@ export function createLeselangService({ queryWorld, executeWorldCommand, assembl
           throw leselangError('leselang_verification_failed', 'Leselang application verification failed.', 422);
         }
         checkSignal(signal);
-        const latest = await snapshot();
+        const latest = await snapshot(request.scope);
         checkSignal(signal); sameWorld(latest, view.worldId, view.revision);
         if (staged && !grantProposal()) throw leselangError('leselang_proposal_forbidden', 'World proposals are no longer granted.', 403);
         const report = JSON.parse(result);

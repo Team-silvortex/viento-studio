@@ -1,0 +1,172 @@
+{
+  "date": "2027-01-01",
+  "versionScope": "Local source after 0.4.7 on Linux x86_64",
+  "browser": "Chrome/159.0.8154.112",
+  "startedAt": "2027-01-01T02:11:24.257Z",
+  "finishedAt": "2027-01-01T02:12:25.863Z",
+  "reportSha256": "b007fc32cdb60315afa66a0fc1647e1ee7a5763ec53d10cd215184b4f9d156de",
+  "fixture": "Empty workspace assembled from org.viento.blank catalogue; native library creation not exercised.",
+  "steps": [
+    "One browser-created OC produces RPG player, NPC and derived custom projections; template defaults retain current values, image defaults reset, each gets a unique UUID and the same core link.",
+    "Chinese, English and Japanese projection form retains its draft; 390px layout fits. External core edit invalidates preview; refresh preserves settings and creates only once.",
+    "Both projections enter one scene with inherited configuration and distinct runtime IDs; real Godot player moves 45px while NPC stays still. Source OC, projections, images and definitions remain byte-identical.",
+    "Keyboard at 320px keeps the draft speed and the saved level, reuses an independent role edit and reviews one inherited scene occurrence before the new preview can be saved.",
+    "Existing projection form locks identity, source and template while editing title, speed, health and image. Preview does not write; conflict retains draft; save changes exactly source + metadata, preserving BOM/CRLF, core and siblings.",
+    "The scalar property editor and the separate Undo preview both identify the same occurrence. Confirming the reverse edit restores all author bytes, including the original BOM and CRLF.",
+    "Rebuilt real Godot uses the same actor UUID with the new image and speed: player moves 80px, NPC remains unchanged. Old image remains registered for explicit scene overrides.",
+    "Reload discovers all three projections under the original OC and the same saved scene; authoring bytes remain unchanged."
+  ],
+  "review": {
+    "inherited": [
+      [
+        "documents/scenes/projection-scene.json",
+        "f6395687-5b2d-4144-bc65-925cb2ceb48b"
+      ]
+    ],
+    "choices": {
+      "speed": "draft",
+      "level": "saved"
+    },
+    "synchronized": [
+      "role"
+    ]
+  },
+  "created": {
+    "objectId": "eafa7df0-2b81-4fd6-9ce3-d9a6eda01136",
+    "actorId": "3fcfec4b-1362-4370-9012-bcdc6c46d02d",
+    "projections": [
+      "4f577e63-010b-4584-991a-99e5f449b902",
+      "96d2de1b-44c7-49fa-90e6-2cb8fb0dcbd2",
+      "b47d78a9-f3c9-4c1f-85a8-c903cf629c3e"
+    ],
+    "imageId": "c2063db0-a40a-4d25-ae4e-f25fe1b178a9",
+    "sourcePath": "documents/scenes/projection-scene.json",
+    "sourceHash": "d3087d31b3c30c6e685b2f2dd57b5ee67c01959a074358b9fb99c4e0b61ec487"
+  },
+  "runs": [
+    {
+      "snapshot": "sha256:525eae07a6f2b9ac9a7b4c500d98ea17579f4eef7a5cacd6a37f2e69563d4d3e",
+      "backend": "org.viento.godot4",
+      "diagnostics": [],
+      "actors": [
+        {
+          "instanceId": "f6395687-5b2d-4144-bc65-925cb2ceb48b",
+          "objectId": "4f577e63-010b-4584-991a-99e5f449b902",
+          "position": [
+            205,
+            200
+          ],
+          "state": "idle"
+        },
+        {
+          "instanceId": "f03b0a1b-115c-4817-92bc-e36011011107",
+          "objectId": "96d2de1b-44c7-49fa-90e6-2cb8fb0dcbd2",
+          "position": [
+            380,
+            200
+          ],
+          "state": "idle"
+        }
+      ],
+      "playerDistance": 45
+    },
+    {
+      "snapshot": "sha256:2e4dc0b5cfd11d4da6f3dc84617f2352cf4135a017f638f5911c0c6061f305cc",
+      "backend": "org.viento.godot4",
+      "diagnostics": [],
+      "actors": [
+        {
+          "instanceId": "f6395687-5b2d-4144-bc65-925cb2ceb48b",
+          "objectId": "4f577e63-010b-4584-991a-99e5f449b902",
+          "position": [
+            240,
+            200
+          ],
+          "state": "idle"
+        },
+        {
+          "instanceId": "f03b0a1b-115c-4817-92bc-e36011011107",
+          "objectId": "96d2de1b-44c7-49fa-90e6-2cb8fb0dcbd2",
+          "position": [
+            380,
+            200
+          ],
+          "state": "idle"
+        }
+      ],
+      "playerDistance": 80
+    }
+  ],
+  "errors": [],
+  "screenshots": {
+    "choices": "a7a394cb2decea8df2e8b3c84e3506b94e723eb96f9faacce30780bbfebc7321",
+    "impact": "9f63c307ccc36052395daf95d0f7016be50f786739e3549f4efe237ec3aa202b",
+    "stale": "e3635d81848eaa5780ed06f41841532e747883d85fcd63c93d88c112b72e2b9b"
+  },
+  "limits": [
+    "Source editor served over real HTTP; packaged Tauri IPC and Android were not exercised.",
+    "Headless checks validate runtime logic only; this authoring smoke does not repeat graphical runtime preview."
+  ],
+  "separateVisit": {
+    "browser": "Chrome/159.0.8154.112",
+    "startedAt": "2027-01-01T02:10:11.070Z",
+    "finishedAt": "2027-01-01T02:11:05.022Z",
+    "reportSha256": "b0a18e6ec3246ce0da428728fc61dc8ac3229837c130b25c08fcfaaf1fa65ca4",
+    "manifestSha256": "046d93c1ff1ae67d60e2005bc44742a07edfde8d5d08816cc0d4be5f22b6bbca",
+    "workerSha256": "28f54856d76851e6ed4a9d04c60f79446b1f58b2e8af8a767fd76521637779cd",
+    "sharedUsage": [
+      {
+        "phase": "override-draft",
+        "revision": "sha256:e695fb9ad8e02b9196110cd7e54018bcec1309448e8b23a1a1af83c4e7f5337f",
+        "unresolved": 1,
+        "total": 5,
+        "followsSpeed": [
+          true,
+          false,
+          false
+        ],
+        "vm": true
+      },
+      {
+        "phase": "override-saved",
+        "revision": "sha256:96b5d57f7c3019018345e121ea77321dd2a28eea7ea7d432c5d388e94c409f83",
+        "unresolved": 1,
+        "total": 5,
+        "followsSpeed": [
+          false,
+          false,
+          false
+        ],
+        "vm": true
+      },
+      {
+        "phase": "inherit-draft",
+        "revision": "sha256:96b5d57f7c3019018345e121ea77321dd2a28eea7ea7d432c5d388e94c409f83",
+        "unresolved": 1,
+        "total": 5,
+        "followsSpeed": [
+          false,
+          false,
+          false
+        ],
+        "vm": true
+      },
+      {
+        "phase": "inherit-saved",
+        "revision": "sha256:e695fb9ad8e02b9196110cd7e54018bcec1309448e8b23a1a1af83c4e7f5337f",
+        "unresolved": 1,
+        "total": 5,
+        "followsSpeed": [
+          true,
+          false,
+          false
+        ],
+        "vm": true
+      }
+    ],
+    "limits": [
+      "HTTP editor and real Chrome canvas only; packaged Tauri IPC and Android were not exercised.",
+      "This is a static authoring preview. No Godot tool, runtime movement, audio, or gameplay was used."
+    ]
+  }
+}

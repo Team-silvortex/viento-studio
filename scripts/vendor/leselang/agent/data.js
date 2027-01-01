@@ -54,24 +54,68 @@ export function boundedText(value, limit, label, nonempty = false) {
     textBytes(value, limit, label);
     return value;
 }
-export function fields(value, expected) {
-    if (typeof value !== "object" || value === null || Array.isArray(value) ||
-        ![Object.prototype, null].includes(Object.getPrototypeOf(value))) {
+function fieldNames(value, expected, nonProxy = false) {
+    if (typeof value !== "object" || value === null || Array.isArray(value)) {
         return fault("invalid_agent_record");
     }
-    const keys = Reflect.ownKeys(value);
-    if (keys.some((key) => typeof key !== "string") ||
-        (expected && (keys.length !== expected.length || keys.some((key) => !expected.includes(key))))) {
+    const prototype = Object.getPrototypeOf(value);
+    if (prototype !== Object.prototype && prototype !== null)
         fault("invalid_agent_record");
+    // On Node, separate lists cost less for ordinary records. Each query can
+    // invoke an ownKeys trap, so proxies and unknown hosts keep a single pass.
+    if (nonProxy && !expected) {
+        if (Object.getOwnPropertySymbols(value).length)
+            fault("invalid_agent_record");
+        return Object.getOwnPropertyNames(value);
     }
-    const result = Object.create(null);
-    for (const key of keys) {
+    const keys = Reflect.ownKeys(value);
+    if (expected && keys.length !== expected.length)
+        fault("invalid_agent_record");
+    for (let i = 0; i < keys.length; i++) {
+        const key = keys[i];
+        if (typeof key !== "string" || (expected && !expected.includes(key)))
+            fault("invalid_agent_record");
+    }
+    return keys;
+}
+function detachFields(value, keys, compact = false) {
+    // V8 can keep small, repeated layouts compact. Remove the prototype on
+    // the empty target before assigning any key, including "__proto__".
+    const result = compact ? Object.setPrototypeOf({}, null) : Object.create(null);
+    for (let i = 0; i < keys.length; i++) {
+        const key = keys[i];
         const descriptor = Object.getOwnPropertyDescriptor(value, key);
         if (!descriptor || !("value" in descriptor) || !descriptor.enumerable)
             fault("invalid_agent_record");
         result[key] = descriptor.value;
     }
     return result;
+}
+export function fields(value, expected) {
+    return detachFields(value, fieldNames(value, expected));
+}
+function possibleIndex(key) {
+    const first = key.charCodeAt(0);
+    return first >= 48 && first <= 57;
+}
+// Repeatedly creating new object layouts costs more than a dictionary for
+// dynamic keys. Keep only a bounded numeric hint per row position on one
+// host. A collision affects allocation only. No key or value is reused.
+function compactLayout(keys, layouts, index) {
+    if (index >= layouts.length || keys.length > 16)
+        return false;
+    let code = 1;
+    for (let i = 0; i < keys.length; i++) {
+        const key = keys[i];
+        if (key.length > 64)
+            return false;
+        code = Math.imul(code, 31) + key.length | 0;
+        for (let j = 0; j < key.length; j++)
+            code = Math.imul(code, 31) + key.charCodeAt(j) | 0;
+    }
+    const previous = layouts[index];
+    layouts[index] = code || 1;
+    return previous === 0 || previous === layouts[index];
 }
 // Only our own detached plans have fully validated, frozen arguments. A frozen
 // provider object can still have accessors or refer to mutable arguments.
@@ -142,15 +186,18 @@ export function proposal(value) {
     });
 }
 /** Own and freeze bounded JSON, rejecting coercions, accessors and cycles. */
-export function json(value, label, limit = JSON_LIMIT) {
+export function json(value, label, limit = JSON_LIMIT, hints) {
     // Raw JSON is already encoded. Preserve its exact numeric tokens and count
     // the wire bytes, not an additional JSON string wrapper's escape overhead.
     if (typeof value === "string")
         return boundedText(value, limit, label);
     let nodes = 0;
+    let rows = 0;
     let totalBytes = 0;
     let hasArray = false;
-    const seen = new Set();
+    // Only ancestors on this path can form a cycle. At most 32 precede
+    // the current value, and sibling fields may share a child.
+    const ancestors = [];
     function string(value) {
         totalBytes += textBytes(value, limit, label);
         if (totalBytes > limit)
@@ -166,9 +213,9 @@ export function json(value, label, limit = JSON_LIMIT) {
             return value;
         if (typeof value === "string")
             return string(value);
-        if (typeof value !== "object" || value === null || seen.has(value))
+        if (typeof value !== "object" || value === null || ancestors.includes(value))
             fault(`invalid_${label}`);
-        seen.add(value);
+        ancestors.push(value);
         try {
             if (Array.isArray(value)) {
                 hasArray = true;
@@ -186,17 +233,26 @@ export function json(value, label, limit = JSON_LIMIT) {
                 }
                 return Object.freeze(entries);
             }
-            // fields() already owns the data properties. Detach the children in
-            // that private record before freezing it, never in the caller's object.
-            const record = fields(value);
-            for (const key of Object.keys(record)) {
+            const nonProxy = hints && !hints.isProxy(value);
+            const keys = fieldNames(value, undefined, nonProxy);
+            const record = detachFields(value, keys, nonProxy && compactLayout(keys, hints.layouts, rows++));
+            // Read all data properties before visiting children. A Proxy can supply
+            // integer keys out of order, so follow the detached record in that case.
+            const ordered = keys.some(possibleIndex) ? Object.keys(record) : keys;
+            for (let i = 0; i < ordered.length; i++) {
+                const key = ordered[i];
                 string(key);
-                record[key] = copy(record[key], depth + 1);
+                // Every value pays the validation and size checks. Only nested
+                // records and arrays replace the value captured by detachFields.
+                const item = record[key];
+                const child = copy(item, depth + 1);
+                if (child !== item)
+                    record[key] = child;
             }
             return Object.freeze(record);
         }
         finally {
-            seen.delete(value);
+            ancestors.pop();
         }
     }
     const result = copy(value, 0);

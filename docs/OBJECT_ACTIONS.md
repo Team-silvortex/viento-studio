@@ -1,6 +1,6 @@
 # What can I do with this object?
 
-**Source 0.4.2** · [World queries](WORLD_PROJECTION.md) · [Export](EXPORT.md) · [Lese control](LESELANG_CONTROL.md) · [Test results](test-results/object-actions/README.md)
+**Source 0.4.8** · [World queries](WORLD_PROJECTION.md) · [Export](EXPORT.md) · [Lese control](LESELANG_CONTROL.md) · [Earlier action checks](test-results/object-actions/README.md)
 
 Open **World & objects**, select a saved object, then expand **Actions and outputs** under its identity and source revision. The first click reads the list. Collapse and reopen it to check again after changing tools. The panel leaves the current draft alone.
 
@@ -45,6 +45,27 @@ If a problem points into another document, choose **Open source**, fix the value
 
 See the [planning contract](PROJECT_BUILD.md#review-from-world) and [browser results](test-results/world-build-review/README.md).
 
+## Trace a saved scene value
+
+Two instances of the same character can both show a speed of 160. If one reads **Inherited from projection** and the other **Overridden by this instance**, changing the projection's speed affects only the first.
+
+In **Build and run → Scene preview**, choose **Preview saved scene** and select the instance. Check the label beside the value and choose **View field source**. For an inherited size, use **Width** or **Height** to find the exact setting. **Open projection source** opens the document containing both settings.
+
+Use the scene ID and instance ID to check the same saved value from the [World CLI](WORLD_PROJECTION.md#trace-a-saved-scene-field) or [Lese](LESELANG_CONTROL.md#read-a-saved-scene-field). These reads skip unsaved drafts and start no build.
+
+## Edit one instance
+
+Suppose three guides use the same character. Give the first one a speed of 37.5 and leave the other two alone.
+
+1. In **Build and run → Scene preview**, open the saved scene. Select the guide on the canvas or in the object list. Check the instance ID if the names match.
+2. Beside **Speed**, choose **Edit this instance only**. Enter `37.5` and choose **Preview change**. Check the value and the source on each side. Confirming an unchanged inherited value pins it locally, so the guide keeps that speed when the shared default changes.
+3. Choose **Apply to source draft**. The source editor opens at the change. Undo and redo work here. Choose **Save changes** to write the scene. Reopen the saved preview to see the result.
+4. To follow the shared speed again, open the same field, check **Restore inheritance**, preview, apply and save. This removes the local setting. A scene-only actor has no inheritance option.
+
+The same controls work for **Color** and **Controls**. When you are already changing a shared default, use [the instance button in the projection review](OBJECT_PROJECTIONS.md#keep-one-instance-at-its-current-speed). It keeps the shared draft while you visit the scene. Finish or cancel unrelated document edits first. The shortcut applies to ordinary saved Scene2D files up to 128 KiB. Composition recipes and draft previews use their own tools. **View field source** can still take you to the shared projection.
+
+If the project changes during review, cancel and refresh the preview. If a save reports a conflict, [keep the draft and inspect the disk copy](PROJECT_WORKFLOW.md#6-save-and-inspect-the-result). See [the local checks](test-results/scene-field-edit/README.md).
+
 ## Read the status
 
 - **Available** means the host offers the operation for this selection. Export checks related documents, media and size when you request a package. Planning checks the scene and dependencies when you ask for a plan.
@@ -88,7 +109,7 @@ A `viento-object-actions` v1 result includes `worldId`, `revision`, `objectId`, 
 
 ## Read through Lese
 
-The pinned worker accepts up to 32 declarations in one registry. The default World registry already uses all 32. Use the separate `object-actions` scope in the CLI or HTTP API. It exposes two operations under `studio.world.read` and no proposals. The built-in Lese console still uses the default registry.
+Use the separate [`object-actions` scope](LESELANG_CONTROL.md#object-action-read-scope) in the CLI or HTTP API. It offers seven reads under `studio.world.read` and no proposals. The default World registry keeps its 32 operations. The two field reads, [shared default usage](LESELANG_CONTROL.md#find-uses-of-a-shared-default) and two [instance edit previews](LESELANG_CONTROL.md#preview-one-instance-edit) are separate from the action list and build review below.
 
 Save this program as `actions.lese` outside your author workspace.
 

@@ -1,0 +1,352 @@
+{
+  "baseCommit": "970986ecc5b1596d5d22d25e6013cf5035609f1b",
+  "scope": "A saved preview of three instances. The first visit uses prepared resources and a local Rust VM, the second omits the worker and uses source files. Both edit temporary synthetic data.",
+  "reports": [
+    {
+      "suite": "scripts/tests/scene-preview-smoke.mjs",
+      "scriptSha256": "680d6c5565924b8abd921a4d2fc61511426f03b20c9017c5185496d186cbcd28",
+      "sha256": "a65f4309f302ada46f65f225f8d4f7d9869b3e344beb2d5072bbcce9bbe24723",
+      "startedAt": "2026-12-30T09:52:24.690Z",
+      "finishedAt": "2026-12-30T09:52:45.318Z",
+      "browser": "Chrome/159.0.8154.112",
+      "preparedEditor": {
+        "format": "viento-prepared-editor-check",
+        "schemaVersion": 1,
+        "files": 1496,
+        "bytes": 15718089,
+        "manifestSha256": "e84c3166999c0dd3426f257f0a1ebd12ab0404b22013b83638d9a489e3789fe7",
+        "nodeVersion": "v24.20.0",
+        "nodeSha256": "89af8424dd53e560b1933f87ba650d8bf57c83ca5a04600eefb31f416aabbae7",
+        "wasmSha256": "6b04dfa5e257df0b90126030ca18f84a05a301ce453df76c4de0a15a69dc5046"
+      },
+      "ok": true,
+      "steps": [
+        "No Godot is configured: the Preview tab renders both frozen SVG images at inherited/overridden sizes and center positions, with source-aware resolved projection fields. No build job runs.",
+        "Real pointer selection opens the correct actor inspector. Zoom, grid, pointer pan and Fit visibly affect only the camera and overlay.",
+        "A second layout multiplies the inherited image by its RGBA tint and draws the later actor on top; a real center click selects that top actor.",
+        "Explicit imageResourceId:null removes inherited imagery. Arrow-key tab navigation maintains ARIA/focus, while English/Japanese and a 390px viewport retain the same scene without horizontal overflow.",
+        "A delayed old-scene response cannot replace a newer scene or restore its old images after rapid selection.",
+        "Invalid scene dimensions clear old pixels and show a source-located diagnostic. All previews, tab switches and gestures leave authoring files byte-identical and never create a build job.",
+        "Edit scene opens from the preview. Saving updates the title and actor position in a fresh preview while preserving scene UUID, BOM/CRLF and every other authored file.",
+        "Actor and original-OC source links return to the corresponding document; reopening Preview retains the selected scene and reads a fresh snapshot. Navigation is read-only.",
+        "Field links select the exact JSON value in the actual source textarea: the saved scene position survives BOM, CRLF, Chinese and emoji offset conversion, and inherited speed selects the projection configuration. Composite size opens its document without selecting an approximate range.",
+        "Changing the scene on disk after preview capture opens the current source and reports a stale location with no selection or write. Restoring the test fixture restores every author-file hash.",
+        "Three instances of one projection had equal speeds and no image. The inspector distinguished inherited, cleared and unspecified imagery in Chinese, English and Japanese at 390 px.",
+        "Width and height selected different projection values. The image links selected an empty string in the projection and null in the scene. The local speed link selected the override even though its value equals the default.",
+        "The real Lese VM, World HTTP and the editor agreed on 24 fields before and after save. A VM read during editing saw the saved speed. The old revision was refused after save.",
+        "Typing over the selected speed and saving changed only the second occurrence. Reopening preview kept the scene and the other two speeds.",
+        "SVG images render as image content: embedded script and external-image URLs never execute or request network access."
+      ],
+      "errors": [],
+      "limitations": [
+        "HTTP editor and real Chrome canvas only; packaged Tauri IPC and Android were not exercised.",
+        "This is a static authoring preview. No Godot tool, runtime movement, audio, or gameplay was used."
+      ],
+      "runtime": "prepared",
+      "authorFileCount": 22,
+      "vmRead": {
+        "before": {
+          "worldId": "world:dadcd927dac4ef976df4280dd9e0175cb0e7384ded0f5ff699605494c940b082",
+          "revision": "sha256:b38e8a6020c2e73e3c86da741c4fddf0303055d9dc5fbdd4cd7d5c7bd6a72bbb",
+          "objectId": "86dc3bbf-f4a9-4429-9fbc-2a2389f3c5aa",
+          "sourceRevision": "sha256:a782fbd842f49867e0fb212d3f9c1a436a3ff231cb6118651469cd233ddf26e6",
+          "instanceIds": [
+            "76fd0e6c-176f-4539-8ea7-af3340d9a20d",
+            "1f96878f-245a-41bf-98a3-bd5afbb8d6b0",
+            "a9c604be-c7b5-4fd2-997e-72a33712e7e5"
+          ],
+          "workerSha256": "28f54856d76851e6ed4a9d04c60f79446b1f58b2e8af8a767fd76521637779cd",
+          "rows": [
+            {
+              "index": 0,
+              "field": "position",
+              "value": [
+                120,
+                200
+              ],
+              "origin": "scene",
+              "propertyPath": "/actors/0/position",
+              "exact": true
+            },
+            {
+              "index": 0,
+              "field": "size",
+              "value": [
+                96,
+                54
+              ],
+              "origin": "projection",
+              "propertyPath": "/configuration",
+              "exact": false
+            },
+            {
+              "index": 0,
+              "field": "size/0",
+              "value": 96,
+              "origin": "projection",
+              "propertyPath": "/configuration/width",
+              "exact": true
+            },
+            {
+              "index": 0,
+              "field": "size/1",
+              "value": 54,
+              "origin": "projection",
+              "propertyPath": "/configuration/height",
+              "exact": true
+            },
+            {
+              "index": 0,
+              "field": "color",
+              "value": "#ffffff",
+              "origin": "projection",
+              "propertyPath": "/configuration/color",
+              "exact": true
+            },
+            {
+              "index": 0,
+              "field": "speed",
+              "value": 0,
+              "origin": "projection",
+              "propertyPath": "/configuration/speed",
+              "exact": true
+            },
+            {
+              "index": 0,
+              "field": "controls",
+              "value": "none",
+              "origin": "projection",
+              "propertyPath": "/configuration/controls",
+              "exact": true
+            },
+            {
+              "index": 0,
+              "field": "imageResourceId",
+              "value": null,
+              "origin": "projection",
+              "propertyPath": "/configuration/image",
+              "exact": true
+            },
+            {
+              "index": 1,
+              "field": "position",
+              "value": [
+                320,
+                200
+              ],
+              "origin": "scene",
+              "propertyPath": "/actors/1/position",
+              "exact": true
+            },
+            {
+              "index": 1,
+              "field": "size",
+              "value": [
+                96,
+                54
+              ],
+              "origin": "projection",
+              "propertyPath": "/configuration",
+              "exact": false
+            },
+            {
+              "index": 1,
+              "field": "size/0",
+              "value": 96,
+              "origin": "projection",
+              "propertyPath": "/configuration/width",
+              "exact": true
+            },
+            {
+              "index": 1,
+              "field": "size/1",
+              "value": 54,
+              "origin": "projection",
+              "propertyPath": "/configuration/height",
+              "exact": true
+            },
+            {
+              "index": 1,
+              "field": "color",
+              "value": "#ffffff",
+              "origin": "projection",
+              "propertyPath": "/configuration/color",
+              "exact": true
+            },
+            {
+              "index": 1,
+              "field": "speed",
+              "value": 0,
+              "origin": "override",
+              "propertyPath": "/actors/1/speed",
+              "exact": true
+            },
+            {
+              "index": 1,
+              "field": "controls",
+              "value": "none",
+              "origin": "projection",
+              "propertyPath": "/configuration/controls",
+              "exact": true
+            },
+            {
+              "index": 1,
+              "field": "imageResourceId",
+              "value": null,
+              "origin": "cleared",
+              "propertyPath": "/actors/1/imageResourceId",
+              "exact": true
+            },
+            {
+              "index": 2,
+              "field": "position",
+              "value": [
+                520,
+                200
+              ],
+              "origin": "scene",
+              "propertyPath": "/actors/2/position",
+              "exact": true
+            },
+            {
+              "index": 2,
+              "field": "size",
+              "value": [
+                96,
+                54
+              ],
+              "origin": "scene",
+              "propertyPath": "/actors/2/size",
+              "exact": true
+            },
+            {
+              "index": 2,
+              "field": "size/0",
+              "value": 96,
+              "origin": "scene",
+              "propertyPath": "/actors/2/size/0",
+              "exact": true
+            },
+            {
+              "index": 2,
+              "field": "size/1",
+              "value": 54,
+              "origin": "scene",
+              "propertyPath": "/actors/2/size/1",
+              "exact": true
+            },
+            {
+              "index": 2,
+              "field": "color",
+              "value": "#ffffff",
+              "origin": "scene",
+              "propertyPath": "/actors/2/color",
+              "exact": true
+            },
+            {
+              "index": 2,
+              "field": "speed",
+              "value": 0,
+              "origin": "scene",
+              "propertyPath": "/actors/2/speed",
+              "exact": true
+            },
+            {
+              "index": 2,
+              "field": "controls",
+              "value": "none",
+              "origin": "scene",
+              "propertyPath": "/actors/2/controls",
+              "exact": true
+            },
+            {
+              "index": 2,
+              "field": "imageResourceId",
+              "value": null,
+              "origin": "unset",
+              "propertyPath": "/actors/2/imageResourceId",
+              "exact": false
+            }
+          ]
+        },
+        "after": {
+          "worldId": "world:dadcd927dac4ef976df4280dd9e0175cb0e7384ded0f5ff699605494c940b082",
+          "objectId": "86dc3bbf-f4a9-4429-9fbc-2a2389f3c5aa",
+          "revision": "sha256:84d529a07998e4e5d052c33ce00b037cfd2768765d87fd51bcec5a13d2999576",
+          "sourceRevision": "sha256:1cd76a4eb64759c9ad9dadd4bbec1f2dee01e5a8268eb6a2ac1b7ef8feef9f3a",
+          "instanceIds": [
+            "76fd0e6c-176f-4539-8ea7-af3340d9a20d",
+            "1f96878f-245a-41bf-98a3-bd5afbb8d6b0",
+            "a9c604be-c7b5-4fd2-997e-72a33712e7e5"
+          ]
+        },
+        "afterDifferences": [
+          {
+            "index": 1,
+            "field": "speed",
+            "value": 125,
+            "origin": "override",
+            "propertyPath": "/actors/1/speed",
+            "exact": true
+          }
+        ],
+        "savedWhileDirty": 0,
+        "stale": "leselang_world_changed"
+      },
+      "selectedScreenshots": [
+        {
+          "name": "saved-instance-speed-after-zh.png",
+          "sha256": "f34e45289135a6366c4cdb45b33796a9a3dae1761ef287967366fd2a3164432f"
+        },
+        {
+          "name": "saved-instance-speed-source-zh.png",
+          "sha256": "efbb8318a24cce19c8caf1fd7e6bf71ff768aec13a129d69c1ec8897763a3cf3"
+        },
+        {
+          "name": "saved-instance-clear-zh-CN-390.png",
+          "sha256": "836a9cc91c1269b5e64b8f4f870f2184afde1a639dab413d4294bd8318fdccec"
+        },
+        {
+          "name": "saved-instance-clear-en-390.png",
+          "sha256": "c3a7406ece2d273ba820a404732b68f8a82f19b3357af239aef31c5c7951ac5b"
+        },
+        {
+          "name": "saved-instance-clear-ja-390.png",
+          "sha256": "85c6733775a6ec7d6734b90317c335d9644f5c5dc0a59996a7585d7cef98d925"
+        }
+      ]
+    },
+    {
+      "suite": "scripts/tests/scene-preview-smoke.mjs",
+      "scriptSha256": "680d6c5565924b8abd921a4d2fc61511426f03b20c9017c5185496d186cbcd28",
+      "sha256": "7d2180dbe14b4f8886c2aa7490ee61ac4295ab84e257eab82ecd3ca85fb38b91",
+      "startedAt": "2026-12-30T09:52:45.443Z",
+      "finishedAt": "2026-12-30T09:52:59.284Z",
+      "browser": "Chrome/159.0.8154.112",
+      "ok": true,
+      "steps": [
+        "No Godot is configured: the Preview tab renders both frozen SVG images at inherited/overridden sizes and center positions, with source-aware resolved projection fields. No build job runs.",
+        "Real pointer selection opens the correct actor inspector. Zoom, grid, pointer pan and Fit visibly affect only the camera and overlay.",
+        "A second layout multiplies the inherited image by its RGBA tint and draws the later actor on top; a real center click selects that top actor.",
+        "Explicit imageResourceId:null removes inherited imagery. Arrow-key tab navigation maintains ARIA/focus, while English/Japanese and a 390px viewport retain the same scene without horizontal overflow.",
+        "A delayed old-scene response cannot replace a newer scene or restore its old images after rapid selection.",
+        "Invalid scene dimensions clear old pixels and show a source-located diagnostic. All previews, tab switches and gestures leave authoring files byte-identical and never create a build job.",
+        "Edit scene opens from the preview. Saving updates the title and actor position in a fresh preview while preserving scene UUID, BOM/CRLF and every other authored file.",
+        "Actor and original-OC source links return to the corresponding document; reopening Preview retains the selected scene and reads a fresh snapshot. Navigation is read-only.",
+        "Field links select the exact JSON value in the actual source textarea: the saved scene position survives BOM, CRLF, Chinese and emoji offset conversion, and inherited speed selects the projection configuration. Composite size opens its document without selecting an approximate range.",
+        "Changing the scene on disk after preview capture opens the current source and reports a stale location with no selection or write. Restoring the test fixture restores every author-file hash.",
+        "Three instances of one projection had equal speeds and no image. The inspector distinguished inherited, cleared and unspecified imagery in Chinese, English and Japanese at 390 px.",
+        "Width and height selected different projection values. The image links selected an empty string in the projection and null in the scene. The local speed link selected the override even though its value equals the default.",
+        "Typing over the selected speed and saving changed only the second occurrence. Reopening preview kept the scene and the other two speeds.",
+        "SVG images render as image content: embedded script and external-image URLs never execute or request network access."
+      ],
+      "errors": [],
+      "limitations": [
+        "HTTP editor and real Chrome canvas only; packaged Tauri IPC and Android were not exercised.",
+        "This is a static authoring preview. No Godot tool, runtime movement, audio, or gameplay was used."
+      ],
+      "runtime": "checkout",
+      "authorFileCount": 22
+    }
+  ]
+}

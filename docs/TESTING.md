@@ -2,7 +2,7 @@
 
 [Retained Chinese reference](TESTING.zh-CN.md) · [Documentation policy](DOCUMENTATION.md)
 
-The [0.4.7 verification record](test-results/release-0.4.7/README.md) distinguishes checks on the numbered source from the [earlier play sessions](test-results/assembly-review-inputs/README.md#extended-play-on-the-current-temporary-desktop).
+The [0.4.8 verification record](test-results/release-0.4.8/README.md) separates checks on the numbered source from [earlier single-window results](test-results/projection-return/README.md). The [0.4.7 verification record](test-results/release-0.4.7/README.md) distinguishes checks on the numbered source from the [earlier play sessions](test-results/assembly-review-inputs/README.md#extended-play-on-the-current-temporary-desktop).
 
 Select checks by the changed contract. Tests, browser interaction, engine execution, native host windows, standalone output and devices establish separate scopes. Record failures, skips and missing tools honestly; do not infer installed-app support from source tests.
 
@@ -218,7 +218,7 @@ If the temporary filesystem reports a quota error, retry with a new short privat
 
 When reviewing a Studio release or changing its Lese integration, compare `project_version` and `source_revision` in the upstream [release index](https://github.com/Team-silvortex/leselang/blob/HEAD/project/version.json) with `projectVersion` and `sourceRevision` in the [bundled manifest](../scripts/vendor/leselang/provenance.json). A protocol number alone cannot identify the release. This is a maintainer check. Studio does not poll upstream or update tools on launch.
 
-For an upgrade, keep the release registration and implementation revisions distinct. [Build the SDK](../scripts/vendor/leselang/README.md#reproduce-the-package) and [prepare the worker](LESELANG_CONTROL.md#prepare-the-local-execution-tool) from the same implementation. Run the [native, source and browser checks](test-results/leselang-0.5.2/README.md#checks). For installed acceptance, verify the installed menu entry with no worker override, then test a custom executable separately. A staged Linux prefix covers the candidate files only. Preserve the exact earlier manifest if a historical observation references it.
+For an upgrade, keep the release registration and implementation revisions distinct. [Build the SDK](../scripts/vendor/leselang/README.md#reproduce-the-package) and [prepare the worker](LESELANG_CONTROL.md#prepare-the-local-execution-tool) from the same implementation. Run the [native, source and browser checks](test-results/leselang-0.5.3/README.md#checks). For installed acceptance, verify the installed menu entry with no worker override, then test a custom executable separately. A staged Linux prefix covers the candidate files only. Preserve the exact earlier manifest if a historical observation references it.
 
 ### Assembly and input map
 
@@ -495,6 +495,67 @@ The default per-game target is 1,800 seconds on both clocks. Set `VIENTO_PLAYTES
 
 The limits probe runs on a disposable copy with a modified menu script. It tests host cancellation, work spaced over time, a same-tick callback loop, finite preview limits and a lost heartbeat. The separate animation probe exercises completion and entry identity. Keep both probes distinct from the unmodified reference games.
 
+### Trace and edit one instance
+
+Run the [field and handoff checks](test-results/native-scene-review/README.md) with Chrome, Node 24 and the [pinned Rust worker](LESELANG_CONTROL.md#prepare-the-local-execution-tool). The preview uses an isolated project and needs no game runtime.
+
+```sh
+node --test --test-concurrency=1 scripts/tests/scene-model.test.mjs \
+  scripts/tests/world-scene-field.test.mjs scripts/tests/leselang-object-actions.test.mjs \
+  scripts/tests/editor-scene-field.test.mjs scripts/tests/scene-field-editor-ui.test.mjs
+VIENTO_SCENE_PREVIEW_OUTPUT="$(mktemp -d)" node scripts/tests/scene-preview-smoke.mjs /path/to/chrome
+```
+
+Three instances start with the same speed. Follow the local override on the second one, type 125 and save. Check that the other two still show 0 and that only the selected scene changed. Width and height point to separate source tokens. The image links distinguish an empty projection value, a local clear and an unspecified field.
+
+With `VIENTO_LESELANG_TEST_WORKER` set, the browser compares the saved preview, World HTTP and native Lese for eight fields on each instance before and after the save. A read during typing must still see 0. The old revision must fail after saving. Without this variable the same editor visit omits the VM checks. To check prepared files, set `VIENTO_TEST_DESKTOP_RUNTIME` and run the browser script with the [matching sidecar](#staged-linux-build-and-run).
+
+The same browser visit exercises the [instance editor](OBJECT_ACTIONS.md#edit-one-instance) at 390 pixels. Change only the projection on disk, cancel a delayed confirmation, then apply a speed change. Confirm that Undo and Redo affect the draft, save it, remove the override and save again. Compare the initial and final scene bytes. With the worker enabled, compare both saved hashes with the VM predictions. [Evidence and limits](test-results/scene-field-edit/README.md).
+
+The first save holds back the index response until the author reopens the saved scene. During the wait all three field actions, **Edit scene** and the layout action must be disabled. On completion, verify all five return on the same preview without replacing the selected field button.
+
+To repeat the [extended color and controls visit](test-results/scene-field-edit/more-fields.json) manually, use the same three travelers at 320 pixels. On the third, set the color to `#7F80A090` and movement to arrow keys. Restore `#ffffff` and no built-in movement. On the first, set `#123456` and arrow keys, then restore inheritance for color and controls separately. For each field compare the [predicted hash](LESELANG_CONTROL.md#preview-one-instance-edit), undo and redo the draft, save and reopen. Check the source against the starting text after each group of four saves.
+
+For the Linux desktop check, use the [staged Linux setup](#staged-linux-build-and-run) with the prepared editor, matching sidecar and Godot host.
+
+```sh
+"$sidecar" scripts/tests/desktop-scene-field-smoke.mjs
+```
+
+This imports a copy of *Sky Crossing* into a temporary Library. In the scene preview, change Runner’s speed from 220 to 237.5. Read both values in the dialog and compare the entire source after Apply, Undo and Redo. The saved file should change only after **Save changes**. Reopen the field, cancel, then check the assembly plan and build. Compare each scene in the frozen snapshot and generated Godot project with the saved files. This desktop check ends before play.
+
+For a separate [movement comparison](test-results/scene-field-edit/README.md#does-the-character-move-differently), keep one unedited disposable copy of the archive and one with the saved change. Compare their author files, excluding the index cache and empty session lock. Only the speed in `documents/scenes/crossing.json` should differ. The [archive inventory](test-results/portable-author-games/results.json) identifies the `crossing` assembly as `b7c3de5e-fffd-4946-a019-18b7871d0b69`. Set `assemblyId` to that ID. For each `copy`, choose a fresh `out` directory outside the workspace and run the following commands from the repository. The last command needs a display.
+
+```sh
+node scripts/project-build.mjs --command build --root "$copy" --target "$assemblyId" --output "$out" --godot "$VIENTO_GODOT_BIN"
+node scripts/project-build.mjs --command run --build "$out" --godot "$VIENTO_GODOT_BIN"
+node scripts/project-build.mjs --command run --build "$out" --godot "$VIENTO_GODOT_BIN" --window --capture
+```
+
+Check that the edited snapshot matches the desktop build. Match Runner by instance ID and verify the source revision on the final actor. This project holds Right for 15 of 30 steps at 60 Hz. Starting at x = 120, expect x = 175 and x = 179.375 respectively, within 0.001 pixels. Compare the four other final positions and inspect both frames. The fixed input covers the first half-second only.
+
+### Review a shared projection edit
+
+Use a local Godot 4 executable, a Chrome binary, the configured [Lese Rust worker](LESELANG_CONTROL.md#prepare-the-local-execution-tool) and a new output path. Confirm the worker tests run instead of skipping. For the last command use the [isolated Linux sidecar setup](#staged-linux-build-and-run).
+
+```sh
+node --test --test-concurrency=1 scripts/tests/world-projection-uses.test.mjs \
+  scripts/tests/editor-scene-field.test.mjs scripts/tests/editor-projection-return.test.mjs \
+  scripts/tests/scene-field-editor-ui.test.mjs \
+  scripts/tests/object-projection-ui.test.mjs scripts/tests/leselang-object-actions.test.mjs
+VIENTO_PROJECTION_EDIT_OUTPUT="$(mktemp -d)/visit" \
+  node scripts/tests/object-projection-edit-smoke.mjs "$CHROME"
+"$sidecar" scripts/tests/desktop-projection-impact-smoke.mjs
+```
+
+In Chrome, preview a shared speed. Cancel the instance visit once, then pin the inherited value and undo it in the source editor. Expect an unchanged project, retained projection inputs and a fresh query after returning. Continue through the competing save, choose one value from each version by keyboard and confirm the raw source, property undo, reload and Godot motion. The separate desktop check imports *Crystal Courtyard* into a temporary Library. Check the return after undo, the competing edit, a saved speed of 315, the other editor's health of 120, a committed receipt and a released session lock.
+
+For the [one-window save case](test-results/projection-return/README.md), use two instances that inherit speed 180. Preview 320 for both. Keep one at 180, undo, redo and save just the scene. Return to the shared draft, check that only the other traveler follows speed, then save the projection. Compare a fresh build with the baseline and with a third build after restoring inheritance. Check that the last scene matches the initial bytes. This extra visit and the long-list example are separate from the two smoke scripts.
+
+Use the [scene preview visit](#trace-and-edit-one-instance) to compare the saved usage directory with the Rust VM before editing, during a draft, after saving an override and after restoring inheritance. Keep a malformed candidate so the directory must signal incomplete coverage. [Evidence and limits](test-results/projection-impact/README.md) distinguish these visits.
+
+For the [two-tab check](test-results/projection-impact/README.md#return-to-an-open-review-after-a-scene-edit), open two editor tabs on one disposable project served by the same local server. Give two instances of one player projection the inherited speed 180. In the first tab, preview a shared speed of 320 and check that both IDs appear. In the second, apply and save 180 as a local value for just one instance. Return to the first tab and try the old save. Expect a conflict, no file change and 320 still in the form. Reload the project from the form, preview again and check that only the other ID appears. After saving, rebuild and compare both displacements. Restore inheritance, save and verify the original scene bytes. This is an additional check outside the listed smoke scripts.
+
 ### Review one scene in a saved assembly
 
 For a first check of a saved assembly, use these seven suites on Linux. Set `VIENTO_LESELANG_TEST_WORKER` to the absolute path of the pinned native worker. This selection covers scene membership, input changes, editor handoff, the save observer, task reads and the Godot script checker. Look for zero skips. The fake child processes in the checker tests exercise process handling. Real engine and desktop checks follow separately.
@@ -519,11 +580,11 @@ export VIENTO_LESELANG_WORKER="$VIENTO_LESELANG_TEST_WORKER"
 node scripts/tests/world-scene-changes-smoke.mjs /path/to/chrome
 ```
 
-Expect seven plan requests and a single deliberate save. Moving the assembly file with its registration and then adding a newline must produce different notices without flagging either scene. Check that the browser and Rust VM agree on all six pairs. Check the comparison heading and the changed member’s button in three languages at 390 px. Return to the wider layout to open an unchanged member by keyboard and review the original assembly again. The test also changes a shared input, then changes a member during a pending source lookup. In both cases the old shortcut must leave the selected editor intact.
+The [extended visit](test-results/native-scene-review/README.md) makes twelve plan requests and two explicit saves. Moving the assembly and moving one member have different labels. A member move alone must leave actor data and scene settings unchanged. Compare the browser and native VM responses. Check the comparison heading and the changed member’s button in three languages at 390 px. Open a member by keyboard, return to the original assembly, then open the moved member and save at its new path. The old path must stay absent. If another writer edits a shared input or replaces a file during lookup, the old shortcut must leave the selected editor intact.
 
 To reproduce the archived browser check, use the [staged Linux setup](#staged-linux-build-and-run). Set `VIENTO_TEST_DESKTOP_RUNTIME` to the prepared runtime and `VIENTO_LESELANG_WORKER` to the absolute path of the pinned Rust worker. Then run `"$sidecar" scripts/tests/world-scene-changes-smoke.mjs /path/to/chrome` from the source checkout. The host verifies the prepared files before use.
 
-For the native check, use the private [Linux setup](#staged-linux-build-and-run) with the staged sidecar, Godot host and `VIENTO_TEST_DESKTOP_RUNTIME` set. The script imports a new copy of *Sky Crossing* through the Library. It verifies the first snapshot against the reference, changes the second scene in that copy, opens its source from the comparison, checks the dirty state and saves it. Compare all files with the original archive, allowing just the exact edit to that scene. Reopening here means selecting the source again from the new review in the same session.
+For the native check, use the private [Linux setup](#staged-linux-build-and-run) with the staged sidecar, Godot host and `VIENTO_TEST_DESKTOP_RUNTIME` set. The script imports a new copy of *Sky Crossing* through the Library and verifies its first snapshot. It moves the second scene and its registration, opens it from the review and repeats the visit after moving it back. The original snapshot and every author file must match again. It then edits that scene, checks the dirty state and saves. Only that scene may differ from the imported copy. Reopening here means selecting the source again from the new review in the same session.
 
 ```sh
 "$sidecar" scripts/tests/desktop-scene-review-smoke.mjs

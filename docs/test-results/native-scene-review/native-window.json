@@ -1,0 +1,107 @@
+{
+  "suite": "scripts/tests/desktop-scene-review-smoke.mjs --play",
+  "scriptSha256": {
+    "scripts/tests/helpers/desktop_scene_review.py": "268722614fc8e474426d05303b1876c4d7731f9d462eab182e833bf8838a5eb2",
+    "scripts/tests/desktop-scene-review-smoke.mjs": "bae4909ae8b0f3639cc5a5afd1e5c7f938f7a557cb52e8e87079fbb2809d537c"
+  },
+  "sha256": "70e9bed2844d7c164ec4e3b2f587e3bcf3929bc01d5cd66cd6e54fe6bda4e15a",
+  "result": {
+    "name": "crossing",
+    "status": "succeeded",
+    "preparedEditor": {
+      "format": "viento-prepared-editor-check",
+      "schemaVersion": 1,
+      "files": 1496,
+      "bytes": 15718089,
+      "manifestSha256": "e84c3166999c0dd3426f257f0a1ebd12ab0404b22013b83638d9a489e3789fe7",
+      "nodeVersion": "v24.20.0",
+      "nodeSha256": "89af8424dd53e560b1933f87ba650d8bf57c83ca5a04600eefb31f416aabbae7",
+      "wasmSha256": "6b04dfa5e257df0b90126030ca18f84a05a301ce453df76c4de0a15a69dc5046"
+    },
+    "studioSha256": "fded8f75d53ba07ad59019ca86677c0d3027d45ed1bd14146e52983d02321f07",
+    "archive": "sha256:0c1c66e77029c36ce2069ce9bd9e15ff1a91f17bcab586f8111b3fdb776b029c",
+    "desktop": {
+      "game": "crossing",
+      "object": "b7c3de5e-fffd-4946-a019-18b7871d0b69",
+      "archive": "0c1c66e77029c36ce2069ce9bd9e15ff1a91f17bcab586f8111b3fdb776b029c",
+      "actions": [
+        "import",
+        "return-to-previous",
+        "enter",
+        "select",
+        "review",
+        "compare",
+        "source",
+        "draft",
+        "save",
+        "recheck",
+        "reopen",
+        "unchanged",
+        "build",
+        "preview",
+        "release"
+      ],
+      "emptySessionLock": true,
+      "authorFiles": 49,
+      "memberMoves": [
+        {
+          "path": "documents/scenes/harbor.json",
+          "snapshot": "sha256:2c53b982d41c5fee4ee72cc69028391a2dd13565df656d39e1901cace5a75eda"
+        },
+        {
+          "path": "documents/scenes/retry.json",
+          "snapshot": "sha256:316db887e28d8d72191c3b5a7b6092b72aa8ba6b80635d925bf1892352c67559"
+        }
+      ],
+      "comparison": {
+        "snapshots": [
+          "sha256:316db887e28d8d72191c3b5a7b6092b72aa8ba6b80635d925bf1892352c67559",
+          "sha256:0b75408aa0f3d369841f1053ab31d0d249a822e849567a5b54d226c23ff1a243",
+          "sha256:57ac677d18e19a10588f28216a30366dda7a8536094878403e2d9bfa09093209"
+        ],
+        "member": "documents/scenes/retry.json",
+        "sourceDigests": [
+          "b7f31e3dd67648642311dd320881c2ce29793309fdb63e1a5687b4ffaaf81aab",
+          "fc8c5843205d60adaca04ff9e5ec1c40f39f9a88c85e61216fcad50dceb6392b",
+          "781aa0959ff5ab156b0a61658282efd763b151b3a74959d99a0596d79ee0c380"
+        ],
+        "draftBlocked": true,
+        "reopened": true
+      },
+      "preview": {
+        "memberId": "ce99f00d-5992-4d17-86da-8a0ebe2ce24c",
+        "instanceId": "92e39a76-83eb-4074-932e-57a256c4a467",
+        "buildId": "776b6d99-d924-4ca9-b636-26e91407e19e",
+        "receipt": "fa109f90e4c3d0238b50251fc8755175b26113e15215c53d9e0d6de52b93fa52",
+        "health": [
+          2,
+          1,
+          0
+        ]
+      },
+      "exit": 0
+    }
+  },
+  "selectedScreenshots": [
+    {
+      "name": "desktop-member-moved.png",
+      "sha256": "af022e31db8326c12166bdacd9e4aeeae2412ad9ecd56129d1bfa239b5539c9b"
+    },
+    {
+      "name": "desktop-member-returned.png",
+      "sha256": "e45c3926996fb503e7356654884cd9aac8103ce07c84bbc854a95a1d77eee241"
+    },
+    {
+      "name": "desktop-member-recheck.png",
+      "sha256": "ac0dc5afce702d04956fa1c6ebd9f809285efcbd214d945636000feaa450dfe8"
+    },
+    {
+      "name": "desktop-member-draft.png",
+      "sha256": "80c35373899d7ac8c4e00574c3c12ba6211f5d81e56708415943cb7fcb04c7f4"
+    },
+    {
+      "name": "desktop-edited-scene.png",
+      "sha256": "971b8458d7af9c61017a4df80e1c13163f9254da0260effc41aab577f2447310"
+    }
+  ]
+}

@@ -53,6 +53,20 @@ test('a jump joins only a live, unique member to actions in the reviewed World',
   assert.equal(captured.member.targetId, target.id);
   assert.equal(captured.member.memberId, member.id);
   assert.equal(captured.diagnostic, undefined);
+  const descriptor = { id: member.id, sourcePath: member.sourcePath, documentType: 'scene', relations: [], assetBindings: [] };
+  const registered = { ...gate, object: { id: member.id, name: member.title, worldId: gate.worldId,
+    documentRefs: [{ sourcePath: member.sourcePath, sourceRevision: rev('b') }], provenance: { identity: 'registered', descriptor } } };
+  assert.deepEqual(captured.registration(registered), { id: member.id, name: member.title, category: 'scene', sourcePath: member.sourcePath,
+    relations: [], assetRefs: [] });
+  for (const mutate of [
+    reply => reply.revision = rev('c'), reply => reply.object.worldId = 'another', reply => reply.object.id = target.id,
+    reply => reply.object.documentRefs.push(...reply.object.documentRefs), reply => reply.object.provenance.identity = 'derived',
+    reply => reply.object.documentRefs[0].sourceRevision = rev('d'), reply => reply.object.provenance.descriptor.sourcePath = target.sourcePath,
+  ]) {
+    const reply = structuredClone(registered);
+    mutate(reply);
+    assert.equal(captured.registration(reply), null);
+  }
   for (const data of [actions(id(3)), actions(member.id, { worldId: 'another' }), actions(member.id, { revision: rev('c') })]) {
     assert.throws(() => jump.bind(data), { errorCode: 'object_actions_invalid' });
   }
@@ -90,19 +104,65 @@ async function harness({ fromSource = false, status = current() } = {}) {
     launch: section.querySelector('button'), close: h.element('projectBuildClose'), next: h.element('projectBuildReviewContinue') };
 }
 
-test('moving only the assembly leaves the source and unchanged scenes unflagged', async () => {
+function unchangedAssembly() {
   const status = current();
   const changes = status.job.plan.sceneChanges;
   Object.assign(changes, {
-    assemblyChanged: false, inputMapChange: 'unchanged',
+    assemblyChanged: false, assemblyMoved: false, inputMapChange: 'unchanged',
     previousEntrySceneId: changes.entrySceneId, previousEntryTitle: 'Square',
     scenes: changes.scenes.slice(0, 2).map(row => ({ ...row, change: 'unchanged', changedInputs: [] })),
   });
+  return status;
+}
+
+test('moving only the assembly leaves the source and unchanged scenes unflagged', async () => {
+  const status = unchangedAssembly();
+  status.job.plan.sceneChanges.assemblyMoved = true;
   const h = await harness({ status });
   assert.match(h.section.textContent, /组装文件已移动或重命名/);
   assert.doesNotMatch(h.section.textContent, /组装原文有改动|有变化的场景|入口从/);
   assert.match(h.section.textContent, /输入未变的场景（2）/);
   assert.equal(h.section.querySelectorAll('button').length, 2);
+});
+
+test('a member move alone names only the move and opens the current path after verification', async () => {
+  const status = unchangedAssembly();
+  const moved = { ...member, sourcePath: 'documents/scenes/harbor.json' };
+  status.scenes[1] = moved;
+  Object.assign(status.job.plan.sceneChanges.scenes[0], { change: 'inputs', changedInputs: ['scenePath'] });
+  const h = await harness({ status });
+  const row = h.section.querySelector('li');
+  assert.equal(row.querySelector('span').textContent, '场景文件已移动或重命名');
+  assert.match(h.section.textContent, /有变化的场景（1）/);
+  assert.doesNotMatch(h.section.textContent, /组装文件已移动|场景原文有改动|关联输入有改动|场景设置|角色数据/);
+  await h.click(row.querySelector('button'));
+  assert.equal(h.members.length, 0);
+  await h.answer(actions(moved.id, { sourceRevision: rev('c') }));
+  assert.equal(h.members.length, 1);
+  assert.equal(h.members[0].path, moved.sourcePath);
+  assert.equal(h.members[0].options.sourceRevision, rev('c'));
+  assert.equal(h.members[0].options.verifyBeforeSelect, true);
+  h.activate.resolve({ focus() {} }); await flushDialogs();
+  assert.equal(h.repairs[0].member.sourcePath, moved.sourcePath);
+  assert.equal(h.repairs[0].member.targetId, target.id);
+});
+
+test('a member move keeps simultaneous source and related changes and the entry marker', async () => {
+  const status = current();
+  const [first, entry] = status.job.plan.sceneChanges.scenes;
+  first.changedInputs = ['scenePath', 'scene', 'actors'];
+  entry.changedInputs = ['scenePath', 'behaviors'];
+  const h = await harness({ status });
+  const rows = h.section.querySelectorAll('li');
+  assert.equal(rows[0].querySelector('span').textContent, '场景原文有改动 · 场景文件已移动或重命名 · 场景设置 · 角色数据');
+  assert.equal(rows[1].querySelector('span').textContent, '关联输入有改动 · 场景文件已移动或重命名 · 脚本与行为绑定 · 入口场景');
+});
+
+test('a move with a source-only edit keeps the saved content notice', async () => {
+  const status = unchangedAssembly();
+  Object.assign(status.job.plan.sceneChanges.scenes[0], { change: 'source', changedInputs: ['scenePath'] });
+  const h = await harness({ status });
+  assert.equal(h.section.querySelector('li').querySelector('span').textContent, '场景原文有改动 · 场景文件已移动或重命名');
 });
 
 test('review preserves old entry names, distinguishes linked scripts and never links a removed member', async () => {

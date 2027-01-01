@@ -23,6 +23,7 @@ export function sceneDraftPorts(scene, preview) {
     },
     build: {
       getSceneDraft: preview.draft,
+      sceneFieldVisit: scene.sceneFieldVisit,
       applySceneDraft: scene.applySceneSourceLayoutDraft,
       getCompositionSource: preview.composition,
       applyCompositionDraft: scene.applySceneCompositionOverrideDraft,

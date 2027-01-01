@@ -6,7 +6,7 @@ const changeLabels = {
 };
 const mappingLabels = { added: '已添加输入映射', removed: '已移除输入映射', changed: '输入映射有改动' };
 const inputLabels = {
-  scene: '场景设置', actors: '角色数据', behaviors: '脚本与行为绑定', resources: '资源', audio: '音频设置',
+  scenePath: '场景文件已移动或重命名', scene: '场景设置', actors: '角色数据', behaviors: '脚本与行为绑定', resources: '资源', audio: '音频设置',
   animation: '动画设置', physics: '物理设置', camera2d: '相机设置', hud2d: '界面显示', plan: '其他构建参数',
 };
 const element = (tag, text, className = '') => {
@@ -79,9 +79,11 @@ export function setupProjectSceneChanges({ container, open }) {
         item.dataset.sceneId = row.sceneId;
         item.dataset.change = row.change;
         const info = element('div', '', 'build-scene-change-info');
-        const badge = [t(changeLabels[row.change]), ...row.changedInputs.map(key => t(inputLabels[key])),
-          ...(row.sceneId === entrySceneId ? [t('入口场景')] : [])].join(' · ');
-        info.append(element('strong', label), element('span', badge));
+        const pathOnly = row.change === 'inputs' && row.changedInputs.length === 1 && row.changedInputs[0] === 'scenePath';
+        const badges = row.changedInputs.map(key => t(inputLabels[key]));
+        if (!pathOnly) badges.unshift(t(changeLabels[row.change]));
+        if (row.sceneId === entrySceneId) badges.push(t('入口场景'));
+        info.append(element('strong', label), element('span', badges.join(' · ')));
         item.append(info);
         if (links && !removed) {
           const button = element('button', t('打开场景原文'), 'doc-btn doc-btn-ghost');

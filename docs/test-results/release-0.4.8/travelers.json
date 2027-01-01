@@ -1,0 +1,477 @@
+{
+  "startedAt": "2027-01-01T06:41:57.466Z",
+  "finishedAt": "2027-01-01T06:43:30.004Z",
+  "browser": "Chrome/159.0.8154.112",
+  "source": "07c5120a019c42045839ee8e0dc23e4a6e36bb07c032e74b244d4edf2662093b",
+  "driverSha256": "55341c77283c3e96f4b2e8e144be6dad9144443f326b7880a11d133e27ac72fc",
+  "reportSha256": "96b2ef78a1ad7051b7b486ff4fb0ae791ecb29fa4083c4627f0eec2658788969",
+  "studio": "0.4.8",
+  "leselang": "0.5.3",
+  "tools": {
+    "VIENTO_STUDIO_CORE_BIN": "3d874680d69346739d32471c7bf2806b5b2941b59fffa379258e0cc4c2183a00",
+    "VIENTO_LESELANG_TEST_WORKER": "0e2615564a09af6a09409c7f4d60d93d1d0ca258e9116f13f760063a3f22c0d8",
+    "VIENTO_GODOT_BIN": "d0214fafa4af018589761b772f38be02b421cd021ed69c45c1d7a4bcd2acbb04"
+  },
+  "fixture": "A disposable blank project, one original character and two independent occurrences of the same player projection. An NPC is present as a control.",
+  "order": [
+    "first traveler",
+    "NPC",
+    "second traveler"
+  ],
+  "authorFiles": 14,
+  "scenePath": "documents/scenes/projection-scene.json",
+  "editablePath": "documents/projections/rpg-player.json",
+  "sceneVersion": 2,
+  "projection": "10a5d660-5caf-458e-9579-0e412167c1a0",
+  "scene": "022944e0-f62a-4c64-965c-3ce5e4505b80",
+  "actorIds": [
+    "18679709-7082-4d8b-85f6-a990f9954574",
+    "cd798d8e-5453-4e8a-a691-f8d92da69a4b",
+    "79d847b8-48c7-4478-bd24-5e0bbb7971ef"
+  ],
+  "initialSpeed": 180,
+  "sceneTextHash": "4f0ae160557eb89a846ef3c01b62740f9d13b29afff7862e4665429d937822c8",
+  "initialProjectionHash": "f51c859a0cd7780421eb447003e6f433592c49975b565087af5356c81a694b42",
+  "firstImpact": [
+    [
+      "documents/scenes/projection-scene.json",
+      "18679709-7082-4d8b-85f6-a990f9954574"
+    ],
+    [
+      "documents/scenes/projection-scene.json",
+      "79d847b8-48c7-4478-bd24-5e0bbb7971ef"
+    ]
+  ],
+  "held": {
+    "held": "true",
+    "visible": true,
+    "blocked": true,
+    "message": "保存或撤销场景修改后，再返回投影。"
+  },
+  "undone": {
+    "held": "true",
+    "visible": true,
+    "blocked": false,
+    "message": "返回后将按已保存的场景重新预览。投影尚未保存。"
+  },
+  "redone": {
+    "held": "true",
+    "visible": true,
+    "blocked": true,
+    "message": "保存或撤销场景修改后，再返回投影。"
+  },
+  "savedMessage": "场景已保存。返回后将重新预览投影。",
+  "impact": [
+    [
+      "documents/scenes/projection-scene.json",
+      "18679709-7082-4d8b-85f6-a990f9954574"
+    ]
+  ],
+  "edits": [
+    {
+      "phase": "protect",
+      "labels": [
+        "180 · 继承自投影",
+        "180 · 此实例覆盖了投影值"
+      ],
+      "predicted": "sha256:c84a1fb30646fd7a6395d7a095bf34a480c104c6d38097687d124bc7facee1a0",
+      "actual": "sha256:c84a1fb30646fd7a6395d7a095bf34a480c104c6d38097687d124bc7facee1a0",
+      "saves": 1
+    },
+    {
+      "phase": "release",
+      "labels": [
+        "180 · 此实例覆盖了投影值",
+        "320 · 继承自投影"
+      ],
+      "predicted": "sha256:4f0ae160557eb89a846ef3c01b62740f9d13b29afff7862e4665429d937822c8",
+      "actual": "sha256:4f0ae160557eb89a846ef3c01b62740f9d13b29afff7862e4665429d937822c8",
+      "saves": 1
+    }
+  ],
+  "visits": [
+    {
+      "phase": "initial",
+      "revision": "sha256:bea666222f373a7a477729cc58637e7c94173cb3a57dd2f2e88c3fb1d092b925",
+      "sceneRevision": "sha256:4f0ae160557eb89a846ef3c01b62740f9d13b29afff7862e4665429d937822c8",
+      "sourceRevision": "sha256:f51c859a0cd7780421eb447003e6f433592c49975b565087af5356c81a694b42",
+      "follows": [
+        true,
+        true
+      ],
+      "vmSame": true
+    },
+    {
+      "phase": "protect draft",
+      "revision": "sha256:bea666222f373a7a477729cc58637e7c94173cb3a57dd2f2e88c3fb1d092b925",
+      "sceneRevision": "sha256:4f0ae160557eb89a846ef3c01b62740f9d13b29afff7862e4665429d937822c8",
+      "sourceRevision": "sha256:f51c859a0cd7780421eb447003e6f433592c49975b565087af5356c81a694b42",
+      "follows": [
+        true,
+        true
+      ],
+      "vmSame": true
+    },
+    {
+      "phase": "protect saved",
+      "revision": "sha256:a1d0ff5f1769fef483e83e6ab33d34f7aea7e48d00648da9de94a79acc1ad3dd",
+      "sceneRevision": "sha256:c84a1fb30646fd7a6395d7a095bf34a480c104c6d38097687d124bc7facee1a0",
+      "sourceRevision": "sha256:f51c859a0cd7780421eb447003e6f433592c49975b565087af5356c81a694b42",
+      "follows": [
+        true,
+        false
+      ],
+      "vmSame": true
+    },
+    {
+      "phase": "shared saved",
+      "revision": "sha256:ff5e42bb267a6b1e9f2f903dd5a686a81f08ace2625aef201be8ac16e7088335",
+      "sceneRevision": "sha256:c84a1fb30646fd7a6395d7a095bf34a480c104c6d38097687d124bc7facee1a0",
+      "sourceRevision": "sha256:c0cfd776ef48864e291938d05b83ad9a9716d55c5c1d1cbee00b523d534ae59e",
+      "follows": [
+        true,
+        false
+      ],
+      "vmSame": true
+    },
+    {
+      "phase": "release draft",
+      "revision": "sha256:ff5e42bb267a6b1e9f2f903dd5a686a81f08ace2625aef201be8ac16e7088335",
+      "sceneRevision": "sha256:c84a1fb30646fd7a6395d7a095bf34a480c104c6d38097687d124bc7facee1a0",
+      "sourceRevision": "sha256:c0cfd776ef48864e291938d05b83ad9a9716d55c5c1d1cbee00b523d534ae59e",
+      "follows": [
+        true,
+        false
+      ],
+      "vmSame": true
+    },
+    {
+      "phase": "release saved",
+      "revision": "sha256:dda251bf1c2ed02bc146b2d3cb8523610bf763bf6a828fd631cca9d7991e26c2",
+      "sceneRevision": "sha256:4f0ae160557eb89a846ef3c01b62740f9d13b29afff7862e4665429d937822c8",
+      "sourceRevision": "sha256:c0cfd776ef48864e291938d05b83ad9a9716d55c5c1d1cbee00b523d534ae59e",
+      "follows": [
+        true,
+        true
+      ],
+      "vmSame": true
+    },
+    {
+      "phase": "reopened",
+      "revision": "sha256:dda251bf1c2ed02bc146b2d3cb8523610bf763bf6a828fd631cca9d7991e26c2",
+      "sceneRevision": "sha256:4f0ae160557eb89a846ef3c01b62740f9d13b29afff7862e4665429d937822c8",
+      "sourceRevision": "sha256:c0cfd776ef48864e291938d05b83ad9a9716d55c5c1d1cbee00b523d534ae59e",
+      "follows": [
+        true,
+        true
+      ],
+      "vmSame": true
+    }
+  ],
+  "readOrder": "Each follows pair refers to the first and second travelers. True means a saved speed from the projection. vmSame records a Lese Rust VM comparison with World.",
+  "starts": [
+    [
+      160,
+      200
+    ],
+    [
+      380,
+      200
+    ],
+    [
+      160,
+      360
+    ]
+  ],
+  "runs": [
+    {
+      "phase": "baseline",
+      "positions": [
+        [
+          205,
+          200
+        ],
+        [
+          380,
+          200
+        ],
+        [
+          205,
+          360
+        ]
+      ],
+      "snapshot": "sha256:091c7acfac33fe7e5e893eb4cc3550a2a1e7b145f0e78646a15cfcde6fb823f6",
+      "buildId": "18b9a804-9168-4027-9d98-284cb3482cf9",
+      "movedBy": [
+        45,
+        0,
+        45
+      ],
+      "fixedDelta": 0.25,
+      "eventsSha256": "e09b840303142d861e2fb7f62df049b145541d482c3c6b54c387061c61a12488"
+    },
+    {
+      "phase": "exception",
+      "positions": [
+        [
+          240,
+          200
+        ],
+        [
+          380,
+          200
+        ],
+        [
+          205,
+          360
+        ]
+      ],
+      "snapshot": "sha256:fa8cc28a0cedeecda3661104a99c5c54780396e09c1922886094c7a7a702e80b",
+      "buildId": "b4bbe53d-5511-4c97-99a5-9c0e0b2bda61",
+      "movedBy": [
+        80,
+        0,
+        45
+      ],
+      "fixedDelta": 0.25,
+      "eventsSha256": "00c4c34ea571f660825c4f660f10d1d65668da73753b41672ce5e7119a194201"
+    },
+    {
+      "phase": "released",
+      "positions": [
+        [
+          240,
+          200
+        ],
+        [
+          380,
+          200
+        ],
+        [
+          240,
+          360
+        ]
+      ],
+      "snapshot": "sha256:f657e3a77dd558e1da44368173331cf99f083fc7178fb31753b3f62f4aa196aa",
+      "buildId": "4eae3fc7-f445-40f6-b6e3-e6fe5aa240f7",
+      "movedBy": [
+        80,
+        0,
+        80
+      ],
+      "fixedDelta": 0.25,
+      "eventsSha256": "9e57b2338a8a94aaba55a927b39760e13f24247a0c8d5fdc768cf2c966ac38ac"
+    }
+  ],
+  "projectionHash": "c0cfd776ef48864e291938d05b83ad9a9716d55c5c1d1cbee00b523d534ae59e",
+  "onlyChangedFile": "documents/projections/rpg-player.json",
+  "restoredScene": "4f0ae160557eb89a846ef3c01b62740f9d13b29afff7862e4665429d937822c8",
+  "originalOC": "5787ddf64af1161622a5c760e8737aea665c8611a41b2c174beaea986a40674d",
+  "reopenedSpeed": 320,
+  "layout": "Chrome, CSS pixels, height 760. Buttons were scrolled into view. Hit testing checked each center. No page or tested container overflowed horizontally. Source height measures the viewport intersection.",
+  "layouts": [
+    {
+      "stage": "pick",
+      "lang": "zh-CN",
+      "width": 390,
+      "button": [
+        58,
+        298,
+        236,
+        40
+      ],
+      "hit": true
+    },
+    {
+      "stage": "pick",
+      "lang": "ja",
+      "width": 320,
+      "button": [
+        58,
+        294,
+        174,
+        48
+      ],
+      "hit": true
+    },
+    {
+      "stage": "pick",
+      "lang": "en",
+      "width": 390,
+      "button": [
+        58,
+        298,
+        244,
+        40
+      ],
+      "hit": true
+    },
+    {
+      "stage": "pick",
+      "lang": "en",
+      "width": 1024,
+      "button": [
+        74,
+        322,
+        233,
+        40
+      ],
+      "hit": true
+    },
+    {
+      "stage": "edit",
+      "lang": "zh-CN",
+      "width": 390,
+      "button": [
+        36,
+        523,
+        318,
+        40
+      ],
+      "hit": true
+    },
+    {
+      "stage": "edit",
+      "lang": "ja",
+      "width": 320,
+      "button": [
+        36,
+        578,
+        248,
+        40
+      ],
+      "hit": true
+    },
+    {
+      "stage": "edit",
+      "lang": "en",
+      "width": 390,
+      "button": [
+        36,
+        545,
+        318,
+        40
+      ],
+      "hit": true
+    },
+    {
+      "stage": "edit",
+      "lang": "en",
+      "width": 1024,
+      "button": [
+        289,
+        561,
+        137,
+        40
+      ],
+      "hit": true
+    },
+    {
+      "stage": "park",
+      "lang": "zh-CN",
+      "width": 390,
+      "button": [
+        192,
+        361,
+        153,
+        40
+      ],
+      "hit": true,
+      "sourceHeight": 170
+    },
+    {
+      "stage": "park",
+      "lang": "ja",
+      "width": 320,
+      "button": [
+        157,
+        406,
+        118,
+        52
+      ],
+      "hit": true,
+      "sourceHeight": 130
+    },
+    {
+      "stage": "park",
+      "lang": "en",
+      "width": 390,
+      "button": [
+        192,
+        385,
+        153,
+        40
+      ],
+      "hit": true,
+      "sourceHeight": 170
+    },
+    {
+      "stage": "park",
+      "lang": "en",
+      "width": 1024,
+      "button": [
+        810,
+        337,
+        156,
+        36
+      ],
+      "hit": true,
+      "sourceHeight": 162
+    },
+    {
+      "stage": "return",
+      "lang": "zh-CN",
+      "width": 390,
+      "button": [
+        34,
+        361,
+        153,
+        40
+      ],
+      "hit": true,
+      "sourceHeight": 170
+    },
+    {
+      "stage": "return",
+      "lang": "ja",
+      "width": 320,
+      "button": [
+        34,
+        412,
+        118,
+        40
+      ],
+      "hit": true,
+      "sourceHeight": 130
+    },
+    {
+      "stage": "return",
+      "lang": "en",
+      "width": 390,
+      "button": [
+        34,
+        379,
+        153,
+        52
+      ],
+      "hit": true,
+      "sourceHeight": 170
+    },
+    {
+      "stage": "return",
+      "lang": "en",
+      "width": 1024,
+      "button": [
+        612,
+        337,
+        190,
+        36
+      ],
+      "hit": true,
+      "sourceHeight": 162
+    }
+  ],
+  "image": "scene-draft.png",
+  "pictureSha256": "73e8fd5f7325753ddc7168304ea1c68f1284eaa5d9ee6181035f90f2e7b00fef",
+  "limit": "Additional local source visit derived from the browser check. Runtime positions come from headless Godot events. This is separate from the application test count and the staged desktop visit."
+}

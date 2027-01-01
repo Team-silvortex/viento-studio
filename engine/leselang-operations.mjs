@@ -131,9 +131,15 @@ export const LESELANG_ASSEMBLY_INPUT_OPERATIONS = Object.freeze([
 // The saved-World registry already fills the carrier's 32 declarations.
 // Keep discovery explicit, using only its existing saved-World read grant.
 export const LESELANG_ACTION_SCOPE = 'object-actions';
+const sceneField = { scene_object_id: 'string', instance_id: 'string', field: 'string' };
 export const LESELANG_ACTION_OPERATIONS = Object.freeze([
   operation('studio.object.actions', { object_id: 'string' }, 'string'),
   operation('studio.object.build_review', { object_id: 'string' }, 'string'),
+  operation('studio.scene.instances.page', { scene_object_id: 'string', offset: 'integer' }, 'string_list'),
+  operation('studio.scene.actor_field', sceneField, 'string'),
+  operation('studio.scene.preview_set', { ...sceneField, value: 'string' }, 'string'),
+  operation('studio.scene.preview_inherit', sceneField, 'string'),
+  operation('studio.scene.projection_uses.page', { projection_object_id: 'string', offset: 'integer' }, 'string_list'),
 ]);
 // Local parameter transforms shared by first creation and saved bindings.
 // The saved starter revision establishes the supported parameter semantics.

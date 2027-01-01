@@ -70,7 +70,10 @@ export function createDocumentFieldDraft(content, sourcePath, descriptor = {}, {
     if (format === 'json') {
       try { JSON.parse(source); } catch { throw invalid('请先在源码中修正 JSON 语法，再编辑字段。'); }
     }
-    const parsed = parseDocument(source, { keepSourceTokens: true, intAsBigInt: true, uniqueKeys: format !== 'json' });
+    // Bare CR is legal JSON whitespace but not a line break for the YAML
+    // tokenizer. Only its scratch input changes. Ranges still index content.
+    const tokens = format === 'json' ? source.replace(/\r(?!\n)/g, '\n') : source;
+    const parsed = parseDocument(tokens, { keepSourceTokens: true, intAsBigInt: true, uniqueKeys: format !== 'json' });
     if (parsed.errors.length) throw invalid('请先在源码中修正 YAML 语法，再编辑字段。');
     const visit = (node, keys = [], depth = 0, mediaReference = false, named = includeRulePaths) => {
       if (depth > 40) throw invalid('字段层级过深，请使用源码编辑。');

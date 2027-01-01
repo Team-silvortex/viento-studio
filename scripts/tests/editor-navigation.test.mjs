@@ -117,3 +117,37 @@ test('a non-browser host steps across documents in one read and commits only a v
   assert.deepEqual(await step(), { status: 'exact', start: 10, end: 11 });
   assert.deepEqual(calls, [path, path, 'activate', 'finished']);
 });
+
+test('dependency approval owns the same read and cannot switch sources after cancellation or a newer edit', async () => {
+  const sourcePath = 'documents/scene.json', doc = { path: 'scene', sourcePath, id: 'id' };
+  const sourceRevision = 'sha256:' + 'c'.repeat(64);
+  const reads = createReadSlot();
+  let selected = 0, checked = 0, epoch = 0;
+  const navigator = createSourceNavigator({
+    interaction: () => 1, reads, bySource: () => doc, byPath: () => doc, ready: () => true, dirty: () => false,
+    read: async () => ({ content: '{}' }), revision: async () => sourceRevision,
+    select() { selected++; }, active: () => true, editing: () => true,
+    loading: () => ({ current: () => true, activate: () => true, finish() {} }), present: () => true,
+  });
+  function open(check, extra) {
+    const token = epoch;
+    return navigator.open(sourcePath, { author: { sourceRevision, objectId: doc.id },
+      stepCurrent: () => token === epoch, beforeSelect() { checked++; return check(); }, ...extra });
+  }
+  assert.equal(await open(() => true, { stepCurrent: undefined }), false);
+  assert.equal(await open(() => true, { author: { sourceRevision: 'a different version' } }), false);
+  assert.equal(checked, 0);
+  assert.equal(await open(() => false), false);
+  assert.equal(await open(async () => { epoch++; return true; }), false);
+  let signal, finish;
+  const pending = new Promise(resolve => { signal = resolve; });
+  const old = open(() => new Promise(resolve => { finish = resolve; signal(); }));
+  await pending;
+  reads.cancel();
+  assert.equal(await old, false);
+  finish(true);
+  assert.equal(selected, 0);
+  assert.equal(await open(() => true), true);
+  assert.equal(selected, 1);
+  assert.equal(checked, 4);
+});

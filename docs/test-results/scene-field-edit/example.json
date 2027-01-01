@@ -1,0 +1,31 @@
+{
+  "checkedAt": "2026-12-30T13:03:34.931Z",
+  "fixture": "examples/scene2d",
+  "files": 12,
+  "filesSha256Before": "9f0997a4e93cea58d79cc98518c073eb0fe40b10cdb5ec7894387d190a083eee",
+  "filesSha256After": "9f0997a4e93cea58d79cc98518c073eb0fe40b10cdb5ec7894387d190a083eee",
+  "source": "fn main(scene: string, actor: string, key: string, value: string) =\n  studio.scene.preview_set(scene_object_id: scene, instance_id: actor, field: key, value: value)\n",
+  "workerStatus": "verified",
+  "proposals": 0,
+  "matchingReceipt": {
+    "worldId": "world:cae336a2fc6d277dbbc789a66cda78a5e4da56e1ea6b12f4d8d775ca6f957644",
+    "revision": "sha256:8c96576581a2d2104aa31c96318e574e3ad47a75cd4617533d4dc25974cddb41",
+    "objectId": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+    "sourceRevision": "sha256:795d2158efb32d59c090cbbe04f578aa4416271a1104b5732d3e79d6c2fa10ef",
+    "instanceId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    "definitionId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    "field": "speed",
+    "action": "set",
+    "before": {
+      "origin": "scene",
+      "value": 160
+    },
+    "after": {
+      "origin": "scene",
+      "value": 125
+    },
+    "afterSourceRevision": "sha256:8c49c20c015bffc400c1a4f989b81f2fda42009eb391f7b54e723ad546f4e1c8",
+    "changed": true,
+    "propertyPath": "/actors/0/speed"
+  }
+}

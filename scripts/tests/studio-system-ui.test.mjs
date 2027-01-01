@@ -80,6 +80,19 @@ test('the public system surface and snapshots never expose controllers, function
   assert.equal(JSON.stringify(snapshot).includes(privateSource), false); assert.equal(Object.hasOwn(snapshot, 'controllers'), false);
 });
 
+test('editor activity only refreshes access in the mounted build view, without renewing capabilities', async () => {
+  const calls = [];
+  const h = fixture();
+  h.controllers.build.refresh = () => calls.push('build');
+  h.controllers.build.refreshEditorAccess = () => calls.push('access');
+  const system = await h.setup({ ports: { build: {} } });
+  const grants = h.buildAvailability.length;
+  system.refreshMedia();
+  assert.deepEqual(calls, ['access']);
+  assert.equal(h.calls.get('build').length, 1);
+  assert.equal(h.buildAvailability.length, grants);
+});
+
 test('World can request only the optional document review from the mounted exporter', async () => {
   const opened = [];
   for (const mode of ['enabled', 'disabled', 'missing']) {

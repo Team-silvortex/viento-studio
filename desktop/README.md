@@ -2,6 +2,8 @@
 
 [Retained Chinese reference](README.zh-CN.md) · [Documentation policy](../docs/DOCUMENTATION.md)
 
+The [0.4.8 source release](../docs/RELEASE_0.4.8.md) lets you [keep a shared draft open while you edit one instance](../docs/OBJECT_PROJECTIONS.md#keep-one-instance-at-its-current-speed). Save or undo the scene change, then return to the draft and review who will be affected.
+
 The [0.4.7 source release](../docs/RELEASE_0.4.7.md) lets you [compare saved scenes](../docs/PROJECT_BUILD.md#compare-saved-scenes) and recheck the original assembly after a source edit. [0.4.6](../docs/RELEASE_0.4.6.md) added the ability to [keep selected fields](../docs/LESE_HARNESS.md#pause-edit-and-resume) and [compare source drafts with disk](../docs/SOURCE_WORKSPACE.md#conflicts-and-recovery). [0.4.5](../docs/RELEASE_0.4.5.md) added [live field previews and reusable rules](../docs/TEMPLATE_RULES.md). [0.4.4](../docs/RELEASE_0.4.4.md) introduced a [built-in assistant](../docs/LESE_HARNESS.md) for discussion, field suggestions and template drafts. [0.4.3](../docs/RELEASE_0.4.3.md) added Linux game export. The [0.4.2 release](../docs/RELEASE_0.4.2.md) introduced source folders and existing Godot projects on Linux. See [Status](../docs/STATUS.md#versions-and-delivery) for the current installation, [source checks](../docs/test-results/release-0.4.7/README.md) for this release and [Get started](../docs/GETTING_STARTED.md) for development.
 
 ## Host and data

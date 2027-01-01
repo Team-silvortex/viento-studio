@@ -1,0 +1,70 @@
+{
+  "result": {
+    "name": "crossing",
+    "status": "succeeded",
+    "preparedEditor": {
+      "format": "viento-prepared-editor-check",
+      "schemaVersion": 1,
+      "files": 1504,
+      "bytes": 15808214,
+      "manifestSha256": "046d93c1ff1ae67d60e2005bc44742a07edfde8d5d08816cc0d4be5f22b6bbca",
+      "nodeVersion": "v24.20.0",
+      "nodeSha256": "89af8424dd53e560b1933f87ba650d8bf57c83ca5a04600eefb31f416aabbae7",
+      "wasmSha256": "459d6faa6e29e16d33e96daf8652680f36060a36c10eb956c0045aa5cc48fbfd"
+    },
+    "studioSha256": "c45784925cf19c4a04c264e785929967d698250586128d556e0c9488bc66d86a",
+    "archive": "sha256:0c1c66e77029c36ce2069ce9bd9e15ff1a91f17bcab586f8111b3fdb776b029c",
+    "desktop": {
+      "game": "crossing",
+      "object": "b7c3de5e-fffd-4946-a019-18b7871d0b69",
+      "archive": "0c1c66e77029c36ce2069ce9bd9e15ff1a91f17bcab586f8111b3fdb776b029c",
+      "actions": [
+        "import",
+        "preview",
+        "draft",
+        "undo",
+        "redo",
+        "save",
+        "reopen",
+        "plan",
+        "build",
+        "release"
+      ],
+      "emptySessionLock": true,
+      "authorFiles": 49,
+      "field": {
+        "path": "documents/scenes/crossing.json",
+        "before": "cbe34d1d34916b1c538afc5b5d580da95c0aa3c181950ad9f03c1828b1488591",
+        "after": "cb8416b68cb6e129225a7c9e427d103409ee64b07dd91484bfe6ad305e25f9b6",
+        "snapshot": "sha256:9237cd1b94b01d537cfb30131048268a109d89453070597feed664ec0dd5433c",
+        "members": [
+          {
+            "path": "documents/scenes/crossing.json",
+            "revision": "sha256:cb8416b68cb6e129225a7c9e427d103409ee64b07dd91484bfe6ad305e25f9b6",
+            "instanceId": "16624989-9a38-4081-b7d5-a84f2497dc10",
+            "speed": 237.5
+          },
+          {
+            "path": "documents/scenes/retry.json",
+            "revision": "sha256:b7f31e3dd67648642311dd320881c2ce29793309fdb63e1a5687b4ffaaf81aab",
+            "instanceId": "92e39a76-83eb-4074-932e-57a256c4a467",
+            "speed": 0
+          }
+        ]
+      },
+      "exit": 0
+    }
+  },
+  "reportSha256": "5bedc8234b3dca189d3535652de623ec67022450044d8d4aa2da6f41c189c06b",
+  "screenshotsSha256": {
+    "field-review.png": "c67332011a00073185a4c0e7b749007d27340109132a4bb4f85f001742708ed6",
+    "field-draft.png": "4e7d1b87b7816ef0b6d21279b081f768053dabfe6764f9bd40bfd82b2d794feb",
+    "field-built.png": "5837370a5feaec9e36f5aaa7d2adcb5659cccc37b1fab62462ae956b8d8efe21",
+    "returned.png": "81052faad99966673166593a9439613e70a6c7aae9c98f4171e9009e7ff2d54f"
+  },
+  "observedAt": "2027-01-01T02:09:58.495Z",
+  "notes": [
+    "Imported the verified archive from the Library into a private Xvfb session. Compared all 49 author files after draft edits, history operations and Save.",
+    "Reopened the saved instance. Checked the assembly plan and compared source revisions, occurrence IDs and speeds in both generated scenes and frozen members. No game was launched in this run."
+  ]
+}

@@ -1,4 +1,4 @@
-import { parseDocument } from 'yaml';
+import { parseJsonSource } from './json-source.mjs';
 import { canonicalJson } from './canonical-json.mjs';
 import { OBJECT_PROJECTION_FORMAT, validateProjectionTemplate, validateProjectionConfiguration } from './object-projection-template.mjs';
 export * from './object-projection-template.mjs';
@@ -22,7 +22,11 @@ export function inspectObjectProjection(content, record = {}) {
     if (typeof content !== 'string' || content.length > 262144 || !exact(value,
       ['format', 'schemaVersion', 'title', 'sourceObjectId', 'template', 'configuration'])
       || value.format !== OBJECT_PROJECTION_FORMAT || value.schemaVersion !== 1 || !text(value.title) || !uuid(value.sourceObjectId)) fail('Invalid object projection declaration');
-    if (parseDocument(content.replace(/^\uFEFF/, ''), { uniqueKeys: true }).errors.length) fail('Projection JSON must have unique keys');
+    const indexed = parseJsonSource(content);
+    if (!indexed.ok) {
+      const [issue] = indexed.diagnostics;
+      fail(indexed.ambiguous ? 'Projection JSON must have unique keys' : issue.message, issue.propertyPath);
+    }
     if (!exact(value.template, ['packageId', 'version', 'digest', 'snapshot']) || !/^sha256:[a-f0-9]{64}$/.test(value.template.digest)) fail('Invalid template lock', '/template');
     validateProjectionTemplate(value.template.snapshot);
     if (value.template.packageId !== value.template.snapshot.id || value.template.version !== value.template.snapshot.version) fail('Template identity does not match its snapshot', '/template');

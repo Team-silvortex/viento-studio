@@ -2,7 +2,8 @@
 // the observation; the model contains no filesystem, renderer or backend state.
 import { inspectObjectProjection, renderProjectionRuntime, validateProjectionDependencies } from './object-projection.mjs';
 import { parseJsonSource, locateJsonSource } from './json-source.mjs';
-import { sceneActorIdentity } from './scene-identity.mjs';
+import { SCENE_ACTOR_FIELDS, SCENE_ACTOR_MAPPING, sceneActorIdentity } from './scene-identity.mjs';
+import { dispatchStudioCoreSceneFields, getStudioCoreSceneFieldsMetadata } from './studio-core.mjs';
 import { validateSceneGroups } from './scene-groups.mjs';
 const plain = value => value && typeof value === 'object' && !Array.isArray(value);
 const number = (value, min, max) => Number.isFinite(value) && value >= min && value <= max;
@@ -10,15 +11,93 @@ const pair = (value, min, max) => Array.isArray(value) && value.length === 2 && 
 const color = value => typeof value === 'string' && /^#[a-f0-9]{6}(?:[a-f0-9]{2})?$/i.test(value);
 const uuid = value => typeof value === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
 
+// One definition may participate in 128 occurrences. Keep this cache local to
+// one observation, including failed inspections. Each occurrence still emits
+// diagnostics in scene order and retains its own declaration and source range.
+function prepareActors(scene, source, projection, registrationOnly, shared) {
+  const definitions = new Map();
+  const entries = scene.actors.map(declaration => {
+    const id = declaration?.objectId;
+    if (!uuid(id)) return {};
+    if (definitions.has(id)) return definitions.get(id);
+    if (shared?.has(id)) {
+      const entry = shared.get(id);
+      definitions.set(id, entry);
+      return entry;
+    }
+    const object = projection.objects.find(item => item.id === id);
+    const actorDocument = source.documents.find(item => item.record?.id === id);
+    const entry = { object, actorDocument };
+    if (!registrationOnly && object && typeof actorDocument?.content === 'string') {
+      entry.inspected = inspectObjectProjection(actorDocument.content, actorDocument.record);
+      const projected = entry.inspected.value;
+      if (projected) {
+        entry.dependencyErrors = validateProjectionDependencies(projected, actorDocument.record, source);
+        entry.core = source.documents.find(item => item.record?.id === projected.sourceObjectId);
+        entry.runtime = renderProjectionRuntime(projected);
+      }
+    }
+    definitions.set(id, entry);
+    shared?.set(id, entry);
+    return entry;
+  });
+  if (registrationOnly || !getStudioCoreSceneFieldsMetadata().ready) return { entries };
+  const actors = [], seen = new Set(), mappings = [];
+  for (const [definitionId, entry] of definitions) {
+    const runtime = entry.inspected?.value?.template.snapshot.runtime;
+    if (runtime) mappings.push({ definitionId, ...runtime });
+  }
+  for (const [index, declaration] of scene.actors.entries()) {
+    const instanceId = sceneActorIdentity(declaration), definitionId = declaration?.objectId;
+    const useProjectionDefaults = declaration?.useProjectionDefaults === true;
+    // Invalid identities and missing mappings receive the existing author
+    // diagnostics below. Do not submit a partial/reordered set to the core.
+    if (!uuid(instanceId) || !uuid(definitionId) || seen.has(instanceId) || useProjectionDefaults && !entries[index].runtime) return { entries };
+    seen.add(instanceId);
+    const has = name => Object.hasOwn(declaration, name);
+    actors.push({ instanceId, definitionId, useProjectionDefaults,
+      declared: { size: has('size'), color: has('color'), speed: has('speed'), controls: has('controls'),
+        image: !has('imageResourceId') ? 'missing' : declaration.imageResourceId === null ? 'null' : 'value' } });
+  }
+  return { entries, bindings: dispatchStudioCoreSceneFields({ protocolVersion: 1, operation: 'sceneFields.resolve', mappings, actors }) };
+}
 
-export function resolveScene2DModel({ source, projection }, sceneRef, { mode = 'runtime' } = {}) {
+// Legacy protocol-1 cores still support the original build DTO. They cannot
+// supply the new provenance labels or answer scene field queries.
+function legacyFieldKey(mapping, field, declaration) {
+  const main = field.split('/')[0];
+  if (declaration.useProjectionDefaults === true && !Object.hasOwn(declaration, main)) return mapping?.[SCENE_ACTOR_MAPPING[field]];
+}
+
+export function resolveScene2DModel(observed, sceneRef, { mode = 'runtime' } = {}) {
   if (!['runtime', 'registration'].includes(mode)) throw new TypeError('Unknown Scene2D model resolution mode.');
-  const registrationOnly = mode === 'registration';
+  const document = observed.source.documents.find(item => item.record?.id === sceneRef || item.sourcePath === sceneRef);
+  return resolveDocument(observed, document, mode === 'registration');
+}
+
+// Inspect each candidate once. Neither caller-supplied indexes nor a cache
+// from an earlier World can participate in this observation. Only definitions
+// need to outlive the current scene; each Rust batch still owns one scene.
+export async function* resolveProjectionScenes(observed, documents, projectionId) {
+  const definitions = new Map(), parsedSources = new Map();
+  for await (const document of documents) {
+    const parsed = parseJsonSource(document.content), scene = parsed.value;
+    if (!parsed.ok) { yield { document, model: null }; continue; }
+    if (scene?.format !== 'viento-scene2d') continue;
+    if ([1, 2, 3].includes(scene.schemaVersion) && Array.isArray(scene.actors)
+      && scene.actors.length && scene.actors.length <= 128
+      && scene.actors.every(actor => uuid(actor?.objectId) && actor.objectId !== projectionId)) continue;
+    parsedSources.set(document, parsed);
+    const { model } = resolveDocument(observed, document, false, parsedSources, definitions);
+    parsedSources.delete(document);
+    yield { document, model };
+  }
+}
+
+function resolveDocument({ source, projection }, document, registrationOnly, parsedSources = new Map(), definitions) {
   const diagnostics = [];
-  const document = source.documents.find(item => item.record?.id === sceneRef || item.sourcePath === sceneRef);
   const sceneObjectId = document?.record?.id || null;
   const sourcePath = document?.sourcePath || '';
-  const parsedSources = new Map();
   const parseSource = target => {
     if (registrationOnly && target !== document) return null;
     if (!target || typeof target.content !== 'string' || !target.sourcePath?.toLowerCase().endsWith('.json')) return null;
@@ -88,6 +167,7 @@ export function resolveScene2DModel({ source, projection }, sceneRef, { mode = '
     issue('build_scene_value', 'A scene requires 1–128 actors.', '/actors'); return result(null);
   }
   const actors = [], actorSources = [], resources = new Map(), identities = new Set(), definitionIds = new Set(), coreIds = new Set();
+  const { entries, bindings } = prepareActors(scene, source, projection, registrationOnly, definitions);
   for (const [index, declaration] of scene.actors.entries()) {
     const pointer = `/actors/${index}`;
     if (!plain(declaration)) { issue('build_actor_value', 'Expected an actor declaration.', pointer); continue; }
@@ -95,9 +175,8 @@ export function resolveScene2DModel({ source, projection }, sceneRef, { mode = '
       ...(scene.schemaVersion >= 2 ? ['instanceId'] : []), ...(scene.schemaVersion === 3 ? ['groupId'] : [])], pointer);
     const identity = scene.schemaVersion >= 2 ? declaration.instanceId : declaration.objectId;
     if (scene.schemaVersion >= 2 && !uuid(identity)) issue('build_instance_missing', 'Every scene instance requires a lowercase UUID.', `${pointer}/instanceId`);
-    const object = projection.objects.find(item => item.id === declaration.objectId);
-    const actorDocument = source.documents.find(item => item.record?.id === declaration.objectId);
-    if (!uuid(declaration.objectId) || !object || !actorDocument || actorDocument.content === null || declaration.objectId === sceneObjectId) {
+    const { object, actorDocument, inspected, dependencyErrors, core, runtime } = entries[index];
+    if (!object || typeof actorDocument?.content !== 'string' || declaration.objectId === sceneObjectId) {
       issue('build_actor_missing', 'Actor must reference another available, registered document.', `${pointer}/objectId`, { relatedObjectId: declaration.objectId ?? null }); continue;
     }
     if (identities.has(identity)) issue(scene.schemaVersion >= 2 ? 'build_instance_duplicate' : 'build_actor_duplicate',
@@ -109,16 +188,14 @@ export function resolveScene2DModel({ source, projection }, sceneRef, { mode = '
     }
     const inherit = declaration.useProjectionDefaults === true;
     if (declaration.useProjectionDefaults !== undefined && typeof declaration.useProjectionDefaults !== 'boolean') issue('build_actor_value', 'Projection inheritance must be a boolean.', `${pointer}/useProjectionDefaults`);
-    let projected = null, runtime = null, origin = null;
+    let projected = null, origin = null;
     if (!registrationOnly) {
-      const inspected = inspectObjectProjection(actorDocument.content, actorDocument.record);
-      if (inspected.recognized) {
+      if (inspected?.recognized) {
         if (!inspected.ok) {
           issue('build_projection_invalid', 'The object projection is invalid.', inspected.diagnostics[0]?.propertyPath || '',
             { objectId: object.id, sourcePath: actorDocument.sourcePath }); continue;
         }
         projected = inspected.value;
-        const dependencyErrors = validateProjectionDependencies(projected, actorDocument.record, source);
         if (dependencyErrors.length) {
           for (const diagnostic of dependencyErrors) issue('build_projection_invalid', diagnostic.message, diagnostic.propertyPath,
             { objectId: object.id, sourcePath: actorDocument.sourcePath,
@@ -126,30 +203,28 @@ export function resolveScene2DModel({ source, projection }, sceneRef, { mode = '
               ...(diagnostic.relatedObjectId ? { relatedObjectId: diagnostic.relatedObjectId } : {}) });
           continue;
         }
-        const core = source.documents.find(item => item.record?.id === projected.sourceObjectId);
         if (core.record.id === sceneObjectId) {
           issue('build_projection_source', 'A projection must reference an available original object.', '/sourceObjectId',
             { objectId: object.id, sourcePath: actorDocument.sourcePath, relatedObjectId: projected.sourceObjectId }); continue;
         }
         coreIds.add(core.record.id);
         origin = { objectId: core.record.id, sourcePath: core.sourcePath, sourceRevision: core.sourceRevision };
-        runtime = renderProjectionRuntime(projected);
       }
       if ((inherit || projected) && !runtime) {
         issue('build_projection_runtime', 'Select a projection with Scene2D runtime fields.', projected ? '/template/snapshot/runtime' : `${pointer}/useProjectionDefaults`,
           projected ? { objectId: object.id, sourcePath: actorDocument.sourcePath } : { relatedObjectId: object.id }); continue;
       }
     }
+    const selections = bindings?.[index].fields;
     const actor = { ...(inherit ? runtime : {}), ...declaration };
-    if (inherit && actor.imageResourceId === null) delete actor.imageResourceId;
+    // Cached definitions never share a mutable vector between instances.
+    if (runtime && actor.size === runtime.size) actor.size = [...actor.size];
+    if (selections ? selections.imageResourceId.origin === 'cleared' : inherit && actor.imageResourceId === null) delete actor.imageResourceId;
     const fieldSources = {};
-    for (const field of ['position', 'size', 'size/0', 'size/1', 'color', 'speed', 'controls', 'imageResourceId']) {
-      const main = field.split('/')[0], inherited = inherit && projected && !Object.hasOwn(declaration, main);
-      const mapped = projected?.template.snapshot.runtime;
-      const fieldId = main === 'size' ? mapped?.[field.endsWith('/1') ? 'height' : 'width']
-        : mapped?.[main === 'imageResourceId' ? 'image' : main];
-      fieldSources[field] = inherited && fieldId ? { objectId: object.id, sourcePath: actorDocument.sourcePath,
-        propertyPath: `/configuration/${fieldId.replaceAll('~', '~0').replaceAll('/', '~1')}` }
+    for (const field of SCENE_ACTOR_FIELDS) {
+      const fieldId = selections ? selections[field].key : legacyFieldKey(projected?.template.snapshot.runtime, field, declaration);
+      fieldSources[field] = fieldId ? { objectId: object.id, sourcePath: actorDocument.sourcePath,
+        propertyPath: `/configuration/${fieldId}` }
         : { objectId: sceneObjectId, sourcePath, propertyPath: `${pointer}/${field}` };
     }
     const atField = (code, message, field, details = {}) => {
@@ -180,11 +255,12 @@ export function resolveScene2DModel({ source, projection }, sceneRef, { mode = '
       declaration: { objectId: sceneObjectId, sourcePath, propertyPath: pointer } });
     const fields = Object.fromEntries(Object.entries(fieldSources).map(([field, fieldLocation]) => {
       const owner = fieldLocation.objectId === sceneObjectId ? document : actorDocument;
-      const composite = field === 'size' && owner === actorDocument && inherit && !Object.hasOwn(declaration, 'size');
+      const composite = field === 'size' && owner === actorDocument;
       return [field, location(owner, composite ? '/configuration' : fieldLocation.propertyPath, { composite })];
     }));
     actorSources.push({ objectId: object.id, ...(scene.schemaVersion >= 2 ? { instanceId: sceneActorIdentity(declaration) } : {}),
-      definition: location(actorDocument), declaration: location(document, pointer), fields });
+      definition: location(actorDocument), declaration: location(document, pointer), fields,
+      ...(selections ? { fieldOrigins: Object.fromEntries(SCENE_ACTOR_FIELDS.map(field => [field, selections[field].origin])) } : {}) });
   }
   const participating = new Set([sceneObjectId, ...definitionIds, ...coreIds]);
   for (const diagnostic of projection.diagnostics) if (diagnostic.severity === 'error' && participating.has(diagnostic.objectId)) {

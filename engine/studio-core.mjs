@@ -1,4 +1,6 @@
 import { validateSceneSourceReceipt } from './scene-source-task.mjs';
+import { SCENE_ACTOR_FIELDS, SCENE_ACTOR_MAPPING, sceneActorIdentity } from './scene-identity.mjs';
+import { parseJsonSource } from './json-source.mjs';
 import { captureJsonSourceQueryRequest, validateJsonSourceQueryReceipt } from './json-source-query-contract.mjs';
 
 // Hosts inject the Rust module bytes once. Missing or unsupported modules leave
@@ -12,6 +14,9 @@ const GEOMETRY_OPERATIONS = new Set(['move', 'align', 'validateBatch']);
 const DRAFT_OPERATIONS = new Set(['create', 'setPositions', 'undo', 'redo', 'reset', 'read', 'close'].map(name => `layoutDraft.${name}`));
 const SOURCE_OPERATIONS = new Set(['sceneSource.inspect', 'sceneSource.patch']);
 const JSON_SOURCE_QUERY_OPERATIONS = new Set(['jsonSource.locate']);
+const SCENE_CHANGES_OPERATIONS = new Set(['sceneChanges.compare', 'sceneChanges.inspect']);
+const SCENE_FIELDS_OPERATIONS = new Set(['sceneFields.resolve']);
+const SCENE_FIELD_EDIT_OPERATIONS = new Set(['sceneSource.editActorField']);
 const COMPOSITION_OPERATIONS = new Set(['sceneComposition.expand']);
 const COMPOSITION_PATCH_OPERATIONS = new Set(['sceneComposition.patchOverrides', 'sceneComposition.editOverrides']);
 const COMPOSITION_POSITION_OPERATIONS = new Set(['sceneComposition.patchPositions']);
@@ -91,6 +96,12 @@ export function getStudioCoreMetadata() {
     ...(runtime ? {} : { errorCode: 'studio_core_unavailable' }) });
 }
 
+// Keep optional exports independent of the protocol version. Resolve the
+// current instance on every probe, including after an invalidated dispatch.
+function supportsVersion1(name) {
+  return typeof runtime?.[name] === 'function' && runtime[name]() === 1;
+}
+
 export async function ensureStudioCoreReady() {
   await initialization;
   if (!runtime) throw unavailable();
@@ -167,6 +178,86 @@ function record(value, keys) {
   return value && typeof value === 'object' && !Array.isArray(value)
     && Object.keys(value).length === keys.length && keys.every(key => Object.hasOwn(value, key));
 }
+
+// Receipts from independent operations share only format checks. Each domain
+// below still binds its own identities, paths and expected values.
+const uuid = value => typeof value === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
+const compositionKey = value => typeof value === 'string' && /^[a-zA-Z][a-zA-Z0-9_-]{0,63}$/.test(value);
+function sameJson(a, b) {
+  if (a === b) return true;
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
+  const keys = Object.keys(a);
+  return keys.length === Object.keys(b).length && keys.every(key => Object.hasOwn(b, key) && sameJson(a[key], b[key]));
+}
+
+// Compare lexical gaps only on JSON admitted by Rust. The semantic check
+// after dispatch binds each changed token to a requested path.
+function quotedEnd(content, start) {
+  for (let cursor = start + 1; cursor < content.length; cursor++) {
+    if (content[cursor] === '\\') cursor++;
+    else if (content[cursor] === '"') return cursor + 1;
+  }
+  throw new Error('Rust core returned an incomplete JSON string.');
+}
+
+function isQuotedKey(content, end) {
+  while ([' ', '\t', '\r', '\n'].includes(content[end])) end++;
+  return content[end] === ':';
+}
+
+function numericToken(content, start) {
+  return /^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?/.exec(content.slice(start))?.[0];
+}
+
+function quotedInventory(content) {
+  const strings = [], between = [];
+  let last = 0;
+  for (let cursor = 0; cursor < content.length; cursor++) {
+    if (content[cursor] !== '"') continue;
+    const end = quotedEnd(content, cursor);
+    between.push(content.slice(last, cursor));
+    strings.push(content.slice(cursor, end));
+    last = end;
+    cursor = end - 1;
+  }
+  between.push(content.slice(last));
+  return { strings, between };
+}
+
+function numericInventory(content, invalid) {
+  const numbers = [], between = [];
+  let last = 0;
+  for (let cursor = 0; cursor < content.length;) {
+    if (content[cursor] === '"') {
+      cursor = quotedEnd(content, cursor);
+    } else if (content[cursor] === '-' || /[0-9]/.test(content[cursor])) {
+      const token = numericToken(content, cursor);
+      if (!token) invalid();
+      between.push(content.slice(last, cursor));
+      numbers.push(token);
+      cursor += token.length;
+      last = cursor;
+    } else cursor++;
+  }
+  between.push(content.slice(last));
+  return { numbers, between };
+}
+
+function verifyNumericEdits(before, after, expectedCount, invalid, { canonical }) {
+  const original = numericInventory(before, invalid), changed = numericInventory(after, invalid);
+  if (!sameJson(original.between, changed.between) || original.numbers.length !== changed.numbers.length) invalid();
+  let count = 0;
+  for (const [index, text] of changed.numbers.entries()) {
+    const old = original.numbers[index];
+    if (old === text) continue;
+    // Equal values retain their original spelling, even for signed zero.
+    const value = Number(text);
+    if (!Number.isFinite(value) || Number(old) === value || canonical && JSON.stringify(value) !== text) invalid();
+    count++;
+  }
+  if (count !== expectedCount) invalid();
+}
+
 function positiveId(value) {
   return typeof value === 'string' && /^[1-9][0-9]{0,19}$/.test(value) && BigInt(value) <= 18446744073709551615n;
 }
@@ -239,8 +330,7 @@ export function dispatchStudioCoreSave(request) {
 export function dispatchStudioCoreSource(request) {
   assertJson(request);
   if (!SOURCE_OPERATIONS.has(request?.operation)) throw fail('studio_core_request_invalid', 'This Rust core operation does not belong to the source interface.');
-  if (!runtime || typeof runtime.viento_core_scene_source_version !== 'function'
-    || runtime.viento_core_scene_source_version() !== 1) throw unavailable();
+  if (!supportsVersion1('viento_core_scene_source_version')) throw unavailable();
   return dispatch(request, SOURCE_OPERATIONS, (result, input) => {
     if (!record(result, ['protocolVersion', 'ok', 'source'])) throw new Error('Rust core returned an incompatible source response.');
     validateSceneSourceReceipt(result.source, input);
@@ -250,10 +340,7 @@ export function dispatchStudioCoreSource(request) {
 // Independent capability: loading an older protocol-1 core does not disable its
 // existing domains. Missing source-query support fails only this new interface.
 export function getStudioCoreJsonSourceQueryMetadata() {
-  const ready = Boolean(runtime && typeof runtime.viento_core_json_source_query_version === 'function'
-    && runtime.viento_core_json_source_query_version() === 1);
-  return Object.freeze({ schemaVersion: 1, backend: 'rust-wasm', ready,
-    ...(ready ? {} : { errorCode: 'studio_core_unavailable' }) });
+  return optionalDomainMetadata('viento_core_json_source_query_version');
 }
 export function dispatchStudioCoreJsonSourceQuery(request) {
   const captured = captureJsonSourceQueryRequest(request);
@@ -264,17 +351,100 @@ export function dispatchStudioCoreJsonSourceQuery(request) {
   }).jsonSourceQuery;
 }
 
+function optionalDomainMetadata(probe) {
+  const ready = supportsVersion1(probe);
+  return Object.freeze({ schemaVersion: 1, backend: 'rust-wasm', ready,
+    ...(ready ? {} : { errorCode: 'studio_core_unavailable' }) });
+}
+
+export const getStudioCoreSceneFieldsMetadata = () => optionalDomainMetadata('viento_core_scene_fields_version');
+export const getStudioCoreSceneFieldEditMetadata = () => optionalDomainMetadata('viento_core_scene_field_edit_version');
+export const getStudioCoreSceneChangesMetadata = () => optionalDomainMetadata('viento_core_scene_changes_version');
+
+// Check the Rust receipt against the declaration, including the distinction
+// between pinning a projected value and leaving that value inherited.
+export function dispatchStudioCoreSceneFieldEdit(request) {
+  if (!getStudioCoreSceneFieldEditMetadata().ready) throw unavailable();
+  return dispatch(request, SCENE_FIELD_EDIT_OPERATIONS, (result, input) => {
+    const invalid = () => { throw new Error('Rust core returned an incompatible instance field edit.'); };
+    if (!record(result, ['protocolVersion', 'ok', 'source']) || !record(result.source, ['afterContent', 'changedPaths'])) invalid();
+    const { afterContent, changedPaths } = result.source;
+    if (typeof afterContent !== 'string' || encoder.encode(afterContent).length > 128 * 1024 || !Array.isArray(changedPaths)) invalid();
+    const original = parseJsonSource(input.content);
+    const index = original.value?.actors?.findIndex(actor => sceneActorIdentity(actor) === input.instanceId);
+    if (!original.ok || !(index >= 0)) invalid();
+    const actor = original.value.actors[index], { field } = input;
+    const changed = input.mode === 'set' ? actor[field] !== input.value : Object.hasOwn(actor, field);
+    if (changed !== (afterContent !== input.content) || !sameJson(changedPaths, changed ? ['/actors/' + index + '/' + field] : [])) invalid();
+    if (!changed) return;
+    if (input.mode === 'set') actor[field] = input.value;
+    else delete actor[field];
+    const after = parseJsonSource(afterContent);
+    if (!after.ok || !sameJson(original.value, after.value)) invalid();
+  }).source;
+}
+
+export function dispatchStudioCoreSceneFields(request) {
+  if (!getStudioCoreSceneFieldsMetadata().ready) throw unavailable();
+  return dispatch(request, SCENE_FIELDS_OPERATIONS, (result, input) => {
+    const mappings = new Map(input.mappings.map(row => [row.definitionId, row]));
+    const valid = (row, index) => {
+      const actor = input.actors[index];
+      const mapping = actor.useProjectionDefaults && mappings.get(actor.definitionId);
+      return record(row, ['instanceId', 'definitionId', 'fields']) && row.instanceId === actor.instanceId
+        && row.definitionId === actor.definitionId && record(row.fields, SCENE_ACTOR_FIELDS)
+        && SCENE_ACTOR_FIELDS.every(name => {
+          const binding = row.fields[name];
+          if (binding?.origin === 'projection') {
+            return record(binding, ['origin', 'key']) && typeof binding.key === 'string'
+              && binding.key === mapping?.[SCENE_ACTOR_MAPPING[name]];
+          }
+          return record(binding, ['origin']) && (binding.origin === 'scene'
+            || binding.origin === 'override' && mapping?.[SCENE_ACTOR_MAPPING[name]]
+            || name === 'imageResourceId' && (binding.origin === 'unset' || binding.origin === 'cleared' && mapping));
+        });
+    };
+    if (!record(result, ['protocolVersion', 'ok', 'sceneFields']) || !Array.isArray(result.sceneFields)
+      || result.sceneFields.length !== input.actors.length || !result.sceneFields.every(valid)) {
+      throw new Error('Rust core returned incompatible scene field bindings.');
+    }
+  }).sceneFields;
+}
+
+// Older protocol-1 cores can keep planning and editing without a comparison.
+export function dispatchStudioCoreSceneChanges(request) {
+  if (!getStudioCoreSceneChangesMetadata().ready) throw unavailable();
+  return dispatch(request, SCENE_CHANGES_OPERATIONS, (result, input) => {
+    const value = result.sceneChanges, owner = input.current ?? input.receipt;
+    const page = input.operation === 'sceneChanges.inspect' && input.offset !== null;
+    if (!record(result, ['protocolVersion', 'ok', 'sceneChanges'])
+      || !record(value, ['jobId', 'previousJobId', 'backendId', 'targetId', 'targetKind', 'assemblyChanged', 'assemblyMoved',
+        'previousEntrySceneId', 'previousEntryTitle', 'entrySceneId', 'orderChanged', 'inputMapChange', 'scenes',
+        ...(page ? ['offset', 'total', 'nextOffset'] : [])])
+      || value.jobId !== owner.jobId || value.previousJobId !== (input.previous?.jobId ?? owner.previousJobId)
+      || value.targetId !== owner.targetId || value.backendId !== owner.backendId || value.entrySceneId !== owner.entrySceneId
+      || !Array.isArray(value.scenes) || value.scenes.some(row => !record(row, ['sceneId', 'title', 'change', 'previousIndex', 'changedInputs'])
+        || !Array.isArray(row.changedInputs))
+      || page && (value.offset !== input.offset || value.total !== owner.scenes.length || value.scenes.length > 16
+        || value.offset < value.total && !value.scenes.length || value.offset + value.scenes.length > value.total
+        || value.nextOffset !== (value.offset + value.scenes.length < value.total ? value.offset + value.scenes.length : null))
+      || input.current && (value.scenes.length < owner.scenes.length
+        || owner.scenes.some((row, i) => value.scenes[i].sceneId !== row.sceneId))
+      || input.receipt && ((!page && value.scenes.length !== owner.scenes.length)
+        || value.scenes.some((row, i) => row.sceneId !== owner.scenes[(input.offset ?? 0) + i].sceneId))) {
+      throw new Error('Rust core returned an incompatible assembly comparison.');
+    }
+  }).sceneChanges;
+}
+
 // Experimental composition returns an ordinary v3 scene and separate recipe
 // pointers. The host checks the boundary, while Rust owns expansion rules.
 export function dispatchStudioCoreComposition(request) {
   assertJson(request);
   if (!COMPOSITION_OPERATIONS.has(request?.operation)) throw fail('studio_core_request_invalid', 'This Rust core operation does not belong to the composition interface.');
-  if (!runtime || typeof runtime.viento_core_scene_composition_version !== 'function'
-    || runtime.viento_core_scene_composition_version() !== 1) throw unavailable();
+  if (!supportsVersion1('viento_core_scene_composition_version')) throw unavailable();
   return dispatch(request, COMPOSITION_OPERATIONS, (result, input) => {
     const invalid = () => { throw new Error('Rust core returned malformed scene composition data.'); };
-    const uuid = value => typeof value === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
-    const key = value => typeof value === 'string' && /^[a-zA-Z][a-zA-Z0-9_-]{0,63}$/.test(value);
     const members = (value, required, optional = []) => value && typeof value === 'object' && !Array.isArray(value)
       && required.every(name => Object.hasOwn(value, name)) && Object.keys(value).every(name => required.includes(name) || optional.includes(name));
     const pair = (value, min, max) => Array.isArray(value) && value.length === 2 && value.every(item => typeof item === 'number' && Number.isFinite(item) && item >= min && item <= max);
@@ -332,7 +502,7 @@ export function dispatchStudioCoreComposition(request) {
       for (const [index, item] of sourceMap[kind].entries()) {
         const value = scene[kind][index];
         if (!record(item, [identity, 'placementId', 'fragmentId', 'localKey', 'templatePath', 'placementPath', 'identityPath', 'fields'])
-          || item[identity] !== value[identity] || !uuid(item.placementId) || !key(item.fragmentId) || !key(item.localKey)
+          || item[identity] !== value[identity] || !uuid(item.placementId) || !compositionKey(item.fragmentId) || !compositionKey(item.localKey)
           || !pointer(item.templatePath) || !new RegExp(`^/fragments/(?:0|[1-9][0-9]?)/${kind}/(?:0|[1-9][0-9]{0,2})$`).test(item.templatePath)
           || !/^\/placements\/(?:0|[1-9][0-9]{0,2})$/.test(item.placementPath)
           || item.identityPath !== `${item.placementPath}/${mapping}/${item.localKey}`
@@ -365,39 +535,55 @@ export function dispatchStudioCoreComposition(request) {
   }).composition;
 }
 
+// Every composition edit has the same bounded pair of source documents.
+// Validate the envelope once. Each operation still verifies the exact delta
+// and allowed paths before checkedCompositionPatch re-expands the recipes.
+function compositionPatchData(result, input, keys, invalid) {
+  const patch = result.compositionPatch;
+  if (!record(input, ['protocolVersion', 'operation', 'content', ...keys]) || input.protocolVersion !== STUDIO_CORE_PROTOCOL_VERSION
+    || !record(result, ['protocolVersion', 'ok', 'compositionPatch']) || !record(patch, ['afterContent', 'changedPaths'])
+    || typeof input.content !== 'string' || encoder.encode(input.content).length > 128 * 1024
+    || typeof patch.afterContent !== 'string' || encoder.encode(patch.afterContent).length > 128 * 1024
+    || !Array.isArray(patch.changedPaths)) invalid();
+  return { patch, before: JSON.parse(input.content.replace(/^\uFEFF/, '')), after: JSON.parse(patch.afterContent.replace(/^\uFEFF/, '')) };
+}
+
+// Re-expansion of both complete recipes catches decoded duplicate keys, even
+// if the patch deleted the duplicate. Dispatch must have returned first.
+function checkedCompositionPatch(request, patch) {
+  try {
+    dispatchStudioCoreComposition({ protocolVersion: STUDIO_CORE_PROTOCOL_VERSION, operation: 'sceneComposition.expand', content: request.content });
+    dispatchStudioCoreComposition({ protocolVersion: STUDIO_CORE_PROTOCOL_VERSION, operation: 'sceneComposition.expand', content: patch.afterContent });
+  } catch (error) { runtime = null; loadError = error; throw unavailable(); }
+  return patch;
+}
+
 export function supportsStudioCoreCompositionPatch() {
-  return Boolean(runtime && typeof runtime.viento_core_scene_composition_patch_version === 'function'
-    && runtime.viento_core_scene_composition_patch_version() === 1);
+  return supportsVersion1('viento_core_scene_composition_patch_version');
 }
 
 export function supportsStudioCoreCompositionEdit() {
-  return Boolean(runtime && typeof runtime.viento_core_scene_composition_edit_version === 'function'
-    && runtime.viento_core_scene_composition_edit_version() === 1);
+  return supportsVersion1('viento_core_scene_composition_edit_version');
 }
 
 export function supportsStudioCoreCompositionPositions() {
-  return Boolean(runtime && typeof runtime.viento_core_scene_composition_positions_version === 'function'
-    && runtime.viento_core_scene_composition_positions_version() === 1);
+  return supportsVersion1('viento_core_scene_composition_positions_version');
 }
 
 export function supportsStudioCoreCompositionFragment() {
-  return Boolean(runtime && typeof runtime.viento_core_scene_composition_fragment_version === 'function'
-    && runtime.viento_core_scene_composition_fragment_version() === 1);
+  return supportsVersion1('viento_core_scene_composition_fragment_version');
 }
 
 export function supportsStudioCoreCompositionFragmentEdit() {
-  return Boolean(runtime && typeof runtime.viento_core_scene_composition_fragment_edit_version === 'function'
-    && runtime.viento_core_scene_composition_fragment_edit_version() === 1);
+  return supportsVersion1('viento_core_scene_composition_fragment_edit_version');
 }
 
 export function supportsStudioCoreCompositionPlacement() {
-  return Boolean(runtime && typeof runtime.viento_core_scene_composition_placement_version === 'function'
-    && runtime.viento_core_scene_composition_placement_version() === 1);
+  return supportsVersion1('viento_core_scene_composition_placement_version');
 }
 
 export function supportsStudioCoreCompositionStructure() {
-  return Boolean(runtime && typeof runtime.viento_core_scene_composition_structure_version === 'function'
-    && runtime.viento_core_scene_composition_structure_version() === 1);
+  return supportsVersion1('viento_core_scene_composition_structure_version');
 }
 
 // Shared structure has an independent optional capability and strict receipt.
@@ -408,27 +594,16 @@ export function dispatchStudioCoreCompositionStructure(request) {
   if (!supportsStudioCoreCompositionStructure()) throw unavailable();
   const patch = dispatch(request, COMPOSITION_STRUCTURE_OPERATIONS, (result, input) => {
     const invalid = () => { throw new Error('Rust core returned malformed composition structure data.'); };
-    const same = (a, b) => {
-      if (a === b) return true;
-      if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
-      const keys = Object.keys(a);
-      return keys.length === Object.keys(b).length && keys.every(key => Object.hasOwn(b, key) && same(a[key], b[key]));
-    };
-    const uuid = value => typeof value === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
-    const key = value => typeof value === 'string' && /^[a-zA-Z][a-zA-Z0-9_-]{0,63}$/.test(value);
-    const adding = input.operation === 'sceneComposition.addFragmentActor', patch = result.compositionPatch;
-    if (!record(result, ['protocolVersion', 'ok', 'compositionPatch']) || !record(patch, ['afterContent', 'changedPaths'])
-      || !record(input, ['protocolVersion', 'operation', 'content', 'fragmentId', ...(adding ? ['actor', 'instances'] : ['actorKey'])])
-      || typeof input.content !== 'string' || encoder.encode(input.content).length > 128 * 1024 || !key(input.fragmentId)
-      || typeof patch.afterContent !== 'string' || encoder.encode(patch.afterContent).length > 128 * 1024
-      || !Array.isArray(patch.changedPaths) || patch.changedPaths.length < 1 || patch.changedPaths.length > 257) invalid();
-    const before = JSON.parse(input.content.replace(/^\uFEFF/, '')), after = JSON.parse(patch.afterContent.replace(/^\uFEFF/, ''));
+    const adding = input.operation === 'sceneComposition.addFragmentActor';
+    const { patch, before, after } = compositionPatchData(result, input,
+      ['fragmentId', ...(adding ? ['actor', 'instances'] : ['actorKey'])], invalid);
+    if (!compositionKey(input.fragmentId) || patch.changedPaths.length < 1 || patch.changedPaths.length > 257) invalid();
     const fragmentIndex = before.fragments?.findIndex(fragment => fragment.fragmentId === input.fragmentId);
     if (!Number.isInteger(fragmentIndex) || fragmentIndex < 0) invalid();
     const fragment = before.fragments[fragmentIndex], related = before.placements.flatMap((placement, index) => placement.fragmentId === input.fragmentId ? [{ placement, index }] : []), paths = [];
     if (adding) {
       const actor = input.actor;
-      if (!actor || typeof actor !== 'object' || Array.isArray(actor) || !key(actor.key)
+      if (!actor || typeof actor !== 'object' || Array.isArray(actor) || !compositionKey(actor.key)
         || fragment.actors.some(item => item.key === actor.key) || !Array.isArray(input.instances) || input.instances.length !== related.length) invalid();
       const identities = new Set(before.placements.flatMap(placement => [placement.placementId, ...Object.values(placement.actorIds), ...Object.values(placement.groupIds)]));
       paths.push(`/fragments/${fragmentIndex}/actors/${fragment.actors.length}`); fragment.actors.push(actor);
@@ -439,7 +614,7 @@ export function dispatchStudioCoreCompositionStructure(request) {
         paths.push(`/placements/${index}/actorIds/${actor.key}`);
       });
     } else {
-      if (!key(input.actorKey) || fragment.actors.length < 2) invalid();
+      if (!compositionKey(input.actorKey) || fragment.actors.length < 2) invalid();
       const actorIndex = fragment.actors.findIndex(actor => actor.key === input.actorKey); if (actorIndex < 0) invalid();
       fragment.actors.splice(actorIndex, 1); paths.push(`/fragments/${fragmentIndex}/actors/${actorIndex}`);
       for (const { placement, index } of related) {
@@ -448,13 +623,9 @@ export function dispatchStudioCoreCompositionStructure(request) {
         if (overrideIndex >= 0) { placement.overrides.splice(overrideIndex, 1); paths.push(`/placements/${index}/overrides/${overrideIndex}`); }
       }
     }
-    if (!same(paths, patch.changedPaths) || patch.afterContent === input.content || !same(before, after)) invalid();
+    if (!sameJson(paths, patch.changedPaths) || patch.afterContent === input.content || !sameJson(before, after)) invalid();
   }).compositionPatch;
-  try {
-    dispatchStudioCoreComposition({ protocolVersion: STUDIO_CORE_PROTOCOL_VERSION, operation: 'sceneComposition.expand', content: request.content });
-    dispatchStudioCoreComposition({ protocolVersion: STUDIO_CORE_PROTOCOL_VERSION, operation: 'sceneComposition.expand', content: patch.afterContent });
-  } catch (error) { runtime = null; loadError = error; throw unavailable(); }
-  return patch;
+  return checkedCompositionPatch(request, patch);
 }
 
 // Placement author offsets have a separate capability and no geometry session.
@@ -464,43 +635,24 @@ export function dispatchStudioCoreCompositionPlacement(request) {
   if (!supportsStudioCoreCompositionPlacement()) throw unavailable();
   const patch = dispatch(request, COMPOSITION_PLACEMENT_OPERATIONS, (result, input) => {
     const invalid = () => { throw new Error('Rust core returned malformed composition placement data.'); };
-    const uuid = value => typeof value === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
-    const same = (a, b) => {
-      if (a === b) return true;
-      if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
-      const keys = Object.keys(a);
-      return keys.length === Object.keys(b).length && keys.every(key => Object.hasOwn(b, key) && same(a[key], b[key]));
-    };
     const pair = value => Array.isArray(value) && value.length === 2
       && value.every(axis => typeof axis === 'number' && Number.isFinite(axis) && Math.abs(axis) <= 100000);
-    const patch = result.compositionPatch;
-    if (!record(result, ['protocolVersion', 'ok', 'compositionPatch']) || !record(patch, ['afterContent', 'changedPaths'])
-      || typeof patch.afterContent !== 'string' || encoder.encode(patch.afterContent).length > 128 * 1024
-      || !Array.isArray(patch.changedPaths) || patch.changedPaths.length > 1
-      || !record(input, ['protocolVersion', 'operation', 'content', 'placementId', 'offset']) || input.protocolVersion !== STUDIO_CORE_PROTOCOL_VERSION
-      || typeof input.content !== 'string' || encoder.encode(input.content).length > 128 * 1024
-      || !uuid(input.placementId) || input.offset !== null && !pair(input.offset)) invalid();
-    const before = JSON.parse(input.content.replace(/^\uFEFF/, ''));
-    const after = JSON.parse(patch.afterContent.replace(/^\uFEFF/, ''));
+    const { patch, before, after } = compositionPatchData(result, input, ['placementId', 'offset'], invalid);
+    if (patch.changedPaths.length > 1 || !uuid(input.placementId) || input.offset !== null && !pair(input.offset)) invalid();
     if (before?.format !== 'viento-scene-composition' || before.schemaVersion !== 1 || !Array.isArray(before.placements)) invalid();
     const placements = before.placements.flatMap((placement, index) => placement?.placementId === input.placementId ? [index] : []);
     if (placements.length !== 1) invalid();
     const index = placements[0], placement = before.placements[index];
     const changed = input.offset === null ? Object.hasOwn(placement, 'offset')
-      : !Object.hasOwn(placement, 'offset') || !same(placement.offset, input.offset);
+      : !Object.hasOwn(placement, 'offset') || !sameJson(placement.offset, input.offset);
     const paths = changed ? [`/placements/${index}/offset`] : [];
     if (changed) {
       if (input.offset === null) delete placement.offset;
       else placement.offset = input.offset;
     }
-    if (!same(patch.changedPaths, paths) || (paths.length === 0) !== (patch.afterContent === input.content) || !same(before, after)) invalid();
+    if (!sameJson(patch.changedPaths, paths) || (paths.length === 0) !== (patch.afterContent === input.content) || !sameJson(before, after)) invalid();
   }).compositionPatch;
-  // Validate both complete recipes strictly, including duplicate decoded keys.
-  try {
-    dispatchStudioCoreComposition({ protocolVersion: STUDIO_CORE_PROTOCOL_VERSION, operation: 'sceneComposition.expand', content: request.content });
-    dispatchStudioCoreComposition({ protocolVersion: STUDIO_CORE_PROTOCOL_VERSION, operation: 'sceneComposition.expand', content: patch.afterContent });
-  } catch (error) { runtime = null; loadError = error; throw unavailable(); }
-  return patch;
+  return checkedCompositionPatch(request, patch);
 }
 
 // A fragment declaration has its own narrow domain. Validate exact target
@@ -521,27 +673,15 @@ function dispatchCompositionFragmentRequest(request, editing) {
   const patch = dispatch(request, operations, (result, input) => {
     const invalid = () => { throw new Error('Rust core returned malformed composition fragment actor data.'); };
     const fields = ['position', 'size', 'color', 'speed', 'controls', 'imageResourceId'];
-    const key = value => typeof value === 'string' && /^[a-zA-Z][a-zA-Z0-9_-]{0,63}$/.test(value);
-    const same = (a, b) => {
-      if (a === b) return true;
-      if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
-      const keys = Object.keys(a);
-      return keys.length === Object.keys(b).length && keys.every(key => Object.hasOwn(b, key) && same(a[key], b[key]));
-    };
     const resets = editing ? input.reset : [];
-    const patch = result.compositionPatch;
-    if (!record(result, ['protocolVersion', 'ok', 'compositionPatch']) || !record(patch, ['afterContent', 'changedPaths'])
-      || typeof patch.afterContent !== 'string' || encoder.encode(patch.afterContent).length > 128 * 1024
-      || !Array.isArray(patch.changedPaths) || patch.changedPaths.length > fields.length
-      || !record(input, ['protocolVersion', 'operation', 'content', 'fragmentId', 'actorKey', 'values', ...(editing ? ['reset'] : [])])
-      || typeof input.content !== 'string' || encoder.encode(input.content).length > 128 * 1024
-      || !key(input.fragmentId) || !key(input.actorKey) || !input.values || typeof input.values !== 'object' || Array.isArray(input.values)
+    const { patch, before, after } = compositionPatchData(result, input,
+      ['fragmentId', 'actorKey', 'values', ...(editing ? ['reset'] : [])], invalid);
+    if (patch.changedPaths.length > fields.length
+      || !compositionKey(input.fragmentId) || !compositionKey(input.actorKey) || !input.values || typeof input.values !== 'object' || Array.isArray(input.values)
       || Object.keys(input.values).some(field => !fields.includes(field))
       || !Array.isArray(resets) || resets.length > fields.length - 1 || new Set(resets).size !== resets.length
       || resets.some(field => field === 'position' || !fields.includes(field) || Object.hasOwn(input.values, field))
       || !Object.keys(input.values).length && !resets.length) invalid();
-    const before = JSON.parse(input.content.replace(/^\uFEFF/, ''));
-    const after = JSON.parse(patch.afterContent.replace(/^\uFEFF/, ''));
     if (before?.format !== 'viento-scene-composition' || before.schemaVersion !== 1 || !Array.isArray(before.fragments)) invalid();
     const fragments = before.fragments.flatMap((fragment, index) => fragment?.fragmentId === input.fragmentId ? [index] : []);
     if (fragments.length !== 1) invalid();
@@ -552,20 +692,15 @@ function dispatchCompositionFragmentRequest(request, editing) {
     const actorIndex = actors[0], actor = fragment.actors[actorIndex];
     if (actor.useProjectionDefaults !== true && resets.some(field => field !== 'imageResourceId')) invalid();
     const changed = fields.filter(field => resets.includes(field) && Object.hasOwn(actor, field)
-      || Object.hasOwn(input.values, field) && (!Object.hasOwn(actor, field) || !same(actor[field], input.values[field])));
+      || Object.hasOwn(input.values, field) && (!Object.hasOwn(actor, field) || !sameJson(actor[field], input.values[field])));
     const paths = changed.map(field => `/fragments/${fragmentIndex}/actors/${actorIndex}/${field}`);
     for (const field of changed) {
       if (resets.includes(field)) delete actor[field];
       else actor[field] = input.values[field];
     }
-    if (!same(patch.changedPaths, paths) || (paths.length === 0) !== (patch.afterContent === input.content) || !same(before, after)) invalid();
+    if (!sameJson(patch.changedPaths, paths) || (paths.length === 0) !== (patch.afterContent === input.content) || !sameJson(before, after)) invalid();
   }).compositionPatch;
-  // Re-expansion also rejects duplicate decoded source keys in both recipes.
-  try {
-    dispatchStudioCoreComposition({ protocolVersion: STUDIO_CORE_PROTOCOL_VERSION, operation: 'sceneComposition.expand', content: request.content });
-    dispatchStudioCoreComposition({ protocolVersion: STUDIO_CORE_PROTOCOL_VERSION, operation: 'sceneComposition.expand', content: patch.afterContent });
-  } catch (error) { runtime = null; loadError = error; throw unavailable(); }
-  return patch;
+  return checkedCompositionPatch(request, patch);
 }
 
 // Batch positions have their own capability and receipt checks. Byte edits and
@@ -576,28 +711,15 @@ export function dispatchStudioCoreCompositionPositions(request) {
   if (!supportsStudioCoreCompositionPositions()) throw unavailable();
   const patch = dispatch(request, COMPOSITION_POSITION_OPERATIONS, (result, input) => {
     const invalid = () => { throw new Error('Rust core returned malformed composition position batch data.'); };
-    const uuid = value => typeof value === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
-    const same = (a, b) => {
-      if (a === b) return true;
-      if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
-      const keys = Object.keys(a);
-      return keys.length === Object.keys(b).length && keys.every(key => Object.hasOwn(b, key) && same(a[key], b[key]));
-    };
-    const patch = result.compositionPatch;
-    if (!record(result, ['protocolVersion', 'ok', 'compositionPatch']) || !record(patch, ['afterContent', 'changedPaths'])
-      || typeof patch.afterContent !== 'string' || encoder.encode(patch.afterContent).length > 128 * 1024
-      || !Array.isArray(patch.changedPaths) || patch.changedPaths.length > 128
-      || !record(input, ['protocolVersion', 'operation', 'content', 'changes']) || typeof input.content !== 'string'
-      || encoder.encode(input.content).length > 128 * 1024 || !Array.isArray(input.changes)
+    const { patch, before, after } = compositionPatchData(result, input, ['changes'], invalid);
+    if (patch.changedPaths.length > 128 || !Array.isArray(input.changes)
       || !input.changes.length || input.changes.length > 128) invalid();
-    const before = JSON.parse(input.content.replace(/^\uFEFF/, ''));
-    const after = JSON.parse(patch.afterContent.replace(/^\uFEFF/, ''));
     if (before?.format !== 'viento-scene-composition' || before.schemaVersion !== 1
       || !Array.isArray(before.placements) || !Array.isArray(before.fragments)) invalid();
     const seen = new Set(), targets = [];
     for (const change of input.changes) {
       if (!record(change, ['placementId', 'actorKey', 'position']) || !uuid(change.placementId)
-        || typeof change.actorKey !== 'string' || !/^[a-zA-Z][a-zA-Z0-9_-]{0,63}$/.test(change.actorKey)
+        || !compositionKey(change.actorKey)
         || !Array.isArray(change.position) || change.position.length !== 2
         || change.position.some(n => typeof n !== 'number' || !Number.isFinite(n) || Math.abs(n) > 100000)) invalid();
       const identity = `${change.placementId}/${change.actorKey}`;
@@ -611,7 +733,7 @@ export function dispatchStudioCoreCompositionPositions(request) {
       if (matches.length > 1) invalid();
       const local = matches.length ? entries[matches[0]].values : {};
       if (!local || typeof local !== 'object' || Array.isArray(local)) invalid();
-      if (!same(local.position ?? actor.position, change.position)) targets.push({ placementIndex, actorIndex, change });
+      if (!sameJson(local.position ?? actor.position, change.position)) targets.push({ placementIndex, actorIndex, change });
     }
     targets.sort((a, b) => a.placementIndex - b.placementIndex || a.actorIndex - b.actorIndex);
     const paths = [];
@@ -622,13 +744,9 @@ export function dispatchStudioCoreCompositionPositions(request) {
       placement.overrides[index].values.position = [...change.position];
       paths.push(`/placements/${placementIndex}/overrides/${index}/values/position`);
     }
-    if (!same(patch.changedPaths, paths) || (paths.length === 0) !== (patch.afterContent === input.content) || !same(before, after)) invalid();
+    if (!sameJson(patch.changedPaths, paths) || (paths.length === 0) !== (patch.afterContent === input.content) || !sameJson(before, after)) invalid();
   }).compositionPatch;
-  try {
-    dispatchStudioCoreComposition({ protocolVersion: STUDIO_CORE_PROTOCOL_VERSION, operation: 'sceneComposition.expand', content: request.content });
-    dispatchStudioCoreComposition({ protocolVersion: STUDIO_CORE_PROTOCOL_VERSION, operation: 'sceneComposition.expand', content: patch.afterContent });
-  } catch (error) { runtime = null; loadError = error; throw unavailable(); }
-  return patch;
+  return checkedCompositionPatch(request, patch);
 }
 
 // This boundary verifies narrow set/reset operations and stable target ownership;
@@ -643,27 +761,14 @@ export function dispatchStudioCoreCompositionPatch(request) {
     const fields = ['position', 'size', 'color', 'speed', 'controls', 'imageResourceId'];
     const editing = input.operation === 'sceneComposition.editOverrides';
     const resets = editing ? input.resetFields : [];
-    const same = (left, right) => {
-      if (left === right) return true;
-      if (!left || !right || typeof left !== 'object' || typeof right !== 'object' || Array.isArray(left) !== Array.isArray(right)) return false;
-      const keys = Object.keys(left);
-      return keys.length === Object.keys(right).length && keys.every(key => Object.hasOwn(right, key) && same(left[key], right[key]));
-    };
-    const patch = result.compositionPatch;
-    if (!record(result, ['protocolVersion', 'ok', 'compositionPatch']) || !record(patch, ['afterContent', 'changedPaths'])
-      || typeof patch.afterContent !== 'string' || encoder.encode(patch.afterContent).length > 128 * 1024
-      || !Array.isArray(patch.changedPaths) || patch.changedPaths.length > fields.length
-      || !record(input, ['protocolVersion', 'operation', 'content', 'placementId', 'actorKey', 'values', ...(editing ? ['resetFields'] : [])])
-      || typeof input.content !== 'string' || encoder.encode(input.content).length > 128 * 1024
-      || typeof input.placementId !== 'string' || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(input.placementId)
-      || typeof input.actorKey !== 'string' || !/^[a-zA-Z][a-zA-Z0-9_-]{0,63}$/.test(input.actorKey)
+    const { patch, before, after } = compositionPatchData(result, input,
+      ['placementId', 'actorKey', 'values', ...(editing ? ['resetFields'] : [])], invalid);
+    if (patch.changedPaths.length > fields.length || !uuid(input.placementId) || !compositionKey(input.actorKey)
       || !input.values || typeof input.values !== 'object' || Array.isArray(input.values)
       || Object.keys(input.values).some(key => !fields.includes(key))
       || !Array.isArray(resets) || resets.length > fields.length || new Set(resets).size !== resets.length
       || resets.some(field => !fields.includes(field) || Object.hasOwn(input.values, field))
       || !Object.keys(input.values).length && !resets.length) invalid();
-    const before = JSON.parse(input.content.replace(/^\uFEFF/, ''));
-    const after = JSON.parse(patch.afterContent.replace(/^\uFEFF/, ''));
     if (before?.format !== 'viento-scene-composition' || before.schemaVersion !== 1 || !Array.isArray(before.placements)
       || before.placements.length < 1 || before.placements.length > 128) invalid();
     const indices = before.placements.flatMap((placement, index) => placement?.placementId === input.placementId ? [index] : []);
@@ -678,9 +783,9 @@ export function dispatchStudioCoreCompositionPatch(request) {
     const existing = matching.length ? overrides[overrideIndex].values : {};
     if (!existing || typeof existing !== 'object' || Array.isArray(existing)) invalid();
     const changed = fields.filter(field => resets.includes(field) && Object.hasOwn(existing, field)
-      || Object.hasOwn(input.values, field) && (!Object.hasOwn(existing, field) || !same(existing[field], input.values[field])));
+      || Object.hasOwn(input.values, field) && (!Object.hasOwn(existing, field) || !sameJson(existing[field], input.values[field])));
     const expectedPaths = changed.map(field => `/placements/${placementIndex}/overrides/${overrideIndex}/values/${field}`);
-    if (!same(patch.changedPaths, expectedPaths)
+    if (!sameJson(patch.changedPaths, expectedPaths)
       || (expectedPaths.length === 0) !== (patch.afterContent === input.content)) invalid();
     if (changed.length) {
       if (!Object.hasOwn(placement, 'overrides')) placement.overrides = overrides;
@@ -691,27 +796,14 @@ export function dispatchStudioCoreCompositionPatch(request) {
       }
       if (!Object.keys(existing).length) overrides.splice(overrideIndex, 1);
     }
-    if (!same(before, after)) invalid();
+    if (!sameJson(before, after)) invalid();
   }).compositionPatch;
-  // JSON equality cannot detect duplicate decoded keys. A deletion might even
-  // remove the duplicate from the candidate, so verify both the original and
-  // candidate after dispatch; never nest WASM calls or add another JS parser.
-  try {
-    dispatchStudioCoreComposition({ protocolVersion: STUDIO_CORE_PROTOCOL_VERSION,
-      operation: 'sceneComposition.expand', content: request.content });
-    dispatchStudioCoreComposition({ protocolVersion: STUDIO_CORE_PROTOCOL_VERSION,
-      operation: 'sceneComposition.expand', content: patch.afterContent });
-  } catch (error) {
-    runtime = null; loadError = error;
-    throw unavailable();
-  }
-  return patch;
+  return checkedCompositionPatch(request, patch);
 }
 
 /** Independent placement structure capability; earlier value domains remain usable. */
 export function supportsStudioCoreCompositionPlacements() {
-  return Boolean(runtime && typeof runtime.viento_core_scene_composition_placements_version === 'function'
-    && runtime.viento_core_scene_composition_placements_version() === 1);
+  return supportsVersion1('viento_core_scene_composition_placements_version');
 }
 export function dispatchStudioCoreCompositionPlacements(request) {
   assertJson(request);
@@ -719,20 +811,12 @@ export function dispatchStudioCoreCompositionPlacements(request) {
   if (!supportsStudioCoreCompositionPlacements()) throw unavailable();
   const patch = dispatch(request, COMPOSITION_PLACEMENTS_OPERATIONS, (result, input) => {
     const invalid = () => { throw new Error('Rust core returned malformed placement structure data.'); };
-    const same = (a, b) => {
-      if (a === b) return true;
-      if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
-      const keys = Object.keys(a); return keys.length === Object.keys(b).length && keys.every(key => Object.hasOwn(b, key) && same(a[key], b[key]));
-    };
-    const uuid = value => typeof value === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
-    const removing = input.operation === 'sceneComposition.removePlacement', copying = input.operation === 'sceneComposition.copyPlacement', patch = result.compositionPatch;
-    const required = ['protocolVersion', 'operation', 'content', 'placementId', ...(removing ? [] : [copying ? 'sourcePlacementId' : 'fragmentId', 'actorIds', 'groupIds'])];
-    if (!record(result, ['protocolVersion', 'ok', 'compositionPatch']) || !record(patch, ['afterContent', 'changedPaths'])
-      || !input || typeof input !== 'object' || required.some(key => !Object.hasOwn(input,key))
-      || Object.keys(input).some(key => !required.includes(key) && !(input.operation === 'sceneComposition.addPlacement' && key === 'offset'))
-      || !uuid(input.placementId) || typeof input.content !== 'string' || encoder.encode(input.content).length > 128 * 1024
-      || typeof patch.afterContent !== 'string' || encoder.encode(patch.afterContent).length > 128 * 1024 || !Array.isArray(patch.changedPaths) || patch.changedPaths.length !== 1) invalid();
-    const before = JSON.parse(input.content.replace(/^\uFEFF/, '')), after = JSON.parse(patch.afterContent.replace(/^\uFEFF/, ''));
+    const removing = input.operation === 'sceneComposition.removePlacement', copying = input.operation === 'sceneComposition.copyPlacement';
+    const keys = ['placementId'];
+    if (!removing) keys.push(copying ? 'sourcePlacementId' : 'fragmentId', 'actorIds', 'groupIds');
+    if (input.operation === 'sceneComposition.addPlacement' && Object.hasOwn(input, 'offset')) keys.push('offset');
+    const { patch, before, after } = compositionPatchData(result, input, keys, invalid);
+    if (!uuid(input.placementId) || patch.changedPaths.length !== 1) invalid();
     if (!Array.isArray(before.placements) || !Array.isArray(before.fragments)) invalid();
     let index;
     if (removing) {
@@ -754,19 +838,14 @@ export function dispatchStudioCoreCompositionPlacements(request) {
         : { placementId:input.placementId, fragmentId, actorIds:input.actorIds, groupIds:input.groupIds, ...(Object.hasOwn(input,'offset') ? { offset:input.offset } : {}) };
       index = before.placements.length; before.placements.push(placement);
     }
-    if (patch.changedPaths[0] !== `/placements/${index}` || patch.afterContent === input.content || !same(before,after)) invalid();
+    if (patch.changedPaths[0] !== `/placements/${index}` || patch.afterContent === input.content || !sameJson(before,after)) invalid();
   }).compositionPatch;
-  try {
-    dispatchStudioCoreComposition({ protocolVersion: STUDIO_CORE_PROTOCOL_VERSION, operation: 'sceneComposition.expand', content: request.content });
-    dispatchStudioCoreComposition({ protocolVersion: STUDIO_CORE_PROTOCOL_VERSION, operation: 'sceneComposition.expand', content: patch.afterContent });
-  } catch (error) { runtime = null; loadError = error; throw unavailable(); }
-  return patch;
+  return checkedCompositionPatch(request, patch);
 }
 
 /** Optional organizational group authoring, separate from placement/actor edits. */
 export function supportsStudioCoreCompositionGroups() {
-  return Boolean(runtime && typeof runtime.viento_core_scene_composition_groups_version === 'function'
-    && runtime.viento_core_scene_composition_groups_version() === 1);
+  return supportsVersion1('viento_core_scene_composition_groups_version');
 }
 export function dispatchStudioCoreCompositionGroups(request) {
   assertJson(request);
@@ -774,23 +853,16 @@ export function dispatchStudioCoreCompositionGroups(request) {
   if (!supportsStudioCoreCompositionGroups()) throw unavailable();
   const patch = dispatch(request,COMPOSITION_GROUPS_OPERATIONS,(result,input)=>{
     const invalid=()=>{throw new Error('Rust core returned malformed shared group data.');};
-    const same=(a,b)=>{if(a===b)return true;if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false;const keys=Object.keys(a);return keys.length===Object.keys(b).length&&keys.every(key=>Object.hasOwn(b,key)&&same(a[key],b[key]));};
-    const uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
-    const localKey=value=>typeof value==='string'&&/^[a-zA-Z][a-zA-Z0-9_-]{0,63}$/.test(value);
     const operations={ 'sceneComposition.addFragmentGroup':['group','instances'],'sceneComposition.editFragmentGroup':['groupKey','name','parentKey'],
       'sceneComposition.assignFragmentActorGroup':['actorKey','groupKey'],'sceneComposition.removeFragmentGroup':['groupKey'] };
-    const patch=result.compositionPatch;
-    if(!record(result,['protocolVersion','ok','compositionPatch'])||!record(patch,['afterContent','changedPaths'])
-      ||!record(input,['protocolVersion','operation','content','fragmentId',...operations[input.operation]])||!localKey(input.fragmentId)
-      ||typeof input.content!=='string'||encoder.encode(input.content).length>128*1024||typeof patch.afterContent!=='string'||encoder.encode(patch.afterContent).length>128*1024
-      ||!Array.isArray(patch.changedPaths)||patch.changedPaths.length>129)invalid();
-    const before=JSON.parse(input.content.replace(/^\uFEFF/,'')),after=JSON.parse(patch.afterContent.replace(/^\uFEFF/,''));
+    const { patch, before, after } = compositionPatchData(result, input, ['fragmentId', ...operations[input.operation]], invalid);
+    if (!compositionKey(input.fragmentId) || patch.changedPaths.length > 129) invalid();
     const index=before.fragments?.findIndex(fragment=>fragment.fragmentId===input.fragmentId);
     if(!Number.isInteger(index)||index<0||!Array.isArray(before.placements))invalid();
     const fragment=before.fragments[index],related=before.placements.flatMap((placement,index)=>placement.fragmentId===input.fragmentId?[{placement,index}]:[]),paths=[];
     if(input.operation==='sceneComposition.addFragmentGroup') {
       const group=input.group;
-      if(!group||typeof group!=='object'||Array.isArray(group)||!localKey(group.key)||!Object.hasOwn(group,'name')
+      if(!group||typeof group!=='object'||Array.isArray(group)||!compositionKey(group.key)||!Object.hasOwn(group,'name')
         ||Object.keys(group).some(key=>!['key','name','parentKey'].includes(key))||fragment.groups.some(item=>item.key===group.key)
         ||!Array.isArray(input.instances)||input.instances.length!==related.length)invalid();
       const identities=new Set(before.placements.flatMap(placement=>[placement.placementId,...Object.values(placement.actorIds),...Object.values(placement.groupIds)]));
@@ -801,7 +873,7 @@ export function dispatchStudioCoreCompositionGroups(request) {
       });
     } else if(input.operation==='sceneComposition.assignFragmentActorGroup') {
       const actorIndex=fragment.actors.findIndex(actor=>actor.key===input.actorKey),group=input.groupKey;
-      if(!localKey(input.actorKey)||actorIndex<0||!(group===null||localKey(group)))invalid();
+      if(!compositionKey(input.actorKey)||actorIndex<0||!(group===null||compositionKey(group)))invalid();
       const actor=fragment.actors[actorIndex];
       if(group===null?Object.hasOwn(actor,'groupKey'):actor.groupKey!==group) {
         if(group===null)delete actor.groupKey;else actor.groupKey=group;
@@ -809,10 +881,10 @@ export function dispatchStudioCoreCompositionGroups(request) {
       }
     } else {
       const groupIndex=fragment.groups.findIndex(group=>group.key===input.groupKey);
-      if(!localKey(input.groupKey)||groupIndex<0)invalid();
+      if(!compositionKey(input.groupKey)||groupIndex<0)invalid();
       const group=fragment.groups[groupIndex];
       if(input.operation==='sceneComposition.editFragmentGroup') {
-        if(typeof input.name!=='string'||!(input.parentKey===null||localKey(input.parentKey)))invalid();
+        if(typeof input.name!=='string'||!(input.parentKey===null||compositionKey(input.parentKey)))invalid();
         if(group.name!==input.name){group.name=input.name;paths.push(`/fragments/${index}/groups/${groupIndex}/name`);}
         if(input.parentKey===null?Object.hasOwn(group,'parentKey'):group.parentKey!==input.parentKey) {
           if(input.parentKey===null)delete group.parentKey;else group.parentKey=input.parentKey;
@@ -824,19 +896,14 @@ export function dispatchStudioCoreCompositionGroups(request) {
         for(const {placement,index:placementIndex} of related){delete placement.groupIds[input.groupKey];paths.push(`/placements/${placementIndex}/groupIds/${input.groupKey}`);}
       }
     }
-    if(!same(paths,patch.changedPaths)||!same(before,after)||(paths.length===0)!==(patch.afterContent===input.content))invalid();
+    if(!sameJson(paths,patch.changedPaths)||!sameJson(before,after)||(paths.length===0)!==(patch.afterContent===input.content))invalid();
   }).compositionPatch;
-  try {
-    dispatchStudioCoreComposition({protocolVersion:STUDIO_CORE_PROTOCOL_VERSION,operation:'sceneComposition.expand',content:request.content});
-    dispatchStudioCoreComposition({protocolVersion:STUDIO_CORE_PROTOCOL_VERSION,operation:'sceneComposition.expand',content:patch.afterContent});
-  } catch(error){runtime=null;loadError=error;throw unavailable();}
-  return patch;
+  return checkedCompositionPatch(request, patch);
 }
 
 /** Optional raw fragment definition management; no generated identities or placement edits. */
 export function supportsStudioCoreCompositionDefinitions() {
-  return Boolean(runtime && typeof runtime.viento_core_scene_composition_definitions_version === 'function'
-    && runtime.viento_core_scene_composition_definitions_version() === 1);
+  return supportsVersion1('viento_core_scene_composition_definitions_version');
 }
 export function dispatchStudioCoreCompositionDefinitions(request) {
   assertJson(request);
@@ -844,19 +911,12 @@ export function dispatchStudioCoreCompositionDefinitions(request) {
   if (!supportsStudioCoreCompositionDefinitions()) throw unavailable();
   const patch = dispatch(request, COMPOSITION_DEFINITIONS_OPERATIONS, (result, input) => {
     const invalid = () => { throw new Error('Rust core returned malformed fragment definition data.'); };
-    const same = (a, b) => { if (a === b) return true; if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false; const keys = Object.keys(a); return keys.length === Object.keys(b).length && keys.every(key => Object.hasOwn(b, key) && same(a[key], b[key])); };
-    const key = value => typeof value === 'string' && /^[a-zA-Z][a-zA-Z0-9_-]{0,63}$/.test(value);
     const fields = { 'sceneComposition.addFragmentDefinition': ['fragment'], 'sceneComposition.copyFragmentDefinition': ['sourceFragmentId', 'fragmentId'], 'sceneComposition.removeFragmentDefinition': ['fragmentId'] };
-    const patch = result.compositionPatch;
-    if (!record(result, ['protocolVersion', 'ok', 'compositionPatch']) || !record(patch, ['afterContent', 'changedPaths'])
-      || !record(input, ['protocolVersion', 'operation', 'content', ...fields[input.operation]])
-      || typeof input.content !== 'string' || encoder.encode(input.content).length > 128 * 1024
-      || typeof patch.afterContent !== 'string' || encoder.encode(patch.afterContent).length > 128 * 1024
-      || !Array.isArray(patch.changedPaths) || patch.changedPaths.length !== 1 || patch.afterContent === input.content) invalid();
-    const before = JSON.parse(input.content.replace(/^\uFEFF/, '')), after = JSON.parse(patch.afterContent.replace(/^\uFEFF/, ''));
+    const { patch, before, after } = compositionPatchData(result, input, fields[input.operation], invalid);
+    if (patch.changedPaths.length !== 1 || patch.afterContent === input.content) invalid();
     if (!Array.isArray(before.fragments) || !Array.isArray(before.placements)) invalid();
     const id = input.operation === 'sceneComposition.addFragmentDefinition' ? input.fragment?.fragmentId : input.fragmentId;
-    if (!key(id)) invalid();
+    if (!compositionKey(id)) invalid();
     let index;
     if (input.operation === 'sceneComposition.removeFragmentDefinition') {
       index = before.fragments.findIndex(fragment => fragment.fragmentId === id);
@@ -867,7 +927,7 @@ export function dispatchStudioCoreCompositionDefinitions(request) {
       index = before.fragments.length;
       let fragment;
       if (input.operation === 'sceneComposition.copyFragmentDefinition') {
-        if (!key(input.sourceFragmentId)) invalid();
+        if (!compositionKey(input.sourceFragmentId)) invalid();
         const original = before.fragments.find(fragment => fragment.fragmentId === input.sourceFragmentId);
         if (!original) invalid();
         fragment = JSON.parse(JSON.stringify(original)); fragment.fragmentId = id;
@@ -878,20 +938,15 @@ export function dispatchStudioCoreCompositionDefinitions(request) {
       }
       before.fragments.push(fragment);
     }
-    if (patch.changedPaths[0] !== `/fragments/${index}` || !same(before, after)) invalid();
+    if (patch.changedPaths[0] !== `/fragments/${index}` || !sameJson(before, after)) invalid();
   }).compositionPatch;
-  try {
-    dispatchStudioCoreComposition({ protocolVersion: STUDIO_CORE_PROTOCOL_VERSION, operation: 'sceneComposition.expand', content: request.content });
-    dispatchStudioCoreComposition({ protocolVersion: STUDIO_CORE_PROTOCOL_VERSION, operation: 'sceneComposition.expand', content: patch.afterContent });
-  } catch (error) { runtime = null; loadError = error; throw unavailable(); }
-  return patch;
+  return checkedCompositionPatch(request, patch);
 }
 
 /** Independently optional identity rename. Only identity value tokens may differ;
  * the token inventory verifies byte preservation without parsing source paths. */
 export function supportsStudioCoreCompositionDefinitionRename() {
-  return Boolean(runtime && typeof runtime.viento_core_scene_composition_definition_rename_version === 'function'
-    && runtime.viento_core_scene_composition_definition_rename_version() === 1);
+  return supportsVersion1('viento_core_scene_composition_definition_rename_version');
 }
 export function dispatchStudioCoreCompositionDefinitionRename(request) {
   assertJson(request);
@@ -899,15 +954,8 @@ export function dispatchStudioCoreCompositionDefinitionRename(request) {
   if (!supportsStudioCoreCompositionDefinitionRename()) throw unavailable();
   const patch = dispatch(request, COMPOSITION_DEFINITION_RENAME_OPERATIONS, (result, input) => {
     const invalid = () => { throw new Error('Rust core returned malformed fragment rename data.'); };
-    const same = (a, b) => { if (a === b) return true; if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false; const keys = Object.keys(a); return keys.length === Object.keys(b).length && keys.every(key => Object.hasOwn(b, key) && same(a[key], b[key])); };
-    const key = value => typeof value === 'string' && /^[a-zA-Z][a-zA-Z0-9_-]{0,63}$/.test(value);
-    const patch = result.compositionPatch;
-    if (!record(result, ['protocolVersion', 'ok', 'compositionPatch']) || !record(patch, ['afterContent', 'changedPaths'])
-      || !record(input, ['protocolVersion', 'operation', 'content', 'fragmentId', 'newFragmentId'])
-      || typeof input.content !== 'string' || encoder.encode(input.content).length > 128 * 1024
-      || typeof patch.afterContent !== 'string' || encoder.encode(patch.afterContent).length > 128 * 1024
-      || !Array.isArray(patch.changedPaths) || !key(input.fragmentId) || !key(input.newFragmentId)) invalid();
-    const before = JSON.parse(input.content.replace(/^\uFEFF/, '')), after = JSON.parse(patch.afterContent.replace(/^\uFEFF/, ''));
+    const { patch, before, after } = compositionPatchData(result, input, ['fragmentId', 'newFragmentId'], invalid);
+    if (!compositionKey(input.fragmentId) || !compositionKey(input.newFragmentId)) invalid();
     if (!Array.isArray(before.fragments) || !Array.isArray(before.placements)) invalid();
     const index = before.fragments.findIndex(fragment => fragment.fragmentId === input.fragmentId);
     if (index < 0) invalid();
@@ -919,22 +967,12 @@ export function dispatchStudioCoreCompositionDefinitionRename(request) {
         if (placement.fragmentId === input.fragmentId) { placement.fragmentId = input.newFragmentId; paths.push(`/placements/${index}/fragmentId`); }
       }
     }
-    if (!same(paths, patch.changedPaths) || !same(before, after) || (paths.length === 0) !== (input.content === patch.afterContent)) invalid();
+    if (!sameJson(paths, patch.changedPaths) || !sameJson(before, after) || (paths.length === 0) !== (input.content === patch.afterContent)) invalid();
     if (!paths.length) return;
     // Inventory JSON string tokens only. JSON.parse above owns syntax and
     // semantic validation; no source-path parser or host dependency is used.
-    const inventory = content => {
-      const strings = [], between = []; let last = 0;
-      for (let index = 0; index < content.length; index++) {
-        if (content[index] !== '"') continue;
-        const start = index; between.push(content.slice(last, start));
-        for (index++; index < content.length; index++) { if (content[index] === '\\') { index++; continue; } if (content[index] === '"') break; }
-        strings.push(content.slice(start, index + 1)); last = index + 1;
-      }
-      between.push(content.slice(last)); return { strings, between };
-    };
-    const original = inventory(input.content), changed = inventory(patch.afterContent);
-    if (!same(original.between, changed.between) || original.strings.length !== changed.strings.length) invalid();
+    const original = quotedInventory(input.content), changed = quotedInventory(patch.afterContent);
+    if (!sameJson(original.between, changed.between) || original.strings.length !== changed.strings.length) invalid();
     let count = 0;
     for (let index = 0; index < original.strings.length; index++) {
       if (original.strings[index] === changed.strings[index]) continue;
@@ -943,11 +981,7 @@ export function dispatchStudioCoreCompositionDefinitionRename(request) {
     }
     if (count !== paths.length) invalid();
   }).compositionPatch;
-  try {
-    dispatchStudioCoreComposition({ protocolVersion: STUDIO_CORE_PROTOCOL_VERSION, operation: 'sceneComposition.expand', content: request.content });
-    dispatchStudioCoreComposition({ protocolVersion: STUDIO_CORE_PROTOCOL_VERSION, operation: 'sceneComposition.expand', content: patch.afterContent });
-  } catch (error) { runtime = null; loadError = error; throw unavailable(); }
-  return patch;
+  return checkedCompositionPatch(request, patch);
 }
 
 /** Read-only recipe CST locations. Shares the optional definitions ABI, while
@@ -959,7 +993,6 @@ export function dispatchStudioCoreCompositionDefinitionLocations(request) {
   const response = dispatch(request, COMPOSITION_DEFINITION_LOCATION_OPERATIONS, (result, input) => {
     const invalid = () => { throw new Error('Rust core returned malformed definition source locations.'); };
     const pointer = value => typeof value === 'string' && (value === '' || value.startsWith('/')) && !/~(?:[^01]|$)/.test(value);
-    const same = (a, b) => { if (a === b) return true; if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false; const keys = Object.keys(a); return keys.length === Object.keys(b).length && keys.every(key => Object.hasOwn(b, key) && same(a[key], b[key])); };
     if (!record(result, ['protocolVersion', 'ok', 'compositionLocations']) || !record(result.compositionLocations, ['locations'])
       || !record(input, ['protocolVersion', 'operation', 'content', 'paths']) || typeof input.content !== 'string'
       || encoder.encode(input.content).length > 128 * 1024 || !Array.isArray(input.paths) || input.paths.length > 4096
@@ -990,7 +1023,7 @@ export function dispatchStudioCoreCompositionDefinitionLocations(request) {
         if (token.trim() !== token) invalid();
         ranges.set(key, JSON.parse(token));
       }
-      if (!same(ranges.get(key), value)) invalid();
+      if (!sameJson(ranges.get(key), value)) invalid();
     }
   }).compositionLocations;
   try { dispatchStudioCoreComposition({ protocolVersion: STUDIO_CORE_PROTOCOL_VERSION, operation: 'sceneComposition.expand', content: request.content }); }
@@ -1001,7 +1034,7 @@ export function dispatchStudioCoreCompositionDefinitionLocations(request) {
 /** Independently optional 3D primitive source parsing. Rust owns admission and
  * CST parsing; this boundary binds a complete detached receipt to its source. */
 export function supportsStudioCoreScene3D() {
-  return Boolean(runtime && typeof runtime.viento_core_scene3d_version === 'function' && runtime.viento_core_scene3d_version() === 1);
+  return supportsVersion1('viento_core_scene3d_version');
 }
 export function dispatchStudioCoreScene3D(request) {
   assertJson(request);
@@ -1009,12 +1042,10 @@ export function dispatchStudioCoreScene3D(request) {
   if (!supportsStudioCoreScene3D()) throw unavailable();
   return dispatch(request, new Set(['scene3d.parse']), (result, input) => {
     const invalid = () => { throw new Error('Rust core returned malformed 3D scene data.'); };
-    const same = (a, b) => { if (a === b) return true; if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false; const keys = Object.keys(a); return keys.length === Object.keys(b).length && keys.every(key => Object.hasOwn(b, key) && same(a[key], b[key])); };
     const number = (value, min, max) => typeof value === 'number' && Number.isFinite(value) && value >= min && value <= max;
     const triple = (value, min, max) => Array.isArray(value) && value.length === 3 && value.every(item => number(item, min, max));
     const name = value => typeof value === 'string' && Array.from(value).length >= 1 && Array.from(value).length <= 256;
     const color = value => typeof value === 'string' && /^#[a-fA-F0-9]{6}$/.test(value);
-    const uuid = value => typeof value === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
     const direction = (value, minimum) => { const horizontal = Math.hypot(value[0], value[2]), length = Math.hypot(horizontal, value[1]); return length > 0 && length >= minimum && horizontal / length >= 1e-4; };
     const keys = ['format', 'schemaVersion', 'name', 'viewport', 'background', 'camera', 'light', 'objects'];
     if (!record(result, ['protocolVersion', 'ok', 'scene3d']) || !record(input, ['protocolVersion', 'operation', 'content'])
@@ -1042,7 +1073,7 @@ export function dispatchStudioCoreScene3D(request) {
       ids.add(object.instanceId);
     }
     original.format = 'viento-scene3d-model'; original.schemaVersion = 1;
-    if (!same(original, model) || !record(sourceLocations, ['objects']) || !Array.isArray(sourceLocations.objects) || sourceLocations.objects.length !== model.objects.length) invalid();
+    if (!sameJson(original, model) || !record(sourceLocations, ['objects']) || !Array.isArray(sourceLocations.objects) || sourceLocations.objects.length !== model.objects.length) invalid();
     const split = index => index > 0 && index < input.content.length && input.content.charCodeAt(index - 1) >= 0xd800 && input.content.charCodeAt(index - 1) <= 0xdbff && input.content.charCodeAt(index) >= 0xdc00 && input.content.charCodeAt(index) <= 0xdfff;
     let end = 0;
     for (const [index, location] of sourceLocations.objects.entries()) {
@@ -1051,7 +1082,7 @@ export function dispatchStudioCoreScene3D(request) {
       if (!record(range, ['start', 'end', 'encoding', 'exact']) || !Number.isSafeInteger(range.start) || !Number.isSafeInteger(range.end)
         || range.start < end || range.end <= range.start || range.end > input.content.length || range.encoding !== 'utf-16' || range.exact !== true || split(range.start) || split(range.end)) invalid();
       const token = input.content.slice(range.start, range.end);
-      if (!token.startsWith('{') || !token.endsWith('}') || !same(JSON.parse(token), model.objects[index])) invalid();
+      if (!token.startsWith('{') || !token.endsWith('}') || !sameJson(JSON.parse(token), model.objects[index])) invalid();
       end = range.end;
     }
   }).scene3d;
@@ -1060,9 +1091,7 @@ export function dispatchStudioCoreScene3D(request) {
 /** Optional numeric-token transforms. Rust still owns source admission and
  * all scene rules; the bridge verifies the complete receipt and byte scope. */
 export function supportsStudioCoreScene3DPatch() {
-  return Boolean(supportsStudioCoreScene3D() && runtime
-    && typeof runtime.viento_core_scene3d_patch_version === 'function'
-    && runtime.viento_core_scene3d_patch_version() === 1);
+  return supportsStudioCoreScene3D() && supportsVersion1('viento_core_scene3d_patch_version');
 }
 export function dispatchStudioCoreScene3DPatch(request) {
   assertJson(request);
@@ -1094,12 +1123,6 @@ export function dispatchStudioCoreScene3DPatch(request) {
       paths.push(`/objects/${index}/${field}/${axis}`);
     }
   }
-  const same = (a, b) => {
-    if (a === b) return true;
-    if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
-    const keys = Object.keys(a);
-    return keys.length === Object.keys(b).length && keys.every(key => Object.hasOwn(b, key) && same(a[key], b[key]));
-  };
   const patch = dispatch(input, SCENE3D_PATCH_OPERATIONS, result => {
     const invalid = () => { throw new Error('Rust core returned an unbound 3D transform patch.'); };
     const patch = result.scene3dPatch;
@@ -1107,44 +1130,16 @@ export function dispatchStudioCoreScene3DPatch(request) {
       || !record(patch, ['instanceId', 'beforeContent', 'afterContent', 'changedPaths'])
       || patch.instanceId !== input.instanceId || patch.beforeContent !== input.content
       || typeof patch.afterContent !== 'string' || encoder.encode(patch.afterContent).length > 128 * 1024
-      || !same(paths, patch.changedPaths) || (paths.length === 0) !== (input.content === patch.afterContent)) invalid();
+      || !sameJson(paths, patch.changedPaths) || (paths.length === 0) !== (input.content === patch.afterContent)) invalid();
     // Inventory numeric tokens of JSON that was admitted by Rust. This scan
     // owns neither syntax nor source paths. Exact nonnumeric gaps include all
     // string/key spellings, delimiters, BOM and whitespace. Semantic validation
     // below binds each necessary numeric change to the requested instance.
-    const inventory = content => {
-      const numbers = [], between = []; let last = 0;
-      for (let cursor = 0; cursor < content.length;) {
-        if (content[cursor] === '"') {
-          for (cursor++; cursor < content.length; cursor++) {
-            if (content[cursor] === '\\') { cursor++; continue; }
-            if (content[cursor] === '"') { cursor++; break; }
-          }
-          continue;
-        }
-        if (content[cursor] === '-' || /[0-9]/.test(content[cursor])) {
-          const token = /^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?/.exec(content.slice(cursor))?.[0];
-          if (!token) invalid();
-          between.push(content.slice(last, cursor)); numbers.push(token);
-          cursor += token.length; last = cursor;
-        } else cursor++;
-      }
-      between.push(content.slice(last)); return { numbers, between };
-    };
-    const original = inventory(input.content), changed = inventory(patch.afterContent);
-    if (!same(original.between, changed.between) || original.numbers.length !== changed.numbers.length) invalid();
-    let count = 0;
-    for (let i = 0; i < original.numbers.length; i++) {
-      if (original.numbers[i] === changed.numbers[i]) continue;
-      // Equal values must retain their original lexemes, including signed zero.
-      if (Number(original.numbers[i]) === Number(changed.numbers[i]) || !Number.isFinite(Number(changed.numbers[i]))) invalid();
-      count++;
-    }
-    if (count !== paths.length) invalid();
+    verifyNumericEdits(input.content, patch.afterContent, paths.length, invalid, { canonical: false });
   }).scene3dPatch;
   try {
     const after = dispatchStudioCoreScene3D({ protocolVersion: STUDIO_CORE_PROTOCOL_VERSION, operation: 'scene3d.parse', content: patch.afterContent });
-    if (!same(expected, after.model)) throw new Error('Rust core changed unrequested 3D scene values.');
+    if (!sameJson(expected, after.model)) throw new Error('Rust core changed unrequested 3D scene values.');
   } catch (error) { runtime = null; loadError = error; throw unavailable(); }
   return patch;
 }
@@ -1152,14 +1147,11 @@ export function dispatchStudioCoreScene3DPatch(request) {
 /** Independent append/copy/remove inventory authoring. Native CST locations
  * bind every retained token; no host parser, filesystem or renderer is loaded. */
 export function supportsStudioCoreScene3DObjectsPatch() {
-  return Boolean(supportsStudioCoreScene3D() && runtime
-    && typeof runtime.viento_core_scene3d_objects_version === 'function'
-    && runtime.viento_core_scene3d_objects_version() === 1);
+  return supportsStudioCoreScene3D() && supportsVersion1('viento_core_scene3d_objects_version');
 }
 export function dispatchStudioCoreScene3DObjectsPatch(request) {
   assertJson(request);
   const fields = { add: ['object'], copy: ['instanceId', 'newInstanceId', 'name'], remove: ['instanceId'] };
-  const uuid = value => typeof value === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
   if (typeof request?.action !== 'string' || !Object.hasOwn(fields, request.action) || !record(request, ['protocolVersion', 'operation', 'content', 'action', ...fields[request.action]])
     || request.protocolVersion !== STUDIO_CORE_PROTOCOL_VERSION || !SCENE3D_OBJECTS_OPERATIONS.has(request.operation)
     || typeof request.content !== 'string'
@@ -1180,12 +1172,6 @@ export function dispatchStudioCoreScene3DObjectsPatch(request) {
   const index = input.action === 'remove' ? sourceIndex : original.length;
   if (input.action === 'remove') expected.objects.splice(index, 1);
   else expected.objects.push(input.action === 'add' ? input.object : { ...original[sourceIndex], instanceId: id, name: input.name });
-  const same = (a, b) => {
-    if (a === b) return true;
-    if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
-    const keys = Object.keys(a);
-    return keys.length === Object.keys(b).length && keys.every(key => Object.hasOwn(b, key) && same(a[key], b[key]));
-  };
   const patch = dispatch(input, SCENE3D_OBJECTS_OPERATIONS, result => {
     const patch = result.scene3dObjectsPatch;
     if (!record(result, ['protocolVersion', 'ok', 'scene3dObjectsPatch'])
@@ -1193,11 +1179,11 @@ export function dispatchStudioCoreScene3DObjectsPatch(request) {
       || patch.action !== input.action || patch.instanceId !== id || patch.sourceInstanceId !== (input.action === 'copy' ? input.instanceId : null)
       || patch.beforeContent !== input.content || typeof patch.afterContent !== 'string'
       || patch.afterContent === input.content || encoder.encode(patch.afterContent).length > 128 * 1024
-      || !same(patch.changedPaths, [`/objects/${index}`])) throw new Error('Rust core returned an unbound 3D object patch.');
+      || !sameJson(patch.changedPaths, [`/objects/${index}`])) throw new Error('Rust core returned an unbound 3D object patch.');
   }).scene3dObjectsPatch;
   try {
     const after = dispatchStudioCoreScene3D({ protocolVersion: STUDIO_CORE_PROTOCOL_VERSION, operation: 'scene3d.parse', content: patch.afterContent });
-    if (!same(expected, after.model)) throw new Error('Rust core changed an unrequested 3D declaration.');
+    if (!sameJson(expected, after.model)) throw new Error('Rust core changed an unrequested 3D declaration.');
     const locations = before.sourceLocations.objects.map(object => object.sourceRange);
     if (input.action === 'remove') {
       const range = locations[index], start = index + 1 < locations.length ? range.start : locations[index - 1].end;
@@ -1214,21 +1200,8 @@ export function dispatchStudioCoreScene3DObjectsPatch(request) {
       if (patch.afterContent !== input.content.slice(0, end) + ',' + padding + appended + input.content.slice(end)) throw new Error('Rust core rewrote bytes outside the appended object.');
       if (input.action === 'copy') {
         const sourceRange = locations[sourceIndex], source = input.content.slice(sourceRange.start, sourceRange.end);
-        const inventory = content => {
-          const strings = [], between = []; let last = 0;
-          for (let cursor = 0; cursor < content.length; cursor++) {
-            if (content[cursor] !== '"') continue;
-            const start = cursor; between.push(content.slice(last, start));
-            for (cursor++; cursor < content.length; cursor++) {
-              if (content[cursor] === '\\') { cursor++; continue; }
-              if (content[cursor] === '"') break;
-            }
-            strings.push(content.slice(start, cursor + 1)); last = cursor + 1;
-          }
-          between.push(content.slice(last)); return { strings, between };
-        };
-        const originalTokens = inventory(source), copiedTokens = inventory(appended);
-        if (!same(originalTokens.between, copiedTokens.between) || originalTokens.strings.length !== copiedTokens.strings.length) throw new Error('Rust core normalized copied object tokens.');
+        const originalTokens = quotedInventory(source), copiedTokens = quotedInventory(appended);
+        if (!sameJson(originalTokens.between, copiedTokens.between) || originalTokens.strings.length !== copiedTokens.strings.length) throw new Error('Rust core normalized copied object tokens.');
         let changed = 0;
         for (let i = 0; i < originalTokens.strings.length; i++) {
           if (originalTokens.strings[i] === copiedTokens.strings[i]) continue;
@@ -1249,19 +1222,13 @@ export function dispatchStudioCoreScene3DObjectsPatch(request) {
 /** Optional atomic environment edits. DTO and raw token inventory checks bind
  * a receipt; native whole-scene parsing owns all camera and light constraints. */
 export function supportsStudioCoreScene3DEnvironmentPatch() {
-  return Boolean(supportsStudioCoreScene3D() && runtime
-    && typeof runtime.viento_core_scene3d_environment_version === 'function'
-    && runtime.viento_core_scene3d_environment_version() === 1);
+  return supportsStudioCoreScene3D() && supportsVersion1('viento_core_scene3d_environment_version');
 }
 export function supportsStudioCoreScene3DFog() {
-  return Boolean(supportsStudioCoreScene3D() && runtime
-    && typeof runtime.viento_core_scene3d_fog_version === 'function'
-    && runtime.viento_core_scene3d_fog_version() === 1);
+  return supportsStudioCoreScene3D() && supportsVersion1('viento_core_scene3d_fog_version');
 }
 export function supportsStudioCoreScene3DParticles() {
-  return Boolean(supportsStudioCoreScene3D() && runtime
-    && typeof runtime.viento_core_scene3d_particles_version === 'function'
-    && runtime.viento_core_scene3d_particles_version() === 1);
+  return supportsStudioCoreScene3D() && supportsVersion1('viento_core_scene3d_particles_version');
 }
 export function dispatchStudioCoreScene3DParticles(request) {
   assertJson(request);
@@ -1354,19 +1321,13 @@ export function dispatchStudioCoreScene3DEnvironmentPatch(request) {
       }
     }
   }
-  const same = (a, b) => {
-    if (a === b) return true;
-    if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
-    const keys = Object.keys(a);
-    return keys.length === Object.keys(b).length && keys.every(key => Object.hasOwn(b, key) && same(a[key], b[key]));
-  };
   const patch = dispatch(input, SCENE3D_ENVIRONMENT_OPERATIONS, result => {
     const invalid = () => { throw new Error('Rust core returned an unbound 3D environment patch.'); };
     const patch = result.scene3dEnvironmentPatch;
     if (!record(result, ['protocolVersion', 'ok', 'scene3dEnvironmentPatch'])
       || !record(patch, ['beforeContent', 'afterContent', 'changedPaths']) || patch.beforeContent !== input.content
       || typeof patch.afterContent !== 'string' || encoder.encode(patch.afterContent).length > 128 * 1024
-      || !same(patch.changedPaths, paths) || (paths.length === 0) !== (input.content === patch.afterContent)) invalid();
+      || !sameJson(patch.changedPaths, paths) || (paths.length === 0) !== (input.content === patch.afterContent)) invalid();
     // Inventory only valid native-admitted JSON. Exact gaps retain delimiters,
     // BOM, whitespace and all unchanged string/key/numeric spellings. It has
     // no property parser or semantic rules; the complete model check follows.
@@ -1375,19 +1336,14 @@ export function dispatchStudioCoreScene3DEnvironmentPatch(request) {
       for (let cursor = 0; cursor < content.length;) {
         const start = cursor;
         if (content[cursor] === '"') {
-          for (cursor++; cursor < content.length; cursor++) {
-            if (content[cursor] === '\\') { cursor++; continue; }
-            if (content[cursor] === '"') { cursor++; break; }
-          }
+          cursor = quotedEnd(content, start);
           // Valid native-admitted JSON distinguishes a key by its following
           // colon. Key spellings are never an environment-editable leaf. This
           // fixed key/structure inventory binds numeric and color value slots
           // without implementing a JavaScript JSON property/source parser.
-          let following = cursor;
-          while ([' ', '\t', '\r', '\n'].includes(content[following])) following++;
-          between.push(content.slice(last, start)); tokens.push({ type: content[following] === ':' ? 'key' : 'string', text: content.slice(start, cursor) }); last = cursor;
+          between.push(content.slice(last, start)); tokens.push({ type: isQuotedKey(content, cursor) ? 'key' : 'string', text: content.slice(start, cursor) }); last = cursor;
         } else if (content[cursor] === '-' || /[0-9]/.test(content[cursor])) {
-          const token = /^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?/.exec(content.slice(cursor))?.[0];
+          const token = numericToken(content, cursor);
           if (!token) invalid();
           cursor += token.length; between.push(content.slice(last, start)); tokens.push({ type: 'number', text: token }); last = cursor;
         } else cursor++;
@@ -1410,7 +1366,7 @@ export function dispatchStudioCoreScene3DEnvironmentPatch(request) {
       leafContent = leafContent.slice(0, start) + suffix;
     }
     const original = inventory(input.content), changed = inventory(leafContent);
-    if (!same(original.between, changed.between) || original.tokens.length !== changed.tokens.length) invalid();
+    if (!sameJson(original.between, changed.between) || original.tokens.length !== changed.tokens.length) invalid();
     let count = 0;
     for (let i = 0; i < original.tokens.length; i++) {
       const old = original.tokens[i], next = changed.tokens[i];
@@ -1426,7 +1382,7 @@ export function dispatchStudioCoreScene3DEnvironmentPatch(request) {
   }).scene3dEnvironmentPatch;
   try {
     const after = dispatchStudioCoreScene3D({ protocolVersion: STUDIO_CORE_PROTOCOL_VERSION, operation: 'scene3d.parse', content: patch.afterContent });
-    if (!same(expected, after.model)) throw new Error('Rust core changed unrequested 3D environment values.');
+    if (!sameJson(expected, after.model)) throw new Error('Rust core changed unrequested 3D environment values.');
   } catch (error) { runtime = null; loadError = error; throw unavailable(); }
   return patch;
 }
@@ -1434,9 +1390,7 @@ export function dispatchStudioCoreScene3DEnvironmentPatch(request) {
 /** Optional string-only name/color edits for one stable 3D object. Native
  * parsing owns author constraints; immutable keys/nonstring bytes bind slots. */
 export function supportsStudioCoreScene3DPropertiesPatch() {
-  return Boolean(supportsStudioCoreScene3D() && runtime
-    && typeof runtime.viento_core_scene3d_properties_version === 'function'
-    && runtime.viento_core_scene3d_properties_version() === 1);
+  return supportsStudioCoreScene3D() && supportsVersion1('viento_core_scene3d_properties_version');
 }
 export function dispatchStudioCoreScene3DPropertiesPatch(request) {
   assertJson(request);
@@ -1459,19 +1413,13 @@ export function dispatchStudioCoreScene3DPropertiesPatch(request) {
     if (!Object.hasOwn(input.values, field) || expected.objects[index][field] === input.values[field]) continue;
     expected.objects[index][field] = input.values[field]; paths.push(`/objects/${index}/${field}`);
   }
-  const same = (a, b) => {
-    if (a === b) return true;
-    if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
-    const keys = Object.keys(a);
-    return keys.length === Object.keys(b).length && keys.every(key => Object.hasOwn(b, key) && same(a[key], b[key]));
-  };
   const patch = dispatch(input, SCENE3D_PROPERTIES_OPERATIONS, result => {
     const invalid = () => { throw new Error('Rust core returned an unbound 3D property patch.'); };
     const patch = result.scene3dPropertiesPatch;
     if (!record(result, ['protocolVersion', 'ok', 'scene3dPropertiesPatch'])
       || !record(patch, ['beforeContent', 'afterContent', 'changedPaths']) || patch.beforeContent !== input.content
       || typeof patch.afterContent !== 'string' || encoder.encode(patch.afterContent).length > 128 * 1024
-      || !same(patch.changedPaths, paths) || (paths.length === 0) !== (input.content === patch.afterContent)) invalid();
+      || !sameJson(patch.changedPaths, paths) || (paths.length === 0) !== (input.content === patch.afterContent)) invalid();
     // String inventory only: nonstring gaps retain every number, delimiter,
     // BOM and whitespace byte. Valid native-admitted JSON's colon distinguishes
     // immutable key tokens from value slots, without a JS property parser.
@@ -1479,20 +1427,16 @@ export function dispatchStudioCoreScene3DPropertiesPatch(request) {
       const tokens = [], between = []; let last = 0;
       for (let cursor = 0; cursor < content.length; cursor++) {
         if (content[cursor] !== '"') continue;
-        const start = cursor;
-        for (cursor++; cursor < content.length; cursor++) {
-          if (content[cursor] === '\\') { cursor++; continue; }
-          if (content[cursor] === '"') break;
-        }
-        let following = cursor + 1;
-        while ([' ', '\t', '\r', '\n'].includes(content[following])) following++;
-        between.push(content.slice(last, start));
-        tokens.push({ key: content[following] === ':', text: content.slice(start, cursor + 1) }); last = cursor + 1;
+        const end = quotedEnd(content, cursor);
+        between.push(content.slice(last, cursor));
+        tokens.push({ key: isQuotedKey(content, end), text: content.slice(cursor, end) });
+        last = end;
+        cursor = end - 1;
       }
       between.push(content.slice(last)); return { tokens, between };
     };
     const original = inventory(input.content), changed = inventory(patch.afterContent);
-    if (!same(original.between, changed.between) || original.tokens.length !== changed.tokens.length) invalid();
+    if (!sameJson(original.between, changed.between) || original.tokens.length !== changed.tokens.length) invalid();
     let count = 0;
     for (let i = 0; i < original.tokens.length; i++) {
       const old = original.tokens[i], next = changed.tokens[i];
@@ -1505,7 +1449,7 @@ export function dispatchStudioCoreScene3DPropertiesPatch(request) {
   }).scene3dPropertiesPatch;
   try {
     const after = dispatchStudioCoreScene3D({ protocolVersion: STUDIO_CORE_PROTOCOL_VERSION, operation: 'scene3d.parse', content: patch.afterContent });
-    if (!same(expected, after.model)) throw new Error('Rust core changed unrequested 3D property values.');
+    if (!sameJson(expected, after.model)) throw new Error('Rust core changed unrequested 3D property values.');
   } catch (error) { runtime = null; loadError = error; throw unavailable(); }
   return patch;
 }
@@ -1513,13 +1457,10 @@ export function dispatchStudioCoreScene3DPropertiesPatch(request) {
 /** Independent atomic relative translation. Rust owns source rules and the
  * batch computation; this bridge binds the whole receipt and numeric scope. */
 export function supportsStudioCoreScene3DTranslationPatch() {
-  return Boolean(supportsStudioCoreScene3D() && runtime
-    && typeof runtime.viento_core_scene3d_translation_version === 'function'
-    && runtime.viento_core_scene3d_translation_version() === 1);
+  return supportsStudioCoreScene3D() && supportsVersion1('viento_core_scene3d_translation_version');
 }
 export function dispatchStudioCoreScene3DTranslationPatch(request) {
   assertJson(request);
-  const uuid = value => typeof value === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
   if (!record(request, ['protocolVersion', 'operation', 'content', 'instanceIds', 'offset'])
     || request.protocolVersion !== STUDIO_CORE_PROTOCOL_VERSION || !SCENE3D_TRANSLATION_OPERATIONS.has(request.operation)
     || typeof request.content !== 'string' || !Array.isArray(request.instanceIds) || request.instanceIds.length < 1 || request.instanceIds.length > 128
@@ -1542,55 +1483,22 @@ export function dispatchStudioCoreScene3DTranslationPatch(request) {
     }
   }
   if (instanceIds.length !== selected.size) throw fail('scene3d_translation_invalid', 'The requested 3D instances do not all exist in this source.');
-  const same = (a, b) => {
-    if (a === b) return true;
-    if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
-    const keys = Object.keys(a);
-    return keys.length === Object.keys(b).length && keys.every(key => Object.hasOwn(b, key) && same(a[key], b[key]));
-  };
   const patch = dispatch(input, SCENE3D_TRANSLATION_OPERATIONS, result => {
     const invalid = () => { throw new Error('Rust core returned an unbound atomic 3D translation patch.'); };
     const patch = result.scene3dTranslationPatch;
     if (!record(result, ['protocolVersion', 'ok', 'scene3dTranslationPatch'])
       || !record(patch, ['instanceIds', 'offset', 'beforeContent', 'afterContent', 'changedPaths'])
-      || !same(patch.instanceIds, instanceIds) || !same(patch.offset, input.offset) || patch.beforeContent !== input.content
+      || !sameJson(patch.instanceIds, instanceIds) || !sameJson(patch.offset, input.offset) || patch.beforeContent !== input.content
       || typeof patch.afterContent !== 'string' || encoder.encode(patch.afterContent).length > 128 * 1024
-      || !same(patch.changedPaths, paths) || (paths.length === 0) !== (input.content === patch.afterContent)) invalid();
+      || !sameJson(patch.changedPaths, paths) || (paths.length === 0) !== (input.content === patch.afterContent)) invalid();
     // Scan only numbers outside strings in native-admitted JSON. Immutable gaps
     // bind every key/string/delimiter/whitespace byte; native parsing below binds
     // each value slot and the complete scene, without a second source parser.
-    const inventory = content => {
-      const numbers = [], between = []; let last = 0;
-      for (let cursor = 0; cursor < content.length;) {
-        if (content[cursor] === '"') {
-          for (cursor++; cursor < content.length; cursor++) {
-            if (content[cursor] === '\\') { cursor++; continue; }
-            if (content[cursor] === '"') { cursor++; break; }
-          }
-          continue;
-        }
-        if (content[cursor] === '-' || /[0-9]/.test(content[cursor])) {
-          const token = /^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?/.exec(content.slice(cursor))?.[0];
-          if (!token) invalid();
-          between.push(content.slice(last, cursor)); numbers.push(token); cursor += token.length; last = cursor;
-        } else cursor++;
-      }
-      between.push(content.slice(last)); return { numbers, between };
-    };
-    const original = inventory(input.content), changed = inventory(patch.afterContent);
-    if (!same(original.between, changed.between) || original.numbers.length !== changed.numbers.length) invalid();
-    let count = 0;
-    for (let index = 0; index < original.numbers.length; index++) {
-      if (original.numbers[index] === changed.numbers[index]) continue;
-      const value = Number(changed.numbers[index]);
-      if (!Number.isFinite(value) || Number(original.numbers[index]) === value || JSON.stringify(value) !== changed.numbers[index]) invalid();
-      count++;
-    }
-    if (count !== paths.length) invalid();
+    verifyNumericEdits(input.content, patch.afterContent, paths.length, invalid, { canonical: true });
   }).scene3dTranslationPatch;
   try {
     const after = dispatchStudioCoreScene3D({ protocolVersion: STUDIO_CORE_PROTOCOL_VERSION, operation: 'scene3d.parse', content: patch.afterContent });
-    if (!same(expected, after.model)) throw new Error('Rust core changed unrequested 3D scene values.');
+    if (!sameJson(expected, after.model)) throw new Error('Rust core changed unrequested 3D scene values.');
   } catch (error) { runtime = null; loadError = error; throw unavailable(); }
   return patch;
 }
@@ -1598,13 +1506,10 @@ export function dispatchStudioCoreScene3DTranslationPatch(request) {
 /** Independent atomic world-axis alignment. Rust owns source rules and the
  * batch computation; this bridge binds the whole receipt and numeric scope. */
 export function supportsStudioCoreScene3DAlignmentPatch() {
-  return Boolean(supportsStudioCoreScene3D() && runtime
-    && typeof runtime.viento_core_scene3d_alignment_version === 'function'
-    && runtime.viento_core_scene3d_alignment_version() === 1);
+  return supportsStudioCoreScene3D() && supportsVersion1('viento_core_scene3d_alignment_version');
 }
 export function dispatchStudioCoreScene3DAlignmentPatch(request) {
   assertJson(request);
-  const uuid = value => typeof value === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
   if (!record(request, ['protocolVersion', 'operation', 'content', 'instanceIds', 'anchorInstanceId', 'axis'])
     || request.protocolVersion !== STUDIO_CORE_PROTOCOL_VERSION || !SCENE3D_ALIGNMENT_OPERATIONS.has(request.operation)
     || typeof request.content !== 'string' || !Array.isArray(request.instanceIds) || request.instanceIds.length < 2 || request.instanceIds.length > 128
@@ -1628,55 +1533,22 @@ export function dispatchStudioCoreScene3DAlignmentPatch(request) {
     object.position[axis] = reference; paths.push(`/objects/${index}/position/${axis}`);
   }
   if (instanceIds.length !== selected.size) throw fail('scene3d_alignment_invalid', 'The requested 3D instances do not all exist in this source.');
-  const same = (a, b) => {
-    if (a === b) return true;
-    if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
-    const keys = Object.keys(a);
-    return keys.length === Object.keys(b).length && keys.every(key => Object.hasOwn(b, key) && same(a[key], b[key]));
-  };
   const patch = dispatch(input, SCENE3D_ALIGNMENT_OPERATIONS, result => {
     const invalid = () => { throw new Error('Rust core returned an unbound atomic 3D alignment patch.'); };
     const patch = result.scene3dAlignmentPatch;
     if (!record(result, ['protocolVersion', 'ok', 'scene3dAlignmentPatch'])
       || !record(patch, ['instanceIds', 'anchorInstanceId', 'axis', 'beforeContent', 'afterContent', 'changedPaths'])
-      || !same(patch.instanceIds, instanceIds) || patch.anchorInstanceId !== input.anchorInstanceId || patch.axis !== input.axis || patch.beforeContent !== input.content
+      || !sameJson(patch.instanceIds, instanceIds) || patch.anchorInstanceId !== input.anchorInstanceId || patch.axis !== input.axis || patch.beforeContent !== input.content
       || typeof patch.afterContent !== 'string' || encoder.encode(patch.afterContent).length > 128 * 1024
-      || !same(patch.changedPaths, paths) || (paths.length === 0) !== (input.content === patch.afterContent)) invalid();
+      || !sameJson(patch.changedPaths, paths) || (paths.length === 0) !== (input.content === patch.afterContent)) invalid();
     // Scan only numbers outside strings in native-admitted JSON. Immutable gaps
     // bind every key/string/delimiter/whitespace byte; native parsing below binds
     // each value slot and the complete scene, without a second source parser.
-    const inventory = content => {
-      const numbers = [], between = []; let last = 0;
-      for (let cursor = 0; cursor < content.length;) {
-        if (content[cursor] === '"') {
-          for (cursor++; cursor < content.length; cursor++) {
-            if (content[cursor] === '\\') { cursor++; continue; }
-            if (content[cursor] === '"') { cursor++; break; }
-          }
-          continue;
-        }
-        if (content[cursor] === '-' || /[0-9]/.test(content[cursor])) {
-          const token = /^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?/.exec(content.slice(cursor))?.[0];
-          if (!token) invalid();
-          between.push(content.slice(last, cursor)); numbers.push(token); cursor += token.length; last = cursor;
-        } else cursor++;
-      }
-      between.push(content.slice(last)); return { numbers, between };
-    };
-    const original = inventory(input.content), changed = inventory(patch.afterContent);
-    if (!same(original.between, changed.between) || original.numbers.length !== changed.numbers.length) invalid();
-    let count = 0;
-    for (let index = 0; index < original.numbers.length; index++) {
-      if (original.numbers[index] === changed.numbers[index]) continue;
-      const value = Number(changed.numbers[index]);
-      if (!Number.isFinite(value) || Number(original.numbers[index]) === value || JSON.stringify(value) !== changed.numbers[index]) invalid();
-      count++;
-    }
-    if (count !== paths.length) invalid();
+    verifyNumericEdits(input.content, patch.afterContent, paths.length, invalid, { canonical: true });
   }).scene3dAlignmentPatch;
   try {
     const after = dispatchStudioCoreScene3D({ protocolVersion: STUDIO_CORE_PROTOCOL_VERSION, operation: 'scene3d.parse', content: patch.afterContent });
-    if (!same(expected, after.model)) throw new Error('Rust core changed unrequested 3D scene values.');
+    if (!sameJson(expected, after.model)) throw new Error('Rust core changed unrequested 3D scene values.');
   } catch (error) { runtime = null; loadError = error; throw unavailable(); }
   return patch;
 }
@@ -1684,13 +1556,10 @@ export function dispatchStudioCoreScene3DAlignmentPatch(request) {
 /** Independent atomic world-axis distribution. Rust owns source rules and the
  * batch computation; this bridge binds the whole receipt and numeric scope. */
 export function supportsStudioCoreScene3DDistributionPatch() {
-  return Boolean(supportsStudioCoreScene3D() && runtime
-    && typeof runtime.viento_core_scene3d_distribution_version === 'function'
-    && runtime.viento_core_scene3d_distribution_version() === 1);
+  return supportsStudioCoreScene3D() && supportsVersion1('viento_core_scene3d_distribution_version');
 }
 export function dispatchStudioCoreScene3DDistributionPatch(request) {
   assertJson(request);
-  const uuid = value => typeof value === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
   if (!record(request, ['protocolVersion', 'operation', 'content', 'instanceIds', 'axis'])
     || request.protocolVersion !== STUDIO_CORE_PROTOCOL_VERSION || !SCENE3D_DISTRIBUTION_OPERATIONS.has(request.operation)
     || typeof request.content !== 'string' || !Array.isArray(request.instanceIds) || request.instanceIds.length < 3 || request.instanceIds.length > 128
@@ -1718,55 +1587,22 @@ export function dispatchStudioCoreScene3DDistributionPatch(request) {
     if (target.next === target.coordinate) continue;
     target.object.position[axis] = target.next; paths.push(`/objects/${target.index}/position/${axis}`);
   }
-  const same = (a, b) => {
-    if (a === b) return true;
-    if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
-    const keys = Object.keys(a);
-    return keys.length === Object.keys(b).length && keys.every(key => Object.hasOwn(b, key) && same(a[key], b[key]));
-  };
   const patch = dispatch(input, SCENE3D_DISTRIBUTION_OPERATIONS, result => {
     const invalid = () => { throw new Error('Rust core returned an unbound atomic 3D distribution patch.'); };
     const patch = result.scene3dDistributionPatch;
     if (!record(result, ['protocolVersion', 'ok', 'scene3dDistributionPatch'])
       || !record(patch, ['instanceIds', 'orderedInstanceIds', 'axis', 'beforeContent', 'afterContent', 'changedPaths'])
-      || !same(patch.instanceIds, instanceIds) || !same(patch.orderedInstanceIds, orderedInstanceIds) || !representable || patch.axis !== input.axis || patch.beforeContent !== input.content
+      || !sameJson(patch.instanceIds, instanceIds) || !sameJson(patch.orderedInstanceIds, orderedInstanceIds) || !representable || patch.axis !== input.axis || patch.beforeContent !== input.content
       || typeof patch.afterContent !== 'string' || encoder.encode(patch.afterContent).length > 128 * 1024
-      || !same(patch.changedPaths, paths) || (paths.length === 0) !== (input.content === patch.afterContent)) invalid();
+      || !sameJson(patch.changedPaths, paths) || (paths.length === 0) !== (input.content === patch.afterContent)) invalid();
     // Scan only numbers outside strings in native-admitted JSON. Immutable gaps
     // bind every key/string/delimiter/whitespace byte; native parsing below binds
     // each value slot and the complete scene, without a second source parser.
-    const inventory = content => {
-      const numbers = [], between = []; let last = 0;
-      for (let cursor = 0; cursor < content.length;) {
-        if (content[cursor] === '"') {
-          for (cursor++; cursor < content.length; cursor++) {
-            if (content[cursor] === '\\') { cursor++; continue; }
-            if (content[cursor] === '"') { cursor++; break; }
-          }
-          continue;
-        }
-        if (content[cursor] === '-' || /[0-9]/.test(content[cursor])) {
-          const token = /^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?/.exec(content.slice(cursor))?.[0];
-          if (!token) invalid();
-          between.push(content.slice(last, cursor)); numbers.push(token); cursor += token.length; last = cursor;
-        } else cursor++;
-      }
-      between.push(content.slice(last)); return { numbers, between };
-    };
-    const original = inventory(input.content), changed = inventory(patch.afterContent);
-    if (!same(original.between, changed.between) || original.numbers.length !== changed.numbers.length) invalid();
-    let count = 0;
-    for (let index = 0; index < original.numbers.length; index++) {
-      if (original.numbers[index] === changed.numbers[index]) continue;
-      const value = Number(changed.numbers[index]);
-      if (!Number.isFinite(value) || Number(original.numbers[index]) === value || JSON.stringify(value) !== changed.numbers[index]) invalid();
-      count++;
-    }
-    if (count !== paths.length) invalid();
+    verifyNumericEdits(input.content, patch.afterContent, paths.length, invalid, { canonical: true });
   }).scene3dDistributionPatch;
   try {
     const after = dispatchStudioCoreScene3D({ protocolVersion: STUDIO_CORE_PROTOCOL_VERSION, operation: 'scene3d.parse', content: patch.afterContent });
-    if (!same(expected, after.model)) throw new Error('Rust core changed unrequested 3D scene values.');
+    if (!sameJson(expected, after.model)) throw new Error('Rust core changed unrequested 3D scene values.');
   } catch (error) { runtime = null; loadError = error; throw unavailable(); }
   return patch;
 }
@@ -1774,9 +1610,7 @@ export function dispatchStudioCoreScene3DDistributionPatch(request) {
 /** Atomic raw primitive copies. Only the native model and CST locations confer
  * value slots; the joint inventory is a receipt witness, never an author parser. */
 export function supportsStudioCoreScene3DCopyPatch() {
-  return Boolean(supportsStudioCoreScene3D() && runtime
-    && typeof runtime.viento_core_scene3d_copy_version === 'function'
-    && runtime.viento_core_scene3d_copy_version() === 1);
+  return supportsStudioCoreScene3D() && supportsVersion1('viento_core_scene3d_copy_version');
 }
 export function dispatchStudioCoreScene3DCopyPatch(request) {
   assertJson(request);
@@ -1789,7 +1623,6 @@ export function dispatchStudioCoreScene3DCopyPatch(request) {
   if (!supportsStudioCoreScene3DCopyPatch()) throw unavailable();
   const input = JSON.parse(JSON.stringify(request));
   const before = dispatchStudioCoreScene3D({ protocolVersion: STUDIO_CORE_PROTOCOL_VERSION, operation: 'scene3d.parse', content: input.content });
-  const uuid = value => typeof value === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
   if (!input.copies.length || input.copies.length > 127
     || !Array.isArray(input.offset) || input.offset.length !== 3 || input.offset.some(value => typeof value !== 'number' || !Number.isFinite(value) || Math.abs(value) > 200000)
     || input.copies.some(pair => !uuid(pair.sourceInstanceId) || !uuid(pair.newInstanceId))) {
@@ -1812,24 +1645,18 @@ export function dispatchStudioCoreScene3DCopyPatch(request) {
     }
     copies.push(pair); targets.push({ index, object, copied }); paths.push(`/objects/${expected.objects.length}`); expected.objects.push(copied);
   }
-  const same = (a, b) => {
-    if (a === b) return true;
-    if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
-    const keys = Object.keys(a);
-    return keys.length === Object.keys(b).length && keys.every(key => Object.hasOwn(b, key) && same(a[key], b[key]));
-  };
   const patch = dispatch(input, SCENE3D_COPY_OPERATIONS, result => {
     const patch = result.scene3dCopyPatch;
     if (!record(result, ['protocolVersion', 'ok', 'scene3dCopyPatch'])
       || !record(patch, ['copies', 'offset', 'beforeContent', 'afterContent', 'changedPaths'])
-      || !validFinal || !same(patch.copies, copies) || !same(patch.offset, input.offset)
+      || !validFinal || !sameJson(patch.copies, copies) || !sameJson(patch.offset, input.offset)
       || patch.beforeContent !== input.content || typeof patch.afterContent !== 'string'
       || patch.afterContent === input.content || encoder.encode(patch.afterContent).length > 128 * 1024
-      || !same(patch.changedPaths, paths)) throw new Error('Rust core returned an unbound atomic 3D copy receipt.');
+      || !sameJson(patch.changedPaths, paths)) throw new Error('Rust core returned an unbound atomic 3D copy receipt.');
   }).scene3dCopyPatch;
   try {
     const after = dispatchStudioCoreScene3D({ protocolVersion: STUDIO_CORE_PROTOCOL_VERSION, operation: 'scene3d.parse', content: patch.afterContent });
-    if (!same(expected, after.model)) throw new Error('Rust core changed an unauthorized copied or original 3D value.');
+    if (!sameJson(expected, after.model)) throw new Error('Rust core changed an unauthorized copied or original 3D value.');
     const originalLocations = before.sourceLocations.objects.map(object => object.sourceRange), afterLocations = after.sourceLocations.objects;
     let first = originalLocations[0].start;
     while (first > 0 && [' ', '\t', '\r', '\n'].includes(input.content[first - 1])) first--;
@@ -1847,14 +1674,11 @@ export function dispatchStudioCoreScene3DCopyPatch(request) {
       for (let cursor = 0; cursor < content.length;) {
         const start = cursor; let kind, text;
         if (content[cursor] === '"') {
-          kind = 'string'; cursor++;
-          for (; cursor < content.length; cursor++) {
-            if (content[cursor] === '\\') { cursor++; continue; }
-            if (content[cursor] === '"') { cursor++; break; }
-          }
+          kind = 'string';
+          cursor = quotedEnd(content, start);
           text = content.slice(start, cursor);
         } else if (content[cursor] === '-' || /[0-9]/.test(content[cursor])) {
-          kind = 'number'; text = /^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?/.exec(content.slice(cursor))?.[0];
+          kind = 'number'; text = numericToken(content, cursor);
           if (!text) throw new Error('Rust copy has an invalid numeric token.'); cursor += text.length;
         } else { cursor++; continue; }
         gaps.push(content.slice(last, start)); tokens.push({ kind, text }); last = cursor;
@@ -1864,7 +1688,7 @@ export function dispatchStudioCoreScene3DCopyPatch(request) {
     for (const [rank, target] of targets.entries()) {
       const range = originalLocations[target.index], raw = input.content.slice(range.start, range.end);
       const originalTokens = inventory(raw), clonedTokens = inventory(rawCopies[rank]);
-      if (!same(originalTokens.gaps, clonedTokens.gaps) || originalTokens.tokens.length !== clonedTokens.tokens.length) throw new Error('Rust core normalized copied declaration punctuation or whitespace.');
+      if (!sameJson(originalTokens.gaps, clonedTokens.gaps) || originalTokens.tokens.length !== clonedTokens.tokens.length) throw new Error('Rust core normalized copied declaration punctuation or whitespace.');
       // Native admitted flat primitive declarations. Key->value gaps identify
       // the unique identity string and three position numeric slots without
       // allowing an equal name/value or geometry token to borrow authority.
@@ -1899,9 +1723,7 @@ export function dispatchStudioCoreScene3DCopyPatch(request) {
 /** Atomic declaration removal. Original native UTF16 locations authorize the
  * complete cut, and the native model witnesses every surviving scene value. */
 export function supportsStudioCoreScene3DRemovalPatch() {
-  return Boolean(supportsStudioCoreScene3D() && runtime
-    && typeof runtime.viento_core_scene3d_removal_version === 'function'
-    && runtime.viento_core_scene3d_removal_version() === 1);
+  return supportsStudioCoreScene3D() && supportsVersion1('viento_core_scene3d_removal_version');
 }
 export function dispatchStudioCoreScene3DRemovalPatch(request) {
   assertJson(request);
@@ -1913,7 +1735,6 @@ export function dispatchStudioCoreScene3DRemovalPatch(request) {
   if (!supportsStudioCoreScene3DRemovalPatch()) throw unavailable();
   const input = JSON.parse(JSON.stringify(request));
   const before = dispatchStudioCoreScene3D({ protocolVersion: STUDIO_CORE_PROTOCOL_VERSION, operation: 'scene3d.parse', content: input.content });
-  const uuid = value => typeof value === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
   if (!Array.isArray(input.instanceIds) || !input.instanceIds.length || input.instanceIds.length > 128
     || input.instanceIds.some(id => !uuid(id)) || new Set(input.instanceIds).size !== input.instanceIds.length) {
     throw fail('scene3d_removal_invalid', 'Expected distinct existing lowercase 3D instance identities.');
@@ -1939,16 +1760,11 @@ export function dispatchStudioCoreScene3DRemovalPatch(request) {
     expectedContent += input.content.slice(cursor, range.start); cursor = range.end;
   }
   expectedContent += input.content.slice(cursor);
-  const same = (a, b) => {
-    if (a === b) return true;
-    if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
-    const keys = Object.keys(a); return keys.length === Object.keys(b).length && keys.every(key => Object.hasOwn(b, key) && same(a[key], b[key]));
-  };
   const patch = dispatch(input, SCENE3D_REMOVAL_OPERATIONS, result => {
     const patch = result.scene3dRemovalPatch;
     if (!record(result, ['protocolVersion', 'ok', 'scene3dRemovalPatch'])
       || !record(patch, ['instanceIds', 'beforeContent', 'afterContent', 'changedPaths'])
-      || !same(patch.instanceIds, instanceIds) || !same(patch.changedPaths, paths)
+      || !sameJson(patch.instanceIds, instanceIds) || !sameJson(patch.changedPaths, paths)
       || patch.beforeContent !== input.content || patch.afterContent !== expectedContent
       || patch.afterContent === input.content || encoder.encode(patch.afterContent).length > 128 * 1024) {
       throw new Error('Rust core returned an unbound atomic 3D removal receipt.');
@@ -1956,7 +1772,7 @@ export function dispatchStudioCoreScene3DRemovalPatch(request) {
   }).scene3dRemovalPatch;
   try {
     const after = dispatchStudioCoreScene3D({ protocolVersion: STUDIO_CORE_PROTOCOL_VERSION, operation: 'scene3d.parse', content: patch.afterContent });
-    if (!same(expectedModel, after.model)) throw new Error('Rust core changed an unauthorized surviving 3D scene value.');
+    if (!sameJson(expectedModel, after.model)) throw new Error('Rust core changed an unauthorized surviving 3D scene value.');
   } catch (error) { runtime = null; loadError = error; throw unavailable(); }
   return patch;
 }
@@ -1965,28 +1781,22 @@ export function dispatchStudioCoreScene3DRemovalPatch(request) {
 /** Optional physics declarations have no engine, clock, collision solver or IO.
  * The host binds each native receipt to the exact submitted declaration. */
 export function supportsStudioCoreScenePhysics2D() {
-  return Boolean(runtime && typeof runtime.viento_core_scene_physics2d_version === 'function'
-    && runtime.viento_core_scene_physics2d_version() === 1);
+  return supportsVersion1('viento_core_scene_physics2d_version');
 }
 export function supportsStudioCoreScenePhysics2DResponse() {
-  return Boolean(runtime && typeof runtime.viento_core_scene_physics2d_response_version === 'function'
-    && runtime.viento_core_scene_physics2d_response_version() === 1);
+  return supportsVersion1('viento_core_scene_physics2d_response_version');
 }
 export function supportsStudioCoreScenePhysics2DMotion() {
-  return Boolean(runtime && typeof runtime.viento_core_scene_physics2d_motion_version === 'function'
-    && runtime.viento_core_scene_physics2d_motion_version() === 1);
+  return supportsVersion1('viento_core_scene_physics2d_motion_version');
 }
 export function supportsStudioCoreScenePhysics2DOneWay() {
-  return Boolean(runtime && typeof runtime.viento_core_scene_physics2d_one_way_version === 'function'
-    && runtime.viento_core_scene_physics2d_one_way_version() === 1);
+  return supportsVersion1('viento_core_scene_physics2d_one_way_version');
 }
 export function supportsStudioCoreScenePhysics2DPlatformMotion() {
-  return Boolean(runtime && typeof runtime.viento_core_scene_physics2d_platform_motion_version === 'function'
-    && runtime.viento_core_scene_physics2d_platform_motion_version() === 1);
+  return supportsVersion1('viento_core_scene_physics2d_platform_motion_version');
 }
 export function supportsStudioCoreScenePhysics2DPlatformVertical() {
-  return Boolean(runtime && typeof runtime.viento_core_scene_physics2d_platform_vertical_version === 'function'
-    && runtime.viento_core_scene_physics2d_platform_vertical_version() === 1);
+  return supportsVersion1('viento_core_scene_physics2d_platform_vertical_version');
 }
 export function dispatchStudioCoreScenePhysics2D(request) {
   return dispatchPhysics2D(request, 1);
@@ -2068,8 +1878,7 @@ function dispatchPhysics2D(request, version) {
  * Every result comes from Rust; JavaScript only checks its receipt against the
  * submitted manifest and cannot produce a substitute when the core is absent. */
 export function supportsStudioCoreSceneAudio() {
-  return Boolean(runtime && typeof runtime.viento_core_scene_audio_version === 'function'
-    && runtime.viento_core_scene_audio_version() === 1);
+  return supportsVersion1('viento_core_scene_audio_version');
 }
 export function dispatchStudioCoreSceneAudio(request) {
   assertJson(request);
@@ -2141,8 +1950,7 @@ export function dispatchStudioCoreSceneAudio(request) {
 /** Optional declaration-only animation state indexing. A native receipt is
  * checked against its request; this never supplies a JavaScript fallback. */
 export function supportsStudioCoreAnimationStateTable() {
-  return Boolean(runtime && typeof runtime.viento_core_animation_state_table_version === 'function'
-    && runtime.viento_core_animation_state_table_version() === 1);
+  return supportsVersion1('viento_core_animation_state_table_version');
 }
 function validateAnimationStateTableReceipt(result, input, branches = false) {
     const invalid = () => { throw new Error('Rust core returned an unbound animation state table receipt.'); };
@@ -2207,8 +2015,7 @@ export function dispatchStudioCoreAnimationStateTable(request) {
 // Conditions are a separate optional capability. The original table operation
 // and marker continue to reject all condition fields, including null.
 export function supportsStudioCoreAnimationStateConditions() {
-  return Boolean(runtime && typeof runtime.viento_core_animation_state_conditions_version === 'function'
-    && runtime.viento_core_animation_state_conditions_version() === 1);
+  return supportsVersion1('viento_core_animation_state_conditions_version');
 }
 function assertAnimationStateConditionData(request) {
   assertJson(request);
@@ -2315,8 +2122,7 @@ export function dispatchStudioCoreAnimationStateConditions(request) {
 // Ordered branches require explicit author opt-in and an independent Rust marker.
 // No missing capability or rejected source is silently downgraded to legacy order.
 export function supportsStudioCoreAnimationStateBranches() {
-  return Boolean(runtime && typeof runtime.viento_core_animation_state_branches_version === 'function'
-    && runtime.viento_core_animation_state_branches_version() === 1);
+  return supportsVersion1('viento_core_animation_state_branches_version');
 }
 export function dispatchStudioCoreAnimationStateBranches(request) {
   assertAnimationStateConditionData(request);
@@ -2332,8 +2138,7 @@ export function dispatchStudioCoreAnimationStateBranches(request) {
 // Project-state selection is independent of all older optional declaration
 // markers. Selection resolves in the runtime adapter; Rust owns admission.
 export function supportsStudioCoreAnimationStateSelectors() {
-  return Boolean(runtime && typeof runtime.viento_core_animation_state_selectors_version === 'function'
-    && runtime.viento_core_animation_state_selectors_version() === 1);
+  return supportsVersion1('viento_core_animation_state_selectors_version');
 }
 function validateSelectedAnimationStateTableReceipt(result, input) {
   const invalid = () => { throw new Error('Rust core returned an unbound selected animation state table.'); };
@@ -2385,8 +2190,7 @@ export function dispatchStudioCoreAnimationStateSelectors(request) {
 // One-level all/any guards are a separately negotiated declaration capability.
 // Older scalar/selector interfaces remain strict and never flatten a group.
 export function supportsStudioCoreAnimationStateCombinations() {
-  return Boolean(runtime && typeof runtime.viento_core_animation_state_combinations_version === 'function'
-    && runtime.viento_core_animation_state_combinations_version() === 1);
+  return supportsVersion1('viento_core_animation_state_combinations_version');
 }
 function combinedAnimationStateDeclarationBytes(table) {
   let bytes = conditionalAnimationStateDeclarationBytes(table);
@@ -2458,32 +2262,25 @@ export function dispatchStudioCoreAnimationStateCombinations(request) {
 /** Optional visual animation rules. Receipt checks never supply animation when
  * Rust is absent; only the returned native samples reach rendering callers. */
 export function supportsStudioCoreSceneAnimation() {
-  return Boolean(runtime && typeof runtime.viento_core_scene_animation_version === 'function'
-    && runtime.viento_core_scene_animation_version() === 1);
+  return supportsVersion1('viento_core_scene_animation_version');
 }
 export function supportsStudioCoreSceneAnimationSprites() {
-  return supportsStudioCoreSceneAnimation() && typeof runtime.viento_core_scene_animation_sprite_version === 'function'
-    && runtime.viento_core_scene_animation_sprite_version() === 1;
+  return supportsStudioCoreSceneAnimation() && supportsVersion1('viento_core_scene_animation_sprite_version');
 }
 export function supportsStudioCoreSceneAnimationTransport() {
-  return supportsStudioCoreSceneAnimation() && typeof runtime.viento_core_scene_animation_transport_version === 'function'
-    && runtime.viento_core_scene_animation_transport_version() === 1;
+  return supportsStudioCoreSceneAnimation() && supportsVersion1('viento_core_scene_animation_transport_version');
 }
 export function supportsStudioCoreSceneAnimationClips() {
-  return supportsStudioCoreSceneAnimation() && typeof runtime.viento_core_scene_animation_clips_version === 'function'
-    && runtime.viento_core_scene_animation_clips_version() === 1;
+  return supportsStudioCoreSceneAnimation() && supportsVersion1('viento_core_scene_animation_clips_version');
 }
 export function supportsStudioCoreSceneAnimationInstances() {
-  return supportsStudioCoreSceneAnimation() && typeof runtime.viento_core_scene_animation_instances_version === 'function'
-    && runtime.viento_core_scene_animation_instances_version() === 1;
+  return supportsStudioCoreSceneAnimation() && supportsVersion1('viento_core_scene_animation_instances_version');
 }
 export function supportsStudioCoreSceneAnimationRetime() {
-  return supportsStudioCoreSceneAnimation() && typeof runtime.viento_core_scene_animation_retime_version === 'function'
-    && runtime.viento_core_scene_animation_retime_version() === 1;
+  return supportsStudioCoreSceneAnimation() && supportsVersion1('viento_core_scene_animation_retime_version');
 }
 export function supportsStudioCoreSceneAnimationTrackCopy() {
-  return supportsStudioCoreSceneAnimation() && typeof runtime.viento_core_scene_animation_track_copy_version === 'function'
-    && runtime.viento_core_scene_animation_track_copy_version() === 1;
+  return supportsStudioCoreSceneAnimation() && supportsVersion1('viento_core_scene_animation_track_copy_version');
 }
 export function dispatchStudioCoreSceneAnimation(request) {
   assertJson(request);

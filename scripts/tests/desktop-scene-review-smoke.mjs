@@ -18,6 +18,11 @@ await withDesktopGame('crossing', async () => ({
   const { member, snapshots, sourceDigests, draftBlocked, reopened } = result.desktop.comparison;
   assert.equal(member, 'documents/scenes/retry.json');
   assert.equal(snapshots[0], game.plan.snapshotId);
+  const moves = result.desktop.memberMoves;
+  assert.deepEqual(moves.map(move => move.path), ['documents/scenes/harbor.json', member]);
+  assert.match(moves[0].snapshot, /^sha256:[a-f0-9]{64}$/);
+  assert.notEqual(moves[0].snapshot, snapshots[0]);
+  assert.equal(moves[1].snapshot, snapshots[0]);
   assert.equal(snapshots.length, 3);
   assert.equal(new Set(snapshots).size, 3);
   assert.equal(draftBlocked, true);

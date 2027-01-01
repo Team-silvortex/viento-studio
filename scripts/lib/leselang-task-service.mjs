@@ -112,6 +112,7 @@ export function createLeselangTaskService({ queryTaskOutput, canReadTasks, runti
         if (limit !== undefined && (typeof offset !== 'bigint' || offset < 0n || offset > BigInt(limit))) throw invalidOffset();
         let changes;
         try {
+          if (scenes) await import('../adapters/node-studio-core.mjs');
           const result = await taskQuery({ type, jobId: job_id, previousJobId: previous_job_id }, context.signal);
           changes = limit === undefined ? validate(result) : validate(result, Number(offset));
         } catch (error) {

@@ -2,15 +2,23 @@ import { captureProjectCapabilities } from '../../engine/project-capabilities.mj
 import { captureObjectActions, createBuildReviewRequest } from '../../engine/object-actions.mjs';
 import { captureLeselangRecord, leselangError, leselangText,
   leselangObject, leselangPage, leselangWorldSummary, leselangObjectSummary, leselangJson } from '../../engine/leselang-control.mjs';
+import { projectRuntimeUuid } from '../../engine/project-runtime-contracts.mjs';
+import { captureSceneFieldReceipt, sceneReadConflict } from '../../engine/scene-field-receipt.mjs';
+import { captureProjectionUsesReceipt, projectionPropertyPaths } from '../../engine/projection-uses-receipt.mjs';
+import { SCENE_ACTOR_FIELDS, SCENE_EDIT_FIELDS } from '../../engine/scene-identity.mjs';
 import { freeze, checkSignal } from './leselang-execution.mjs';
 
 // Object discovery has no proposal or command port.
 export function createLeselangObjectActions({ view, queryWorld }) {
-  async function readObjectActions({ object_id }, context, select) {
+  function savedObject(object_id) {
     const object = leselangObject(view, object_id), sourceRevision = object.documentRefs?.[0]?.sourceRevision;
     if (typeof sourceRevision !== 'string' || !/^sha256:[a-f0-9]{64}$/.test(sourceRevision)) {
       throw leselangError('leselang_source_unavailable', 'The saved object has no readable source identity.', 422);
     }
+    return object;
+  }
+  async function readObjectActions({ object_id }, context, select) {
+    const object = savedObject(object_id), sourceRevision = object.documentRefs[0].sourceRevision;
     const raw = await queryWorld({ command: 'object.actions', objectId: object.id, expectedRevision: view.revision });
     checkSignal(context.signal);
     let result;
@@ -24,9 +32,60 @@ export function createLeselangObjectActions({ view, queryWorld }) {
     }
     return leselangJson(result);
   }
+  async function readScene(objectId, query, context) {
+    const object = savedObject(objectId);
+    if (!projectRuntimeUuid(object.id)) throw leselangError('leselang_request_invalid', 'Select a registered scene or projection.');
+    const request = Object.freeze({ ...query, objectId: object.id, expectedRevision: view.revision });
+    let raw;
+    try { raw = await queryWorld(request); }
+    catch (error) {
+      checkSignal(context.signal);
+      switch (error?.errorCode) {
+        case 'scene_field_edit_conflict':
+        case 'world_read_conflict':
+        case 'world_revision_conflict': throw sceneReadConflict();
+        case 'world_query_invalid': throw leselangError('leselang_request_invalid', 'Invalid saved scene query.');
+        case 'scene_instance_missing': throw leselangError('leselang_scene_instance_missing', 'The saved instance is unavailable.', 404);
+        case 'scene_field_edit_invalid': throw leselangError('leselang_scene_field_edit_invalid', 'Check the field value and whether this instance can inherit it.', 422);
+        case 'scene_field_edit_content_limit': throw leselangError('leselang_scene_field_edit_content_limit', 'The scene exceeds the field preview size limit.', 413);
+        case 'scene_field_edit_unavailable': throw leselangError('leselang_scene_field_edit_unavailable', 'Scene field preview is unavailable.', 422);
+        default: throw leselangError('leselang_scene_field_unavailable', 'The saved scene fields are unavailable.', 422);
+      }
+    }
+    checkSignal(context.signal);
+    if (query.command === 'scene.projection_uses') {
+      try { return captureProjectionUsesReceipt(raw, view, object.id); }
+      catch (error) {
+        if (error?.errorCode === 'world_read_conflict') throw sceneReadConflict();
+        throw leselangError('leselang_scene_field_invalid', 'The saved projection usage receipt is invalid.', 422);
+      }
+    }
+    return captureSceneFieldReceipt(raw, view, object, request);
+  }
+  const actorField = action => async ({ scene_object_id, instance_id, field, value }, context) => {
+    const fields = action ? SCENE_EDIT_FIELDS : SCENE_ACTOR_FIELDS;
+    if (!projectRuntimeUuid(instance_id) || !fields.includes(field)) {
+      throw leselangError('leselang_request_invalid', 'Select a saved scene instance and supported field.');
+    }
+    const command = action ? 'scene.actor_field_preview' : 'scene.actor_field';
+    return leselangJson(await readScene(scene_object_id, { command, instanceId: instance_id, field,
+      ...(action && { action }), ...(action === 'set' && { value: leselangText(value, 64) }) }, context));
+  };
   return {
     'studio.object.actions': (args, context) => readObjectActions(args, context, captureObjectActions),
     'studio.object.build_review': (args, context) => readObjectActions(args, context, createBuildReviewRequest),
+    'studio.scene.instances.page': async ({ scene_object_id, offset }, context) => {
+      const result = await readScene(scene_object_id, { command: 'scene.instances' }, context);
+      return leselangPage(result.instanceIds, offset);
+    },
+    'studio.scene.actor_field': actorField(),
+    'studio.scene.preview_set': actorField('set'),
+    'studio.scene.preview_inherit': actorField('inherit'),
+    'studio.scene.projection_uses.page': async ({ projection_object_id, offset }, context) => {
+      const { instances, unresolved, limited } = await readScene(projection_object_id, { command: 'scene.projection_uses' }, context);
+      const propertyPaths = projectionPropertyPaths(savedObject(projection_object_id));
+      return leselangPage([{ total: instances.length, unresolved, limited, propertyPaths }, ...instances], offset, leselangJson);
+    },
   };
 }
 

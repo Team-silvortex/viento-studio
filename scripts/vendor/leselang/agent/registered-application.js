@@ -70,9 +70,6 @@ function applicationEngine(controls, dynamic) {
         if (dynamic && (busy || readers))
             throw new Error("registered_application_busy");
     }
-    function mounted() {
-        return [...slots.values()].filter((value) => value !== null);
-    }
     function read(declared) {
         const before = revision;
         readers++;
@@ -198,11 +195,16 @@ function applicationEngine(controls, dynamic) {
     }
     function observe(order) {
         available();
-        const declarations = mounted(), before = revision;
+        const before = revision;
         if (dynamic)
             busy = true;
         try {
-            const rows = declarations.map((declared) => {
+            // Dynamic changes are blocked throughout the read. The map already
+            // gives us declaration order, including slots mounted after creation.
+            const rows = [];
+            for (const declared of slots.values()) {
+                if (!declared)
+                    continue;
                 const { name } = declared;
                 const value = read(declared);
                 if (!value || typeof value !== "object" || Array.isArray(value)
@@ -214,12 +216,8 @@ function applicationEngine(controls, dynamic) {
                 if (Object.hasOwn(fields, "identifier"))
                     throw new Error("invalid_application_observation");
                 // Capture now so a later reader cannot replace this control's fields.
-                const prototype = Object.getPrototypeOf(value);
-                Object.defineProperty(fields, "identifier", {
-                    enumerable: true, value: { enumerable: true, value: name },
-                });
-                return { prototype, fields };
-            });
+                rows.push({ prototype: Object.getPrototypeOf(value), fields, identifier: name });
+            }
             const owned = applicationEvidence(rows, order);
             if (dynamic && revision !== before)
                 throw new Error("registered_application_bindings_changed");
@@ -244,7 +242,9 @@ function applicationEngine(controls, dynamic) {
             if (dynamic)
                 busy = true;
             try {
-                for (const declared of mounted()) {
+                for (const declared of slots.values()) {
+                    if (!declared)
+                        continue;
                     bridge.register(declared.name, adapter(attachment, declared));
                     requireAttached(attachment);
                 }
@@ -273,12 +273,7 @@ function applicationEngine(controls, dynamic) {
             }
         },
         observe() {
-            // Copy the validated fields in wire order without enumerating each
-            // null-prototype row again. JSON represents -0 as 0.
-            return observe("declared").rows.map(row => ({
-                clicks: row.clicks || 0, editable: row.editable, enabled: row.enabled,
-                identifier: row.identifier, role: row.role, title: row.title, value: row.value,
-            }));
+            return observe("declared").rows;
         },
         changed(...values) {
             const selected = checkedNames(values);
@@ -295,6 +290,7 @@ function applicationEngine(controls, dynamic) {
         },
     });
     return { application,
+        // Only the public, declaration-order read can skip serialization.
         snapshot: () => observe("canonical").snapshot,
         mount: (name, control) => change("mount", name, control),
         replace: (name, control) => change("replace", name, control),

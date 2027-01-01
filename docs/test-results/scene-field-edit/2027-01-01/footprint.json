@@ -1,0 +1,90 @@
+{
+  "baseCommit": "970986ecc5b1596d5d22d25e6013cf5035609f1b",
+  "appSource": "367df178f17e462e86e41b44365153b1c85e65e85c1608f2bfd224aac5ca632b",
+  "selection": "desktop/runtime-files.mjs",
+  "selectionSha256": "2b010003c2dfd075539ca814fb027616beb185669bdaf6fa18a37062adfc47dc",
+  "extensions": [
+    ".js",
+    ".mjs",
+    ".cjs"
+  ],
+  "manifestSha256": "046d93c1ff1ae67d60e2005bc44742a07edfde8d5d08816cc0d4be5f22b6bbca",
+  "stagedRuntime": {
+    "files": 1504,
+    "bytes": 15808214,
+    "scriptFiles": 1194,
+    "scriptBytes": 10642912,
+    "dependencyScriptBytes": 679534,
+    "testOrEvidenceScripts": 0
+  },
+  "categories": {
+    "engine": {
+      "baseFiles": 418,
+      "baseBytes": 2748921,
+      "currentFiles": 425,
+      "currentBytes": 2770901,
+      "deltaBytes": 21980
+    },
+    "scripts": {
+      "baseFiles": 347,
+      "baseBytes": 2315511,
+      "currentFiles": 347,
+      "currentBytes": 2322205,
+      "deltaBytes": 6694
+    },
+    "web": {
+      "baseFiles": 260,
+      "baseBytes": 4830325,
+      "currentFiles": 263,
+      "currentBytes": 4870272,
+      "deltaBytes": 39947
+    },
+    "editorScripts": {
+      "baseFiles": 1025,
+      "baseBytes": 9894757,
+      "currentFiles": 1035,
+      "currentBytes": 9963378,
+      "deltaBytes": 68621
+    },
+    "testJavaScript": {
+      "baseFiles": 1556,
+      "baseBytes": 22656600,
+      "currentFiles": 1562,
+      "currentBytes": 22859395,
+      "deltaBytes": 202795
+    },
+    "studioCoreRust": {
+      "baseFiles": 36,
+      "baseBytes": 778759,
+      "currentFiles": 39,
+      "currentBytes": 809540,
+      "deltaBytes": 30781
+    },
+    "repositoryScripts": {
+      "baseFiles": 2983,
+      "baseBytes": 39988154,
+      "currentFiles": 2999,
+      "currentBytes": 40259570,
+      "deltaBytes": 271416
+    },
+    "evidenceScripts": {
+      "baseFiles": 366,
+      "baseBytes": 7159160,
+      "currentFiles": 366,
+      "currentBytes": 7159160,
+      "deltaBytes": 0
+    },
+    "otherOutsideEditor": {
+      "baseFiles": 36,
+      "baseBytes": 277637,
+      "currentFiles": 36,
+      "currentBytes": 277637,
+      "deltaBytes": 0
+    }
+  },
+  "notes": [
+    "Same desktop input rule on Git blobs at 0.4.7 and verified files on the staged editor. The runtime total includes dependencies but excludes the Tauri and Node executables, toolchains and projects.",
+    "Test JS and core Rust use local source files, including new untracked files. They are separate from the staged JS count. Byte counts do not measure time, memory or GitHub language shares.",
+    "The repository inventory counts non-ignored .js, .cjs and .mjs paths, including new files in this checkout. Tests, archived evidence, first-party editor scripts and remaining source paths are disjoint. Contents repeated under multiple paths count once per path. These are file bytes, not GitHub language statistics or a measurement of execution cost."
+  ]
+}

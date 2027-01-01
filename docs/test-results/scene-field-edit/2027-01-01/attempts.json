@@ -1,0 +1,89 @@
+{
+  "date": "2027-01-01",
+  "versionScope": "Local source and a staged Linux debug build after 0.4.7",
+  "interruptedAfterRevisionChange": {
+    "lastReported": 3036,
+    "exit": 143,
+    "logSha256": "9034d76dd1f9e9e54d5fd55f4e45609d5fc9173b2fad165f7d757f91ca69c08f",
+    "problem": "Terminated without a case report. The partial TAP log cannot establish completion. Reason for termination unknown."
+  },
+  "scope": "Intervening runs only. See the parent attempts.json for the earlier staged checks and projection-impact/attempts.json for the conflict and revision checks. These counts do not contribute to the current application total.",
+  "applicationBefore": {
+    "tests": 12753,
+    "pass": 12711,
+    "fail": 11,
+    "cancelled": 0,
+    "skipped": 31,
+    "todo": 0,
+    "duration_ms": 4213667.405271,
+    "logSha256": "6f1906b0132032dce94fa028ab0ec0a3e044f4b1278c8e3573276f905c22b6ab",
+    "problem": "Eleven independent view checks observed extra build notifications on editor activity.",
+    "followup": "Refresh the editor access state without introducing extra work for unrelated views."
+  },
+  "incompleteReporter": {
+    "tests": 13,
+    "pass": 13,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "duration_ms": 6626.098906,
+    "logSha256": "d3b9f2665ba12cefd8efc264bae95768d2741e25ece7cbaba5b2af86bc997b1e",
+    "problem": "The first targeted invocation did not create a per-case record. Its top-level file counts do not demonstrate case coverage."
+  },
+  "targetedFollowup": {
+    "tests": 197,
+    "pass": 197,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "duration_ms": 6576.471024,
+    "logSha256": "f8c183fa45aa7911bc4bf233c181377e9ddaaef5b8856fcbaec372940c673623",
+    "appSource": "89cfc3a49f5eca56d122adc2893c417bc57db087e90895759fc1f422406f2c95",
+    "caseReportSha256": "fda3175c93ac8b773673765ca4914c0181018ae3afe02263be2b9b241281e1ce"
+  },
+  "applicationFollowup": {
+    "tests": 12753,
+    "pass": 12722,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 31,
+    "todo": 0,
+    "duration_ms": 3744652.600649,
+    "logSha256": "02524df357771e09131a48620f2a6f962eeb52d060090cb159046cd94df06280",
+    "appSource": "89cfc3a49f5eca56d122adc2893c417bc57db087e90895759fc1f422406f2c95",
+    "caseReportSha256": "f605ec2b8d4131fcaf2d03a576eb34fa27b46d39c928b49d405639c3f16011a4",
+    "scope": "Intermediate source only. Skips from this run are not matched to the current supplemental reports."
+  },
+  "earlierWindow": {
+    "tests": 18,
+    "pass": 17,
+    "fail": 1,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "duration_ms": 555325.709677,
+    "logSha256": "1a8b8c19e38423bc9f856806517dbf306a851b0ff291b71fc06ab5cd29826d88",
+    "problem": "An X11 window went away before the navigation test could read its title (BadWindow on X_GetProperty).",
+    "followup": "Wait for a sample from the running scene before looking up the game window."
+  },
+  "earlierSelection": {
+    "tests": 495,
+    "pass": 495,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "duration_ms": 97827.152209,
+    "logSha256": "8d177e34a857c35fd5980bcdef77798eb659d9859f188b6c4ac6c15c926dd32d",
+    "appSource": "c436c7675cea2eff30b6a3db69e640917e614664a75da10c5434d18ddd6378a6",
+    "caseReportSha256": "3a18b46997f7127a0eba55be5ef08b9a67549134b17cb965aea1072560ce0a2a",
+    "scope": "Predates the CLI follow-up on a pinned revision."
+  },
+  "stoppedBeforeRevisionChange": {
+    "lastCase": 9,
+    "logSha256": "2996c1245d45fb52f62d9ed083ef7dfb043825a389e335ef47bb0f4b2c140ff4",
+    "problem": "Stopped to address the failed CLI read after the usage query. No complete report."
+  }
+}

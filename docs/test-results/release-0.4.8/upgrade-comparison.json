@@ -1,0 +1,41 @@
+{
+  "earlier": {
+    "studio": "0.4.7 working tree before version change",
+    "leselang": "0.5.2",
+    "source": "b5005cfe1af355a6f924f72a0417f42903488e7aa7c0d0c26de5a7e16a45a617",
+    "tests": 12807,
+    "record": "../projection-return/application.json",
+    "reportSha256": "9211d584ff978ce110992f0c645301e0c941c04d880c28aeac1d3f9daaa9552d"
+  },
+  "current": {
+    "studio": "0.4.8",
+    "leselang": "0.5.3",
+    "source": "07c5120a019c42045839ee8e0dc23e4a6e36bb07c032e74b244d4edf2662093b",
+    "tests": 12808,
+    "reportSha256": "b3ca3af168c2da03058d9b73e29fdc95fed1641e12f4fd82d198752a91028241",
+    "files": 1127,
+    "passed": 12777,
+    "skipped": 31
+  },
+  "method": "Compared application cases by suite, file, line, column, parent, nesting and name, retaining repeated cases. Only for this comparison, later lines of leselang-service.test.mjs move by the 17 lines inserted at 190. The current skip audit uses unmodified identities and requires the same input fingerprint for all reports.",
+  "matchingPriorOutcomes": 12807,
+  "added": [
+    {
+      "name": "native Rust VM binds the original named strings at the UTF-8 byte limits",
+      "entry": "scripts/tests/leselang-service.test.mjs",
+      "line": 190,
+      "status": "passed"
+    }
+  ],
+  "leselangPrefix": {
+    "files": 47,
+    "passed": 568
+  },
+  "focusedPassesInApplication": 720,
+  "skipsMatchedToCurrentSupplements": {
+    "window": 18,
+    "capture": 11,
+    "cargo": 2
+  },
+  "limit": "Comparison of observed test outcomes on this Linux host. Neither the prior results nor the focused passes add to the application total."
+}

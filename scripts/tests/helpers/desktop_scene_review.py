@@ -1,5 +1,6 @@
 """Check a named member of a clean assembly in a disposable native editor."""
 import hashlib
+import json
 import os
 from pathlib import Path
 import re
@@ -50,18 +51,64 @@ def compare(ui, work):
         assert source.get_state_set().contains(ui.Atspi.StateType.FOCUSED)
         assert ui.Atspi.Text.get_text(source, 0, source.get_character_count()).encode() == expected
 
+    def refresh_review():
+        ui.click('Refresh')
+        expect(re.compile(r'documents/projects/crossing\.json\Z'))
+        if not ui.find('Review build plan'):
+            ui.click('Actions and outputs')
+        ui.click('Review build plan')
+        return plan()
+
+    def back_to_world():
+        if ui.find('Back to World & objects'):
+            ui.click('Back to World & objects')
+        else:
+            # A recheck returns to the editor that requested it.
+            ui.click('Back to source')
+            ui.click('World & objects')
+            expect(re.compile(r'documents/projects/crossing\.json\Z'))
+        ui.seek('Refresh')
+
     snapshots = [plan()]
     assert not ui.find(jump, enabled=False)
-    ui.click('Back to World & objects')
-    ui.seek('Refresh')
+    back_to_world()
+    # Simulate an external move in this imported copy. Leave the editor
+    # catalog in place and require a verified handoff in both directions.
+    registration, = [p for p in (work / 'metadata/documents').glob('*.json')
+                     if json.loads(p.read_bytes()).get('sourcePath') == path]
+    original = registration.read_bytes()
+    assert original.count(path.encode()) == 1
+    moved = member.with_name('harbor.json')
+    assert not moved.exists()
+    relative = str(moved.relative_to(work))
+    baseline = ui.tree(work)
+    relocated = {**baseline, relative: baseline[path]}
+    del relocated[path]
+    changed = original.replace(path.encode(), relative.encode())
+    relocated[str(registration.relative_to(work))] = hashlib.sha256(changed).hexdigest()
+    moves = []
+    for source, destination, record, expected in [
+        (member, moved, changed, relocated), (moved, member, original, baseline)
+    ]:
+        source.rename(destination)
+        registration.write_bytes(record)
+        snapshot = refresh_review()
+        ui.seek('#2 Out of health Scene file moved or renamed', roles=('list item',), enabled=False)
+        expect('Unchanged inputs (1)')
+        assert (snapshot == snapshots[0]) == (destination == member)
+        ui.trace('member-returned' if destination == member else 'member-moved')
+        open_source(raw)
+        ui.click(recheck)
+        assert plan() == snapshot
+        expect('Unchanged inputs (2)')
+        assert ui.tree(work) == expected
+        moves.append({'path': str(destination.relative_to(work)), 'snapshot': snapshot})
+        back_to_world()
+    ui.report['memberMoves'] = moves
+    ui.verify_content(work)
     # An independent edit in the imported copy, never in the reference ZIP.
     member.write_bytes(external)
-    ui.click('Refresh')
-    expect(re.compile(r'documents/projects/crossing\.json\Z'))
-    if not ui.find('Review build plan'):
-        ui.click('Actions and outputs')
-    ui.click('Review build plan')
-    snapshots.append(plan())
+    snapshots.append(refresh_review())
     expect('Since the previous review')
     expect('Changed scenes (1)')
     ui.seek(row, roles=('list item',), enabled=False)

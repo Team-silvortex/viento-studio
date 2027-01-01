@@ -1,5 +1,6 @@
 import { queryWorldProjection, validateWorldQuery } from '../../engine/world-query.mjs';
 import { readWorldSnapshot } from './node-world-snapshot.mjs';
+import { digest } from './node-source-io.mjs';
 
 // Keep the established query entry point for clients that also read a
 // snapshot. Read-only consumers can import the reader directly.
@@ -8,7 +9,7 @@ export { readWorldSnapshot, readWorldProjection, readWorldWithRegistry } from '.
 export function createWorldQueryService(root, { readSnapshot = readWorldSnapshot, actionHost } = {}) {
   if (typeof readSnapshot !== 'function') throw new TypeError('World queries require a trusted snapshot reader.');
   let reading = null;
-  return async (query = {}, { local = true } = {}) => {
+  const queryWorld = async (query = {}, { local = true } = {}) => {
     const input = validateWorldQuery(query);
     if (!reading) reading = Promise.resolve(readSnapshot(root)).finally(() => { reading = null; });
     const observed = await reading;
@@ -22,13 +23,29 @@ export function createWorldQueryService(root, { readSnapshot = readWorldSnapshot
       const { queryProjectCapabilities } = await import('../../engine/project-capabilities.mjs');
       return queryProjectCapabilities(observed, input);
     }
+    if (input.command.startsWith('scene.')) {
+      await import('./node-studio-core.mjs');
+      const { querySceneField } = await import('../../engine/world-scene-field.mjs');
+      return querySceneField(observed, input, { digest });
+    }
     if (input.command === 'object.locate') {
-      // Only this query initializes the core; existing projection-only reads
-      // keep their current carrier and never depend on the new operation.
+      // Ordinary projection-only reads do not require a Studio core.
       await import('./node-studio-core.mjs');
       const { queryWorldSourceLocation } = await import('../../engine/world-source-query.mjs');
       return queryWorldSourceLocation(observed, input);
     }
     return queryWorldProjection(observed.projection, input);
   };
+  // A host-only probe lets discovery check the same lazily loaded core
+  // without selecting an actor or changing ordinary World snapshots.
+  Object.defineProperty(queryWorld, 'sceneFieldEditAvailable', { async value() {
+    await import('./node-studio-core.mjs');
+    const { getStudioCoreSceneFieldEditMetadata } = await import('../../engine/studio-core.mjs');
+    return getStudioCoreSceneFieldEditMetadata().ready;
+  } });
+  return Object.defineProperty(queryWorld, 'sceneFieldsAvailable', { async value() {
+    await import('./node-studio-core.mjs');
+    const { getStudioCoreSceneFieldsMetadata } = await import('../../engine/studio-core.mjs');
+    return getStudioCoreSceneFieldsMetadata().ready;
+  } });
 }

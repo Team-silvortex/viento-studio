@@ -66,13 +66,15 @@ export async function createWorldProjection({ workspace, definition, documents, 
           // Template locks and the OC identity are not scalar edit targets.
           // Image configuration needs a registration transaction and cannot be
           // edited by property.set, which only replaces one source file.
-          const configurationField = projected.value?.template.snapshot.fields.find(item => item.id === field.label);
+          const configurationField = projected.value && field.key === 'configuration'
+            ? projected.value.template.snapshot.fields.find(item => item.id === field.label) : null;
           if (projected.recognized && (field.key !== 'title' && field.key !== 'configuration'
             || field.key === 'configuration' && (!configurationField || configurationField.type === 'image'))) continue;
           // A field ordinal is only meaningful together with this source revision.
           // Values retain their lexical precision (including very large numbers).
           const key = `field-${field.id}`;
-          object.properties[key] = { label: configurationField?.label || field.label, group: field.group || '', kind: field.kind, value: field.value };
+          object.properties[key] = { label: configurationField?.label || field.label, group: field.group || '', kind: field.kind, value: field.value,
+            ...(configurationField && { configurationId: configurationField.id }) };
           object.propertyBindings.push({ propertyPath: `/properties/${key}`, authorityKind: 'document',
             authorityRef: { sourcePath, range: { start: field.start, end: field.end, unit: 'utf16' } }, sourceRevision });
         }

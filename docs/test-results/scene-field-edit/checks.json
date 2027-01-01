@@ -1,0 +1,74 @@
+{
+  "date": "2026-12-30",
+  "baseCommit": "970986ecc5b1596d5d22d25e6013cf5035609f1b",
+  "appSource": "eefadfd995e1291b5f390819e4ac888c1b39f427f9fe5fa30685384de1cbb91c",
+  "versionScope": "Local source and a staged Linux debug build after 0.4.7",
+  "limits": "Working tree includes earlier changes. Case reports are per run and may overlap. No installation, distribution, device or release claim.",
+  "tools": {
+    "node": "v24.21.0",
+    "worker": "LeseLang 0.5.2",
+    "godot": "4.7.2-viento-audiofix1",
+    "sha256": {
+      "VIENTO_STUDIO_CORE_BIN": "3d874680d69346739d32471c7bf2806b5b2941b59fffa379258e0cc4c2183a00",
+      "VIENTO_LESELANG_TEST_WORKER": "28f54856d76851e6ed4a9d04c60f79446b1f58b2e8af8a767fd76521637779cd",
+      "VIENTO_TEST_ARCHIVE_BINARY": "6305c6f4a0e8025f000990c52842ba322209aca2da7ddbf0d2573cc6c9a290b6",
+      "VIENTO_MOBILE_STORE_BIN": "47d04dc05ddde21b1b502a4058f7e4a8b8d0420a352dbbf0cd95c68c141d8d71",
+      "VIENTO_GODOT_BIN": "d0214fafa4af018589761b772f38be02b421cd021ed69c45c1d7a4bcd2acbb04",
+      "VIENTO_BEVY_BIN": "0f15d7ad897a5b4dbc58574cec14eb81284e5c0ba75634bd86232a8de2c1781f",
+      "VIENTO_BEVY_OLD_BIN": "69cb452d306e7d96fbc1fe02007826615bd9d5eca3a7daf1a9e4c545a4134eaf"
+    }
+  },
+  "core": {
+    "format": "passed",
+    "clippy": "passed",
+    "tests": 436,
+    "failed": 0,
+    "ignored": 0,
+    "logSha256": "e0768cd43c29a4b57841a22e79249765df0fcdecb269a11a259db6bfb99f12c8",
+    "wasmSha256": "459d6faa6e29e16d33e96daf8652680f36060a36c10eb956c0045aa5cc48fbfd",
+    "parityRequests": 1872
+  },
+  "focused": {
+    "tests": 351,
+    "pass": 351,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "duration_ms": 46936.257408,
+    "logSha256": "eb006605c59581da82fbb776d5b359657fd13eb3d70ff26117c816d02f50e123",
+    "files": 17,
+    "appSource": "eefadfd995e1291b5f390819e4ac888c1b39f427f9fe5fa30685384de1cbb91c",
+    "caseReportSha256": "183fb05e241d0b6b0f403dff625f1a0082030e247afd0768d6f10971d5455109",
+    "suites": [
+      "scripts/tests/editor-navigation.test.mjs",
+      "scripts/tests/editor-scene-field.test.mjs",
+      "scripts/tests/editor-workspace.test.mjs",
+      "scripts/tests/i18n-coverage.test.mjs",
+      "scripts/tests/i18n-diagnostics.test.mjs",
+      "scripts/tests/i18n.test.mjs",
+      "scripts/tests/leselang-object-actions.test.mjs",
+      "scripts/tests/project-build-ui.test.mjs",
+      "scripts/tests/scene-field-editor-ui.test.mjs",
+      "scripts/tests/scene-model.test.mjs",
+      "scripts/tests/scene-preview-ui.test.mjs",
+      "scripts/tests/studio-core.test.mjs",
+      "scripts/tests/studio-modules-composition.test.mjs",
+      "scripts/tests/studio-system-ui.test.mjs",
+      "scripts/tests/world-object-projection.test.mjs",
+      "scripts/tests/world-projection-update.test.mjs",
+      "scripts/tests/world-scene-field.test.mjs"
+    ]
+  },
+  "stagedEditor": {
+    "format": "viento-prepared-editor-check",
+    "schemaVersion": 1,
+    "files": 1499,
+    "bytes": 15771362,
+    "manifestSha256": "6cf3763febee108d60bfa52dd70f4b991bf8494b1de42863e9bc76923b79bf25",
+    "nodeVersion": "v24.20.0",
+    "nodeSha256": "89af8424dd53e560b1933f87ba650d8bf57c83ca5a04600eefb31f416aabbae7",
+    "wasmSha256": "459d6faa6e29e16d33e96daf8652680f36060a36c10eb956c0045aa5cc48fbfd"
+  },
+  "desktopHostSha256": "c45784925cf19c4a04c264e785929967d698250586128d556e0c9488bc66d86a"
+}

@@ -1,4 +1,5 @@
 import test from 'node:test';
+import '../adapters/node-studio-core.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { captureSceneBaseline, compareSceneBaselines, sceneChangesPage, validateSceneChanges } from '../../engine/build-scene-changes.mjs';
@@ -14,7 +15,7 @@ function plan(ids, version = 1) {
   const common = { projectId: 'A', worldId: 'W', worldRevision: rev(version) };
   return { kind: 'project', ...common, assembly: { objectId: targetId, sourceRevision: rev(300),
     sourcePath: 'documents/projects/test.json' }, entrySceneId: id(ids[0]),
-    scenes: ids.map(n => ({ ...common, kind: 'scene2d', scene: { objectId: id(n), sourceRevision: rev(n), title: 'Part ' + n },
+    scenes: ids.map(n => ({ ...common, kind: 'scene2d', scene: { objectId: id(n), sourcePath: 'documents/scenes/' + n + '.json', sourceRevision: rev(n), title: 'Part ' + n },
       actors: [{ speed: n }], behaviors: { source: 'private script' }, resources: [{ sha256: hash('image') }] })) };
 }
 const capture = (n, value) => captureSceneBaseline(owner(n), value, hash);
@@ -78,6 +79,28 @@ test('the earlier entry keeps its own name while a renamed member and multiple p
   assert.deepEqual(receipt.scenes[1].changedInputs, ['plan']);
 });
 
+test('attribute a member move once without masking definition, projection or local pointer changes', () => {
+  const original = plan([1]), { scene, actors } = original.scenes[0];
+  const declaration = { objectId: scene.objectId, sourcePath: scene.sourcePath, propertyPath: '/actors/0' };
+  Object.assign(actors[0], { objectId: id(2), sourcePath: 'documents/projections/a.json', declaration,
+    fieldSources: { position: { ...declaration, propertyPath: '/actors/0/position' },
+      speed: { objectId: id(2), sourcePath: 'documents/projections/a.json', propertyPath: '/configuration/speed' } } });
+  const moved = structuredClone(original), member = moved.scenes[0], actor = member.actors[0];
+  member.scene.sourcePath = actor.declaration.sourcePath = actor.fieldSources.position.sourcePath = 'documents/scenes/new.json';
+  const untouched = structuredClone(moved);
+  const changes = () => diff(original, moved).scenes[0].changedInputs;
+  assert.deepEqual(changes(), ['scenePath']);
+  assert.deepEqual(moved, untouched);
+  for (const [object, key, value] of [[actor, 'sourcePath', 'documents/projections/b.json'],
+    [actor.fieldSources.speed, 'sourcePath', member.scene.sourcePath], [actor.fieldSources.position, 'objectId', id(9)],
+    [actor.declaration, 'propertyPath', '/actors/1'], [actor.declaration, 'sourcePath', scene.sourcePath]]) {
+    const before = object[key];
+    object[key] = value;
+    assert.deepEqual(changes(), ['scenePath', 'actors']);
+    object[key] = before;
+  }
+});
+
 test('no member baseline crosses an interrupted job, project, World, target or backend', () => {
   const a = plan([1]), first = capture(101, a), next = capture(102, a);
   for (const patch of [{ status: 'cancelled' }, { status: 'failed' }, { status: 'running' }, { diagnosticsIncomplete: true },
@@ -135,9 +158,18 @@ test('reject ambiguous identities, impossible histories and bad rows beyond a re
   }
   const large = plan(Array.from({ length: 32 }, (_, i) => i));
   const receipt = structuredClone(diff(large, large));
+  const last = receipt.scenes.at(-1);
+  for (const changedInputs of [['scene', 'scenePath'], ['scenePath', 'scenePath'], [{ scenePath: null }]]) {
+    Object.assign(last, { change: 'inputs', changedInputs });
+    assert.throws(() => sceneChangesPage(receipt, 0), invalid);
+  }
+  Object.assign(last, { change: 'inputs', changedInputs: ['scenePath'] });
+  assert.equal(sceneChangesPage(receipt, 0).total, 32);
   let invoked = false;
   Object.defineProperty(receipt.scenes[31], 'title', { get() { invoked = true; } });
   assert.throws(() => sceneChangesPage(receipt, 0), invalid);
+  const untrusted = { ...capture(101, large), get jobId() { invoked = true; return id(101); } };
+  assert.throws(() => compareSceneBaselines(untrusted, capture(102, large)), invalid);
   assert.equal(invoked, false);
 });
 

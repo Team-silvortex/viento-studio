@@ -15,7 +15,7 @@ npm run world -- --root /absolute/workspace --command object.inspect --object <U
 npm run world -- --root /absolute/workspace --command world.validate
 ```
 
-Direct node scripts/world.mjs emits JSON on stdout; errors use stderr and nonzero exit. An expected revision may reject world_revision_conflict. GET /api/world accepts only declared query parameters; default world.inspect returns objects/types/relations/resources/diagnostics/command descriptors. Projection and command support are separately declared capabilities.
+`node scripts/world.mjs` writes JSON to stdout. Errors go to stderr with a nonzero exit. `GET /api/world` accepts only declared query parameters. The default `world.inspect` returns objects, types, relations, resources, diagnostics and command descriptors. Studio 0.4.8 has eleven `world.read` queries. Four cover scenes, with [instance listing and field lookup](#trace-a-saved-scene-field), [an edit preview](#preview-a-change-to-one-instance) and [shared default usage](#find-uses-of-a-shared-default). Author commands have separate permissions.
 
 ## Backend saved-read ownership
 
@@ -34,6 +34,75 @@ The [acceptance record](test-results/world-snapshot-backend/README.md) separates
 ## Actions and outputs
 
 Use [object.actions](OBJECT_ACTIONS.md) with a saved object ID and an optional expected World revision. The host inspects fresh source and current tool availability. A projection alone cannot answer this query. The list carries no write, job or execution authority.
+
+## Trace a saved scene field
+
+Start with a registered Scene2D document. From the repository root, list the actors in [the sample scene](../examples/scene2d/documents/scenes/demo.json).
+
+```sh
+scene=dddddddd-dddd-4ddd-8ddd-dddddddddddd
+node scripts/world.mjs --root examples/scene2d --command scene.instances --object "$scene"
+```
+
+`instanceIds` follows scene order. Version 1 uses the actor's object ID. Versions 2 and 3 keep a distinct ID for each instance, even after reordering. Set the shell variable `revision` to the returned World `revision`, then read the sample's first instance.
+
+```sh
+node scripts/world.mjs --root examples/scene2d --command scene.actor_field \
+  --object "$scene" --instance aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa \
+  --field speed --revision "$revision"
+```
+
+Expect `value: 160` and `origin: "scene"`. Choose `position`, `size`, `size/0` (width), `size/1` (height), `color`, `speed`, `controls` or `imageResourceId`.
+
+| `origin` | Where the effective value comes from |
+| --- | --- |
+| `scene` | A local scene value. Position always belongs to the scene. |
+| `projection` | The instance inherits a mapped projection setting. An empty image setting returns `null`. |
+| `override` | The instance supplies its own value for a mapped setting, even when the values match. |
+| `cleared` | With inheritance enabled, the instance explicitly sets the image to `null`. |
+| `unset` | No local image or inherited image mapping applies. The value is `null`. |
+
+Both results identify the World (`worldId`, `revision`) and the scene (`objectId`, `sourceRevision`). The field result names the `instanceId`, its referenced `definitionId` and the `field`. Inside `location`, check `objectId`, `sourcePath`, `sourceRevision` and `propertyPath`. An inherited setting belongs to the projection. Its revision can change while the scene file stays identical.
+
+Read `location.sourceRange` as UTF-16 offsets in that original file, counting the BOM and CRLF. The end is exclusive. Check `exact` before highlighting. Inherited `size` points to the enclosing `/configuration` object. Query each dimension for an exact range. For an unset image, `location.propertyPath` names the missing field and `sourceRange.propertyPath` names its actor. Both enclosing ranges have `exact: false`.
+
+For `GET /api/world`, use `command`, `objectId` and optional `expectedRevision`. Add `instanceId` and `field` for the field query. On `world_revision_conflict` or `scene_instance_missing`, refresh and check the IDs again. Both queries require a valid saved Scene2D and the Studio core's field resolver. Drafts and composition recipes are outside their scope. See [Scene preview](OBJECT_ACTIONS.md#trace-a-saved-scene-value) and [Lese](LESELANG_CONTROL.md#read-a-saved-scene-field).
+
+## Find uses of a shared default
+
+Use the saved actor projection ID and the current World revision. This read requires an exact revision. For example, in a restored [Crystal Courtyard](test-results/portable-author-games/README.md) project, use the player projection.
+
+```sh
+projection=33f9d7b7-b290-494f-b5be-427d037453d8
+node scripts/world.mjs --root "$root" --command scene.projection_uses \
+  --object "$projection" --revision "$revision"
+```
+
+For `GET /api/world`, send `command=scene.projection_uses`, `objectId` and `expectedRevision`. The result includes the World and projection IDs, World `revision`, projection `sourceRevision`, `instances`, `unresolved` and `limited`.
+
+Each instance identifies its `sceneId`, `sceneRevision`, zero-based `actorIndex` and `instanceId`. Use the scene and instance IDs together. The sorted unique `keys` are **configuration IDs inherited by this instance**. Intersect them with the keys you plan to change. An empty array identifies a fully local instance. Equal values, matching display names and old registration links cannot establish inheritance. A mapped image can still be inherited while empty. A local `null` clears it.
+
+Only registered, saved, ordinary Scene2D v1–v3 documents are in scope. The search examines up to 1,024 other registered JSON candidates and 8 MiB of their UTF-8 text. It returns at most 512 occurrences. `limited` signals that the search or output stopped early. `unresolved` counts candidates that could not be verified, including unreadable JSON. Either condition prevents a claim of complete coverage. Composition recipes, 3D scenes and unsaved drafts are outside the search.
+
+Refresh the entire result after a World or source conflict. A change to a scene alone can invalidate an earlier result. See the [form](OBJECT_PROJECTIONS.md#review-a-shared-change), [read-only Lese pages](LESELANG_CONTROL.md#find-uses-of-a-shared-default) and [recorded example](test-results/projection-impact/example.json).
+
+During an [instance edit from a shared review](OBJECT_PROJECTIONS.md#keep-one-instance-at-its-current-speed), this query continues to report saved uses. Confirm the specific inherited field with `scene.actor_field` before treating a matching key as evidence. Once the author saves a local override, read at a new World revision and check whether the remaining keys still include a changed setting. The editor keeps the unsaved shared values privately.
+
+## Preview a change to one instance
+
+Use the saved World `revision` from [the list above](#trace-a-saved-scene-field). This query predicts the source revision of a local edit without writing a file.
+
+```sh
+node scripts/world.mjs --root examples/scene2d --command scene.actor_field_preview \
+  --object "$scene" --revision "$revision" --instance aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa \
+  --field speed --action set --value 125
+```
+
+For `GET /api/world`, pass `command=scene.actor_field_preview`, `objectId`, `instanceId`, `expectedRevision`, `field` and `action`. A `set` requires one text `value` of at most 64 characters. Use unsigned decimal speed from 0 to 2000, a color such as `#84aabb` or `#84aabbcc`, or `arrows` or `none` for `controls`. Quote colors in a shell and encode the hash in URLs. Use `inherit` without a value on an actor with `useProjectionDefaults` enabled. The plain sample actor above only supports `set`.
+
+Check `worldId`, `revision`, `objectId`, `sourceRevision`, `definitionId` and `instanceId`. The `propertyPath` identifies the **scene declaration** that would change, even when the current field comes from the projection. The result includes the requested `action` and `field`, effective `before` and `after` values with their origins, `changed` and `afterSourceRevision`. Equal numbers with different origins count as a change. A no-op keeps the same source hash. This prediction contains no source text or write grant.
+
+Refresh IDs and revisions after a conflict. A changed projection can invalidate the preview even when the scene file is identical. Use [the editor](OBJECT_ACTIONS.md#edit-one-instance) to put a reviewed change into the draft.
 
 ## Change one existing property
 

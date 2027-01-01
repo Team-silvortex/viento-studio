@@ -20,19 +20,46 @@ const STDERR_LIMIT = 128 * 1024;
 // The reference worker caps its structured observations at 96 KiB, plus terminal metadata.
 const LOG_LIMIT = 98 * 1024;
 const OUTPUT_LIMIT = 256 * REQUEST_LIMIT + FRAME_LIMIT;
+// A non-empty append always allocates storage owned by the current task.
+const EMPTY_FRAME = Buffer.alloc(0);
+const replyFields = ["transport_version", "window", "epoch", "session", "request_id", "status", "value", "error"];
 const sequentialReport = ["agent_worker_version", "kind", "scope", "report_json", "next_challenge"];
 const compiledReport = [...sequentialReport, "compilation"];
 const failure = (code) => new Error(code);
 function encodeStart(frame) {
-    const bytes = Buffer.from(JSON.stringify(frame) + "\n");
-    if (bytes.length > START_LIMIT)
+    const line = JSON.stringify(frame) + "\n";
+    if (!fitsDecodedText(line, START_LIMIT))
         throw failure("node_worker_start_limit");
-    return bytes;
+    return line;
+}
+function captureArguments(supplied, namedInputs) {
+    if (!supplied || typeof supplied !== "object" || Array.isArray(supplied)
+        || ![Object.prototype, null].includes(Object.getPrototypeOf(supplied))) {
+        throw failure("node_worker_invalid_arguments");
+    }
+    const keys = Reflect.ownKeys(supplied);
+    if (keys.length > (namedInputs ? 8 : 1))
+        throw failure("node_worker_invalid_arguments");
+    const arguments_ = Object.create(null);
+    let total = 0;
+    for (const name of keys) {
+        const field = Object.getOwnPropertyDescriptor(supplied, name);
+        if (typeof name !== "string" || !/^[A-Za-z_][A-Za-z0-9_]{0,63}$/.test(name)
+            || ["fn", "true", "false", "none", "body"].includes(name) || name.startsWith("_lese_")
+            || !field?.enumerable || !("value" in field) || !validText(field.value, 4096) || field.value.includes("\0")) {
+            throw failure("node_worker_invalid_arguments");
+        }
+        total += Buffer.byteLength(field.value);
+        if (total > 16 * 1024)
+            throw failure("node_worker_invalid_arguments");
+        arguments_[name] = field.value;
+    }
+    return arguments_;
 }
 const label = (value) => typeof value === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(value);
 const record = (value) => !!value && typeof value === "object" && !Array.isArray(value);
-const sameEndpoint = (a, b) => record(a) && record(b) && a.window === b.window && a.epoch === b.epoch;
-const sameScope = (a, b) => record(a) && record(b) && sameEndpoint(a, b) && a.session === b.session;
+const sameEndpoint = (a, b, includeSession = false) => record(a) && record(b) && a.window === b.window && a.epoch === b.epoch && (!includeSession || a.session === b.session);
+const sameScope = (a, b) => sameEndpoint(a, b, true);
 function notifyObserver(observer, value) {
     if (!observer)
         return;
@@ -68,6 +95,8 @@ export function createWorkerTransport(options, operationMode) {
     if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 20 || timeoutMs > 60_000)
         throw failure("node_worker_invalid_timeout");
     const executable = options.executable, args = [...(options.args ?? [])];
+    const reuseVersion = operationMode?.workerReuse === "sequential-v2" ? 2 : 1;
+    const reuseArgs = operationMode?.workerReuse && [...args, `--serve-operations=v${reuseVersion}`];
     const catalog = options.catalog, onStderr = options.onStderr;
     let fixedDescription;
     const allowedNames = new Set(operationMode ? operationMode.operations.map((op) => op.name)
@@ -96,11 +125,10 @@ export function createWorkerTransport(options, operationMode) {
         const version = run?.version ?? DEFAULT_WORKER_VERSION;
         const log = run?.log;
         // Logs and timing samples describe the entire lifetime of one child.
-        const sequential = onOperationProfile || log ? undefined : operationMode?.workerReuse;
-        const marks = sequential && options[exchangeProbe];
+        const sequential = !!reuseArgs && !onOperationProfile && !log;
+        const marks = sequential ? options[exchangeProbe] : undefined;
         if (marks)
             marks.length = 0;
-        const reuseVersion = sequential === "sequential-v2" ? 2 : 1;
         const first = start && !sequential ? encodeStart(start) : undefined;
         return new Promise((resolve, reject) => {
             const profile = onProfile && mode === "--serve";
@@ -108,14 +136,16 @@ export function createWorkerTransport(options, operationMode) {
                 discardIdle();
             const resumed = idle?.resume() ? idle : undefined;
             idle = undefined;
-            const launchArgs = [...args];
-            if (profile)
-                launchArgs.push("--profile-gui");
-            if (onOperationProfile)
-                launchArgs.push("--profile-operations=v1");
-            if (log)
-                launchArgs.push("--log-session", log.sessionId, "--log-level", log.minLevel);
-            launchArgs.push(sequential ? `--serve-operations=v${reuseVersion}` : mode);
+            const launchArgs = sequential ? reuseArgs : [...args];
+            if (!sequential) {
+                if (profile)
+                    launchArgs.push("--profile-gui");
+                if (onOperationProfile)
+                    launchArgs.push("--profile-operations=v1");
+                if (log)
+                    launchArgs.push("--log-session", log.sessionId, "--log-level", log.minLevel);
+                launchArgs.push(mode);
+            }
             const guiClock = profile ? new GuiWorkerClock() : undefined;
             const operationClock = onOperationProfile ? new OperationWorkerClock() : undefined;
             const clock = guiClock ?? operationClock;
@@ -129,10 +159,10 @@ export function createWorkerTransport(options, operationMode) {
             let timer;
             let terminal = false, report;
             let pending = null;
-            let awaitingReady = !!sequential && !connection.nextChallenge;
+            let awaitingReady = sequential && !connection.nextChallenge;
             let operationRefused = false;
             let stdoutBytes = 0, stderrBytes = 0, lastSerial = 0;
-            let buffer = Buffer.alloc(0), buffered = 0;
+            let buffer = EMPTY_FRAME, buffered = 0;
             // Only descriptions and split frames need storage beyond the current pipe chunk.
             function append(part) {
                 const length = buffered + part.length;
@@ -175,7 +205,7 @@ export function createWorkerTransport(options, operationMode) {
                 reply(reply) {
                     if (error || !pending)
                         throw failure("node_worker_unexpected_reply");
-                    exact(reply, ["transport_version", "window", "epoch", "session", "request_id", "status", "value", "error"]);
+                    exact(reply, replyFields);
                     if (!sameScope(reply, current.scope) || reply.transport_version !== 1 || reply.request_id !== pending.serial) {
                         throw failure("node_worker_foreign_reply");
                     }
@@ -217,8 +247,8 @@ export function createWorkerTransport(options, operationMode) {
                 if (error || !start)
                     return;
                 try {
-                    const bytes = first ?? encodeStart({ ...start, start_challenge: connection.nextChallenge });
-                    child.stdin.write(bytes, (writeError) => {
+                    const line = first ?? encodeStart({ ...start, start_challenge: connection.nextChallenge });
+                    child.stdin.write(line, "utf8", (writeError) => {
                         if (writeError)
                             current.fail(failure("node_worker_write_failed"));
                     });
@@ -573,27 +603,10 @@ export function createWorkerTransport(options, operationMode) {
                 throw failure("node_worker_invalid_input_mode");
             const namedInputs = inputMode === "named_strings";
             const version = operationMode ? 4 : executionReports === "v1" ? 3 : namedInputs ? 2 : 1;
-            if (!supplied || typeof supplied !== "object" || Array.isArray(supplied)
-                || ![Object.prototype, null].includes(Object.getPrototypeOf(supplied))) {
-                throw failure("node_worker_invalid_arguments");
-            }
-            const keys = Reflect.ownKeys(supplied);
-            if (keys.length > (namedInputs ? 8 : 1))
-                throw failure("node_worker_invalid_arguments");
-            const arguments_ = Object.create(null);
-            let total = 0;
-            for (const name of keys) {
-                const field = Object.getOwnPropertyDescriptor(supplied, name);
-                if (typeof name !== "string" || !/^[A-Za-z_][A-Za-z0-9_]{0,63}$/.test(name)
-                    || ["fn", "true", "false", "none", "body"].includes(name) || name.startsWith("_lese_")
-                    || !field?.enumerable || !("value" in field) || !validText(field.value, 4096) || field.value.includes("\0")) {
-                    throw failure("node_worker_invalid_arguments");
-                }
-                total += Buffer.byteLength(field.value);
-                if (total > 16 * 1024)
-                    throw failure("node_worker_invalid_arguments");
-                arguments_[name] = field.value;
-            }
+            // Only the private operation host supplies a named proposal already
+            // checked, detached and frozen by proposal(). Single inputs still need
+            // the transport's NUL check. Public transport runs always take a copy.
+            const arguments_ = operationMode && namedInputs ? supplied : captureArguments(supplied, namedInputs);
             const captured = { scope, source, onRequest, onInterrupted, version, log: run.log };
             const start = { agent_worker_version: version, kind: "start",
                 scope, source, arguments: arguments_,

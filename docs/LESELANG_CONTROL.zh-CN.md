@@ -1,6 +1,6 @@
 # 用 LeseLang 控制 Studio
 
-> **2026-12-30 版本说明**　Studio 0.4.7 使用 [LeseLang 0.5.2](test-results/leselang-0.5.2/README.md)。请按[当前准备指南](LESELANG_CONTROL.md#prepare-the-local-execution-tool)使用实现修订 `18e6d83c0eacebb96969839f1cd5e781ce6d22a5` 构建 worker，保留旧缓存即可。下文保留 0.5.1 时的操作记录。
+> **2027-01-01 版本说明**　Studio 0.4.8 使用 [LeseLang 0.5.3](test-results/leselang-0.5.3/README.md)。请按[当前准备指南](LESELANG_CONTROL.md#prepare-the-local-execution-tool)使用实现修订 `4bf946f7304e55247e1cd7b174502834cfd5a697` 构建 worker，保留旧缓存即可。可通过 [`object-actions` 的七项只读操作](LESELANG_CONTROL.md#object-action-read-scope)检查已保存的实例和共享设置，接续中的草稿只保留在当前窗口。下文保留 0.5.1 时的操作记录。
 
 当时的工作树使用 **LeseLang 0.5.1**。在编辑器打开 **Lese 控制**，已保存的 World 信息旁会显示 SDK 版本。桌面应用版本、SDK 版本、worker 协议版本分别管理。程序由独立的 Rust 编译器和虚拟机执行。游戏行为仍由 Godot GDScript 或 Bevy Rust 承担。
 

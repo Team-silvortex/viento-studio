@@ -30,6 +30,11 @@ This index describes source **0.4.2**, including the separated Lese runtime and 
 | `resource-package.mjs` | Cycle-safe dependency closure by stable IDs; ZIP/byte checks/import transaction belong to host |
 | Projection module family | Subtemplate inheritance/embedded snapshot/config/dependency and two-file create/update planning |
 | `json-source.mjs` | JSON.parse values, dependency-free bounded UTF-16 source scanner, decoded duplicate-key refusal; independent from YAML CST |
+| `world-scene-field.mjs`, `scene-field-receipt.mjs` | [Saved Scene2D instance and field reads](../docs/WORLD_PROJECTION.md#trace-a-saved-scene-field) in Studio 0.4.8. Rust binds each occurrence to a scene or mapped projection field. The host checks original source revisions. |
+| `scene-field-preview.mjs`, `editor-scene-field.mjs` | [One-instance edit preview](../docs/WORLD_PROJECTION.md#preview-a-change-to-one-instance) backed by Rust. The editor separately checks the selected occurrence, current World and exact source before a single undoable change. |
+| `scene-projection-uses.mjs`, `projection-uses-receipt.mjs` | [Saved projection uses](../docs/WORLD_PROJECTION.md#find-uses-of-a-shared-default) share the Rust field resolver with inspection. The receipt binds inherited keys to the scene, instance and source revision. |
+| `projection-draft.mjs` | [Shared edits](../docs/OBJECT_PROJECTIONS.md#review-a-shared-change) compare typed draft and saved values, identify conflicting fields, validate the returned preview and select affected instances. |
+| `build-scene-changes.mjs`, `build-scene-review.mjs` | Rust pairs saved assembly members, classifies paths and inputs, and pages a validated receipt. [Opening a source](../docs/PROJECT_BUILD.md#compare-saved-scenes) requires fresh registration and bytes. |
 | `scene-model.mjs`, `scene-identity.mjs` | Scene2D v1/v2/v3, effective projection/source; v2/v3 instanceId distinguishes instances, objectId remains definition |
 | `scene-groups.mjs`, `scene-structure.mjs` | Stable organization groups/outline/preview envelope, no transform/visibility/behavior semantics |
 | `scene-draft-preview.mjs` | One registered source override, 128 KiB UTF-8 and SHA-256 baseline, clone/rederive observation; no executable snapshot/save authority |

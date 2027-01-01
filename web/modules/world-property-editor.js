@@ -119,10 +119,13 @@ export function mountPropertyEditor({ parent, node, draft, busy, current, canSug
   window.addEventListener('resize', reflow);
 
   const editable = () => owns() && canSuggest() && draft.original === draft.value && input.value === draft.original.replace(/\r\n?/g, '\n');
-  function refresh() {
+  function refresh(checkingImpact = false) {
     if (disposed) return;
     if (!draft.preview) for (const action of reviewActions) action.removeAttribute('aria-details');
-    if (!input) return;
+    if (!input || checkingImpact) {
+      message.textContent = t(checkingImpact ? '正在核对使用这些配置的实例…' : draft.message);
+      return;
+    }
     const edited = draft.value !== draft.original;
     const uncertain = draft.pending || draft.retired;
     const label = uncertain ? t('待核对') : edited ? t('未保存') : t('与已保存值一致');

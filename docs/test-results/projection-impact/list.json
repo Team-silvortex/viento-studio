@@ -1,0 +1,129 @@
+{
+  "startedAt": "2027-01-01T02:08:39.285Z",
+  "browser": "Chrome/159.0.8154.112",
+  "steps": [
+    "Changed one shared key in preview. Checked all 108 matching scene and instance IDs, 36 unaffected, keyboard End and Home, and author byte equality without Save."
+  ],
+  "jobs": [],
+  "errors": [],
+  "limitations": [
+    "Source editor served over real HTTP; packaged Tauri IPC and Android were not exercised.",
+    "Additional local authoring test. No Godot build or playback in this visit."
+  ],
+  "fixture": "Temporary v3 workspace with three Scene2D v2 documents. Each has 48 actors and repeats the same instance IDs across scenes. A single mapped key controls width and speed.",
+  "lists": [
+    {
+      "lang": "en",
+      "width": 320,
+      "summary": "Instances · 108 affected · 36 unchanged",
+      "count": 108,
+      "before": {
+        "focus": true,
+        "width": 198,
+        "scrollWidth": 198,
+        "height": 268,
+        "scrollTop": 0,
+        "scrollHeight": 17596,
+        "dialogWidth": 265,
+        "dialogScroll": 265,
+        "footer": 586,
+        "listTop": 204.28125,
+        "listBottom": 471.796875
+      },
+      "after": {
+        "focus": true,
+        "width": 198,
+        "scrollWidth": 198,
+        "height": 268,
+        "scrollTop": 17328,
+        "scrollHeight": 17596,
+        "dialogWidth": 265,
+        "dialogScroll": 265,
+        "footer": 586,
+        "listTop": 204.28125,
+        "listBottom": 471.796875
+      }
+    },
+    {
+      "lang": "zh-CN",
+      "width": 390,
+      "summary": "跟随修改的实例：108 · 保持原值的实例：36",
+      "count": 108,
+      "before": {
+        "focus": true,
+        "width": 268,
+        "scrollWidth": 268,
+        "height": 268,
+        "scrollTop": 0,
+        "scrollHeight": 15490,
+        "dialogWidth": 335,
+        "dialogScroll": 335,
+        "footer": 586,
+        "listTop": 203.953125,
+        "listBottom": 471.46875
+      },
+      "after": {
+        "focus": true,
+        "width": 268,
+        "scrollWidth": 268,
+        "height": 268,
+        "scrollTop": 15222,
+        "scrollHeight": 15490,
+        "dialogWidth": 335,
+        "dialogScroll": 335,
+        "footer": 586,
+        "listTop": 203.953125,
+        "listBottom": 471.46875
+      }
+    },
+    {
+      "lang": "ja",
+      "width": 1280,
+      "summary": "インスタンス · 変更あり 108 件 · 変更なし 36 件",
+      "count": 108,
+      "before": {
+        "focus": true,
+        "width": 904,
+        "scrollWidth": 904,
+        "height": 268,
+        "scrollTop": 0,
+        "scrollHeight": 13384,
+        "dialogWidth": 1003,
+        "dialogScroll": 1003,
+        "footer": 610,
+        "listTop": 228.390625,
+        "listBottom": 495.90625
+      },
+      "after": {
+        "focus": true,
+        "width": 904,
+        "scrollWidth": 904,
+        "height": 268,
+        "scrollTop": 13116,
+        "scrollHeight": 13384,
+        "dialogWidth": 1003,
+        "dialogScroll": 1003,
+        "footer": 610,
+        "listTop": 228.390625,
+        "listBottom": 495.90625
+      }
+    }
+  ],
+  "sourceHash": "10d0ad1411726b7f6f2944d61e0d894a2904f716534aba28eee137feedac8b0a",
+  "initialWorld": {
+    "hidden": true,
+    "disabled": false,
+    "busy": "false"
+  },
+  "opened": {
+    "visible": true,
+    "disabled": false,
+    "dialog": true
+  },
+  "ok": true,
+  "finishedAt": "2027-01-01T02:08:47.994Z",
+  "reportSha256": "2d45c85d7fe73c25396dcba319cdd5bfc7ffd5a4028c0569e680785fdc9583eb",
+  "localDriverSha256": "30a8c3e1f0fb34d2697d0472d1cee58a1347181cacaab61afdfa5ce0e3523c08",
+  "firstSha256": "148fc34a0b2c66242ca5bc3ce37e136836d5c3dc0b7b38e2d150dd29ea5eadef",
+  "lastSha256": "b382ff8646969d7d97c9945a7e92d7463a1b2a5a21bfc9f056ad2b68348de34d"
+}
